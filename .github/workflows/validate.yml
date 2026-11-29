@@ -23,6 +23,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Numeric provenance reads the exact merged comparison commits offline.
+          fetch-depth: 0
       - name: Install the latest CapyCTL release
         run: |
           curl -fsSL https://edurdias.github.io/capyctl/install.sh | sh
@@ -38,6 +40,8 @@ jobs:
           done
           echo "checked ${#files[@]} file(s)"
           exit "$status"
+      - name: Validate every drafter catalog and its numeric provenance
+        run: python3 tools/validate-drafters.py
 
   bench-tests:
     name: capyctl-bench tests

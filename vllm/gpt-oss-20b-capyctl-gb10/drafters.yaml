@@ -1,0 +1,1044 @@
+# Only explicit drafter choices for the published recipe; never automatic selection.
+# Missing measurements and quality gates are unknown, not zero.
+# Comparison: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md
+# Excluded: llama.cpp external GGUF EAGLE3 cannot declare a supported pinned external drafter contract; other target/engine controls remain in the comparison.
+schema_version: 1
+kind: drafters
+entries:
+- id: gptoss20-capyctl-auto
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+  method: none
+  target:
+    hf: capyctl/gpt-oss-20b-MXFP4-FP8@66d5d29bb56ebef0d24c0333b7646d058b581170
+  lineage:
+    base:
+      hf: capyctl/gpt-oss-20b-MXFP4-FP8@66d5d29bb56ebef0d24c0333b7646d058b581170
+    relationship: none
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gptoss20-capyctl-auto
+    engine: vllm
+    model:
+      hf: capyctl/gpt-oss-20b-MXFP4-FP8@66d5d29bb56ebef0d24c0333b7646d058b581170
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      accept_extra_args: true
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+    speculation: 'off'
+- id: gptoss20-triton-none
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+  method: none
+  target:
+    hf: capyctl/gpt-oss-20b-MXFP4-FP8@66d5d29bb56ebef0d24c0333b7646d058b581170
+  lineage:
+    base:
+      hf: capyctl/gpt-oss-20b-MXFP4-FP8@66d5d29bb56ebef0d24c0333b7646d058b581170
+    relationship: none
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gptoss20-triton-none
+    engine: vllm
+    model:
+      hf: capyctl/gpt-oss-20b-MXFP4-FP8@66d5d29bb56ebef0d24c0333b7646d058b581170
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      accept_extra_args: true
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    speculation: 'off'
+- id: gptoss20-tri-dflash8
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+  method: dflash
+  target:
+    hf: capyctl/gpt-oss-20b-MXFP4-FP8@66d5d29bb56ebef0d24c0333b7646d058b581170
+  lineage:
+    base:
+      hf: openai/gpt-oss-20b@6cee5e81ee83917806bbde320786a8fb61efebee
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md
+    - https://huggingface.co/z-lab/gpt-oss-20b-DFlash/blob/d53f6551543204c859e8bbaaddbd15d11b447af9/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gptoss20-tri-dflash8
+    engine: vllm
+    model:
+      hf: capyctl/gpt-oss-20b-MXFP4-FP8@66d5d29bb56ebef0d24c0333b7646d058b581170
+      draft:
+        hf: z-lab/gpt-oss-20b-DFlash@d53f6551543204c859e8bbaaddbd15d11b447af9
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      accept_extra_args: true
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+      - --speculative-config
+      - '{"method": "dflash", "num_speculative_tokens": 7}'
+  drafter:
+    hf: z-lab/gpt-oss-20b-DFlash@d53f6551543204c859e8bbaaddbd15d11b447af9
+- id: gptoss20-tri-nebius3
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+  method: eagle3
+  target:
+    hf: capyctl/gpt-oss-20b-MXFP4-FP8@66d5d29bb56ebef0d24c0333b7646d058b581170
+  lineage:
+    base:
+      hf: openai/gpt-oss-20b@6cee5e81ee83917806bbde320786a8fb61efebee
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md
+    - https://huggingface.co/nebius/EAGLE3-gpt-oss-20b/blob/9dd45bb1da8b1ddc8cabd52691d9ac170b41484f/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gptoss20-tri-nebius3
+    engine: vllm
+    model:
+      hf: capyctl/gpt-oss-20b-MXFP4-FP8@66d5d29bb56ebef0d24c0333b7646d058b581170
+      draft:
+        hf: nebius/EAGLE3-gpt-oss-20b@9dd45bb1da8b1ddc8cabd52691d9ac170b41484f
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      accept_extra_args: true
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+      - --speculative-config
+      - '{"method": "eagle3", "num_speculative_tokens": 3}'
+  drafter:
+    hf: nebius/EAGLE3-gpt-oss-20b@9dd45bb1da8b1ddc8cabd52691d9ac170b41484f
+- id: gptoss20-tri-nebius5
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+  method: eagle3
+  target:
+    hf: capyctl/gpt-oss-20b-MXFP4-FP8@66d5d29bb56ebef0d24c0333b7646d058b581170
+  lineage:
+    base:
+      hf: openai/gpt-oss-20b@6cee5e81ee83917806bbde320786a8fb61efebee
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md
+    - https://huggingface.co/nebius/EAGLE3-gpt-oss-20b/blob/9dd45bb1da8b1ddc8cabd52691d9ac170b41484f/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gptoss20-tri-nebius5
+    engine: vllm
+    model:
+      hf: capyctl/gpt-oss-20b-MXFP4-FP8@66d5d29bb56ebef0d24c0333b7646d058b581170
+      draft:
+        hf: nebius/EAGLE3-gpt-oss-20b@9dd45bb1da8b1ddc8cabd52691d9ac170b41484f
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      accept_extra_args: true
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+      - --speculative-config
+      - '{"method": "eagle3", "num_speculative_tokens": 5}'
+  drafter:
+    hf: nebius/EAGLE3-gpt-oss-20b@9dd45bb1da8b1ddc8cabd52691d9ac170b41484f
+measurements:
+- id: gptoss20-capyctl-auto-short-c1
+  entry: gptoss20-capyctl-auto
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, effort low, temperature zero, normal EOS, 512 total completion-token
+      cap
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+    cache: LMCache off; prefix caching disabled; OS/file/JIT caches not cleared.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 57.76986062191124
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/final-matrix.json
+  quality: GSM8K 237/250, tools 30/30, native output review passed; retrieval 48/48 through 111k. Offline FP8 agreement
+    is not losslessness or native equivalence. Performance is not quality approval.
+- id: gptoss20-capyctl-auto-short-c8
+  entry: gptoss20-capyctl-auto
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, effort low, temperature zero, normal EOS, 512 total completion-token
+      cap
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+    cache: LMCache off; prefix caching disabled; OS/file/JIT caches not cleared.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 196.70891101701605
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/final-matrix.json
+  quality: GSM8K 237/250, tools 30/30, native output review passed; retrieval 48/48 through 111k. Offline FP8 agreement
+    is not losslessness or native equivalence. Performance is not quality approval.
+- id: gptoss20-capyctl-auto-24k-c1
+  entry: gptoss20-capyctl-auto
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 24000 exact complete chat-template input tokens
+    concurrency: 1
+    workload: independent pseudo-English documents; effort low, temperature zero, 128 output-token cap; three rounds
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+    cache: OS/file/JIT caches not cleared; engine prefix-cache conditions not reported.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 54.48532038511132
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/final-matrix.json
+  quality: GSM8K 237/250, tools 30/30, native output review passed; retrieval 48/48 through 111k. Offline FP8 agreement
+    is not losslessness or native equivalence. Performance is not quality approval.
+- id: gptoss20-triton-none-short-c1
+  entry: gptoss20-triton-none
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: LMCache off; prefix caching disabled; OS/file/JIT caches not cleared.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 57.89611059091029
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: 'Triton no-draft quality control: GSM8K 240/250, tools 30/30. Performance is not quality approval.'
+- id: gptoss20-triton-none-short-c8
+  entry: gptoss20-triton-none
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: LMCache off; prefix caching disabled; OS/file/JIT caches not cleared.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 196.31896154843315
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: 'Triton no-draft quality control: GSM8K 240/250, tools 30/30. Performance is not quality approval.'
+- id: gptoss20-triton-none-long-4000
+  entry: gptoss20-triton-none
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 4000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: Prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 57.169181341791734
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: 'Triton no-draft quality control: GSM8K 240/250, tools 30/30. Performance is not quality approval.'
+- id: gptoss20-triton-none-long-8000
+  entry: gptoss20-triton-none
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 8000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: Prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 56.24579967905751
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: 'Triton no-draft quality control: GSM8K 240/250, tools 30/30. Performance is not quality approval.'
+- id: gptoss20-triton-none-long-32000
+  entry: gptoss20-triton-none
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 32000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: Prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 52.29668976804165
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: 'Triton no-draft quality control: GSM8K 240/250, tools 30/30. Performance is not quality approval.'
+- id: gptoss20-tri-dflash8-short-c1
+  entry: gptoss20-tri-dflash8
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: LMCache off; prefix caching disabled; OS/file/JIT caches not cleared.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 81.26152522327753
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Native tasks/output pass, but long-context speed gate fails. Performance is not quality approval.
+  baseline: gptoss20-triton-none-short-c1
+- id: gptoss20-tri-dflash8-short-c8
+  entry: gptoss20-tri-dflash8
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: LMCache off; prefix caching disabled; OS/file/JIT caches not cleared.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 264.4440775789397
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Native tasks/output pass, but long-context speed gate fails. Performance is not quality approval.
+  baseline: gptoss20-triton-none-short-c8
+- id: gptoss20-tri-dflash8-long-4000
+  entry: gptoss20-tri-dflash8
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 4000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: Prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 60.61103099656011
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Native tasks/output pass, but long-context speed gate fails. Performance is not quality approval.
+  baseline: gptoss20-triton-none-long-4000
+- id: gptoss20-tri-dflash8-long-8000
+  entry: gptoss20-tri-dflash8
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 8000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: Prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 49.07978808003063
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Native tasks/output pass, but long-context speed gate fails. Performance is not quality approval.
+  baseline: gptoss20-triton-none-long-8000
+- id: gptoss20-tri-dflash8-long-32000
+  entry: gptoss20-tri-dflash8
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 32000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: Prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 22.00601616421027
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Native tasks/output pass, but long-context speed gate fails. Performance is not quality approval.
+  baseline: gptoss20-triton-none-long-32000
+- id: gptoss20-tri-nebius3-short-c1
+  entry: gptoss20-tri-nebius3
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: LMCache off; prefix caching disabled; OS/file/JIT caches not cleared.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 82.58817663912804
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Rejected native tool gate; missing translate_text tool call. Performance is not quality approval.
+  baseline: gptoss20-triton-none-short-c1
+- id: gptoss20-tri-nebius3-short-c8
+  entry: gptoss20-tri-nebius3
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: LMCache off; prefix caching disabled; OS/file/JIT caches not cleared.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 265.5474449720604
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Rejected native tool gate; missing translate_text tool call. Performance is not quality approval.
+  baseline: gptoss20-triton-none-short-c8
+- id: gptoss20-tri-nebius3-long-4000
+  entry: gptoss20-tri-nebius3
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 4000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: Prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 65.665896802339
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Rejected native tool gate; missing translate_text tool call. Performance is not quality approval.
+  baseline: gptoss20-triton-none-long-4000
+- id: gptoss20-tri-nebius3-long-8000
+  entry: gptoss20-tri-nebius3
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 8000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: Prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 63.41041480615571
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Rejected native tool gate; missing translate_text tool call. Performance is not quality approval.
+  baseline: gptoss20-triton-none-long-8000
+- id: gptoss20-tri-nebius3-long-32000
+  entry: gptoss20-tri-nebius3
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 32000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: Prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 44.40650754620556
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Rejected native tool gate; missing translate_text tool call. Performance is not quality approval.
+  baseline: gptoss20-triton-none-long-32000
+- id: gptoss20-tri-nebius5-short-c1
+  entry: gptoss20-tri-nebius5
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: LMCache off; prefix caching disabled; OS/file/JIT caches not cleared.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 71.00967542497783
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Rejected native tool gate; output review fails through repetition cap. Performance is not quality approval.
+  baseline: gptoss20-triton-none-short-c1
+- id: gptoss20-tri-nebius5-short-c8
+  entry: gptoss20-tri-nebius5
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: LMCache off; prefix caching disabled; OS/file/JIT caches not cleared.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 252.97930584070346
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Rejected native tool gate; output review fails through repetition cap. Performance is not quality approval.
+  baseline: gptoss20-triton-none-short-c8
+- id: gptoss20-tri-nebius5-long-4000
+  entry: gptoss20-tri-nebius5
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 4000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: Prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 60.75571694580549
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Rejected native tool gate; output review fails through repetition cap. Performance is not quality approval.
+  baseline: gptoss20-triton-none-long-4000
+- id: gptoss20-tri-nebius5-long-8000
+  entry: gptoss20-tri-nebius5
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 8000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: Prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 54.02577140508122
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Rejected native tool gate; output review fails through repetition cap. Performance is not quality approval.
+  baseline: gptoss20-triton-none-long-8000
+- id: gptoss20-tri-nebius5-long-32000
+  entry: gptoss20-tri-nebius5
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 32000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+      - --attention-backend
+      - TRITON_ATTN
+    cache: Prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 42.91631255484973
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/drafter-summary.json
+  quality: Rejected native tool gate; output review fails through repetition cap. Performance is not quality approval.
+  baseline: gptoss20-triton-none-long-32000
+- id: gptoss20-capyctl-auto-long-8000
+  entry: gptoss20-capyctl-auto
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 8000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+    cache: vLLM prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 56.347176805175366
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/long-context-comparison.json
+  quality: GSM8K 237/250, tools 30/30, native output review passed; retrieval 48/48 through 111k. Offline FP8 agreement
+    is not losslessness or native equivalence. Performance is not quality approval.
+- id: gptoss20-capyctl-auto-long-32000
+  entry: gptoss20-capyctl-auto
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 32000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+    cache: vLLM prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 52.234824856262655
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/long-context-comparison.json
+  quality: GSM8K 237/250, tools 30/30, native output review passed; retrieval 48/48 through 111k. Offline FP8 agreement
+    is not losslessness or native equivalence. Performance is not quality approval.
+- id: gptoss20-capyctl-auto-long-64000
+  entry: gptoss20-capyctl-auto
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 64000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+    cache: vLLM prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 47.56568391189286
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/long-context-comparison.json
+  quality: GSM8K 237/250, tools 30/30, native output review passed; retrieval 48/48 through 111k. Offline FP8 agreement
+    is not losslessness or native equivalence. Performance is not quality approval.
+- id: gptoss20-capyctl-auto-long-110000
+  entry: gptoss20-capyctl-auto
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 110000 exact input tokens
+    concurrency: 1
+    workload: effort low, 512 total-token cap, three serial requests per exact input length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 16
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+      extra_args:
+      - --max-cudagraph-capture-size
+      - '16'
+      - --no-enable-prefix-caching
+    cache: vLLM prefix caching disabled; fixed-document reuse; not uncached-prefill tests.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 42.53707981779101
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-20b-builds-gb10/bench/fp8-attention/long-context-comparison.json
+  quality: GSM8K 237/250, tools 30/30, native output review passed; retrieval 48/48 through 111k. Offline FP8 agreement
+    is not losslessness or native equivalence. Performance is not quality approval.

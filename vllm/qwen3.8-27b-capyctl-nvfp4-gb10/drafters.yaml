@@ -1,0 +1,337 @@
+# Only explicit drafter choices for the published recipe; never automatic selection.
+# Missing measurements and quality gates are unknown, not zero.
+# Comparison: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md
+# Excluded: EXL3 DFlash observations require a custom engine and a different target; measured-only, not a deployment for this recipe. Earlier revisions and tuning controls remain in the comparison.
+schema_version: 1
+kind: drafters
+entries:
+- id: qwen38-run9-rcp-vl
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md'
+  method: dflash
+  target:
+    hf: capyctl/Qwen3.8-27B-NVFP4@0ce7e69f126b6b6f6fd2058373d9f81ec360adee
+  lineage:
+    base:
+      hf: Qwen/Qwen3.8-27B@1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2/blob/50307d4c4cde6860d4eee73e2547cd786fe8e8a4/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: qwen38-run9-rcp-vl
+    engine: vllm
+    model:
+      hf: capyctl/Qwen3.8-27B-NVFP4@0ce7e69f126b6b6f6fd2058373d9f81ec360adee
+      draft:
+        hf: z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 32768
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8
+      memory:
+        kv_cache: 16GiB
+      language_model_only: true
+      accept_extra_args: true
+      extra_args:
+      - --speculative-config
+      - '{"method":"dflash","num_speculative_tokens":7}'
+      - --mamba-ssm-cache-dtype
+      - bfloat16
+  drafter:
+    hf: z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4
+- id: qwen38-run8-vl-full-df-mbf16-explicit-none
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md'
+  method: none
+  target:
+    hf: capyctl/Qwen3.8-27B-NVFP4@0ce7e69f126b6b6f6fd2058373d9f81ec360adee
+  lineage:
+    base:
+      hf: capyctl/Qwen3.8-27B-NVFP4@0ce7e69f126b6b6f6fd2058373d9f81ec360adee
+    relationship: none
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2/blob/50307d4c4cde6860d4eee73e2547cd786fe8e8a4/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: qwen38-run8-vl-full-df-mbf16-explicit-none
+    engine: vllm
+    model:
+      hf: capyctl/Qwen3.8-27B-NVFP4@0ce7e69f126b6b6f6fd2058373d9f81ec360adee
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 32768
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8
+      memory:
+        kv_cache: 16GiB
+      language_model_only: true
+      extra_args:
+      - --mamba-ssm-cache-dtype
+      - bfloat16
+      accept_extra_args: true
+    speculation: 'off'
+measurements:
+- id: qwen38-run9-rcp-vl-short-c1
+  entry: qwen38-run9-rcp-vl
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, thinking on, temperature zero, normal EOS, 512 total output-token cap;
+      offered client concurrency
+    launch_settings:
+      context_length: 32768
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8
+      memory:
+        kv_cache: 16GiB
+      language_model_only: true
+      extra_args:
+      - --mamba-ssm-cache-dtype
+      - bfloat16
+    cache: Engine prefix/radix cache defaults retained; OS/file/JIT cache state not reported; LMCache state not
+      explicitly controlled in original runs.
+    uncertainty: One warm-up; 5 rounds; per-point min/max retained in immutable source; observed spread, not a confidence
+      interval.
+  metrics:
+    decode_tps: 33.94976080564161
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/bench/results/run9-rcp-vl.json
+  quality: 'Recipe quality: GSM8K 238/250 (9 capped), tools 30/30; HumanEval and retrieval not measured. https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md
+    Performance is not quality approval.'
+- id: qwen38-run9-rcp-vl-short-c8
+  entry: qwen38-run9-rcp-vl
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, thinking on, temperature zero, normal EOS, 512 total output-token cap;
+      offered client concurrency
+    launch_settings:
+      context_length: 32768
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8
+      memory:
+        kv_cache: 16GiB
+      language_model_only: true
+      extra_args:
+      - --mamba-ssm-cache-dtype
+      - bfloat16
+    cache: Engine prefix/radix cache defaults retained; OS/file/JIT cache state not reported; LMCache state not
+      explicitly controlled in original runs.
+    uncertainty: One warm-up; 5 rounds; per-point min/max retained in immutable source; observed spread, not a confidence
+      interval.
+  metrics:
+    aggregate_tps: 177.3529682526685
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/bench/results/run9-rcp-vl.json
+  quality: 'Recipe quality: GSM8K 238/250 (9 capped), tools 30/30; HumanEval and retrieval not measured. https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md
+    Performance is not quality approval.'
+- id: qwen38-run9-rcp-vl-context-0-5k
+  entry: qwen38-run9-rcp-vl
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 0.5k target input; native input min=486, max=505
+    concurrency: 1
+    workload: calibrated pseudo-English input (not exact target token count); thinking on, temperature zero, 128
+      output-token cap
+    launch_settings:
+      context_length: 32768
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8
+      memory:
+        kv_cache: 16GiB
+      language_model_only: true
+      extra_args:
+      - --mamba-ssm-cache-dtype
+      - bfloat16
+    cache: Engine prefix/radix cache defaults retained; OS/file/JIT cache state not reported; LMCache state not
+      explicitly controlled in original runs.
+    uncertainty: One warm-up; 3 requests; per-point min/max retained in immutable source; observed spread, not a
+      confidence interval.
+  metrics:
+    decode_tps: 80.40735547096621
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/bench/results/run9-rcp-vl.json
+  quality: 'Recipe quality: GSM8K 238/250 (9 capped), tools 30/30; HumanEval and retrieval not measured. https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md
+    Performance is not quality approval.'
+- id: qwen38-run9-rcp-vl-context-1k
+  entry: qwen38-run9-rcp-vl
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 1k target input; native input min=990, max=1008
+    concurrency: 1
+    workload: calibrated pseudo-English input (not exact target token count); thinking on, temperature zero, 128
+      output-token cap
+    launch_settings:
+      context_length: 32768
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8
+      memory:
+        kv_cache: 16GiB
+      language_model_only: true
+      extra_args:
+      - --mamba-ssm-cache-dtype
+      - bfloat16
+    cache: Engine prefix/radix cache defaults retained; OS/file/JIT cache state not reported; LMCache state not
+      explicitly controlled in original runs.
+    uncertainty: One warm-up; 3 requests; per-point min/max retained in immutable source; observed spread, not a
+      confidence interval.
+  metrics:
+    decode_tps: 41.43019291258607
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/bench/results/run9-rcp-vl.json
+  quality: 'Recipe quality: GSM8K 238/250 (9 capped), tools 30/30; HumanEval and retrieval not measured. https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md
+    Performance is not quality approval.'
+- id: qwen38-run9-rcp-vl-context-2k
+  entry: qwen38-run9-rcp-vl
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 2k target input; native input min=2008, max=2077
+    concurrency: 1
+    workload: calibrated pseudo-English input (not exact target token count); thinking on, temperature zero, 128
+      output-token cap
+    launch_settings:
+      context_length: 32768
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8
+      memory:
+        kv_cache: 16GiB
+      language_model_only: true
+      extra_args:
+      - --mamba-ssm-cache-dtype
+      - bfloat16
+    cache: Engine prefix/radix cache defaults retained; OS/file/JIT cache state not reported; LMCache state not
+      explicitly controlled in original runs.
+    uncertainty: One warm-up; 3 requests; per-point min/max retained in immutable source; observed spread, not a
+      confidence interval.
+  metrics:
+    decode_tps: 41.27902851449986
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/bench/results/run9-rcp-vl.json
+  quality: 'Recipe quality: GSM8K 238/250 (9 capped), tools 30/30; HumanEval and retrieval not measured. https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md
+    Performance is not quality approval.'
+- id: qwen38-run9-rcp-vl-context-4k
+  entry: qwen38-run9-rcp-vl
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 4k target input; native input min=3973, max=4066
+    concurrency: 1
+    workload: calibrated pseudo-English input (not exact target token count); thinking on, temperature zero, 128
+      output-token cap
+    launch_settings:
+      context_length: 32768
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8
+      memory:
+        kv_cache: 16GiB
+      language_model_only: true
+      extra_args:
+      - --mamba-ssm-cache-dtype
+      - bfloat16
+    cache: Engine prefix/radix cache defaults retained; OS/file/JIT cache state not reported; LMCache state not
+      explicitly controlled in original runs.
+    uncertainty: One warm-up; 3 requests; per-point min/max retained in immutable source; observed spread, not a
+      confidence interval.
+  metrics:
+    decode_tps: 37.68593040037069
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/bench/results/run9-rcp-vl.json
+  quality: 'Recipe quality: GSM8K 238/250 (9 capped), tools 30/30; HumanEval and retrieval not measured. https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md
+    Performance is not quality approval.'
+- id: qwen38-run9-rcp-vl-context-8k
+  entry: qwen38-run9-rcp-vl
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 8k target input; native input min=7963, max=8145
+    concurrency: 1
+    workload: calibrated pseudo-English input (not exact target token count); thinking on, temperature zero, 128
+      output-token cap
+    launch_settings:
+      context_length: 32768
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8
+      memory:
+        kv_cache: 16GiB
+      language_model_only: true
+      extra_args:
+      - --mamba-ssm-cache-dtype
+      - bfloat16
+    cache: Engine prefix/radix cache defaults retained; OS/file/JIT cache state not reported; LMCache state not
+      explicitly controlled in original runs.
+    uncertainty: One warm-up; 3 requests; per-point min/max retained in immutable source; observed spread, not a
+      confidence interval.
+  metrics:
+    decode_tps: 42.11385530683473
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/bench/results/run9-rcp-vl.json
+  quality: 'Recipe quality: GSM8K 238/250 (9 capped), tools 30/30; HumanEval and retrieval not measured. https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md
+    Performance is not quality approval.'
+- id: qwen38-run9-rcp-vl-context-16k
+  entry: qwen38-run9-rcp-vl
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 16k target input; native input min=15988, max=16230
+    concurrency: 1
+    workload: calibrated pseudo-English input (not exact target token count); thinking on, temperature zero, 128
+      output-token cap
+    launch_settings:
+      context_length: 32768
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8
+      memory:
+        kv_cache: 16GiB
+      language_model_only: true
+      extra_args:
+      - --mamba-ssm-cache-dtype
+      - bfloat16
+    cache: Engine prefix/radix cache defaults retained; OS/file/JIT cache state not reported; LMCache state not
+      explicitly controlled in original runs.
+    uncertainty: One warm-up; 3 requests; per-point min/max retained in immutable source; observed spread, not a
+      confidence interval.
+  metrics:
+    decode_tps: 34.04935761475862
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/bench/results/run9-rcp-vl.json
+  quality: 'Recipe quality: GSM8K 238/250 (9 capped), tools 30/30; HumanEval and retrieval not measured. https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md
+    Performance is not quality approval.'
+- id: qwen38-run9-rcp-vl-context-32k
+  entry: qwen38-run9-rcp-vl
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 32k target input; native input min=32304, max=32421
+    concurrency: 1
+    workload: calibrated pseudo-English input (not exact target token count); thinking on, temperature zero, 128
+      output-token cap
+    launch_settings:
+      context_length: 32768
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8
+      memory:
+        kv_cache: 16GiB
+      language_model_only: true
+      extra_args:
+      - --mamba-ssm-cache-dtype
+      - bfloat16
+    cache: Engine prefix/radix cache defaults retained; OS/file/JIT cache state not reported; LMCache state not
+      explicitly controlled in original runs.
+    uncertainty: One warm-up; 3 requests; per-point min/max retained in immutable source; observed spread, not a
+      confidence interval.
+  metrics:
+    decode_tps: 37.09438179110592
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/bench/results/run9-rcp-vl.json
+  quality: 'Recipe quality: GSM8K 238/250 (9 capped), tools 30/30; HumanEval and retrieval not measured. https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/qwen3.8-27b-nvfp4-builds-gb10/README.md
+    Performance is not quality approval.'
