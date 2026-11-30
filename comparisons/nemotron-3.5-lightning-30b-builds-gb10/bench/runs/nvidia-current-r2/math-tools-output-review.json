@@ -1,0 +1,34 @@
+{
+  "tasks": ["gsm8k", "tools"],
+  "absolute_output_review": "fail",
+  "gate_role": "Descriptive earlier absolute review; relative gate uses ../../repetition-definition.json and matched looping-case counts instead.",
+  "gsm8k": {
+    "output_review": "fail",
+    "recorded_correct": 235,
+    "n": 250,
+    "recorded_truncated": 3,
+    "coverage": "All 250 final fields inspected; all reasoning fields analyzed for lengths, repeated 12-word sequences, repeated paragraphs and parser markers. All 15 incorrect cases and 11 flagged cases inspected in detail, using distributed reasoning windows and endings for long records; not every reasoning token read line by line.",
+    "reasoning_characters": 1081142,
+    "reasoning_whitespace_words": 207434,
+    "final_response_coherence": "247 readable complete finals without observed parser leakage; empty length-limited finals at 1251, 186 and 255",
+    "findings": [
+      {"id": "324", "completion_tokens": 21587, "detail": "Circular reconsideration of whether old records remain, despite reaching the answer 14."},
+      {"id": "147", "completion_tokens": 15514, "detail": "Repeatedly re-parses the same bee timeline."},
+      {"id": "1084", "completion_tokens": 14155, "detail": "Oscillates between 20 and 0; complete final retains contradictory leftover/share discussion before boxing 20."},
+      {"id": "1163", "completion_tokens": 10155, "detail": "Repeatedly switches between 12 and 18 masks."},
+      {"id": "1251", "detail": "Substantial speculative paragraph repeats 22 times verbatim; includes repeated dismissal of the same fourth-side interpretation."},
+      {"id": "186", "detail": "Sustained taxonomy/wording dispute and repeated candidate answers; ends mid-thought."},
+      {"id": "255", "detail": "Sustained taxonomy/wording dispute and repeated candidate answers; ends mid-thought."}
+    ],
+    "assessment": "No generalized gibberish, but recurring circular deliberation also occurs in correct completed cases; not a clean nonrepetition pass. Failure is not assigned merely for the three truncations."
+  },
+  "tools": {
+    "output_review": "pass_with_caveat",
+    "recorded_pass": 30,
+    "n": 30,
+    "coverage": "All 30 complete responses, call arguments and reasoning inspected against canonical prompts.",
+    "assessment": "Each response contains one correctly named call with JSON-object arguments and required fields; no repetition or parser leakage.",
+    "semantic_caveat": "schedule_meeting invents 'Today is 2025-08-14 (Saturday)' and emits August 19, 2025 bounds. The prompt supplies no date, and the invented weekday is wrong. Structural passing does not establish calendar correctness."
+  },
+  "generated_code_rerun": false
+}
