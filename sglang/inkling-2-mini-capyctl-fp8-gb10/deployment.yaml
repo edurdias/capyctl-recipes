@@ -15,12 +15,14 @@ engine_config:
   context_length: 262144
   dtype: bfloat16
   kv_cache_dtype: bfloat16
-  memory: {share: 0.80}
+  # Published warm peak 109369610240B, rounded up to the next whole GiB.
+  memory: {share: 0.80, startup: 102GiB}
   sglang:
     reasoning_parser: inkling
     tool_call_parser: inkling2
   env:
-    MAX_JOBS: "2"
+    # Deliberate managed deviation: pre-warm and real starts compile one job.
+    MAX_JOBS: "1"
     SGLANG_OPT_INKLING2_VERIFY_REL_BIAS_KERNEL: "1"
     SGLANG_OPT_DSV41_DSPARK_MID_FOLD: "1"
     SGLANG_OPT_DSV41_DSPARK_PREPARE_INPUTS_ONCE: "1"

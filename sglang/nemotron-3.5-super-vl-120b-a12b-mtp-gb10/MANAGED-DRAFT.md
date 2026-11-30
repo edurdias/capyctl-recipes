@@ -1,8 +1,8 @@
 # Managed deployment draft — not qualified
 
-I retain the native launcher unchanged. This draft uses CapyCTL origin/main at `7c0aa39` (0.2.0-rc.1), built from source: the released candidate lacks fixed memory shares. ADR 0014 A25 now expresses the numeric 0.78 share; ADR 0017's amended protected SGLang mapping supports the two ServerArgs layouts. Neither establishes a GB10 launch result.
+I retain the native launcher unchanged. This draft was validated with CapyCTL `fix/fixed-share-unified-memory` at `a755da5828e95688ec3f191d8fda06996ce6df77` (0.2.0-rc.1), built from source. Updated ADR 0014 A25 makes a declared peak authoritative for fixed-share charging and corrects unified physical-total handling; ADR 0017 supports the protected SGLang layouts. CPU admission is not a GB10 launch qualification.
 
-**Do not launch this draft yet.** Document validation passes, but conservative memory admission fails, and code reading found a unified-device-total launch gate that needs a CPU fix before live qualification. I do not lower the measured share or override admission to make it pass.
+I keep the measured share **0.78** and declare **89GiB** startup. This is the published sampled peak rounded upward to a whole GiB, not a new managed measurement. The CPU resolver admits it under **101GiB managed / 20GiB reserve** with stated 121GiB physical capacity. Live qualification still requires the updated binary, no tighter role cgroup, an independent 4GiB watchdog and the checks below.
 
 ## Registration and deployment
 
@@ -14,7 +14,7 @@ capyctl engine add /home/me/sglang-0.5.22-venv/bin/python \
   --allow-remote-code --approve-env MAX_JOBS
 capyctl validate config --file deployment.yaml
 capyctl validate config --file deployment.yaml --host /home/me/host.yaml
-# Only after the memory and unified-launch preconditions have been resolved:
+# Resolve the CLI offline-capacity limitation below before treating --host as a fit check:
 capyctl deploy model --file deployment.yaml
 capyctl inspect deployment nemotron-super --effective-config --json
 capyctl start deployment nemotron-super --wait
@@ -54,51 +54,40 @@ The recipe has **no launch.sh**: its measured-command source is `launch.json` / 
 | `MAX_JOBS=2` | `engine_config.env`, host `--approve-env MAX_JOBS`; allowed, not forced. |
 | `PYTHONDONTWRITEBYTECODE=1` | Reserved; CapyCTL itself forces 1. Removed from deployment after host-context validation correctly refused an approval. |
 | Launcher prepends environment bin to `PATH` | PATH is owned/reserved, not a deployment override. Register the exact interpreter; CapyCTL constructs the toolchain PATH. Check compilation tools in live startup. |
-| Native 95GiB systemd scope, swap disabled, 90GiB plan, availability watcher | Operator safeguards, **not expressible as this deployment's engine arguments**. A role-level cgroup is not equivalent to an engine-only scope. See memory gate below. |
+| Native 95GiB systemd scope, swap disabled, 90GiB plan, availability watcher | Not a deployment argument. The managed qualification instead uses 101GiB admission / 20GiB reserve and an independent 4GiB watchdog. A tighter role cgroup is refused by updated A25; do not wrap this role in a 95GiB scope. |
 
 The deployment additionally disables LMCache, requires explicit activation and restart-only residency, and sets 1800s initialization / 2400s request deadline. The role's queue deadline must be at least 2400s. It does not silently enable parking or alter thinking for user requests. CapyCTL may use its own cheap readiness probe; benchmark requests must retain default thinking.
 
-## CPU validation and memory finding
+## Declared peak, charge and CPU validation
 
-Build: requested `cargo build -p capyctl-cli -j 4` succeeded. Final `validate config --file deployment.yaml --format json`: exit 0, `valid: true`, `resolved_against: null`. Host-context validation with a synthetic 121GiB unified policy (101GiB managed + 20GiB reserve) exits 2:
+Retained `comparisons/nemotron-3.5-super-vl-drafters-gb10/results/b-safe-full/memory.json` has maximum `used_bytes` **94572367872B**, or 88.077381GiB. I round **up to the next whole GiB: 89GiB = 95563022336B**, adding 990654464B. This is sampled system-wide memory use, not isolated process memory. The completed native comparison used a 100GiB cap; the later frozen phase has no recovered peak and is not covered by the completed run. The packaged 95GiB safeguard was not measured.
 
-```text
-unsupported_combination at engine_config.memory.share:
-fixed share requires a startup charge of 112614042502 bytes, above the managed memory limit; lower memory.share or raise the managed limit
+Updated ADR 0014 A25 charges `startup + 1.25GiB` in both cold and Ready, with no derived request, unified margin, loader or graph placeholder. Thus this draft charges **96905199616B = 90.25GiB**. It fits 101GiB managed; the 20GiB reserve requires at least **110.25GiB available at admission**. Physical share basis remains the stated 121GiB capacity, not managed+reserve or free memory at startup. Measured weights 75010188240B are below the declaration. The unchanged numeric share does not guarantee identical native pool allocation at another startup.
+
+The requested build from branch `fix/fixed-share-unified-memory` succeeded. Both final document validations exit 0: `valid: true`, `resolved_against: null`.
+
+The actual CLI host-context command remains blocked by an **offline-capacity input gap**, not by excessive charge:
+
+```sh
+capyctl validate config --file deployment.yaml --host /home/me/updated-nemotron-host.yaml --json
 ```
 
-A deliberately **render-only, unsafe-for-this-runbook** policy (110GiB managed + 11GiB reserve) resolves successfully: context 73728; explicit parsers; share units 7800000000 / total 129922760704; static-pool ceiling 101339753350 bytes; margin 8589934592; graph placeholder 1342177280; device allowance 1342177280; cold charge 112614042502 bytes (104.88GiB). These are **checkpoint-digest-pending** values, not a full model inspection. The CLI has no offline frozen native ServerArgs preview; validation exposes effective context/memory/parsers, not the final installed SGLang parser result. Actual rendered/protected arguments must be inspected live after the blockers are fixed.
+Observed exit 2, `code: invalid_config`:
 
-Retained native `memory.json` peaks at **94572367872 bytes (88.08GiB) system-wide used memory**, not process RSS; minimum available 33.61GiB. The comparison says that completed run used a **100GiB cap**. The later hard-freeze phase has no recovered peak and is not covered by those numbers. The packaged launcher's stricter 95GiB cap was not measured. The preliminary managed charge exceeds that sampled system peak by 18041674630 bytes (16.80GiB), but this is not an allocation-equivalence comparison.
+```text
+unsupported_combination at `engine_config.memory.share`: a fixed share requires one physical memory domain with a positive total
+```
 
-**After checkpoint inspection the problem is larger.** [INFERENCE] The audited weight-file total is 75010188240 bytes. `engine_config.rs:225-233` makes the unified margin `max(8GiB, floor(weights/100)*15 + 4GiB)` = 15546495526 bytes. Share ceiling + that margin = 116886248876 bytes; plus graph placeholder = 118228426156. The loader placeholder is `floor(weights*9/4) + 8GiB` = **177362858132** bytes, so it dominates; add the device allowance 1342177280 for a **178705035412-byte (166.43GiB)** cold charge. Communication allowance is zero for this one-rank setup; no external-drafter allowance applies. This inferred charge exceeds the sampled native system peak by **84132667540 bytes (78.35GiB)**. A first managed measurement could replace a placeholder only after admission; I do not manufacture one or declare a lower startup peak from unrelated system-wide samples.
+The host document cannot declare an observed physical capacity (`capacity_bytes` is not a legal role setting). `crates/capyctl-cli/src/validate.rs:581-592` resolves without observations, then uses `CheckpointFacts::provisional()` for unknown checkpoint sizing; neither supplies the new unified total. Updated `effective.rs:2268` requires that observation. The CLI already labels unknown checkpoint sizing `provisional` and lists unchecked work; missing physical capacity should similarly mean **fit unknown / not checked**, not an invalid deployment. No invented host field or local-machine substitution is used here.
 
-On a 121GiB machine, current defaults are **60.5GiB managed / 24.2GiB free reserve**, rounded down in bytes (`standalone_config.rs:24-25,226,243-244`), not 109.5/12.2. A previously configured role can retain different values; inspect its effective configuration. Default policy's fixed-share ceiling is only their sum, about 84.7GiB (`effective.rs:2237-2239`), not the full machine total.
+I separately ran the real configuration resolver against this deployment and the synthetic 101/20 policy, supplying **stated facts**: physical capacity 121GiB and measured weight-file bytes 75010188240. It returned valid with both cold and Ready **96905199616B**, margin 0, request/startup **95563022336B** and share **0.78**. This is **CPU resolver admission with explicit facts**, not successful CLI host validation or live observation. The harness and JSON receipt are retained with the qualification runbook. Final installed SGLang ServerArgs still require a live protected launch; the CLI offers no offline native argument render.
 
-| Offline policy | Measured-share result before checkpoint inspection | Largest schema/host-admitted share before inspection |
-|---|---|---|
-| Defaults: 64961380350B managed + 25984552140B reserve | Refused: startup charge **82212116495B**, above managed limit | 0.5903187721; pool ceiling 53687091195B |
-| 101GiB managed + 20GiB reserve | Refused: **112614042502B** | 0.7479338842; pool ceiling 97173635060B |
-| 95GiB managed + 26GiB reserve (preserves 121GiB total) | Refused: **112614042502B** | 0.6983471074; pool ceiling 90731184124B |
+## Unified memory and live checks
 
-Every refusal uses the same text above with the row's charge. Boundary candidates were validated separately, never substituted into this deployment. [INFERENCE] **With the default loader placeholder and the known weight facts, no share fits any of these policies**: the 166.43GiB loader floor is independent of share. An explicitly declared startup can replace that placeholder, subject to the steady-request floor described below. Lowering share does not resize the explicitly fixed 262144-token / 32-state pools, so it cannot be translated into a proportional context/concurrency loss: it could simply prevent startup. No lower-share capacity or speed was measured.
+The updated branch no longer requires a fabricated per-card total for an integrated device. A25 now uses published physical capacity, bounded by an effective cgroup-v2 limit. Because SGLang's integrated profiler reads host-wide memory, **a tighter role cgroup is explicitly refused** with `fixed_share_total_exceeds_ceiling`, even if current host availability is low. Do not use the old 95GiB role scope, a container cap or a fabricated physical total to pass this check.
 
-## Unified memory / cgroup precondition
+The live plan uses 101GiB managed / 20GiB reserve, one engine at a time, `MAX_JOBS=2` as in this native recipe, and a watchdog started independently before activation that stops only this deployment below 4GiB MemAvailable. [INFERENCE] A systemd MemoryMax cap cannot be relied on to bound every GPU allocation on unified memory; the retained freeze despite a scope is not proof of the exact kernel accounting path. Admission and a watchdog are not hard-freeze prevention guarantees.
 
-[INFERENCE, code reading] `effective.rs:976-983` requires observed per-device totals for every selected fixed-share GPU; standalone `roles.rs:854-863` supplies no per-card totals for unified memory, and host `native_execution.rs:3583-3590` also yields none for an integrated GPU. This must be fixed and CPU-tested before any live step; this draft does not bypass it.
+Record cold and warm host/cgroup peaks separately from CapyCTL's compiler-excluded peak, minimum MemAvailable, the fixed-share overrun guard, readiness, both chat modes, tools and cleanup. Require the logged pool 262144 tokens, 32 BF16 states, FP8 KV, two request slots, MTP options and 73728 context to match the table. Do not silently enlarge the declaration if the guard fails.
 
-CapyCTL's host observer is cgroup-v2 aware (`host_memory.rs:1-16`). The policy sum is the fixed-share ceiling; under a 95GiB role cgroup the observation and derived policy shrink. SGLang still sees host-wide psutil availability. `sglang_server_args.py:258-294,536-540` compares **MemAvailable**, not unified MemTotal, with that ceiling. If available exceeds the ceiling it refuses `fixed_share_total_exceeds_ceiling`; otherwise it can pass despite a larger physical total. A tighter cgroup is therefore neither an automatic safe pool bound nor an unconditional Python refusal. The per-device-total gate currently precedes this. Do not assume a container fixes admission or sizing.
-
-## Live questions
-
-Can the unchanged share and bounded pools be admitted and started under an honest 95GiB cap while retaining 20GiB at the planned peak? Can startup accounting be qualified without replacing a conservative placeholder with incomparable system-used memory? Does the unified fixed-share gate and cgroup contract work end to end? Do logs retain exactly 262144 tokens, 32 BF16 states, FP8 KV, MTP settings and 73728 context? Do protected imports, readiness, both chat modes and tools work? Does the fixed-share overrun guard remain quiet? Are c1/c8 and permitted long requests comparable after the context change?
-
-I do not reuse the published 114688-context numbers as managed measurements. Keep retrieval input at or below **64000**; 65536 is a separate decode-speed point, not a new retrieval qualification. Never run the frozen 96k/111k probes or the historical 110k speed request through this lower-context deployment.
-
-## Declared startup was checked, not overlooked
-
-A25 explicitly permits `memory.startup` alongside `memory.share` (`ADR 0014:1841-1845`); only request, KV byte grants and explicit resources conflict. `engine_config.rs:971-988` returns a declared startup **instead of** the loader placeholder, but refuses a value below `memory.request_bytes`. The fixed-share cold charge is `max(startup, request) + device allowance + communication` (`engine_config.rs:2230-2241`), not startup plus share.
-
-I validated a separate candidate with `memory: {share: 0.78, startup: 94572367872B}`. That exact value is the maximum `used_bytes` in retained `results/b-safe-full/memory.json`; it is a sampled system-wide peak, not isolated engine memory. Both 101/20 and render-only 110/11 host validations exit 2: `unsupported_combination at engine_config.memory.startup: the startup peak cannot be below the steady memory request`. Even the pending request is 109929687942B; after weights it is 116886248876B. The declaration cannot make this unchanged 0.78 share fit. It is therefore not a missing share/startup combination feature.
-
-[INFERENCE] With a separately justified 94572367872B startup declaration and reduced share, the known-facts bound is `(94572367872 - 15546495526) / 129922760704`, rounded down to ten decimal places (about 0.60825). Such a changed-share candidate could avoid the default loader floor under 95/26 or 101/20, but defaults still cannot hold that startup charge. It is not this recipe and its fixed pools may not initialize. I do not replace the measured-share draft with it or claim lower-share capacity.
+I do not reuse published 114688-context numbers as managed results. Keep retrieval input at or below **64000**; 65536 is a separate permitted decode-speed point. Do not send the frozen 96k/111k retrieval probes or historical 110k speed request through this lower-context deployment.
