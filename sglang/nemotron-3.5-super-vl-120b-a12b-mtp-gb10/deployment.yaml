@@ -1,0 +1,43 @@
+# Unqualified managed draft; see MANAGED-DRAFT.md before launching.
+# Fixed share: ADR 0014 A25. Keep the explicit bounded pools and context.
+schema_version: 1
+kind: deployment
+name: nemotron-super
+engine: sglang-super
+model: {hf: nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4@9838c91537e6be21dec2f5276b784211a06fbeea}
+residency: restart_only
+lmcache: "off"
+lifecycle: {activation: explicit}
+timeouts: {initialize: 1800s}
+request_deadline: 2400s
+engine_config:
+  context_length: 73728
+  max_concurrent_requests: 2
+  trust_remote_code: true
+  kv_cache_dtype: fp8_e4m3
+  memory: {share: 0.78}
+  sglang:
+    max_total_tokens: 262144
+    chunked_prefill_size: 1024
+    reasoning_parser: nemotron_3
+    tool_call_parser: qwen3_coder
+  env:
+    MAX_JOBS: "2"
+  accept_extra_args: true
+  extra_args:
+    - --attention-backend
+    - flashinfer
+    - --mamba-ssm-dtype
+    - bfloat16
+    - --max-prefill-tokens
+    - "8192"
+    - --speculative-algorithm
+    - EAGLE
+    - --speculative-num-steps
+    - "3"
+    - --speculative-eagle-topk
+    - "1"
+    - --speculative-num-draft-tokens
+    - "4"
+    - --max-mamba-cache-size
+    - "32"
