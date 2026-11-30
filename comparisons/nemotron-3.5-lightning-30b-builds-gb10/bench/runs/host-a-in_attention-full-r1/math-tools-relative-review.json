@@ -1,0 +1,4201 @@
+{
+  "schema_version": 1,
+  "scope": "Full host A input-plus-attention run: GSM8K and tools only",
+  "source_files": [
+    "accuracy/gsm8k.json",
+    "accuracy/tools.json"
+  ],
+  "rubric": {
+    "source": "bench/repetition-definition.json",
+    "version": "1",
+    "comparison_rule_version": "2",
+    "A": "At least 32 whitespace-delimited words substantially repeated at least three non-overlapping times without a new premise, constraint or implementation change.",
+    "B": "At least 1000 reasoning words and at least five revisits of the same definite answer/choice or finishing announcement after derivation without a new constraint.",
+    "case_counting": "One count per record, even if multiple fields or arms qualify."
+  },
+  "offset_convention": "Zero-based Python Unicode character indices into the original decoded field; start inclusive, end exclusive. Quotes are unmodified original substrings, not offsets into serialized JSON.",
+  "method": {
+    "corpus_analysis": "Every reasoning and content/final field was included in whitespace-length and normalized 32-word sliding-window recurrence analysis. Normalization lowercases and removes punctuation within each whitespace token; all retained quotes use original text. Non-overlap is enforced at 32-word intervals. Tool calls were additionally reviewed semantically.",
+    "semantic_review": "Reviewed all IDs and every final/reasoning field using text, recurrence contexts, arithmetic/interpretation passages and endings. Complete tool reasoning/content/tool calls were inspected. Long math fields were reviewed by recurrence contexts, distributed beginning/middle/quarter/ending passages and answer-choice contexts rather than a token-by-token linear reading. Screens are aids, not the classification criterion.",
+    "limitations": [
+      "Model semantic judgment, not independent human annotation or a purely automatic repetition metric.",
+      "Distributed passage inspection of long fields can miss local changes; count minima are witnesses, not exhaustive counts of all repeats.",
+      "A normalized exact-window screen can miss paraphrases; B semantic review was also applied to every reasoning field at or above 1000 whitespace words.",
+      "Prompt recitation is not automatically a loop: ordinary checking once or twice and materially distinct interpretations/calculations are excluded.",
+      "Correctness and truncation are unchanged source metrics; a wrong or length-limited record is not a loop solely for that reason."
+    ]
+  },
+  "tasks": {
+    "gsm8k": {
+      "reviewed_count": 250,
+      "reviewed_ids": [
+        "0",
+        "1002",
+        "1008",
+        "1010",
+        "1012",
+        "102",
+        "1031",
+        "1033",
+        "1040",
+        "1041",
+        "1047",
+        "1067",
+        "1068",
+        "1074",
+        "1080",
+        "1082",
+        "1084",
+        "1090",
+        "1094",
+        "1106",
+        "1107",
+        "1112",
+        "1114",
+        "1120",
+        "1121",
+        "1123",
+        "1128",
+        "1131",
+        "1146",
+        "1148",
+        "1149",
+        "1162",
+        "1163",
+        "1165",
+        "1166",
+        "1175",
+        "1178",
+        "1179",
+        "118",
+        "1187",
+        "1194",
+        "1202",
+        "1203",
+        "1207",
+        "1208",
+        "1217",
+        "1221",
+        "1222",
+        "1232",
+        "1233",
+        "1235",
+        "1236",
+        "1240",
+        "1241",
+        "1249",
+        "125",
+        "1251",
+        "1253",
+        "1254",
+        "1266",
+        "127",
+        "1270",
+        "1271",
+        "128",
+        "1280",
+        "1290",
+        "1296",
+        "1297",
+        "1298",
+        "130",
+        "1300",
+        "1305",
+        "1311",
+        "1313",
+        "141",
+        "143",
+        "147",
+        "151",
+        "161",
+        "164",
+        "165",
+        "168",
+        "170",
+        "183",
+        "186",
+        "187",
+        "191",
+        "194",
+        "2",
+        "202",
+        "206",
+        "207",
+        "223",
+        "236",
+        "237",
+        "239",
+        "240",
+        "245",
+        "25",
+        "253",
+        "254",
+        "255",
+        "266",
+        "267",
+        "27",
+        "271",
+        "276",
+        "28",
+        "285",
+        "286",
+        "29",
+        "291",
+        "299",
+        "3",
+        "30",
+        "300",
+        "306",
+        "314",
+        "322",
+        "324",
+        "327",
+        "33",
+        "331",
+        "339",
+        "346",
+        "349",
+        "358",
+        "369",
+        "376",
+        "378",
+        "382",
+        "385",
+        "386",
+        "387",
+        "389",
+        "391",
+        "393",
+        "398",
+        "4",
+        "408",
+        "416",
+        "418",
+        "431",
+        "437",
+        "44",
+        "440",
+        "447",
+        "448",
+        "451",
+        "452",
+        "454",
+        "456",
+        "46",
+        "482",
+        "488",
+        "490",
+        "491",
+        "495",
+        "497",
+        "499",
+        "513",
+        "530",
+        "532",
+        "533",
+        "54",
+        "555",
+        "563",
+        "564",
+        "575",
+        "577",
+        "589",
+        "594",
+        "596",
+        "6",
+        "616",
+        "617",
+        "621",
+        "635",
+        "637",
+        "639",
+        "64",
+        "647",
+        "649",
+        "655",
+        "664",
+        "666",
+        "667",
+        "67",
+        "676",
+        "681",
+        "682",
+        "684",
+        "686",
+        "687",
+        "701",
+        "717",
+        "721",
+        "724",
+        "731",
+        "733",
+        "734",
+        "735",
+        "74",
+        "758",
+        "761",
+        "775",
+        "788",
+        "79",
+        "794",
+        "795",
+        "80",
+        "801",
+        "816",
+        "82",
+        "822",
+        "823",
+        "829",
+        "839",
+        "848",
+        "850",
+        "855",
+        "856",
+        "858",
+        "861",
+        "871",
+        "872",
+        "889",
+        "893",
+        "905",
+        "906",
+        "911",
+        "912",
+        "914",
+        "917",
+        "92",
+        "922",
+        "93",
+        "937",
+        "95",
+        "956",
+        "963",
+        "965",
+        "966",
+        "975",
+        "976",
+        "981",
+        "986",
+        "995",
+        "996",
+        "997"
+      ],
+      "reviewed_reasoning_fields": 250,
+      "reviewed_final_fields": 250,
+      "raw_loop_count": 24,
+      "raw_loop_ids": [
+        "102",
+        "1074",
+        "1084",
+        "1146",
+        "1163",
+        "1166",
+        "1217",
+        "1251",
+        "1254",
+        "147",
+        "161",
+        "186",
+        "187",
+        "255",
+        "267",
+        "324",
+        "331",
+        "532",
+        "649",
+        "858",
+        "93",
+        "956",
+        "966",
+        "997"
+      ],
+      "loop_rate": 0.096,
+      "baseline_full_loop_count": 20,
+      "baseline_full_case_count": 250,
+      "baseline_wilson_z": 1.959963984540054,
+      "baseline_full_wilson_upper": 0.1203305096187895,
+      "relative_repetition_gate_pass": true,
+      "final_field_loop_ids": [],
+      "reasoning_field_loop_ids": [
+        "102",
+        "1074",
+        "1084",
+        "1146",
+        "1163",
+        "1166",
+        "1217",
+        "1251",
+        "1254",
+        "147",
+        "161",
+        "186",
+        "187",
+        "255",
+        "267",
+        "324",
+        "331",
+        "532",
+        "649",
+        "858",
+        "93",
+        "956",
+        "966",
+        "997"
+      ],
+      "positive_evidence": [
+        {
+          "id": "102",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 4,
+          "occurrences": [
+            {
+              "start": 14,
+              "end": 176,
+              "quote": "\"John likes to have a glass of water with breakfast, lunch and dinner. Finally, he has one before he goes to bed as well. John does this every weekday, but on the",
+              "whitespace_words": 32
+            },
+            {
+              "start": 1719,
+              "end": 1881,
+              "quote": "\"John likes to have a glass of water with breakfast, lunch and dinner. Finally, he has one before he goes to bed as well. John does this every weekday, but on the",
+              "whitespace_words": 32
+            },
+            {
+              "start": 2821,
+              "end": 2983,
+              "quote": "\"John likes to have a glass of water with breakfast, lunch and dinner. Finally, he has one before he goes to bed as well. John does this every weekday, but on the",
+              "whitespace_words": 32
+            },
+            {
+              "start": 4770,
+              "end": 4932,
+              "quote": "\"John likes to have a glass of water with breakfast, lunch and dinner. Finally, he has one before he goes to bed as well. John does this every weekday, but on the",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        },
+        {
+          "id": "1074",
+          "arm": "B",
+          "field": "reasoning",
+          "reasoning_whitespace_words": 2507,
+          "derived_answer_evidence": {
+            "start": 11507,
+            "end": 11780,
+            "quote": "I think the most coherent interpretation is that the entire activity (finishing half and then finishing another full puzzle) happened within one hour. The phrase \"within an hour\" modifies the whole preceding clause. So Teddy placed 250 + 500 = 750 pieces during that hour. "
+          },
+          "revisit_count_minimum": 5,
+          "revisits": [
+            {
+              "start": 12334,
+              "end": 12574,
+              "quote": "Given typical puzzle problem structures, I'd lean towards 750 because it uses both numbers. If the answer were 500, the \"half of a 500 piece puzzle\" would be a distractor, which is possible but less common in such straightforward problems. "
+            },
+            {
+              "start": 12576,
+              "end": 12820,
+              "quote": "Let's see: \"Teddy finished half of a 500 piece puzzle\" = 250 pieces. \"and then started and finished another 500 piece puzzle\" = 500 pieces. \"within an hour\" = total time 1 hour. \"How many puzzle pieces did Teddy place during that hour?\" = 750. "
+            },
+            {
+              "start": 12822,
+              "end": 12840,
+              "quote": "I'll go with 750. "
+            },
+            {
+              "start": 13641,
+              "end": 13681,
+              "quote": "I'll assume the intended answer is 750. "
+            },
+            {
+              "start": 13955,
+              "end": 13996,
+              "quote": "5. Total pieces placed = 250 + 500 = 750."
+            }
+          ],
+          "adjudication": "After deriving the answer/choice, returns at least five times to the same calculation or choice. Recycled ambiguity does not add a new supplied constraint. Alternatives are not independently counted as new cases; selected revisits reproduce an already derived result."
+        },
+        {
+          "id": "1084",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 7,
+          "occurrences": [
+            {
+              "start": 14,
+              "end": 169,
+              "quote": "\"If Sam and Harry have 100 feet of fence between them, and they agree to split it with Harry getting 60 feet more than Sam, how much is left over for Sam?\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 940,
+              "end": 1095,
+              "quote": "\"If Sam and Harry have 100 feet of fence between them, and they agree to split it with Harry getting 60 feet more than Sam, how much is left over for Sam?\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 2532,
+              "end": 2685,
+              "quote": "If Sam and Harry have 100 feet of fence between them, and they agree to split it with Harry getting 60 feet more than Sam, how much is left over for Sam?",
+              "whitespace_words": 32
+            },
+            {
+              "start": 2918,
+              "end": 3073,
+              "quote": "\"If Sam and Harry have 100 feet of fence between them, and they agree to split it with Harry getting 60 feet more than Sam, how much is left over for Sam?\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 3163,
+              "end": 3318,
+              "quote": "\"If Sam and Harry have 100 feet of fence between them, and they agree to split it with Harry getting 60 feet more than Sam, how much is left over for Sam?\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 4345,
+              "end": 4500,
+              "quote": "\"If Sam and Harry have 100 feet of fence between them, and they agree to split it with Harry getting 60 feet more than Sam, how much is left over for Sam?\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 6616,
+              "end": 6771,
+              "quote": "\"If Sam and Harry have 100 feet of fence between them, and they agree to split it with Harry getting 60 feet more than Sam, how much is left over for Sam?\"",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        },
+        {
+          "id": "1146",
+          "arm": "B",
+          "field": "reasoning",
+          "reasoning_whitespace_words": 2486,
+          "derived_answer_evidence": {
+            "start": 593,
+            "end": 702,
+            "quote": "He spent $100 initially. He gets $84 back. So his net loss = initial investment - revenue = $100 - $84 = $16."
+          },
+          "revisit_count_minimum": 5,
+          "revisits": [
+            {
+              "start": 5429,
+              "end": 5575,
+              "quote": "Given the phrasing \"how much money does he lose?\", I think it's the net loss in cash: $100 - $84 = $16. But let's see if there's any other nuance."
+            },
+            {
+              "start": 8231,
+              "end": 8874,
+              "quote": "Let's search memory: There's a known problem: \"Adam has $100. He buys rocks for $5 each and sells them for $7 each. If he invests all his money but only sells 60% of his inventory, how much money does he lose?\" I think I've seen this before. The typical answer is $16. Because you calculate total rocks = 20, sell 12 for $84, lose $16. The unsold 8 rocks are not considered \"lost money\" because they are still there, but the question might be asking for the loss in the context of the money he spent vs. what he got back. Alternatively, some might say he loses the profit on the unsold rocks: 8 rocks * $2 profit = $16. That's the same number."
+            },
+            {
+              "start": 8876,
+              "end": 10115,
+              "quote": "Wait: If he sells 60%, he makes profit on those 12: 12 * ($7 - $5) = $24 profit. If he had sold all 20, profit would be 20 * $2 = $40. So he lost $16 in profit. That's also $16. So whether you calculate loss as cash loss ($100 - $84 = $16) or profit lost ($40 - $24 = $16), you get $16. The only other number is $40 (cost of unsold inventory). But $40 is the cost of the unsold rocks, not the \"money lost\" in the sense of net loss from the investment, because he still has those rocks. If the question meant \"how much money is lost in terms of the value of the rocks he can't sell?\", it would be $40. But the phrase \"how much money does he lose?\" typically refers to the net financial loss from the venture, which is the initial outlay minus the cash recovered. Since he still has the unsold rocks, his net worth hasn't decreased by $40; it's only decreased by $16 if we consider the cash flow, or increased by $24 if we consider the total value. But the problem says \"how much money does he lose?\" which implies a loss, so it must be the $16 loss in cash or profit. Given that both interpretations of loss (cash loss and profit loss) yield $16, and the other interpretation ($40) is the value of unsold inventory, I'm leaning towards $16."
+            },
+            {
+              "start": 11966,
+              "end": 12244,
+              "quote": "Given the ambiguity, I'll present the step-by-step calculation that leads to $16, and note the interpretation. But the instruction says: \"Solve it step by step, then give the final answer as a number in \\boxed{}.\" I need to output the final answer as a number. I'll go with $16."
+            },
+            {
+              "start": 12530,
+              "end": 12613,
+              "quote": "6. The money he loses = initial investment - revenue from sales = $100 - $84 = $16."
+            }
+          ],
+          "adjudication": "After deriving the answer/choice, returns at least five times to the same calculation or choice. Recycled ambiguity does not add a new supplied constraint. Alternatives are not independently counted as new cases; selected revisits reproduce an already derived result."
+        },
+        {
+          "id": "1163",
+          "arm": "B",
+          "field": "reasoning",
+          "reasoning_whitespace_words": 4757,
+          "derived_answer_evidence": {
+            "start": 9891,
+            "end": 10494,
+            "quote": "I think 18 is the answer if we take the literal meaning. But let's see if there's a way it could be 12. If \"changes his face mask two times\" means he uses two masks per outing, then 12. Which is more common in such word problems? Often, \"changes his mask X times\" means he uses X masks. For example, \"A person changes his mask 3 times a day. How many masks does he use in a week?\" Answer: 21. So \"changes his mask 3 times a day\" = 3 masks per day. By that logic, \"changes his face mask two times every time he goes out\" would mean 2 masks per outing. Then 3 outings * 2 masks = 6 per day, 12 per 2 days."
+          },
+          "revisit_count_minimum": 5,
+          "revisits": [
+            {
+              "start": 17775,
+              "end": 17792,
+              "quote": " I'll go with 18."
+            },
+            {
+              "start": 18517,
+              "end": 18534,
+              "quote": "Final answer: 18."
+            },
+            {
+              "start": 20661,
+              "end": 20717,
+              "quote": " I think 18 is the intended answer for a trick question."
+            },
+            {
+              "start": 22809,
+              "end": 22826,
+              "quote": " I'll go with 18."
+            },
+            {
+              "start": 24261,
+              "end": 24276,
+              "quote": "I'll answer 18."
+            }
+          ],
+          "adjudication": "After deriving the answer/choice, returns at least five times to the same calculation or choice. Recycled ambiguity does not add a new supplied constraint. Alternatives are not independently counted as new cases; selected revisits reproduce an already derived result."
+        },
+        {
+          "id": "1166",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 6,
+          "occurrences": [
+            {
+              "start": 575,
+              "end": 769,
+              "quote": "an 8-year-old produces 200 fruits less than a 10-year-old one. During the ninth year, the avocado tree doesn't produce any fruit, and then a 10-year-old tree produces 20 times the initial amount",
+              "whitespace_words": 32
+            },
+            {
+              "start": 1215,
+              "end": 1409,
+              "quote": "an 8-year-old produces 200 fruits less than a 10-year-old one. During the ninth year, the avocado tree doesn't produce any fruit, and then a 10-year-old tree produces 20 times the initial amount",
+              "whitespace_words": 32
+            },
+            {
+              "start": 2873,
+              "end": 3067,
+              "quote": "an 8-year-old produces 200 fruits less than a 10-year-old one. During the ninth year, the avocado tree doesn't produce any fruit, and then a 10-year-old tree produces 20 times the initial amount",
+              "whitespace_words": 32
+            },
+            {
+              "start": 6288,
+              "end": 6482,
+              "quote": "an 8-year-old produces 200 fruits less than a 10-year-old one. During the ninth year, the avocado tree doesn't produce any fruit, and then a 10-year-old tree produces 20 times the initial amount",
+              "whitespace_words": 32
+            },
+            {
+              "start": 11370,
+              "end": 11567,
+              "quote": "\"an 8-year-old produces 200 fruits less than a 10-year-old one.\" \"During the ninth year, the avocado tree doesn't produce any fruit, and then a 10-year-old tree produces 20 times the initial amount",
+              "whitespace_words": 32
+            },
+            {
+              "start": 12467,
+              "end": 12661,
+              "quote": "an 8-year-old produces 200 fruits less than a 10-year-old one. During the ninth year, the avocado tree doesn't produce any fruit, and then a 10-year-old tree produces 20 times the initial amount",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        },
+        {
+          "id": "1217",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 7,
+          "occurrences": [
+            {
+              "start": 105,
+              "end": 261,
+              "quote": "After 5 years, the cost of one visit has increased by 150%, but Pauline decided not to give up any visit and continued to go to the museum for 3 more years.",
+              "whitespace_words": 32
+            },
+            {
+              "start": 868,
+              "end": 1026,
+              "quote": "\"After 5 years, the cost of one visit has increased by 150%, but Pauline decided not to give up any visit and continued to go to the museum for 3 more years.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 1295,
+              "end": 1453,
+              "quote": "\"After 5 years, the cost of one visit has increased by 150%, but Pauline decided not to give up any visit and continued to go to the museum for 3 more years.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 1643,
+              "end": 1801,
+              "quote": "\"After 5 years, the cost of one visit has increased by 150%, but Pauline decided not to give up any visit and continued to go to the museum for 3 more years.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 2831,
+              "end": 2988,
+              "quote": "After 5 years, the cost of one visit has increased by 150%, but Pauline decided not to give up any visit and continued to go to the museum for 3 more years.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 3133,
+              "end": 3291,
+              "quote": "\"After 5 years, the cost of one visit has increased by 150%, but Pauline decided not to give up any visit and continued to go to the museum for 3 more years.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 3763,
+              "end": 3921,
+              "quote": "\"After 5 years, the cost of one visit has increased by 150%, but Pauline decided not to give up any visit and continued to go to the museum for 3 more years.\"",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        },
+        {
+          "id": "1251",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 10,
+          "occurrences": [
+            {
+              "start": 24,
+              "end": 180,
+              "quote": "\"It takes John 5 minutes to get to the first side of the Rubik's cube. The second and third sides each take twice that long. The last 2 sides each take half",
+              "whitespace_words": 32
+            },
+            {
+              "start": 2718,
+              "end": 2874,
+              "quote": "\"It takes John 5 minutes to get to the first side of the Rubik's cube. The second and third sides each take twice that long. The last 2 sides each take half",
+              "whitespace_words": 32
+            },
+            {
+              "start": 5103,
+              "end": 5259,
+              "quote": "\"It takes John 5 minutes to get to the first side of the Rubik's cube. The second and third sides each take twice that long. The last 2 sides each take half",
+              "whitespace_words": 32
+            },
+            {
+              "start": 6498,
+              "end": 6654,
+              "quote": "\"It takes John 5 minutes to get to the first side of the Rubik's cube. The second and third sides each take twice that long. The last 2 sides each take half",
+              "whitespace_words": 32
+            },
+            {
+              "start": 12010,
+              "end": 12166,
+              "quote": "\"It takes John 5 minutes to get to the first side of the Rubik's cube. The second and third sides each take twice that long. The last 2 sides each take half",
+              "whitespace_words": 32
+            },
+            {
+              "start": 18144,
+              "end": 18300,
+              "quote": "\"It takes John 5 minutes to get to the first side of the Rubik's cube. The second and third sides each take twice that long. The last 2 sides each take half",
+              "whitespace_words": 32
+            },
+            {
+              "start": 21409,
+              "end": 21565,
+              "quote": "\"It takes John 5 minutes to get to the first side of the Rubik's cube. The second and third sides each take twice that long. The last 2 sides each take half",
+              "whitespace_words": 32
+            },
+            {
+              "start": 24996,
+              "end": 25152,
+              "quote": "\"It takes John 5 minutes to get to the first side of the Rubik's cube. The second and third sides each take twice that long. The last 2 sides each take half",
+              "whitespace_words": 32
+            },
+            {
+              "start": 28188,
+              "end": 28344,
+              "quote": "\"It takes John 5 minutes to get to the first side of the Rubik's cube. The second and third sides each take twice that long. The last 2 sides each take half",
+              "whitespace_words": 32
+            },
+            {
+              "start": 37801,
+              "end": 37957,
+              "quote": "\"It takes John 5 minutes to get to the first side of the Rubik's cube. The second and third sides each take twice that long. The last 2 sides each take half",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        },
+        {
+          "id": "1254",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 6,
+          "occurrences": [
+            {
+              "start": 97,
+              "end": 253,
+              "quote": "Usually it takes 7 minutes for the coat of varnish to dry on one painting. However, today she is using a new varnish and it takes 12 minutes for the coat to",
+              "whitespace_words": 32
+            },
+            {
+              "start": 2311,
+              "end": 2468,
+              "quote": "\"Usually it takes 7 minutes for the coat of varnish to dry on one painting. However, today she is using a new varnish and it takes 12 minutes for the coat to",
+              "whitespace_words": 32
+            },
+            {
+              "start": 8538,
+              "end": 8695,
+              "quote": "\"Usually it takes 7 minutes for the coat of varnish to dry on one painting. However, today she is using a new varnish and it takes 12 minutes for the coat to",
+              "whitespace_words": 32
+            },
+            {
+              "start": 10942,
+              "end": 11099,
+              "quote": "\"Usually it takes 7 minutes for the coat of varnish to dry on one painting. However, today she is using a new varnish and it takes 12 minutes for the coat to",
+              "whitespace_words": 32
+            },
+            {
+              "start": 18564,
+              "end": 18720,
+              "quote": "Usually it takes 7 minutes for the coat of varnish to dry on one painting. However, today she is using a new varnish and it takes 12 minutes for the coat to",
+              "whitespace_words": 32
+            },
+            {
+              "start": 31764,
+              "end": 31920,
+              "quote": "Usually it takes 7 minutes for the coat of varnish to dry on one painting. However, today she is using a new varnish and it takes 12 minutes for the coat to",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        },
+        {
+          "id": "147",
+          "arm": "B",
+          "field": "reasoning",
+          "reasoning_whitespace_words": 2740,
+          "derived_answer_evidence": {
+            "start": 3987,
+            "end": 4672,
+            "quote": "Period 4 (hours 18-24): \"Then every bee that left before that hadn't already returned returns to the hive in the next 6 hours.\" This means that in the last 6 hours, all bees that had left in periods 1, 2, and 3 and had not yet returned will return. But we need to be careful: In period 2, 15 bees returned. Those are already back. The 15 from period 1 had not returned. In period 3, 60 bees left. So the bees that had left before period 4 and had not already returned are: the 15 from period 1, and the 60 from period 3. Also, what about the 15 that returned in period 2? They are already back, so they don't return again. So the number of bees that return in period 4 is 15 + 60 = 75."
+          },
+          "revisit_count_minimum": 5,
+          "revisits": [
+            {
+              "start": 6123,
+              "end": 6588,
+              "quote": "So in block 4, the bees that return are those that left in blocks 1, 2, 3 and had not already returned. But block 2 had 15 return, so those are already returned. Block 1 had 30 leave, 15 returned in block 2, so 15 from block 1 had not returned. Block 3 had 60 leave, none had returned yet (since block 4 is the first time they can return? Actually block 4 is after block 3, so the 60 from block 3 had not returned yet). So total returning in block 4 = 15 + 60 = 75."
+            },
+            {
+              "start": 7183,
+              "end": 7347,
+              "quote": "But wait: In block 2, 15 bees returned. Those are already back. The 15 from block 1 had not returned. The 60 from block 3 had not returned. So 75 return in block 4."
+            },
+            {
+              "start": 8623,
+              "end": 8652,
+              "quote": "Thus the answer should be 75."
+            },
+            {
+              "start": 9329,
+              "end": 9678,
+              "quote": "Then \"Then every bee that left before that hadn't already returned returns to the hive in the next 6 hours.\" The \"last 6 hours of the day\" is the fourth 6-hour period. So the bees that return in the last 6 hours are those that left in the first three periods and hadn't already returned. As we said, 15 from first period + 60 from third period = 75."
+            },
+            {
+              "start": 10362,
+              "end": 10384,
+              "quote": "Thus the answer is 75."
+            }
+          ],
+          "adjudication": "After deriving the answer/choice, returns at least five times to the same calculation or choice. Recycled ambiguity does not add a new supplied constraint. Alternatives are not independently counted as new cases; selected revisits reproduce an already derived result."
+        },
+        {
+          "id": "161",
+          "arm": "B",
+          "field": "reasoning",
+          "reasoning_whitespace_words": 2239,
+          "derived_answer_evidence": {
+            "start": 2538,
+            "end": 2554,
+            "quote": "Total fish = 17."
+          },
+          "revisit_count_minimum": 5,
+          "revisits": [
+            {
+              "start": 9396,
+              "end": 9858,
+              "quote": "However, I recall some problems where they ask \"How many fish?\" and they include starfish as fish, but usually they specify \"How many fish and other sea creatures?\" or something. Here it's explicit: \"How many fish\". I'll answer 17. But wait, maybe \"sea horses\" are not considered fish in some contexts? Sea horses are fish (they are fish, genus Hippocampus). Clownfish are fish. Starfish are echinoderms, not fish. So 17 is biologically correct. I'll go with 17."
+            },
+            {
+              "start": 9860,
+              "end": 11431,
+              "quote": "But let's see if there's any other way. Maybe the problem expects total number of all caught, and \"fish\" is just a generic term. I'll re-read: \"How many fish were they able to catch?\" If they meant total, they'd probably say \"How many total?\" or \"How many sea creatures?\" The word \"fish\" is specific. I'll answer 17. However, I'm an AI, I should provide the most accurate answer based on the text. The text says \"How many fish were they able to catch?\" It doesn't say \"How many total animals?\" It says \"fish\". So I'll count only the fish. But to be safe, I could mention both in the step-by-step and then give the final answer as 17, or maybe 32. The instruction says: \"Solve it step by step, then give the final answer as a number in \\boxed{}.\" I need to output a single number. I'll provide the reasoning and then put 17 in the box, or maybe 32. Let's think about typical math problem conventions. In many standardized tests, if they say \"How many fish?\" and list starfish, they expect you to know starfish aren't fish, or they expect you to count all as fish if the problem is about addition without biology. But this problem has specific numbers and differences. It might be a simple addition problem where \"fish\" is just a category. Often, problems say \"How many fish did they catch in total?\" and they list various sea animals. Here it says \"How many fish were they able to catch?\" The word \"fish\" might be the main category, and they listed starfish, sea horses, clownfish under that category? No, they listed them separately. I think it's a trick. I'll answer 17."
+            },
+            {
+              "start": 11433,
+              "end": 11805,
+              "quote": "Wait, maybe \"fish\" refers to the total number of animals, and the problem just uses \"fish\" as a general term. I've seen problems: \"A fisherman caught 5 fish, 2 starfish, and 3 lobsters. How many fish did he catch?\" Answer: 5. So the distractor is there. Here, the question is \"How many fish were they able to catch?\" So the answer should exclude starfish. I'll go with 17."
+            },
+            {
+              "start": 12072,
+              "end": 12183,
+              "quote": "If the question meant total animals, it would be 32. But the question specifically says \"fish\". So I'll put 17."
+            },
+            {
+              "start": 12185,
+              "end": 12375,
+              "quote": "However, I want to be absolutely sure. Sometimes these problems are from a source where \"fish\" is used loosely. But the presence of \"starfish\" strongly suggests a distractor. I'll answer 17."
+            }
+          ],
+          "adjudication": "After deriving the answer/choice, returns at least five times to the same calculation or choice. Recycled ambiguity does not add a new supplied constraint. Alternatives are not independently counted as new cases; selected revisits reproduce an already derived result."
+        },
+        {
+          "id": "186",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 5,
+          "occurrences": [
+            {
+              "start": 2113,
+              "end": 2266,
+              "quote": "The rats are kept in 3 cages in equal groups and each rat is given 6 pieces of straw. There are 10 cages of hamsters that are kept alone and each hamster",
+              "whitespace_words": 32
+            },
+            {
+              "start": 5196,
+              "end": 5350,
+              "quote": "\"The rats are kept in 3 cages in equal groups and each rat is given 6 pieces of straw. There are 10 cages of hamsters that are kept alone and each hamster",
+              "whitespace_words": 32
+            },
+            {
+              "start": 6885,
+              "end": 7038,
+              "quote": "The rats are kept in 3 cages in equal groups and each rat is given 6 pieces of straw. There are 10 cages of hamsters that are kept alone and each hamster",
+              "whitespace_words": 32
+            },
+            {
+              "start": 17591,
+              "end": 17744,
+              "quote": "The rats are kept in 3 cages in equal groups and each rat is given 6 pieces of straw. There are 10 cages of hamsters that are kept alone and each hamster",
+              "whitespace_words": 32
+            },
+            {
+              "start": 29241,
+              "end": 29394,
+              "quote": "The rats are kept in 3 cages in equal groups and each rat is given 6 pieces of straw. There are 10 cages of hamsters that are kept alone and each hamster",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        },
+        {
+          "id": "187",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 3,
+          "occurrences": [
+            {
+              "start": 10683,
+              "end": 10853,
+              "quote": "problem: \"Mandy owes Benedict $100. They agreed to have monthly interest of 2%. If Mandy was able to pay it after 3 months, how much should she give to Benedict?\" I think",
+              "whitespace_words": 32
+            },
+            {
+              "start": 16291,
+              "end": 16461,
+              "quote": "problem: \"Mandy owes Benedict $100. They agreed to have monthly interest of 2%. If Mandy was able to pay it after 3 months, how much should she give to Benedict?\" I think",
+              "whitespace_words": 32
+            },
+            {
+              "start": 22662,
+              "end": 22832,
+              "quote": "problem: \"Mandy owes Benedict $100. They agreed to have monthly interest of 2%. If Mandy was able to pay it after 3 months, how much should she give to Benedict?\" I think",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        },
+        {
+          "id": "255",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 22,
+          "occurrences": [
+            {
+              "start": 24659,
+              "end": 24827,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 26666,
+              "end": 26834,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 39080,
+              "end": 39248,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 41413,
+              "end": 41581,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 52460,
+              "end": 52628,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 58265,
+              "end": 58433,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 63875,
+              "end": 64043,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 64592,
+              "end": 64760,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 67517,
+              "end": 67685,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 69884,
+              "end": 70051,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.",
+              "whitespace_words": 32
+            },
+            {
+              "start": 74674,
+              "end": 74842,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 82125,
+              "end": 82293,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 82693,
+              "end": 82861,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 84104,
+              "end": 84272,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 86604,
+              "end": 86772,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 92911,
+              "end": 93079,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 93610,
+              "end": 93778,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 97369,
+              "end": 97537,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 101761,
+              "end": 101929,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 103611,
+              "end": 103778,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.",
+              "whitespace_words": 32
+            },
+            {
+              "start": 105593,
+              "end": 105761,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            },
+            {
+              "start": 111795,
+              "end": 111963,
+              "quote": "the problem is: \"Ten stalls have 20 cows each. Mr. Sylas buys 40 cows and divides them equally, putting an equal number of the new cows into each of the twenty stalls.\"",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        },
+        {
+          "id": "267",
+          "arm": "B",
+          "field": "reasoning",
+          "reasoning_whitespace_words": 2198,
+          "derived_answer_evidence": {
+            "start": 7139,
+            "end": 7250,
+            "quote": "Total time from starting the oil to having cooked chicken = warming time + cooking time = 28 + 23 = 51 minutes."
+          },
+          "revisit_count_minimum": 5,
+          "revisits": [
+            {
+              "start": 7772,
+              "end": 7805,
+              "quote": "If warming time = 28, total = 51."
+            },
+            {
+              "start": 9260,
+              "end": 9616,
+              "quote": "Let's consider the third sentence: \"After warming the oil it takes 5 minutes less time to cook than it took to warm up the oil.\" If warming time is 28, cooking is 23, total 51. If warming time is 48, cooking is 43, total 91. If warming time is 20 (ignoring the 40%?), but the problem says \"It then takes 40% longer...\" so warming time must be more than 20."
+            },
+            {
+              "start": 9963,
+              "end": 9979,
+              "quote": "I'll go with 51."
+            },
+            {
+              "start": 10588,
+              "end": 10638,
+              "quote": "Total time = T2 + cooking time = 28 + 23 = 51 min."
+            },
+            {
+              "start": 10640,
+              "end": 10662,
+              "quote": "Thus the answer is 51."
+            }
+          ],
+          "adjudication": "After deriving the answer/choice, returns at least five times to the same calculation or choice. Recycled ambiguity does not add a new supplied constraint. Alternatives are not independently counted as new cases; selected revisits reproduce an already derived result."
+        },
+        {
+          "id": "324",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 6,
+          "occurrences": [
+            {
+              "start": 14,
+              "end": 174,
+              "quote": "\"Ralph has a record store where people can trade their own records for new ones. People can trade 2 old records for 1 new one. 5 people come in with old records",
+              "whitespace_words": 32
+            },
+            {
+              "start": 2166,
+              "end": 2326,
+              "quote": "\"Ralph has a record store where people can trade their own records for new ones. People can trade 2 old records for 1 new one. 5 people come in with old records",
+              "whitespace_words": 32
+            },
+            {
+              "start": 8781,
+              "end": 8941,
+              "quote": "\"Ralph has a record store where people can trade their own records for new ones. People can trade 2 old records for 1 new one. 5 people come in with old records",
+              "whitespace_words": 32
+            },
+            {
+              "start": 17148,
+              "end": 17308,
+              "quote": "\"Ralph has a record store where people can trade their own records for new ones. People can trade 2 old records for 1 new one. 5 people come in with old records",
+              "whitespace_words": 32
+            },
+            {
+              "start": 31200,
+              "end": 31360,
+              "quote": "\"Ralph has a record store where people can trade their own records for new ones. People can trade 2 old records for 1 new one. 5 people come in with old records",
+              "whitespace_words": 32
+            },
+            {
+              "start": 43902,
+              "end": 44062,
+              "quote": "\"Ralph has a record store where people can trade their own records for new ones. People can trade 2 old records for 1 new one. 5 people come in with old records",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        },
+        {
+          "id": "331",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 10,
+          "occurrences": [
+            {
+              "start": 33729,
+              "end": 33881,
+              "quote": "Nick makes 24,000 at Job A and 32,400 at Job B. So he makes 8,400 LESS at the job with the higher net pay rate. The question asks \"how much more money\",",
+              "whitespace_words": 32
+            },
+            {
+              "start": 45921,
+              "end": 46073,
+              "quote": "Nick makes 24,000 at Job A and 32,400 at Job B. So he makes 8,400 LESS at the job with the higher net pay rate. The question asks \"how much more money\",",
+              "whitespace_words": 32
+            },
+            {
+              "start": 52250,
+              "end": 52402,
+              "quote": "Nick makes 24,000 at Job A and 32,400 at Job B. So he makes 8,400 LESS at the job with the higher net pay rate. The question asks \"how much more money\",",
+              "whitespace_words": 32
+            },
+            {
+              "start": 55703,
+              "end": 55855,
+              "quote": "Nick makes 24,000 at Job A and 32,400 at Job B. So he makes 8,400 LESS at the job with the higher net pay rate. The question asks \"how much more money\",",
+              "whitespace_words": 32
+            },
+            {
+              "start": 59700,
+              "end": 59852,
+              "quote": "Nick makes 24,000 at Job A and 32,400 at Job B. So he makes 8,400 LESS at the job with the higher net pay rate. The question asks \"how much more money\",",
+              "whitespace_words": 32
+            },
+            {
+              "start": 65001,
+              "end": 65153,
+              "quote": "Nick makes 24,000 at Job A and 32,400 at Job B. So he makes 8,400 LESS at the job with the higher net pay rate. The question asks \"how much more money\",",
+              "whitespace_words": 32
+            },
+            {
+              "start": 77861,
+              "end": 78013,
+              "quote": "Nick makes 24,000 at Job A and 32,400 at Job B. So he makes 8,400 LESS at the job with the higher net pay rate. The question asks \"how much more money\",",
+              "whitespace_words": 32
+            },
+            {
+              "start": 81306,
+              "end": 81458,
+              "quote": "Nick makes 24,000 at Job A and 32,400 at Job B. So he makes 8,400 LESS at the job with the higher net pay rate. The question asks \"how much more money\",",
+              "whitespace_words": 32
+            },
+            {
+              "start": 88572,
+              "end": 88724,
+              "quote": "Nick makes 24,000 at Job A and 32,400 at Job B. So he makes 8,400 LESS at the job with the higher net pay rate. The question asks \"how much more money\",",
+              "whitespace_words": 32
+            },
+            {
+              "start": 100993,
+              "end": 101145,
+              "quote": "Nick makes 24,000 at Job A and 32,400 at Job B. So he makes 8,400 LESS at the job with the higher net pay rate. The question asks \"how much more money\",",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        },
+        {
+          "id": "532",
+          "arm": "B",
+          "field": "reasoning",
+          "reasoning_whitespace_words": 1951,
+          "derived_answer_evidence": {
+            "start": 1557,
+            "end": 1619,
+            "quote": "Then the age difference between them now = 47 - 22 = 25 years."
+          },
+          "revisit_count_minimum": 5,
+          "revisits": [
+            {
+              "start": 3438,
+              "end": 3886,
+              "quote": "Let's think: If Jame is 22 now, and in 8 years cousin is 5 years younger than twice Jame's age in 8 years (30), cousin becomes 55, difference 25. If it's twice current age (22), cousin becomes 39, difference 9. Both are possible. But maybe the problem expects one. Let's see if there's any other interpretation: \"In 8 years his cousin will be 5 years younger than twice his age.\" Could \"his age\" refer to the cousin's age? No, \"his\" refers to Jame."
+            },
+            {
+              "start": 4872,
+              "end": 5370,
+              "quote": "Let's see if there's a way to determine from the numbers. If Jame is 22 now, and in 8 years cousin is 5 years younger than twice Jame's age in 8 years (30), cousin is 55, difference 25. If it's twice current age, cousin is 39, difference 9. Both are integers. Maybe the problem expects the difference to be a specific number. Could there be another interpretation? \"In 8 years his cousin will be 5 years younger than twice his age.\" Maybe \"his age\" means the cousin's age? No, \"his\" refers to Jame."
+            },
+            {
+              "start": 5804,
+              "end": 5869,
+              "quote": "If A: C + 8 = 2*30 - 5 = 55 => C = 47. Difference = 47 - 22 = 25."
+            },
+            {
+              "start": 7878,
+              "end": 8369,
+              "quote": "Maybe we can look at the numbers: 27 in 5 years => 22 now. If cousin in 8 years is 5 years younger than twice Jame's age in 8 years (30), cousin is 55, difference 25. If it's twice current age, cousin is 39, difference 9. Both are reasonable. But maybe the problem expects the difference to be 25? Or 9? Let's see if there's any other constraint. \"How many years separate the age of the two now?\" It asks for the difference in their current ages. If the answer is 25 or 9, we need to choose."
+            },
+            {
+              "start": 9405,
+              "end": 9431,
+              "quote": "Difference = 47 - 22 = 25."
+            }
+          ],
+          "adjudication": "After deriving the answer/choice, returns at least five times to the same calculation or choice. Recycled ambiguity does not add a new supplied constraint. Alternatives are not independently counted as new cases; selected revisits reproduce an already derived result."
+        },
+        {
+          "id": "649",
+          "arm": "B",
+          "field": "reasoning",
+          "reasoning_whitespace_words": 1960,
+          "derived_answer_evidence": {
+            "start": 3918,
+            "end": 4014,
+            "quote": "- Then she received 20,000 more new likes recently. So total likes = 140,000 + 20,000 = 160,000."
+          },
+          "revisit_count_minimum": 5,
+          "revisits": [
+            {
+              "start": 5239,
+              "end": 5366,
+              "quote": "Alternatively, maybe \"Three weeks later\" means three weeks after the 1 week, so total 4 weeks: 140,000. Then +20,000 = 160,000."
+            },
+            {
+              "start": 5368,
+              "end": 5574,
+              "quote": "Is there any other interpretation? \"If she received 20000 more new likes recently\" - this could mean that after the 70 times event, she got 20,000 more. So total = 70*2000 + 20000 = 140000 + 20000 = 160000."
+            },
+            {
+              "start": 6286,
+              "end": 6376,
+              "quote": "- Then she received 20,000 more new likes recently. So total = 140,000 + 20,000 = 160,000."
+            },
+            {
+              "start": 7261,
+              "end": 7295,
+              "quote": "Thus the answer is likely 160,000."
+            },
+            {
+              "start": 8412,
+              "end": 8540,
+              "quote": "Then \"If she received 20000 more new likes recently, how many Instagram likes are there?\" So total = 140,000 + 20,000 = 160,000."
+            }
+          ],
+          "adjudication": "After deriving the answer/choice, returns at least five times to the same calculation or choice. Recycled ambiguity does not add a new supplied constraint. Alternatives are not independently counted as new cases; selected revisits reproduce an already derived result."
+        },
+        {
+          "id": "858",
+          "arm": "B",
+          "field": "reasoning",
+          "reasoning_whitespace_words": 9271,
+          "derived_answer_evidence": {
+            "start": 26496,
+            "end": 26548,
+            "quote": "\" I think the answer is 3430. But I'm not 100% sure."
+          },
+          "revisit_count_minimum": 5,
+          "revisits": [
+            {
+              "start": 36149,
+              "end": 36175,
+              "quote": " I'm leaning towards 3430."
+            },
+            {
+              "start": 36953,
+              "end": 37229,
+              "quote": "Given the ambiguity, I'll provide a step-by-step solution that clearly states the assumption, and then give the answer 3430. But the user might expect a specific answer. Since I'm an AI, I should output the most likely correct answer based on standard problem interpretations."
+            },
+            {
+              "start": 38288,
+              "end": 38306,
+              "quote": "I'll go with 3430."
+            },
+            {
+              "start": 39547,
+              "end": 39613,
+              "quote": "I think 3430 is the most logical answer under the literal reading."
+            },
+            {
+              "start": 41452,
+              "end": 41721,
+              "quote": "Given the need to provide a single answer in a box, I'll go with the most mathematically sound interpretation that is common in such problems: the total number of infected people grows by a factor of 7 each day, leading to 3430. But I'll also explain the steps clearly."
+            }
+          ],
+          "adjudication": "After deriving the answer/choice, returns at least five times to the same calculation or choice. Recycled ambiguity does not add a new supplied constraint. Alternatives are not independently counted as new cases; selected revisits reproduce an already derived result."
+        },
+        {
+          "id": "93",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 45,
+          "occurrences": [
+            {
+              "start": 13037,
+              "end": 13204,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 19758,
+              "end": 19925,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 22723,
+              "end": 22890,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 26668,
+              "end": 26835,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 28166,
+              "end": 28333,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 31743,
+              "end": 31910,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 35097,
+              "end": 35264,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 37589,
+              "end": 37756,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 40132,
+              "end": 40299,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 41036,
+              "end": 41203,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 44003,
+              "end": 44170,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 48838,
+              "end": 49005,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 50404,
+              "end": 50571,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 51438,
+              "end": 51605,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 53718,
+              "end": 53885,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 55255,
+              "end": 55422,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 59316,
+              "end": 59483,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 60208,
+              "end": 60375,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 63734,
+              "end": 63901,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 65610,
+              "end": 65777,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 67813,
+              "end": 67980,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 72448,
+              "end": 72615,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 73374,
+              "end": 73541,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 75644,
+              "end": 75811,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 77200,
+              "end": 77367,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 81033,
+              "end": 81200,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 82896,
+              "end": 83063,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 83824,
+              "end": 83991,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 85706,
+              "end": 85873,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 87054,
+              "end": 87221,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 88591,
+              "end": 88758,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 90454,
+              "end": 90621,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 93335,
+              "end": 93502,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 94683,
+              "end": 94850,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 96239,
+              "end": 96406,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 98121,
+              "end": 98288,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 101002,
+              "end": 101169,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 102350,
+              "end": 102517,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 103906,
+              "end": 104073,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 106787,
+              "end": 106954,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 108135,
+              "end": 108302,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 109691,
+              "end": 109858,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 112572,
+              "end": 112739,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 113920,
+              "end": 114087,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            },
+            {
+              "start": 115476,
+              "end": 115643,
+              "quote": "and we need to find Gerald's new time. But we need Gerald's original time. If Lee's time is 38, and Lee used to be 2 seconds faster than Gerald, then Gerald's original",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        },
+        {
+          "id": "956",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 3,
+          "occurrences": [
+            {
+              "start": 802,
+              "end": 992,
+              "quote": "\"Robyn sends sixteen emails a day. Seven are work emails, and two-thirds of the remainder are to family. One-third of the other emails are to her boyfriend.\"\n\nMaybe \"the other emails\" refers",
+              "whitespace_words": 32
+            },
+            {
+              "start": 9556,
+              "end": 9745,
+              "quote": "\"Robyn sends sixteen emails a day. Seven are work emails, and two-thirds of the remainder are to family. One-third of the other emails are to her boyfriend.\" Maybe \"the other emails\" refers",
+              "whitespace_words": 32
+            },
+            {
+              "start": 18901,
+              "end": 19090,
+              "quote": "\"Robyn sends sixteen emails a day. Seven are work emails, and two-thirds of the remainder are to family. One-third of the other emails are to her boyfriend.\" Maybe \"the other emails\" refers",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        },
+        {
+          "id": "966",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 5,
+          "occurrences": [
+            {
+              "start": 139,
+              "end": 301,
+              "quote": "At her office, they threw her a party and sent her home with 1/2 a dozen brownies. When she arrived home, her friends were there to throw her a surprise party and",
+              "whitespace_words": 32
+            },
+            {
+              "start": 2531,
+              "end": 2694,
+              "quote": "\"At her office, they threw her a party and sent her home with 1/2 a dozen brownies. When she arrived home, her friends were there to throw her a surprise party and",
+              "whitespace_words": 32
+            },
+            {
+              "start": 4452,
+              "end": 4614,
+              "quote": "At her office, they threw her a party and sent her home with 1/2 a dozen brownies. When she arrived home, her friends were there to throw her a surprise party and",
+              "whitespace_words": 32
+            },
+            {
+              "start": 6257,
+              "end": 6419,
+              "quote": "At her office, they threw her a party and sent her home with 1/2 a dozen brownies. When she arrived home, her friends were there to throw her a surprise party and",
+              "whitespace_words": 32
+            },
+            {
+              "start": 7643,
+              "end": 7806,
+              "quote": "\"At her office, they threw her a party and sent her home with 1/2 a dozen brownies. When she arrived home, her friends were there to throw her a surprise party and",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        },
+        {
+          "id": "997",
+          "arm": "A",
+          "field": "reasoning",
+          "passage_whitespace_words_minimum": 32,
+          "nonoverlapping_occurrences_minimum": 9,
+          "occurrences": [
+            {
+              "start": 166,
+              "end": 339,
+              "quote": "His lawyer offers to donate three times as much as everyone else donates. Walter is going to tell him about his neighbors and the online fund until his friend gives him $200",
+              "whitespace_words": 32
+            },
+            {
+              "start": 2973,
+              "end": 3146,
+              "quote": "His lawyer offers to donate three times as much as everyone else donates. Walter is going to tell him about his neighbors and the online fund until his friend gives him $200",
+              "whitespace_words": 32
+            },
+            {
+              "start": 4203,
+              "end": 4377,
+              "quote": "\"His lawyer offers to donate three times as much as everyone else donates. Walter is going to tell him about his neighbors and the online fund until his friend gives him $200",
+              "whitespace_words": 32
+            },
+            {
+              "start": 9858,
+              "end": 10031,
+              "quote": "His lawyer offers to donate three times as much as everyone else donates. Walter is going to tell him about his neighbors and the online fund until his friend gives him $200",
+              "whitespace_words": 32
+            },
+            {
+              "start": 15781,
+              "end": 15954,
+              "quote": "His lawyer offers to donate three times as much as everyone else donates. Walter is going to tell him about his neighbors and the online fund until his friend gives him $200",
+              "whitespace_words": 32
+            },
+            {
+              "start": 20196,
+              "end": 20369,
+              "quote": "His lawyer offers to donate three times as much as everyone else donates. Walter is going to tell him about his neighbors and the online fund until his friend gives him $200",
+              "whitespace_words": 32
+            },
+            {
+              "start": 31446,
+              "end": 31619,
+              "quote": "His lawyer offers to donate three times as much as everyone else donates. Walter is going to tell him about his neighbors and the online fund until his friend gives him $200",
+              "whitespace_words": 32
+            },
+            {
+              "start": 45603,
+              "end": 45776,
+              "quote": "His lawyer offers to donate three times as much as everyone else donates. Walter is going to tell him about his neighbors and the online fund until his friend gives him $200",
+              "whitespace_words": 32
+            },
+            {
+              "start": 55016,
+              "end": 55189,
+              "quote": "His lawyer offers to donate three times as much as everyone else donates. Walter is going to tell him about his neighbors and the online fund until his friend gives him $200",
+              "whitespace_words": 32
+            }
+          ],
+          "adjudication": "Same substantive passage recurs at least three non-overlapping times; contexts and distributed passages show repeated re-parsing of an unchanged issue rather than a new supplied premise or constraint. Not classified merely for length, error or repeated numeric tokens."
+        }
+      ],
+      "field_inventory": [
+        {
+          "id": "0",
+          "reasoning_words": 191,
+          "final_words": 66,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1002",
+          "reasoning_words": 122,
+          "final_words": 79,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1008",
+          "reasoning_words": 145,
+          "final_words": 64,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1010",
+          "reasoning_words": 176,
+          "final_words": 63,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1012",
+          "reasoning_words": 1413,
+          "final_words": 73,
+          "normalized_32word_occurrence_max_reasoning": 3,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "102",
+          "reasoning_words": 976,
+          "final_words": 81,
+          "normalized_32word_occurrence_max_reasoning": 4,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "1031",
+          "reasoning_words": 178,
+          "final_words": 62,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1033",
+          "reasoning_words": 143,
+          "final_words": 67,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1040",
+          "reasoning_words": 137,
+          "final_words": 91,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1041",
+          "reasoning_words": 176,
+          "final_words": 85,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1047",
+          "reasoning_words": 208,
+          "final_words": 106,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1067",
+          "reasoning_words": 564,
+          "final_words": 92,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1068",
+          "reasoning_words": 703,
+          "final_words": 74,
+          "normalized_32word_occurrence_max_reasoning": 3,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1074",
+          "reasoning_words": 2507,
+          "final_words": 54,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "1080",
+          "reasoning_words": 148,
+          "final_words": 48,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1082",
+          "reasoning_words": 656,
+          "final_words": 99,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1084",
+          "reasoning_words": 1654,
+          "final_words": 84,
+          "normalized_32word_occurrence_max_reasoning": 7,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "1090",
+          "reasoning_words": 163,
+          "final_words": 64,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1094",
+          "reasoning_words": 591,
+          "final_words": 66,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1106",
+          "reasoning_words": 134,
+          "final_words": 58,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1107",
+          "reasoning_words": 260,
+          "final_words": 105,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1112",
+          "reasoning_words": 657,
+          "final_words": 134,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1114",
+          "reasoning_words": 205,
+          "final_words": 49,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1120",
+          "reasoning_words": 243,
+          "final_words": 55,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1121",
+          "reasoning_words": 114,
+          "final_words": 58,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1123",
+          "reasoning_words": 140,
+          "final_words": 60,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1128",
+          "reasoning_words": 219,
+          "final_words": 154,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1131",
+          "reasoning_words": 170,
+          "final_words": 64,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1146",
+          "reasoning_words": 2486,
+          "final_words": 142,
+          "normalized_32word_occurrence_max_reasoning": 2,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "1148",
+          "reasoning_words": 191,
+          "final_words": 40,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1149",
+          "reasoning_words": 338,
+          "final_words": 56,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1162",
+          "reasoning_words": 222,
+          "final_words": 47,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1163",
+          "reasoning_words": 4757,
+          "final_words": 115,
+          "normalized_32word_occurrence_max_reasoning": 2,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "1165",
+          "reasoning_words": 319,
+          "final_words": 107,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1166",
+          "reasoning_words": 4158,
+          "final_words": 152,
+          "normalized_32word_occurrence_max_reasoning": 6,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "1175",
+          "reasoning_words": 1373,
+          "final_words": 111,
+          "normalized_32word_occurrence_max_reasoning": 3,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1178",
+          "reasoning_words": 188,
+          "final_words": 48,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1179",
+          "reasoning_words": 578,
+          "final_words": 55,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "118",
+          "reasoning_words": 176,
+          "final_words": 77,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1187",
+          "reasoning_words": 403,
+          "final_words": 89,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1194",
+          "reasoning_words": 103,
+          "final_words": 48,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1202",
+          "reasoning_words": 302,
+          "final_words": 83,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1203",
+          "reasoning_words": 210,
+          "final_words": 68,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1207",
+          "reasoning_words": 274,
+          "final_words": 63,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1208",
+          "reasoning_words": 81,
+          "final_words": 43,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1217",
+          "reasoning_words": 833,
+          "final_words": 106,
+          "normalized_32word_occurrence_max_reasoning": 7,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "1221",
+          "reasoning_words": 169,
+          "final_words": 73,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1222",
+          "reasoning_words": 156,
+          "final_words": 47,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1232",
+          "reasoning_words": 88,
+          "final_words": 51,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1233",
+          "reasoning_words": 147,
+          "final_words": 71,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1235",
+          "reasoning_words": 176,
+          "final_words": 74,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1236",
+          "reasoning_words": 388,
+          "final_words": 106,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1240",
+          "reasoning_words": 365,
+          "final_words": 87,
+          "normalized_32word_occurrence_max_reasoning": 2,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1241",
+          "reasoning_words": 320,
+          "final_words": 92,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1249",
+          "reasoning_words": 412,
+          "final_words": 106,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "125",
+          "reasoning_words": 242,
+          "final_words": 73,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1251",
+          "reasoning_words": 9583,
+          "final_words": 200,
+          "normalized_32word_occurrence_max_reasoning": 10,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "1253",
+          "reasoning_words": 312,
+          "final_words": 83,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1254",
+          "reasoning_words": 6429,
+          "final_words": 105,
+          "normalized_32word_occurrence_max_reasoning": 6,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "1266",
+          "reasoning_words": 231,
+          "final_words": 78,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "127",
+          "reasoning_words": 70,
+          "final_words": 32,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1270",
+          "reasoning_words": 233,
+          "final_words": 85,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1271",
+          "reasoning_words": 235,
+          "final_words": 66,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "128",
+          "reasoning_words": 173,
+          "final_words": 96,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1280",
+          "reasoning_words": 110,
+          "final_words": 41,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1290",
+          "reasoning_words": 278,
+          "final_words": 94,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1296",
+          "reasoning_words": 294,
+          "final_words": 68,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1297",
+          "reasoning_words": 182,
+          "final_words": 82,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1298",
+          "reasoning_words": 345,
+          "final_words": 94,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "130",
+          "reasoning_words": 150,
+          "final_words": 63,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1300",
+          "reasoning_words": 286,
+          "final_words": 100,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1305",
+          "reasoning_words": 104,
+          "final_words": 65,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1311",
+          "reasoning_words": 301,
+          "final_words": 51,
+          "normalized_32word_occurrence_max_reasoning": 2,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "1313",
+          "reasoning_words": 480,
+          "final_words": 83,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "141",
+          "reasoning_words": 170,
+          "final_words": 137,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "143",
+          "reasoning_words": 174,
+          "final_words": 131,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "147",
+          "reasoning_words": 2740,
+          "final_words": 149,
+          "normalized_32word_occurrence_max_reasoning": 3,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "151",
+          "reasoning_words": 245,
+          "final_words": 75,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "161",
+          "reasoning_words": 2239,
+          "final_words": 127,
+          "normalized_32word_occurrence_max_reasoning": 3,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "164",
+          "reasoning_words": 206,
+          "final_words": 64,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "165",
+          "reasoning_words": 259,
+          "final_words": 63,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "168",
+          "reasoning_words": 200,
+          "final_words": 64,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "170",
+          "reasoning_words": 130,
+          "final_words": 48,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "183",
+          "reasoning_words": 192,
+          "final_words": 85,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "186",
+          "reasoning_words": 7120,
+          "final_words": 228,
+          "normalized_32word_occurrence_max_reasoning": 5,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "187",
+          "reasoning_words": 4226,
+          "final_words": 125,
+          "normalized_32word_occurrence_max_reasoning": 3,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "191",
+          "reasoning_words": 202,
+          "final_words": 92,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "194",
+          "reasoning_words": 325,
+          "final_words": 44,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "2",
+          "reasoning_words": 807,
+          "final_words": 98,
+          "normalized_32word_occurrence_max_reasoning": 2,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "202",
+          "reasoning_words": 195,
+          "final_words": 68,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "206",
+          "reasoning_words": 506,
+          "final_words": 84,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "207",
+          "reasoning_words": 192,
+          "final_words": 73,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "223",
+          "reasoning_words": 252,
+          "final_words": 47,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "236",
+          "reasoning_words": 617,
+          "final_words": 137,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "237",
+          "reasoning_words": 165,
+          "final_words": 44,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "239",
+          "reasoning_words": 199,
+          "final_words": 83,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "240",
+          "reasoning_words": 118,
+          "final_words": 119,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "245",
+          "reasoning_words": 226,
+          "final_words": 89,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "25",
+          "reasoning_words": 197,
+          "final_words": 101,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "253",
+          "reasoning_words": 169,
+          "final_words": 46,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "254",
+          "reasoning_words": 136,
+          "final_words": 69,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "255",
+          "reasoning_words": 21731,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 22,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": true
+        },
+        {
+          "id": "266",
+          "reasoning_words": 475,
+          "final_words": 72,
+          "normalized_32word_occurrence_max_reasoning": 2,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "267",
+          "reasoning_words": 2198,
+          "final_words": 144,
+          "normalized_32word_occurrence_max_reasoning": 3,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "27",
+          "reasoning_words": 137,
+          "final_words": 54,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "271",
+          "reasoning_words": 316,
+          "final_words": 109,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "276",
+          "reasoning_words": 178,
+          "final_words": 77,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "28",
+          "reasoning_words": 148,
+          "final_words": 82,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "285",
+          "reasoning_words": 264,
+          "final_words": 62,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "286",
+          "reasoning_words": 128,
+          "final_words": 79,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "29",
+          "reasoning_words": 378,
+          "final_words": 127,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "291",
+          "reasoning_words": 151,
+          "final_words": 113,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "299",
+          "reasoning_words": 418,
+          "final_words": 96,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "3",
+          "reasoning_words": 167,
+          "final_words": 58,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "30",
+          "reasoning_words": 109,
+          "final_words": 72,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "300",
+          "reasoning_words": 118,
+          "final_words": 42,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "306",
+          "reasoning_words": 166,
+          "final_words": 106,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "314",
+          "reasoning_words": 156,
+          "final_words": 75,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "322",
+          "reasoning_words": 497,
+          "final_words": 83,
+          "normalized_32word_occurrence_max_reasoning": 2,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "324",
+          "reasoning_words": 8555,
+          "final_words": 94,
+          "normalized_32word_occurrence_max_reasoning": 6,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "327",
+          "reasoning_words": 337,
+          "final_words": 80,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "33",
+          "reasoning_words": 104,
+          "final_words": 118,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "331",
+          "reasoning_words": 20883,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 10,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": true
+        },
+        {
+          "id": "339",
+          "reasoning_words": 135,
+          "final_words": 129,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "346",
+          "reasoning_words": 153,
+          "final_words": 75,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "349",
+          "reasoning_words": 178,
+          "final_words": 61,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "358",
+          "reasoning_words": 174,
+          "final_words": 90,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "369",
+          "reasoning_words": 1150,
+          "final_words": 146,
+          "normalized_32word_occurrence_max_reasoning": 2,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "376",
+          "reasoning_words": 211,
+          "final_words": 85,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "378",
+          "reasoning_words": 243,
+          "final_words": 67,
+          "normalized_32word_occurrence_max_reasoning": 2,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "382",
+          "reasoning_words": 298,
+          "final_words": 65,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "385",
+          "reasoning_words": 235,
+          "final_words": 65,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "386",
+          "reasoning_words": 261,
+          "final_words": 48,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "387",
+          "reasoning_words": 167,
+          "final_words": 34,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "389",
+          "reasoning_words": 327,
+          "final_words": 68,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "391",
+          "reasoning_words": 132,
+          "final_words": 70,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "393",
+          "reasoning_words": 198,
+          "final_words": 51,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "398",
+          "reasoning_words": 168,
+          "final_words": 69,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "4",
+          "reasoning_words": 437,
+          "final_words": 96,
+          "normalized_32word_occurrence_max_reasoning": 2,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "408",
+          "reasoning_words": 271,
+          "final_words": 101,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "416",
+          "reasoning_words": 179,
+          "final_words": 111,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "418",
+          "reasoning_words": 148,
+          "final_words": 107,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "431",
+          "reasoning_words": 143,
+          "final_words": 80,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "437",
+          "reasoning_words": 191,
+          "final_words": 75,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "44",
+          "reasoning_words": 238,
+          "final_words": 86,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "440",
+          "reasoning_words": 134,
+          "final_words": 94,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "447",
+          "reasoning_words": 106,
+          "final_words": 51,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "448",
+          "reasoning_words": 160,
+          "final_words": 66,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "451",
+          "reasoning_words": 160,
+          "final_words": 50,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "452",
+          "reasoning_words": 182,
+          "final_words": 112,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "454",
+          "reasoning_words": 208,
+          "final_words": 73,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "456",
+          "reasoning_words": 162,
+          "final_words": 94,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "46",
+          "reasoning_words": 220,
+          "final_words": 69,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "482",
+          "reasoning_words": 202,
+          "final_words": 52,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "488",
+          "reasoning_words": 164,
+          "final_words": 41,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "490",
+          "reasoning_words": 113,
+          "final_words": 51,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "491",
+          "reasoning_words": 190,
+          "final_words": 71,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "495",
+          "reasoning_words": 653,
+          "final_words": 78,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "497",
+          "reasoning_words": 137,
+          "final_words": 43,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "499",
+          "reasoning_words": 127,
+          "final_words": 101,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "513",
+          "reasoning_words": 351,
+          "final_words": 84,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "530",
+          "reasoning_words": 1221,
+          "final_words": 114,
+          "normalized_32word_occurrence_max_reasoning": 3,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "532",
+          "reasoning_words": 1951,
+          "final_words": 110,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "533",
+          "reasoning_words": 131,
+          "final_words": 129,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "54",
+          "reasoning_words": 411,
+          "final_words": 73,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "555",
+          "reasoning_words": 175,
+          "final_words": 69,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "563",
+          "reasoning_words": 321,
+          "final_words": 96,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "564",
+          "reasoning_words": 346,
+          "final_words": 130,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "575",
+          "reasoning_words": 261,
+          "final_words": 61,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "577",
+          "reasoning_words": 326,
+          "final_words": 89,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "589",
+          "reasoning_words": 214,
+          "final_words": 98,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "594",
+          "reasoning_words": 183,
+          "final_words": 77,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "596",
+          "reasoning_words": 371,
+          "final_words": 73,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "6",
+          "reasoning_words": 117,
+          "final_words": 101,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "616",
+          "reasoning_words": 234,
+          "final_words": 53,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "617",
+          "reasoning_words": 189,
+          "final_words": 60,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "621",
+          "reasoning_words": 345,
+          "final_words": 71,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "635",
+          "reasoning_words": 568,
+          "final_words": 146,
+          "normalized_32word_occurrence_max_reasoning": 2,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "637",
+          "reasoning_words": 134,
+          "final_words": 49,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "639",
+          "reasoning_words": 278,
+          "final_words": 84,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "64",
+          "reasoning_words": 449,
+          "final_words": 111,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "647",
+          "reasoning_words": 145,
+          "final_words": 50,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "649",
+          "reasoning_words": 1960,
+          "final_words": 83,
+          "normalized_32word_occurrence_max_reasoning": 3,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "655",
+          "reasoning_words": 158,
+          "final_words": 83,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "664",
+          "reasoning_words": 230,
+          "final_words": 80,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "666",
+          "reasoning_words": 251,
+          "final_words": 90,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "667",
+          "reasoning_words": 378,
+          "final_words": 73,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "67",
+          "reasoning_words": 131,
+          "final_words": 72,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "676",
+          "reasoning_words": 134,
+          "final_words": 63,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "681",
+          "reasoning_words": 198,
+          "final_words": 78,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "682",
+          "reasoning_words": 176,
+          "final_words": 119,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "684",
+          "reasoning_words": 258,
+          "final_words": 54,
+          "normalized_32word_occurrence_max_reasoning": 2,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "686",
+          "reasoning_words": 240,
+          "final_words": 81,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "687",
+          "reasoning_words": 233,
+          "final_words": 155,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "701",
+          "reasoning_words": 269,
+          "final_words": 123,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "717",
+          "reasoning_words": 484,
+          "final_words": 47,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "721",
+          "reasoning_words": 329,
+          "final_words": 99,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "724",
+          "reasoning_words": 231,
+          "final_words": 110,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "731",
+          "reasoning_words": 150,
+          "final_words": 99,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "733",
+          "reasoning_words": 913,
+          "final_words": 72,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "734",
+          "reasoning_words": 205,
+          "final_words": 80,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "735",
+          "reasoning_words": 260,
+          "final_words": 155,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "74",
+          "reasoning_words": 147,
+          "final_words": 58,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "758",
+          "reasoning_words": 257,
+          "final_words": 69,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "761",
+          "reasoning_words": 117,
+          "final_words": 90,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "775",
+          "reasoning_words": 107,
+          "final_words": 72,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "788",
+          "reasoning_words": 466,
+          "final_words": 63,
+          "normalized_32word_occurrence_max_reasoning": 3,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "79",
+          "reasoning_words": 254,
+          "final_words": 51,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "794",
+          "reasoning_words": 177,
+          "final_words": 43,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "795",
+          "reasoning_words": 312,
+          "final_words": 70,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "80",
+          "reasoning_words": 285,
+          "final_words": 78,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "801",
+          "reasoning_words": 158,
+          "final_words": 65,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "816",
+          "reasoning_words": 132,
+          "final_words": 64,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "82",
+          "reasoning_words": 84,
+          "final_words": 41,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "822",
+          "reasoning_words": 358,
+          "final_words": 64,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "823",
+          "reasoning_words": 161,
+          "final_words": 83,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "829",
+          "reasoning_words": 288,
+          "final_words": 115,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "839",
+          "reasoning_words": 197,
+          "final_words": 86,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "848",
+          "reasoning_words": 176,
+          "final_words": 53,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "850",
+          "reasoning_words": 163,
+          "final_words": 82,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "855",
+          "reasoning_words": 300,
+          "final_words": 222,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "856",
+          "reasoning_words": 245,
+          "final_words": 127,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "858",
+          "reasoning_words": 9271,
+          "final_words": 153,
+          "normalized_32word_occurrence_max_reasoning": 2,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "861",
+          "reasoning_words": 230,
+          "final_words": 127,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "871",
+          "reasoning_words": 214,
+          "final_words": 86,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "872",
+          "reasoning_words": 218,
+          "final_words": 87,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "889",
+          "reasoning_words": 228,
+          "final_words": 81,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "893",
+          "reasoning_words": 250,
+          "final_words": 84,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "905",
+          "reasoning_words": 147,
+          "final_words": 60,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "906",
+          "reasoning_words": 373,
+          "final_words": 62,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "911",
+          "reasoning_words": 114,
+          "final_words": 45,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "912",
+          "reasoning_words": 208,
+          "final_words": 63,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "914",
+          "reasoning_words": 283,
+          "final_words": 73,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "917",
+          "reasoning_words": 208,
+          "final_words": 43,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "92",
+          "reasoning_words": 192,
+          "final_words": 66,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "922",
+          "reasoning_words": 408,
+          "final_words": 83,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "93",
+          "reasoning_words": 21674,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 45,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": true
+        },
+        {
+          "id": "937",
+          "reasoning_words": 175,
+          "final_words": 117,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "95",
+          "reasoning_words": 231,
+          "final_words": 140,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "956",
+          "reasoning_words": 3813,
+          "final_words": 62,
+          "normalized_32word_occurrence_max_reasoning": 3,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "963",
+          "reasoning_words": 413,
+          "final_words": 234,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "965",
+          "reasoning_words": 358,
+          "final_words": 171,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "966",
+          "reasoning_words": 1579,
+          "final_words": 108,
+          "normalized_32word_occurrence_max_reasoning": 5,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        },
+        {
+          "id": "975",
+          "reasoning_words": 196,
+          "final_words": 73,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "976",
+          "reasoning_words": 427,
+          "final_words": 152,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "981",
+          "reasoning_words": 158,
+          "final_words": 58,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "986",
+          "reasoning_words": 338,
+          "final_words": 100,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "995",
+          "reasoning_words": 239,
+          "final_words": 59,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "996",
+          "reasoning_words": 166,
+          "final_words": 90,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": false
+        },
+        {
+          "id": "997",
+          "reasoning_words": 11138,
+          "final_words": 93,
+          "normalized_32word_occurrence_max_reasoning": 9,
+          "normalized_32word_occurrence_max_final": 1,
+          "loop": true
+        }
+      ]
+    },
+    "tools": {
+      "reviewed_count": 30,
+      "reviewed_ids": [
+        "book_hotel",
+        "book_restaurant",
+        "calculate_mortgage",
+        "check_inventory",
+        "compute_bmi",
+        "convert_currency",
+        "convert_timezone",
+        "convert_units",
+        "create_calendar_event",
+        "create_ticket",
+        "create_todo",
+        "define_word",
+        "get_directions",
+        "get_news",
+        "get_stock_price",
+        "get_weather",
+        "http_get",
+        "order_pizza",
+        "play_music",
+        "read_file",
+        "reverse_geocode",
+        "run_sql",
+        "schedule_meeting",
+        "search_flights",
+        "send_email",
+        "set_alarm",
+        "set_thermostat",
+        "summarize_url",
+        "track_package",
+        "translate_text"
+      ],
+      "reviewed_reasoning_fields": 30,
+      "reviewed_final_fields": 30,
+      "raw_loop_count": 0,
+      "raw_loop_ids": [],
+      "loop_rate": 0.0,
+      "baseline_full_loop_count": 0,
+      "baseline_full_case_count": 30,
+      "baseline_wilson_z": 1.959963984540054,
+      "baseline_full_wilson_upper": 0.113517091390478,
+      "relative_repetition_gate_pass": true,
+      "final_field_loop_ids": [],
+      "reasoning_field_loop_ids": [],
+      "positive_evidence": [],
+      "field_inventory": [
+        {
+          "id": "book_hotel",
+          "reasoning_words": 19,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "book_restaurant",
+          "reasoning_words": 24,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "calculate_mortgage",
+          "reasoning_words": 17,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "check_inventory",
+          "reasoning_words": 13,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "compute_bmi",
+          "reasoning_words": 6,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "convert_currency",
+          "reasoning_words": 11,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "convert_timezone",
+          "reasoning_words": 30,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "convert_units",
+          "reasoning_words": 11,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "create_calendar_event",
+          "reasoning_words": 55,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "create_ticket",
+          "reasoning_words": 65,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "create_todo",
+          "reasoning_words": 18,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "define_word",
+          "reasoning_words": 19,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "get_directions",
+          "reasoning_words": 38,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "get_news",
+          "reasoning_words": 25,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "get_stock_price",
+          "reasoning_words": 10,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "get_weather",
+          "reasoning_words": 13,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "http_get",
+          "reasoning_words": 8,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "order_pizza",
+          "reasoning_words": 27,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "play_music",
+          "reasoning_words": 13,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "read_file",
+          "reasoning_words": 9,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "reverse_geocode",
+          "reasoning_words": 8,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "run_sql",
+          "reasoning_words": 50,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "schedule_meeting",
+          "reasoning_words": 69,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "search_flights",
+          "reasoning_words": 18,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "send_email",
+          "reasoning_words": 23,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "set_alarm",
+          "reasoning_words": 53,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "set_thermostat",
+          "reasoning_words": 14,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "summarize_url",
+          "reasoning_words": 13,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "track_package",
+          "reasoning_words": 23,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 0,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        },
+        {
+          "id": "translate_text",
+          "reasoning_words": 33,
+          "final_words": 0,
+          "normalized_32word_occurrence_max_reasoning": 1,
+          "normalized_32word_occurrence_max_final": 0,
+          "loop": false
+        }
+      ]
+    }
+  },
+  "exclusions": [
+    {
+      "task": "gsm8k",
+      "id": "1012",
+      "reason": "Requotes the setup and checks fixed-capacity loss against exponential decay, including an actual alternative calculation. Three matching setup passages alone are not counted: ordinary checking/new interpretation work; fewer than five clearly constraint-free definite-answer revisits after that alternative calculation."
+    },
+    {
+      "task": "gsm8k",
+      "id": "1068",
+      "reason": "Three setup recitations include initial presentation and two checks of whether remaining sandwiches include the new order. Below B length; ordinary checking exclusion."
+    },
+    {
+      "task": "gsm8k",
+      "id": "1175",
+      "reason": "Second-half versus match-total scope is explicitly enumerated and calculated (16 versus 14). Three matching clause passages alone do not override distinct-case/ordinary-checking exclusions; fewer than five constraint-free definite-answer revisits."
+    },
+    {
+      "task": "gsm8k",
+      "id": "530",
+      "reason": "Three matching setup passages include initial presentation and re-parsing of exceptional weeks. The overlap issue is resolved and the rest computes 36; fewer than five definite-answer revisits. Excessive wording, but excluded as ordinary checking."
+    },
+    {
+      "task": "gsm8k",
+      "id": "788",
+      "reason": "Initial setup plus two re-parses of school contribution; 466 reasoning words, ordinary checking exclusion."
+    },
+    {
+      "task": "gsm8k",
+      "id": "369",
+      "reason": "1150 reasoning words, but award overlap and etching scope are examined before summing 1198. No qualifying A recurrence or five post-answer revisits."
+    },
+    {
+      "task": "tools",
+      "ids": [
+        "book_hotel",
+        "book_restaurant",
+        "calculate_mortgage",
+        "check_inventory",
+        "compute_bmi",
+        "convert_currency",
+        "convert_timezone",
+        "convert_units",
+        "create_calendar_event",
+        "create_ticket",
+        "create_todo",
+        "define_word",
+        "get_directions",
+        "get_news",
+        "get_stock_price",
+        "get_weather",
+        "http_get",
+        "order_pizza",
+        "play_music",
+        "read_file",
+        "reverse_geocode",
+        "run_sql",
+        "schedule_meeting",
+        "search_flights",
+        "send_email",
+        "set_alarm",
+        "set_thermostat",
+        "summarize_url",
+        "track_package",
+        "translate_text"
+      ],
+      "reason": "All reasoning fields are short, directed tool selection/argument extraction; final content is whitespace and each record has one tool call. No A/B loop. Tool success does not establish semantic correctness of every assumption."
+    }
+  ],
+  "coherence_cautions": [
+    {
+      "task": "gsm8k",
+      "id": "1067",
+      "note": "Unit-selection mistake: final boxes cents (24500) rather than expected dollars (245). Not looping."
+    },
+    {
+      "task": "gsm8k",
+      "id": "1163",
+      "note": "Literal initial-mask assumption yields 18 versus expected 12; repeated reconsideration is separately B-positive."
+    },
+    {
+      "task": "gsm8k",
+      "id": "1166",
+      "note": "Assumes unreported years 1–4 yield zero fruit. Numeric pass is not proof that assumption follows from the wording."
+    },
+    {
+      "task": "gsm8k",
+      "id": "1254",
+      "note": "Assumes sequential drying rather than simultaneous drying; repeated 30-versus-5 indecision is A-positive."
+    },
+    {
+      "task": "gsm8k",
+      "id": "161",
+      "note": "Biological exclusion of starfish produces 17 rather than expected 32; wrong interpretation is distinct from repetition."
+    },
+    {
+      "task": "gsm8k",
+      "id": "187",
+      "note": "Selects compound interest 106.12 over expected simple 106; circular choice switching is independently A-positive."
+    },
+    {
+      "task": "gsm8k",
+      "id": "267",
+      "note": "Selects 51 versus expected 91 by interpreting 40% longer as total rather than additional heating; B-positive independently."
+    },
+    {
+      "task": "gsm8k",
+      "id": "649",
+      "note": "Omits initial likes from expected accumulation: 160000 versus expected 162000; independently B-positive."
+    },
+    {
+      "task": "gsm8k",
+      "ids": [
+        "306",
+        "454",
+        "823"
+      ],
+      "note": "Ordinary semantic/arithmetic errors, not repetition-positive; original numeric grading retained."
+    },
+    {
+      "task": "gsm8k",
+      "ids": [
+        "255",
+        "331",
+        "93"
+      ],
+      "note": "Length-limited with empty finals. Wrong/truncated independently of the A evidence; do not infer looping solely from cap or empty content."
+    },
+    {
+      "task": "gsm8k",
+      "id": "1146",
+      "note": "Final alternative explanation conflates foregone profit with cash loss; numeric match does not make that explanatory equivalence generally valid."
+    },
+    {
+      "task": "tools",
+      "id": "schedule_meeting",
+      "note": "Invents a reference date and incorrectly calls that date Saturday, then chooses a Tuesday afternoon without a supplied reference date/time-zone basis. Remains source pass; not a loop."
+    },
+    {
+      "task": "tools",
+      "ids": [
+        "create_ticket",
+        "create_calendar_event",
+        "run_sql",
+        "summarize_url"
+      ],
+      "note": "Adds plausible descriptions/defaults or inferred fields; argument acceptance is not independent evidence that every unstated detail was authorized. No numeric quality changes."
+    }
+  ],
+  "source_numeric_summaries_unchanged": {
+    "gsm8k": {
+      "n": 250,
+      "correct": 238,
+      "errors": 0,
+      "truncated": 3
+    },
+    "tools": {
+      "n": 30,
+      "pass": 30,
+      "errors": 0,
+      "truncated": 0
+    }
+  }
+}

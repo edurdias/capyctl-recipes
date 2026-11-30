@@ -1,0 +1,63 @@
+{
+  "model": "Nemotron 3.5 Lightning 30B-A3B",
+  "updated": "2026-11-23",
+  "status": "paused_owner_requested_immediate_gpu_release",
+  "nvidia_checkpoint": {
+    "repository": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+    "revision": "bee7596271d1495f6992ae224aefde4410e816b8"
+  },
+  "bf16_source": {
+    "repository": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+    "revision": "a9904d24bcc1d289a1950fa9d2b978c47cf903b9"
+  },
+  "configuration_snapshot": {
+    "recorded": "2026-11-23",
+    "source_snapshot_date": "2026-11-21",
+    "engine": "sglang",
+    "version": "0.5.22",
+    "args": ["--served-model-name", "nemotron35-30b", "--context-length", "262144", "--mamba-ssm-dtype", "float16", "--cuda-graph-max-bs-decode", "16", "--reasoning-parser", "nemotron_3", "--tool-call-parser", "qwen3_coder"],
+    "environment": {},
+    "sampler_defaults": {},
+    "speculation": "off",
+    "note": "Retained configuration snapshot; not a live catalog recheck or measured engine launch. Explicit resource limits and resolved defaults will be recorded with each actual launch."
+  },
+  "milestones": [
+    {"step": "offline_ablation", "status": "complete", "note": "Seven layouts scored on all 200 BF16 continuations (11,937 positions). Fresh-model boundary had zero CUDA allocations/reservations and 126,311,026,688 available bytes. Peak allocated CUDA memory was 62.28 GiB; 80 GiB allocator cap and 16 GiB reserve guard remained in force."},
+    {"step": "benchmark_inputs", "status": "prepared", "evidence": "context-prompts.manifest.json", "note": "Three distinct seeded rounds at exact template lengths 8k/24k/32k/64k/110k; not yet native-token-count verified."},
+    {"step": "quality_inputs", "status": "prepared", "evidence": "humaneval-dataset.json", "note": "Pinned HumanEval-164 cached in the existing approved runtime; no model quality measurement."},
+    {"step": "build_and_preservation_audit", "status": "complete", "note": "Input-only (23 matrices) and input-plus-attention (47 matrices) converted from pinned BF16; all untouched tensors byte-identical."},
+    {"step": "native_load_checks", "status": "complete", "note": "Both layouts passed SGLang 0.5.22 and vLLM 0.32.0 short completions and actual packed-NVFP4 execution coverage: 23/35 changed fused modules respectively, FP8 KV observed, no drafter or LMCache connector."},
+    {"step": "matched_native_measurements", "status": "paused_owner_release", "note": "NVIDIA short/context speed and full quality completed. Candidate sequence was interrupted on request after 799.18 seconds; no completed candidate summary was delivered. GPU and all identified owned processes were cleared. Partial candidate files remain remote and have not been collected."}
+  ],
+  "ablation": [
+    {"layout": "nvidia", "agreement": 0.9592024796850129, "agree": 11450, "positions": 11937, "serialized_bytes_per_token": 2435473452, "saved_vs_nvidia_bytes_per_token": 0, "evidence": "../tensors/results/score-nvidia.json"},
+    {"layout": "mamba_in", "agreement": 0.9539247717181871, "agree": 11387, "positions": 11937, "serialized_bytes_per_token": 2156770768, "saved_vs_nvidia_bytes_per_token": 278702684, "selected": true, "evidence": "../tensors/results/score-mamba_in.json"},
+    {"layout": "mamba_out", "agreement": 0.9465527351930971, "agree": 11299, "positions": 11937, "serialized_bytes_per_token": 2324684752, "saved_vs_nvidia_bytes_per_token": 110788700, "selected": false, "evidence": "../tensors/results/score-mamba_out.json"},
+    {"layout": "attention", "agreement": 0.9554326882801374, "agree": 11405, "positions": 11937, "serialized_bytes_per_token": 2233680012, "saved_vs_nvidia_bytes_per_token": 201793440, "selected": false, "evidence": "../tensors/results/score-attention.json"},
+    {"layout": "mamba", "agreement": 0.9490659294630142, "agree": 11329, "positions": 11937, "serialized_bytes_per_token": 2045982068, "saved_vs_nvidia_bytes_per_token": 389491384, "selected": false, "evidence": "../tensors/results/score-mamba.json"},
+    {"layout": "in_attention", "agreement": 0.9514115774482701, "agree": 11357, "positions": 11937, "serialized_bytes_per_token": 1954977328, "saved_vs_nvidia_bytes_per_token": 480496124, "selected": true, "evidence": "../tensors/results/score-in_attention.json"},
+    {"layout": "combined", "agreement": 0.9431180363575438, "agree": 11258, "positions": 11937, "serialized_bytes_per_token": 1844188628, "saved_vs_nvidia_bytes_per_token": 591284824, "selected": false, "evidence": "../tensors/results/score-combined.json"}
+  ],
+  "ablation_byte_method": "[INFERENCE] serialized active tensor bytes/token; six of 128 routed experts; scales and small retained state included; embedding, MTP, activation/KV/state traffic and reuse excluded. Header arithmetic from layout-bytes.json; not measured traffic.",
+  "offline_attempts": ["offline-attempt-1.json"],
+  "bf16_answers": {"evidence": "../tensors/results/bf16-answers.json", "n": 200, "answer_positions": 11937, "agreement": 1.0, "note": "100% by construction; saved BF16 greedy continuations, not a separate rerun."},
+  "builds": [
+    {"layout": "mamba_in", "status": "audit_passed", "changed_matrices": 23, "tensor_payload_bytes": 21280886912, "audit_evidence": "conversion-mamba_in.json", "selection_reason": "Conservative input-only conversion; 0.528 percentage-point agreement loss vs NVIDIA and 278.7 MB/token estimated saving, retaining sensitive output projections and head."},
+    {"layout": "in_attention", "status": "audit_passed", "changed_matrices": 47, "tensor_payload_bytes": 21079093472, "audit_evidence": "conversion-in_attention.json", "selection_reason": "Adds attention for 480.5 MB/token total estimated saving at 0.779 percentage-point agreement loss vs NVIDIA; avoids the larger agreement loss of output-projection conversion."}
+  ],
+  "native_checks": [
+    {"layout": "mamba_in", "engine": "sglang", "version": "0.5.22", "passed": true, "executed_changed_fused_dense_modules": 23, "evidence": "native-mamba_in-sglang-0.5.22.json"},
+    {"layout": "mamba_in", "engine": "vllm", "version": "0.32.0", "passed": true, "executed_changed_fused_dense_modules": 23, "evidence": "native-mamba_in-vllm-0.32.0.json"},
+    {"layout": "in_attention", "engine": "sglang", "version": "0.5.22", "passed": true, "executed_changed_fused_dense_modules": 35, "evidence": "native-in_attention-sglang-0.5.22.json"},
+    {"layout": "in_attention", "engine": "vllm", "version": "0.32.0", "passed": true, "executed_changed_fused_dense_modules": 35, "evidence": "native-in_attention-vllm-0.32.0.json"}
+  ],
+  "runs": [
+    {"key": "nvidia-current", "checkpoint": "nvidia", "engine": "sglang", "version": "0.5.22", "status": "client_routing_failure", "model_loaded": true, "measured": false, "error": "Benchmark client used /chat/completions instead of /v1/chat/completions; HTTP 404, no valid throughput or quality row.", "memory_ready_delta_bytes": 30090686464, "memory_peak_absolute_bytes": 44848513024, "memory_peak_delta_bytes": 39936647168, "memory_guard_triggered": false, "gpu_pids_after": [], "evidence": "runs/nvidia-current/run.json", "resolved_settings": "runs/nvidia-current/resolved-settings.json"},
+    {"key": "nvidia-current-r2", "checkpoint": "nvidia", "engine": "sglang", "version": "0.5.22", "status": "measured", "speed_complete": true, "speed_valid": true, "short_aggregate_tps": {"1": 68.770, "2": 108.271, "4": 159.048, "8": 222.613}, "context_decode_tps": {"8000": 68.088, "32000": 66.435, "64000": 64.397, "110000": 61.854}, "speed_evidence": "runs/nvidia-current-r2/speed.json", "context_evidence": "runs/nvidia-current-r2/long.json", "run_evidence": "runs/nvidia-current-r2/run.json", "quality_scope": "full", "quality": {"gsm8k": {"correct": 235, "n": 250, "truncated": 3, "errors": 0}, "tools": {"pass": 30, "n": 30, "truncated": 0, "errors": 0}, "humaneval": {"passed": 159, "n": 164, "truncated": 1, "errors": 0}}, "output_review": "relative_baseline_counts_recorded", "output_review_evidence": "runs/nvidia-current-r2/output-review.json", "memory_ready_delta_bytes": 29603106816, "memory_peak_absolute_bytes": 44086542336, "memory_peak_delta_bytes": 39134556160, "memory_guard_triggered": false, "gpu_pids_after": []},
+    {"key": "candidate-screen-sequence", "layouts": ["mamba_in", "in_attention"], "status": "interrupted_owner_release", "elapsed_seconds": 799.18, "exit_code": 143, "completed_candidate_summary_delivered": false, "partial_data_collected": false, "phase_completion": "uncollected; inspect retained files before resuming, do not assume incomplete run.json is terminal", "cleanup_evidence": "owner-release-stop.json"}
+  ],
+  "leader": null,
+  "repetition_gate": {"definition": "repetition-definition.json", "version": "1", "comparison_rule_version": "2", "comparison": "candidate looping rate must not exceed the matched NVIDIA ordinary two-sided Wilson95 upper endpoint; raw counts also reported", "baseline_full_counts": {"gsm8k": 23, "tools": 0, "humaneval": 31}, "baseline_matched_screen_counts": {"gsm8k": 6, "tools": 0, "humaneval": 6}, "baseline_full_upper95": {"gsm8k": 0.13426176, "tools": 0.11351339, "humaneval": 0.25580057}, "baseline_screen_upper95": {"gsm8k": 0.23804817, "tools": 0.11351339, "humaneval": 0.23804817}, "interval_evidence": "repetition-baseline-intervals.json", "baseline_evidence": "runs/nvidia-current-r2/output-review.json", "truncations": "unchanged full-baseline Wilson95 upper-bound rule; every length-limited response wrong", "earlier_absolute_reviews": "descriptive only, not the relative gate"},
+  "baseline_screen": {"scope": "derived matched 50/30/50 cases from the single full baseline run", "gsm8k": {"correct": 44, "n": 50, "truncated": 1}, "tools": {"pass": 30, "n": 30, "truncated": 0}, "humaneval": {"passed": 50, "n": 50, "truncated": 0}, "http_errors": 0, "evidence": "runs/nvidia-current-r2/derived-screen-summary.json", "note": "No repeated inference. Numeric candidate gates still use the full baseline Wilson95 endpoints; repetition compares matched case IDs."},
+  "qualification": "Paused on owner request, not a completed candidate comparison. Seven stored-weight ablations, both converted-checkpoint audits, both-engine native checks and NVIDIA full measurements/repetition counts are complete. Candidate screens, comparative repetition counts, election and full leader gates remain unfinished. GPU release confirmed; no further workload launches."
+}

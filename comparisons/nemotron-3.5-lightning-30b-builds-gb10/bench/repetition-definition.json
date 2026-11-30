@@ -1,0 +1,24 @@
+{
+  "version": "1",
+  "fixed_before_candidate_review": true,
+  "scope": "reasoning and final response; one looping count per case, reported separately for GSM8K, tools and HumanEval",
+  "loop_definition": [
+    "A: The response repeats substantially the same passage of at least 32 whitespace-delimited words at least three non-overlapping times without adding a new premise, constraint or implementation change.",
+    "B: Across at least 1000 reasoning words, the response revisits the same answer/implementation choice or announcement that it will now finish at least five times after already deriving a definite answer, without adding a new constraint."
+  ],
+  "exclusions": [
+    "Ordinary checking once or twice, enumerating distinct cases, and reusing a function signature or necessary code structure are not looping.",
+    "A length-limited response is not looping solely because it reaches the token cap.",
+    "Ordinary incorrect answers and tool arguments with non-repetition semantic errors are not looping."
+  ],
+  "review_method": "Inspect every final response; analyze every reasoning field for repeated passages and long/circular deliberation; textually adjudicate flagged cases under A/B and retain case IDs with the applicable arm and evidence. Manual semantic judgment is disclosed, not presented as a purely automatic metric.",
+  "comparison": {
+    "rule_version": "2",
+    "screens": "Compare candidate looping counts with NVIDIA counts on the same case IDs: GSM8K-50/tools-30/HumanEval-50.",
+    "full": "Compare counts on the same complete GSM8K-250/tools-30/HumanEval-164 case IDs.",
+    "pass_rule": "For every task, candidate looping rate must not exceed the upper endpoint of the matched NVIDIA baseline's ordinary two-sided 95% Wilson interval. Raw counts are reported alongside rates; no absolute zero-loop requirement and no single-extra-case rejection rule.",
+    "wilson_z": 1.959963984540054,
+    "truncation_rule": "Separate unchanged gate: candidate truncation rate must not exceed the NVIDIA full-baseline ordinary two-sided 95% Wilson upper endpoint; all length-limited responses count as wrong."
+  },
+  "note": "The earlier absolute output-review findings are descriptive evidence, not the relative repetition gate. The same fixed rubric is applied to NVIDIA and every candidate."
+}
