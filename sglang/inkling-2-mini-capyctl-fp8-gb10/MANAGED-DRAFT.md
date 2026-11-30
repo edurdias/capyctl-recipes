@@ -2,7 +2,7 @@
 
 I keep `launch.sh`, the installer and loader patch unchanged. This draft was validated with CapyCTL `fix/fixed-share-unified-memory` at `a755da5828e95688ec3f191d8fda06996ce6df77` (0.2.0-rc.1), built from source. Updated ADR 0014 A25 makes the declared peak authoritative; A26 retains the looped-model restrictions and ADR 0017 the protected PR-layout support. None is native engine qualification.
 
-I keep the published **0.80 share**, declare the published warm peak rounded upward to **102GiB**, and deliberately use **one compile job**, not the measured two. The owner elected to attempt this fixed-share launch and let the overrun guard fail it if it exceeds its charge. The smallest admitting managed limit is **103.25GiB**, leaving **17.75GiB reserve** on a 121GiB machine; the old 20GiB reserve / 95GiB-cap envelope is not preserved for Inkling.
+I keep the published **0.80 share**, declare the published warm peak rounded upward to **102GiB**, and deliberately use **one compile job**, not the measured two. The owner elected to attempt this fixed-share launch and let the overrun guard fail it if it exceeds its charge. The live policy is **104GiB managed / 12GiB free reserve**. The mathematical minimum managed limit remains 103.25GiB, but reserving the entire remaining 17.75GiB would require all 121GiB available, which even an idle machine does not have.
 
 ## Register the exact patched installation
 
@@ -79,7 +79,7 @@ Native warm elected `bench/runs/sg-fp8-dspark-host-a/memory.jsonl` has system-us
 
 Updated A25 charges only that declaration plus the fixed device allowance **1342177280B**, in cold and Ready: **110863843328B = 103.25GiB**. There is no additional derived request, unified margin, loader or graph placeholder. Measured main+MTP weights total **19518796488B**, below the declaration. A stored measurement cannot silently enlarge this declared charge.
 
-The **smallest exact managed limit** admitting the charge is therefore **103.25GiB (110863843328B)**; on an exactly 121GiB machine it leaves **17.75GiB (19058917376B) reserve**. If policy uses only whole GiB, use 104GiB managed / 17GiB reserve, not a claim that this is the exact minimum. With the exact policy, admission requires all 121GiB available before accounting for already charged residents; ordinary host use can therefore defer startup even though the charge fits. Keeping the real 17.75GiB reserve on the measured 121.69GiB machine leaves a little more admission room. Do not counterfeit extra capacity or shrink the reserve to get past this check.
+The **smallest exact managed limit** admitting the charge is **103.25GiB (110863843328B)**. The live check instead uses the owner-selected **104GiB managed / 12GiB free reserve**: the 103.25GiB charge plus reserve needs **115.25GiB available**, fitting approximately 118GiB on the idle machine. The 0.75GiB difference between managed limit and charge is admission slack, not permission to exceed the declared charge. A 17.75GiB reserve would require all 121GiB available, so it is not the live policy. Physical capacity remains independently observed; the unused portion of capacity is not a fabricated smaller share basis. Keep the pre-warm step and independent 4GiB watchdog.
 
 Requested source build succeeded; both updated document validations exit 0 with `valid: true`, `resolved_against: null`. Actual host-context CLI command:
 
