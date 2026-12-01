@@ -1,0 +1,171 @@
+# Inkling managed live check
+
+## Resume status
+
+**The machine is clean.** I completed the eleven requested checks on the unchanged published 0.80 share, 102 GiB declaration and 104/12 policy, including preparation, full paired retrieval/copy probes and one actual restart. Launch, admission, requests and cleanup pass; strict retrieval completeness fails exactly as published (56/60), and not all timing metrics agree within measured variation. My original GPU guard falsely latched during owned shutdown; I preserved and CPU-reproduced that harness error, corrected/retested it before restart, and observed no actual foreign GPU process or emergency group kill. Deployment stopped, reservation released, role exited, all recorded engine groups gone, GPU empty, all guards inactive and test listeners closed.
+
+I used only the authorised existing connection. Initial observed capacity was 130,662,936,576 bytes, available memory 127,169,613,824 bytes and the GPU compute list was empty. I did not install or patch engine software, start another service, or add a memory-limited scope.
+
+The first minimal role configuration was refused for a missing `name` before any role or engine started. I corrected the qualification configuration. I expected the documented automatic legacy-registry migration, but this role's first Ready log instead reported an empty profile list and no copy notice. I did not suppress migration or inspect the external registry; I cannot establish its existence from this observation.
+
+## Requested measurements
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. Binary, registration and layout | Pass: exact commit `678a5159da7a720c1c680a545f91dab0842f93b8`; correct patched noneditable PR build and only five required approvals; Inkling layout recognised | `final-evidence.json`: version, BUILDINFO, registration, patch provenance, effective config and checkpoint status |
+| 2. Preparation | Pass: 273.579 s to Ready, one short stream, sampled host-use peak 64.886 GiB, CapyCTL peak 61.358 GiB, clean stop | `final-evidence.json`: prewarm start/status/stream, cache inventories, memory timeline and stopped boundary |
+| 3. Admission | Pass: 110,863,843,328 B = 103.25 GiB cold and Ready against observed 130,662,936,576 B capacity, unchanged 104/12 policy | `final-evidence.json`: real effective config, host observation and Ready status |
+| 4. Rendered launch | Pass: actual numeric share exactly 0.80; every native difference listed below | `launch-comparison.json`; `final-evidence.json`: native log and owned environment |
+| 5. Readiness, pools and context | Pass: 224.610 s; context 262144, F1189376/S118912/M1066/R48, BF16 KV/convolution, DSPARK gamma 7/block 8 | `final-evidence.json`: real start result and native log |
+| 6. Peak and guards | Pass for fit/pressure; **fail in the original guard harness at owned shutdown**, corrected and retested. Startup peak 97.204 GiB below 103.25 GiB; no overrun or low-memory trigger; whole-run minimum available 19.763 GiB | `final-evidence.json`: startup measurements, complete timelines, guard-v2 fixture and final memory audit; `restart-harness-failure.txt` |
+| 7. Chat, tools, reasoning and logging | Pass: collected/streamed 42, separate reasoning, usage/DONE and Paris weather call; 3 native logs, 3265 metrics lines, zero TypeErrors/logging errors | `final-evidence.json`: chat responses and logs; `chat-validation.json`; `log-validation.json` |
+| 8. First/second request latency | Pass: TTFT 0.160584 / 0.174959 s; first final content 1.731752 / 1.743659 s | `final-evidence.json`: chat timings and streams |
+| 9. Published-count speed and context | Pass for measurement execution; **fail strict retrieval completeness**, matching published 56/60. Strict copy 100/100; zero HTTP/usage/count errors. Not all timings agree within measured variation | `timing-comparison.json`; `quality-comparison.json`; `fixture-comparison.json`; `final-evidence.json`: speed, long, retrieval and copy receipts |
+| 10. Restart-only | Pass after the disclosed pre-start guard-harness correction: Ready 234.890 s, unchanged charge, raw host-use peak 100.769 GiB, first TTFT 0.155797 s. Separate compiler-excluded restart peak is not exposed; retained maximum remains 97.204 GiB | `final-evidence.json`: restart stop/start/effective/Ready/request and startup store; `phase-memory-summary.json` |
+| 11. Cleanup | Pass: stopped deployment, null reservation, exited role, zero live members of all 3 engine groups, empty GPU, all 4 original/replacement guard units inactive, all 12 test ports closed, private root mode 0700 | `final-evidence.json`: cleanup, stopped status, final ownership audit and role shutdown |
+
+I did not change the share, declaration or policy to obtain these results, install or patch software, or start/stop another service. The serving node was not started. I retained the private root, binary, registered profile, checkpoint, caches and sanitised evidence. There is no unfinished engine phase to resume.
+
+## Build, layout and admission
+
+I reused the installed clean ARM64 binary, not a published candidate. Registration reports SGLang `0.0.0.dev1+g92e894ef9`, fingerprint `sha256:f8738f3cecaa0837bfcdd15779136324c4760a63d5c88fa34291fe564ce6c4b6`, regular SGLang engine, deep parking disabled and installation drift refused. Its `custom:true` receipt describes this nonstandard build, not use of a custom-engine manifest. The retained source is exactly `92e894ef904bfdb5c0cf2f2a541cbd4eec023573`; all three patched installed files match their source hashes, with the expected combined +81/−13 diff. The noneditable install metadata, torch 2.14.1+cu130, FlashInfer 0.7.4, transformers 5.19.0 and CUDA 13.0 provenance are retained.
+
+I approved exactly `MAX_JOBS` and the four requested `SGLANG_OPT_*` variables, with no remote-code, option or path approval. I registered the seven permitted cache variables. Actual owned-process environment confirms all four optimizations equal 1, `MAX_JOBS=1`, `FLASHINFER_NVCC_THREADS=1`, bytecode disabled and `TORCH_EXTENSIONS_DIR` absent. After cleanup I evaluated the installed Torch helper under that recorded environment: the actual default build root is `/home/me/sglang-inkling-pr51926-venv/.cache/torch_extensions`. The earlier metadata receipt's assumed `/home/me/.cache/torch_extensions` field is superseded by this observed helper result.
+
+CapyCTL reports “fixed memory share: Inkling native KV/state capacity is unknown until startup”, declared context 262144, measured checkpoint weight bytes 19,518,796,488 and state-slot bytes 2,506,752. It therefore recognises the looped layout rather than pretending that generic context fitting predicts its capacity. The local checkpoint alternative is explicit: I resolved a private-root symlink to the authorised existing checkpoint and retained its published revision, instead of initiating another download. Its measured content digest is `sha256:23ae541f09a0dd6e9745398063f08999c8c9ddfa052fe5293beff18a66ff4d09`.
+
+The real frozen configuration uses observed physical capacity 130,662,936,576 B, not managed-plus-reserve as a fabricated capacity. The 102 GiB declaration is 109,521,666,048 B; the 1.25 GiB allowance is 1,342,177,280 B; both cold and Ready allocations are exactly 110,863,843,328 B. Managed limit is 111,669,149,696 B and reserve 12,884,901,888 B. Before real activation, available memory was 126,901,436,416 B and GPU compute was empty. I did not enlarge the charge using the 0.75 GiB policy slack.
+
+## Preparation and cache identity
+
+Preparation preserved every requested kernel/model setting, context and one compile job, changing only share to 0.45 and removing the warm declaration. It reached Ready in 273.579 s and completed its single short stream with HTTP 200, TTFT 0.160209 s and final-content latency 1.712922 s. Its measured startup peak was 65,882,411,008 B (61.358 GiB). The one-second raw timeline saw 60,991,631,360 B minimum available (56.803 GiB), or 64.886 GiB availability-derived host use. These are different measurements.
+
+I kept user, interpreter, installed package, CUDA toolkit, checkpoint, cache environment, context, BF16 storage, FA4, page 128, parsers and gamma 7/block 8 unchanged between preparation and real starts. The cache inventories contain 99,581 / 99,638 / 99,648 files before preparation / after preparation / after real startup. Preparation added persistent Triton kernel artifacts. Real startup added only temporary/metrics files in the retained inventory, with no new or modified persistent kernel files. That supports cache reuse, not a claim that every possible kernel was precompiled. I did not clear or move caches or restore two compile jobs.
+
+## Actual native arguments and pools
+
+I compared all 579 published and 576 managed native `server_args` fields, not just OS argv. `launch-comparison.json` preserves every difference, including omitted fields. Share is exactly the same numeric 0.80. The requested dtype, FA4, page size, grammar/multimodal, parsers, single-rank topology, four optimizations, separate full/SWA ratio 0.1 and gamma 7/block 8 match.
+
+| Difference | Actual managed treatment |
+|---|---|
+| Entry, paths and local source | Protected interpreter entry, private model/tokenizer/bundled-draft symlink paths, authorised existing checkpoint rather than Hub provisioning |
+| Context | Explicit 262144 versus published native model default 1048576 |
+| KV spelling | Explicit `bfloat16` versus native `auto`; both logs allocate BF16 |
+| Compile jobs | 1 versus published 2; FlashInfer NVCC threads 1 |
+| Listener port | Allocated private non-default port rather than the published fixed port; both binds are loopback |
+| Authentication | Private inference/admin engine credentials instead of unset native fields; no values retained |
+| Cache report / HTTP log level | Enabled / `info`, versus false / unset |
+| Engine warmup | `skip_server_warmup=true`; CapyCTL performs its protected readiness probe |
+| Random seed | 770783109 versus 729702200 |
+| Omitted native fields | `remote_instance_weight_loader_seed_instance_service_port`, `remote_instance_weight_loader_send_weights_group_ports` (published null); `remote_instance_weight_loader_start_seed_via_transfer_engine`, `speculative_dspark_align_verify_tokens_to_graph_tier` (published false) |
+| Scrubbed field | One managed field name is `<redacted>`, value false; its identity cannot be compared from the protected log |
+| Bind redaction | Different redaction spellings, not an observed bind change |
+| Lifecycle / policy | Explicit activation, restart-only, LMCache off, 1800 s initialization and 2400 s request/queue deadlines; admission, overrun enforcement and independent guards, without a tighter memory cgroup |
+
+| Native allocation | Published elected speed log | Managed real log |
+|---|---:|---:|
+| Full tokens | 1188096 | 1189376 |
+| Local tokens | 118784 | 118912 |
+| State slots | 1065 | 1066 |
+| Running requests | 48 | 48 |
+| Target global K/V, each | 18.13 GB | 18.15 GB |
+| Target local K/V, each | 9.07 GB | 9.08 GB |
+| Draft global K/V, each | 2.27 GB | 2.27 GB |
+| Draft local K/V, each | 0.45 GB | 0.45 GB |
+| Convolution / scratch | 2.49 / 0.92 GB | 2.49 / 0.92 GB |
+
+I use the retained elected speed log for that table. The runbook also cites another native pool observation (1181824 / 118144 tokens, 1060 states, 18.04 / 9.02 / 2.25 / 0.45 GiB); I do not silently substitute it for the elected speed receipt. Allocation sizes retain the engine's `GB` labels. The engine logs actual managed context 262144, chunked prefill 8192 and maximum prefill 16384.
+
+## Safety and measurement boundary
+
+I tested both actual SIGKILL paths against harmless independent process groups before activation. The memory test used the association store and the foreign-GPU test used the runtime-binding store; both verified boot identity/start ticks, killed only the owned fixture and left the foreign fixture alive. During the run both independent user services sample each second, derive ownership from the private stores, verify live identities and signal owned groups directly, never through `stop`. I did not rely on administrative stop to interrupt loading.
+
+CapyCTL's recorded elected startup peak is 104,372,047,872 B (97.204 GiB), below the unchanged 103.25 GiB charge, and no `fixed_share_peak_exceeds_charge` refusal occurred in either actual 0.80 start. The elected startup's raw minimum available was 22,527,713,280 B (20.981 GiB); its availability-derived host-use peak was 100.709 GiB. The whole run reached 21,220,765,696 B minimum available (19.763 GiB), or 109,442,170,880 B host use (101.926 GiB). No raw sample is excluded from these minima. The memory guard never fired; the original GPU guard's one shutdown false positive is disclosed below, with no emergency group kill or observed foreign GPU process.
+
+## Chat, tools and first requests
+
+The first and second owner requests after Ready reached their first reasoning/content token in 0.160584 / 0.174959 s; first final-content latencies were 1.731752 / 1.743659 s. Both returned exactly `42`, HTTP 200, 75 completion tokens (70 reasoning), nonzero native usage and SSE completion markers. The collected answer also returned `42` with the same separated reasoning/usage. The tool response finished as `tool_calls`, structured `get_weather` with valid `{"city":"Paris"}` arguments, 78 completion tokens including 46 reasoning tokens. I did not execute the returned tool or reduce default effort.
+
+## Three-round speed and published-length decode
+
+I used the unchanged canonical client and identical published prompt corpus, with one warmup and three measured rounds at **1, 2, 4 and 8 streams**. All per-round prompt IDs match the published rows exactly. Client SHA-256 is `8c982295175645c0e0745bf055025ea2fcfdcb51ca3e1c30538ce0de31122ad1`; corpus SHA-256 is `1445f6b83f68a0fe5297011272bacab9366f9692205696d1c23ab6b9c4e985e1`. Default high effort, temperature zero, normal EOS and 512 total completion tokens including reasoning are unchanged.
+
+| Short metric | Published | Managed | Difference |
+|---|---:|---:|---:|
+| Aggregate tokens/s, c1 | 47.308 | 49.698 | +5.05% |
+| Aggregate tokens/s, c2 | 66.587 | 72.225 | +8.47% |
+| Aggregate tokens/s, c4 | 89.058 | 93.869 | +5.40% |
+| Aggregate tokens/s, c8 | 134.132 | 141.206 | +5.27% |
+| Decode tokens/s, c1 | 48.078 | 50.676 | +5.40% |
+| Decode tokens/s, c2 | 37.394 | 38.120 | +1.94% |
+| Decode tokens/s, c4 | 26.045 | 27.124 | +4.14% |
+| Decode tokens/s, c8 | 20.187 | 21.257 | +5.30% |
+| TTFT seconds, c1 | 0.194804 | 0.218060 | +11.94% |
+| TTFT seconds, c2 | 0.245190 | 0.255404 | +4.17% |
+| TTFT seconds, c4 | 0.302001 | 0.294056 | −2.63% |
+| TTFT seconds, c8 | 0.446666 | 0.531541 | +19.00% |
+
+The published exact-token generator and unchanged timing client completed three fresh seeded requests at each permitted decode length. Every native prompt count equals its target, with zero request/usage errors. These fresh documents reproduce the protocol, not identical published long-prompt seeds.
+
+| Full-chat input tokens | Published decode tokens/s | Managed decode tokens/s | Difference | Managed TTFT s |
+|---|---:|---:|---:|---:|
+| 8000 | 42.670 | 49.270 | +15.47% | 2.182 |
+| 32000 | 40.568 | 39.382 | −2.92% | 9.020 |
+| 64000 | 40.988 | 49.190 | +20.01% | 19.949 |
+| 110000 | 32.723 | 37.674 | +15.13% | 38.790 |
+
+**I cannot say managed and published agree across all metrics within measured run-to-run variation.** Short c1/c2 aggregate ranges overlap, but c4 ranges 93.437–97.721 versus 87.908–89.974 do not, and c8 ranges 140.400–146.338 versus 133.439–140.278 narrowly do not. The managed short aggregate medians are 5.1–8.5% higher, while c8 TTFT is 19.0% slower. All four long decode ranges overlap, but median differences reach +20.0% and documents are freshly seeded. This is not a statistical equivalence study or proof of a CapyCTL speedup; context, scheduling seed, protected launch policy and preparation differ as listed above.
+
+## Retrieval/copy corpus pairing
+
+I compared the prepared manifests with the published full-run manifests. All 30 original retrieval documents and all 100 strict-copy documents have identical message SHA-256 hashes and filler seeds (`fixture-comparison.json`). The unchanged published client sent the same original and one-line retrieval variants at 32000 / 64000 / 96000 / 111000 / 220000 tokens; the measured one-line variants add 14 tokens. All 60 retrieval and 100 copy requests completed with zero HTTP errors and zero native prompt-count mismatches. I did not repeat failures, increase the 2048-token cap or change effort.
+
+| Retrieval input | Published all-three / ordered | Managed all-three / ordered |
+|---|---:|---:|
+| 32000 | 12/12 / 12/12 | 12/12 / 12/12 |
+| 64000 | 11/12 / 11/12 | 11/12 / 11/12 |
+| 96000 | 10/12 / 10/12 | 10/12 / 10/12 |
+| 111000 | 12/12 / 12/12 | 12/12 / 12/12 |
+| 220000 | 11/12 / 11/12 | 11/12 / 11/12 |
+| Total | 56/60 / 56/60 | 56/60 / 56/60 |
+| Strict copy, 2000 tokens | 100/100 | 100/100 |
+
+All 30 original retrieval variants passed. Four one-line variants exhausted the unchanged 2048-token cap with empty finals, at 64k (second-document), 96k (original-failed-document and document-5) and 220k (document-3). I retained their reasoning and truncations as failures, not HTTP successes reclassified as correct answers. This reproduces the published strict-completeness failure; it is not a new CapyCTL transport or memory-fit defect.
+
+## Guard-harness finding before restart
+
+At Unix 1796103988.253526 the original independent GPU guard saw PID 53344 but reported no live owned identities and latched `unowned_gpu_compute`. That PID is the managed API leader recorded in both private ownership stores with this boot and start ticks 101708, not a newly discovered foreign service. It issued **no group kill** and the following sample had an empty GPU list. The restart driver then stopped safely at its guard-latch assertion, before issuing any new engine start.
+
+My guard excluded zombies from ownership and ignored released binding rows. The harmless-process CPU reproduction shows that this misclassifies an owned zombie still returned by the GPU query; the corrected guard continues recognising exact boot/start-tick identities through release/exit, without trusting a reused PID. [INFERENCE] The live shutdown event is this owned-exit sampling race, supported by the same recorded PID and the bounded CPU reproduction. I did not observe a foreign GPU process.
+
+I preserved the first latch and timelines, re-tested actual SIGKILL for memory and foreign-GPU fixtures (including released-ledger identities), reproduced the old zombie false positive and verified the corrected zombie classification. Only then did I arm replacement independent services while the GPU was empty, retaining the old guards until the new ones were active. This is a qualification-harness correction, not an engine/CapyCTL patch or a softened memory number.
+
+## Restart, final memory comparison and cleanup
+
+After correcting the guard harness, I performed one actual stop/start cycle, not an additional benchmark retry. Both guards were re-tested and active, the GPU was empty and MemAvailable was 126,781,005,824 B before activation. The exact 103.25 GiB cold/Ready charge remained unchanged. Ready returned in 234.890 s; the first streamed request returned 42 with HTTP 200, TTFT 0.155797 s, first final content 1.735831 s and total 1.785266 s.
+
+The one-second restart timeline saw minimum available 22,463,442,944 B (20.921 GiB), or 108,199,493,632 B (100.769 GiB) host use; its sampled availability drop was 104,317,562,880 B. CapyCTL's store retains the maximum measurement per revision rather than every start: its 104,372,047,872 B record still identifies the first elected start. I therefore do **not** call that retained maximum a separately observed restart peak. The exact compiler-excluded per-restart value is not exposed in these receipts; successful Ready demonstrates that the unchanged overrun ceiling was not exceeded by the guard's resulting measurement.
+
+| Memory/readiness metric | Published elected run | Managed |
+|---|---:|---:|
+| Warm Ready seconds | 247.133 | 224.610 first / 234.890 restart |
+| First-ever cold-JIT Ready seconds | 881.58 | Not run; caches deliberately retained |
+| Availability-derived whole-run host-use peak, GiB | 101.858 | 101.926 |
+| Minimum MemAvailable, GiB | 19.831 | 19.763 |
+| CapyCTL compiler-excluded startup peak, GiB | Not measured | 97.204 recorded maximum |
+| Fixed charge, GiB | No managed charge | 103.25, unchanged |
+
+Whole-run physical pressure closely matches the published warm run: peak host use is about 69.2 MiB higher, with about 69.4 MiB less available. I do not equate that whole-host metric with CapyCTL's baseline-drop measurement. The 8785 combined guard samples include preparation, all requests, both elected starts and cleanup; maximum sampled swap use was 19,746,816 B. Actual role/ancestor `memory.max` and `memory.high` were unlimited. Final cgroup OOM/max/high counters are zero; cgroup peak 24,601,272,320 B is plainly not complete unified/GPU accounting.
+
+Compiler-span limitation: the tested build collects compiler spans in memory for startup exclusion, but the retained status/store receipts do not publish their individual intervals. I retain the unexcluded physical timeline, native build logs and before/after cache inventories, rather than invent zero spans or equate cache presence with complete compilation coverage.
+
+I gracefully stopped the final deployment and role with no SIGKILL escalation. Final status is desired/observed stopped with `reservation_owner: null`; all three historically verified engine groups have no live members, GPU compute is empty, all twelve test ports are closed and both generations of guard services are inactive. Final cleanup MemAvailable was 126,825,537,536 B. The private root remains mode 0700.
+
+## Verification totals and resume
+
+I issued **238 owner-client requests**: 1 preparation smoke, 4 chat/tool probes, 60 short benchmark requests including warmups, 12 exact-length decode probes, 60 paired retrieval variants, 100 strict-copy probes and 1 restart smoke. HTTP/usage/count failures are zero; the four retained retrieval truncations remain strict accuracy failures. I also ran 6 harmless-process guard checks: 2 original kill-path checks and 4 correction checks, including the expected reproduction of the old zombie misclassification. All intended assertions passed. Three native engine logs contain zero `TypeError`, zero logging-error markers and zero overrun messages.
+
+I observed no new CapyCTL launch, memory-fit, request or logging defect. The guard-harness false positive and the published model's strict retrieval failure are explicit findings, not hidden retries. Full GSM8K/HumanEval quality, images/video, model-default million-token context and parking/waking were **not run**; I make no qualification claim for them. I did not repeat the already documented loading-stop behavior or use it as an emergency memory control.
+
+There is no running phase to resume. For offline review, `final-evidence.json` contains sanitised file contents under their private relative names; the standalone comparison/validation JSON files contain derived tables and assertions. Any later live attempt is a separate authorised run and must first verify the bound connection, empty GPU, at least 115 GiB available memory, unchanged policy/share/declaration and re-tested independent guards. I made no repository code changes, commits, pushes or publications.
+
