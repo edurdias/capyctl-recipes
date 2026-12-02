@@ -173,10 +173,11 @@ observations and local-only builds remain explained beside the comparison link;
 they are not fabricated choices for the published target. Quality-only Bonsai
 probes and pure deployment controls remain in the source comparison.
 
-Nemotron's native measurements do **not** establish a CapyCTL packaged-runtime
-reproduction: its fixed static fraction is blocked by
-[#264](https://github.com/edurdias/capyctl/issues/264). Its separate ordinary
-explicit entries are configuration-only, use the published lower context, and
+Nemotron's native catalog measurements do **not** establish a CapyCTL
+packaged-runtime reproduction. The [managed recipe](sglang/nemotron-3.5-super-vl-120b-a12b-mtp-gb10/)
+has separate measurements on main `678a5159` and requires published
+CapyCTL 0.2.0-rc.2 or later. The catalog's ordinary explicit entries remain
+configuration-only, use the published lower context, and
 have no attached measurements. Retrieval/safe operation at 96k/111k remains
 unqualified after a hard freeze; a completed decode-speed probe is not a safety
 or retrieval pass.
