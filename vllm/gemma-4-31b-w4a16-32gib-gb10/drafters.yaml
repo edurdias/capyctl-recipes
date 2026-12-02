@@ -1,0 +1,158 @@
+# Only explicit drafter choices for the published recipe; never automatic selection.
+# Missing measurements and quality gates are unknown, not zero.
+# Comparison: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md
+# No measured drafter for the published Google W4A16 target and vLLM 0.30.0 build. The MSE DFlash2 comparison uses another target and engine build.
+schema_version: 1
+kind: drafters
+entries:
+- id: gemma31-published-vl030
+  engine: vllm
+  engine_build: 'vllm 0.30.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md'
+  method: none
+  target:
+    hf: google/gemma-4-31B-it-qat-w4a16-ct@52f3f65bc7a02d555763bc923bd1d9094898219d
+  lineage:
+    base:
+      hf: google/gemma-4-31B-it-qat-w4a16-ct@52f3f65bc7a02d555763bc923bd1d9094898219d
+    relationship: none
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma31-published-vl030
+    engine: vllm
+    model:
+      hf: google/gemma-4-31B-it-qat-w4a16-ct@52f3f65bc7a02d555763bc923bd1d9094898219d
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 32768
+      max_concurrent_requests: 2
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 4GiB
+      vllm:
+        reasoning_parser: gemma4
+        tool_call_parser: gemma4
+      language_model_only: true
+    speculation: 'off'
+measurements:
+- id: gemma31-published-vl030-short-c1
+  entry: gemma31-published-vl030
+  scope:
+    engine_build: 'vllm 0.30.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 32768
+      max_concurrent_requests: 2
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 4GiB
+      vllm:
+        reasoning_parser: gemma4
+        tool_call_parser: gemma4
+      language_model_only: true
+      launch: native engine; not a CapyCTL packaged-runtime measurement
+    cache: Engine prefix-cache defaults retained; fresh seeded long prompts avoid intentional repeated-prefix hits.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 10.748
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md
+  quality: >-
+    GSM8K 50/50, tools 30/30, HumanEval 49/50; context-bounded screen only, not full qualification.
+    Retrieval at 32k: 6/12 all-three observations, 30/36 codes; 64k unsupported. Strict copy 86/100.
+    Zero task errors/truncations. No measured setup qualified as a replacement. Source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md
+- id: gemma31-published-vl030-short-c8
+  entry: gemma31-published-vl030
+  scope:
+    engine_build: 'vllm 0.30.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 32768
+      max_concurrent_requests: 2
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 4GiB
+      vllm:
+        reasoning_parser: gemma4
+        tool_call_parser: gemma4
+      language_model_only: true
+      launch: native engine; not a CapyCTL packaged-runtime measurement
+    cache: Engine prefix-cache defaults retained; fresh seeded long prompts avoid intentional repeated-prefix hits.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 22.24
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md
+  quality: >-
+    GSM8K 50/50, tools 30/30, HumanEval 49/50; context-bounded screen only, not full qualification.
+    Retrieval at 32k: 6/12 all-three observations, 30/36 codes; 64k unsupported. Strict copy 86/100.
+    Zero task errors/truncations. No measured setup qualified as a replacement. Source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md
+- id: gemma31-published-vl030-long-8000
+  entry: gemma31-published-vl030
+  scope:
+    engine_build: 'vllm 0.30.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 8000 exact input tokens
+    concurrency: 1
+    workload: three fresh seeded exact-token inputs; temperature zero, default thinking, 512 completion-token cap
+    launch_settings:
+      context_length: 32768
+      max_concurrent_requests: 2
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 4GiB
+      vllm:
+        reasoning_parser: gemma4
+        tool_call_parser: gemma4
+      language_model_only: true
+      launch: native engine; not a CapyCTL packaged-runtime measurement
+    cache: Engine prefix-cache defaults retained; three fresh seeded exact-token inputs per length.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 10.354
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md
+  quality: >-
+    GSM8K 50/50, tools 30/30, HumanEval 49/50; context-bounded screen only, not full qualification.
+    Retrieval at 32k: 6/12 all-three observations, 30/36 codes; 64k unsupported. Strict copy 86/100.
+    Zero task errors/truncations. No measured setup qualified as a replacement. Source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md
+- id: gemma31-published-vl030-long-32000
+  entry: gemma31-published-vl030
+  scope:
+    engine_build: 'vllm 0.30.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 32000 exact input tokens
+    concurrency: 1
+    workload: three fresh seeded exact-token inputs; temperature zero, default thinking, 512 completion-token cap
+    launch_settings:
+      context_length: 32768
+      max_concurrent_requests: 2
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 4GiB
+      vllm:
+        reasoning_parser: gemma4
+        tool_call_parser: gemma4
+      language_model_only: true
+      launch: native engine; not a CapyCTL packaged-runtime measurement
+    cache: Engine prefix-cache defaults retained; three fresh seeded exact-token inputs per length.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 9.721
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md
+  quality: >-
+    GSM8K 50/50, tools 30/30, HumanEval 49/50; context-bounded screen only, not full qualification.
+    Retrieval at 32k: 6/12 all-three observations, 30/36 codes; 64k unsupported. Strict copy 86/100.
+    Zero task errors/truncations. No measured setup qualified as a replacement. Source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-31b-builds-gb10/README.md

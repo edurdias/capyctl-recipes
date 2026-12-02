@@ -1,0 +1,1524 @@
+# Only explicit drafter choices for the published recipe; never automatic selection.
+# Missing measurements and quality gates are unknown, not zero.
+# Comparison: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+# Excluded: local-only r2/r3e builds have no published immutable target revision; other targets, engines and tuning controls remain in the comparison.
+schema_version: 1
+kind: drafters
+entries:
+- id: gemma26-r3-vllm-none
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: none
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+    relationship: none
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma26-r3-vllm-none
+    engine: vllm
+    model:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    speculation: 'off'
+- id: gemma26-r3-vllm-mtp-1
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: mtp
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/google/gemma-4-26B-A4B-it-assistant/blob/6e5aaaf4c42b98394530b8fda2e95cadd65c151c/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma26-r3-vllm-mtp-1
+    engine: vllm
+    model:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+      draft:
+        hf: google/gemma-4-26B-A4B-it-assistant@6e5aaaf4c42b98394530b8fda2e95cadd65c151c
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+      accept_extra_args: true
+      extra_args:
+      - --speculative-config
+      - '{"method":"mtp","num_speculative_tokens":1}'
+  drafter:
+    hf: google/gemma-4-26B-A4B-it-assistant@6e5aaaf4c42b98394530b8fda2e95cadd65c151c
+- id: gemma26-r3-vllm-mtp-2
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: mtp
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/google/gemma-4-26B-A4B-it-assistant/blob/6e5aaaf4c42b98394530b8fda2e95cadd65c151c/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma26-r3-vllm-mtp-2
+    engine: vllm
+    model:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+      draft:
+        hf: google/gemma-4-26B-A4B-it-assistant@6e5aaaf4c42b98394530b8fda2e95cadd65c151c
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+      accept_extra_args: true
+      extra_args:
+      - --speculative-config
+      - '{"method":"mtp","num_speculative_tokens":2}'
+  drafter:
+    hf: google/gemma-4-26B-A4B-it-assistant@6e5aaaf4c42b98394530b8fda2e95cadd65c151c
+- id: gemma26-r3-vllm-mtp-3
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: mtp
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/google/gemma-4-26B-A4B-it-assistant/blob/6e5aaaf4c42b98394530b8fda2e95cadd65c151c/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma26-r3-vllm-mtp-3
+    engine: vllm
+    model:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+      draft:
+        hf: google/gemma-4-26B-A4B-it-assistant@6e5aaaf4c42b98394530b8fda2e95cadd65c151c
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+      accept_extra_args: true
+      extra_args:
+      - --speculative-config
+      - '{"method":"mtp","num_speculative_tokens":3}'
+  drafter:
+    hf: google/gemma-4-26B-A4B-it-assistant@6e5aaaf4c42b98394530b8fda2e95cadd65c151c
+- id: gemma26-r3-vllm-mtp-4
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: mtp
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/google/gemma-4-26B-A4B-it-assistant/blob/6e5aaaf4c42b98394530b8fda2e95cadd65c151c/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma26-r3-vllm-mtp-4
+    engine: vllm
+    model:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+      draft:
+        hf: google/gemma-4-26B-A4B-it-assistant@6e5aaaf4c42b98394530b8fda2e95cadd65c151c
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+      accept_extra_args: true
+      extra_args:
+      - --speculative-config
+      - '{"method":"mtp","num_speculative_tokens":4}'
+  drafter:
+    hf: google/gemma-4-26B-A4B-it-assistant@6e5aaaf4c42b98394530b8fda2e95cadd65c151c
+- id: gemma26-r3-vllm-dspark-6
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: dspark
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/makora-ai/gemma4-26b-a4b-dspark/blob/e6f739231e892fe4512c470136490d5441ffe62f/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma26-r3-vllm-dspark-6
+    engine: vllm
+    model:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+      draft:
+        hf: makora-ai/gemma4-26b-a4b-dspark@e6f739231e892fe4512c470136490d5441ffe62f
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+      accept_extra_args: true
+      extra_args:
+      - --speculative-config
+      - '{"method":"dspark","num_speculative_tokens":6}'
+  drafter:
+    hf: makora-ai/gemma4-26b-a4b-dspark@e6f739231e892fe4512c470136490d5441ffe62f
+- id: gemma26-r3-vllm-eagle3-1
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: eagle3
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/RedHatAI/gemma-4-26B-A4B-it-speculator.eagle3/blob/226b2692d48029aae52adc1d0021a9d58709d33c/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma26-r3-vllm-eagle3-1
+    engine: vllm
+    model:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+      draft:
+        hf: RedHatAI/gemma-4-26B-A4B-it-speculator.eagle3@226b2692d48029aae52adc1d0021a9d58709d33c
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+      accept_extra_args: true
+      extra_args:
+      - --speculative-config
+      - '{"method":"eagle3","num_speculative_tokens":1}'
+  drafter:
+    hf: RedHatAI/gemma-4-26B-A4B-it-speculator.eagle3@226b2692d48029aae52adc1d0021a9d58709d33c
+- id: gemma26-r3-vllm-eagle3-2
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: eagle3
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/RedHatAI/gemma-4-26B-A4B-it-speculator.eagle3/blob/226b2692d48029aae52adc1d0021a9d58709d33c/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma26-r3-vllm-eagle3-2
+    engine: vllm
+    model:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+      draft:
+        hf: RedHatAI/gemma-4-26B-A4B-it-speculator.eagle3@226b2692d48029aae52adc1d0021a9d58709d33c
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+      accept_extra_args: true
+      extra_args:
+      - --speculative-config
+      - '{"method":"eagle3","num_speculative_tokens":2}'
+  drafter:
+    hf: RedHatAI/gemma-4-26B-A4B-it-speculator.eagle3@226b2692d48029aae52adc1d0021a9d58709d33c
+- id: gemma26-r3-vllm-eagle3-3
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: eagle3
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/RedHatAI/gemma-4-26B-A4B-it-speculator.eagle3/blob/226b2692d48029aae52adc1d0021a9d58709d33c/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma26-r3-vllm-eagle3-3
+    engine: vllm
+    model:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+      draft:
+        hf: RedHatAI/gemma-4-26B-A4B-it-speculator.eagle3@226b2692d48029aae52adc1d0021a9d58709d33c
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+      accept_extra_args: true
+      extra_args:
+      - --speculative-config
+      - '{"method":"eagle3","num_speculative_tokens":3}'
+  drafter:
+    hf: RedHatAI/gemma-4-26B-A4B-it-speculator.eagle3@226b2692d48029aae52adc1d0021a9d58709d33c
+- id: gemma26-r3-vllm-eagle3-4
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: eagle3
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/RedHatAI/gemma-4-26B-A4B-it-speculator.eagle3/blob/226b2692d48029aae52adc1d0021a9d58709d33c/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma26-r3-vllm-eagle3-4
+    engine: vllm
+    model:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+      draft:
+        hf: RedHatAI/gemma-4-26B-A4B-it-speculator.eagle3@226b2692d48029aae52adc1d0021a9d58709d33c
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+      accept_extra_args: true
+      extra_args:
+      - --speculative-config
+      - '{"method":"eagle3","num_speculative_tokens":4}'
+  drafter:
+    hf: RedHatAI/gemma-4-26B-A4B-it-speculator.eagle3@226b2692d48029aae52adc1d0021a9d58709d33c
+- id: gemma26-r3-vllm-dspark-1
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: dspark
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/makora-ai/gemma4-26b-a4b-dspark/blob/e6f739231e892fe4512c470136490d5441ffe62f/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma26-r3-vllm-dspark-1
+    engine: vllm
+    model:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+      draft:
+        hf: makora-ai/gemma4-26b-a4b-dspark@e6f739231e892fe4512c470136490d5441ffe62f
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+      accept_extra_args: true
+      extra_args:
+      - --speculative-config
+      - '{"method":"dspark","num_speculative_tokens":1}'
+  drafter:
+    hf: makora-ai/gemma4-26b-a4b-dspark@e6f739231e892fe4512c470136490d5441ffe62f
+- id: gemma26-r3-vllm-dspark-2
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: dspark
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/makora-ai/gemma4-26b-a4b-dspark/blob/e6f739231e892fe4512c470136490d5441ffe62f/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma26-r3-vllm-dspark-2
+    engine: vllm
+    model:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+      draft:
+        hf: makora-ai/gemma4-26b-a4b-dspark@e6f739231e892fe4512c470136490d5441ffe62f
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+      accept_extra_args: true
+      extra_args:
+      - --speculative-config
+      - '{"method":"dspark","num_speculative_tokens":2}'
+  drafter:
+    hf: makora-ai/gemma4-26b-a4b-dspark@e6f739231e892fe4512c470136490d5441ffe62f
+- id: gemma26-r3-vllm-dspark-4
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: dspark
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/makora-ai/gemma4-26b-a4b-dspark/blob/e6f739231e892fe4512c470136490d5441ffe62f/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma26-r3-vllm-dspark-4
+    engine: vllm
+    model:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+      draft:
+        hf: makora-ai/gemma4-26b-a4b-dspark@e6f739231e892fe4512c470136490d5441ffe62f
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+      accept_extra_args: true
+      extra_args:
+      - --speculative-config
+      - '{"method":"dspark","num_speculative_tokens":4}'
+  drafter:
+    hf: makora-ai/gemma4-26b-a4b-dspark@e6f739231e892fe4512c470136490d5441ffe62f
+- id: gemma26-full-sweep-vllm
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: mtp
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/google/gemma-4-26B-A4B-it-assistant/blob/6e5aaaf4c42b98394530b8fda2e95cadd65c151c/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gemma26-full-sweep-vllm
+    engine: vllm
+    model:
+      hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+      draft:
+        hf: google/gemma-4-26B-A4B-it-assistant@6e5aaaf4c42b98394530b8fda2e95cadd65c151c
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        max_num_batched_tokens: 4096
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+      accept_extra_args: true
+      extra_args:
+      - --speculative-config
+      - '{"method":"mtp","num_speculative_tokens":3}'
+  drafter:
+    hf: google/gemma-4-26B-A4B-it-assistant@6e5aaaf4c42b98394530b8fda2e95cadd65c151c
+- id: gemma26-native-r3-dspark7
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+  method: dspark
+  target:
+    hf: capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff
+  lineage:
+    base:
+      hf: google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    relationship: trained_for
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md
+    - https://huggingface.co/makora-ai/gemma4-26b-a4b-dspark/blob/e6f739231e892fe4512c470136490d5441ffe62f/README.md
+  availability: measured_only
+  unavailable_reason: Native publisher utilization-based launch is not ordinary managed-memory deployment; evidence
+    only, no substituted KV budget.
+  drafter:
+    hf: makora-ai/gemma4-26b-a4b-dspark@e6f739231e892fe4512c470136490d5441ffe62f
+measurements:
+- id: gemma26-r3-vllm-none-short-c1
+  entry: gemma26-r3-vllm-none
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 58.53074948777235
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Native reference qualified; fresh c1 repeat differs8/8; long-context all-document retrieval remains unqualified.
+    GSM8K 244/250. Tools 30/30. Performance is not quality approval.
+- id: gemma26-r3-vllm-none-short-c8
+  entry: gemma26-r3-vllm-none
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 216.2629760693376
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Native reference qualified; fresh c1 repeat differs8/8; long-context all-document retrieval remains unqualified.
+    GSM8K 244/250. Tools 30/30. Performance is not quality approval.
+- id: gemma26-r3-vllm-mtp-1-short-c1
+  entry: gemma26-r3-vllm-mtp-1
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 71.75206482061346
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Exact native quality passed; one task truncation; long-context all-document retrieval remains unqualified.
+    GSM8K 242/250. Tools 30/30. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c1
+- id: gemma26-r3-vllm-mtp-1-short-c8
+  entry: gemma26-r3-vllm-mtp-1
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 276.29008969171514
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Exact native quality passed; one task truncation; long-context all-document retrieval remains unqualified.
+    GSM8K 242/250. Tools 30/30. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c8
+- id: gemma26-r3-vllm-mtp-2-short-c1
+  entry: gemma26-r3-vllm-mtp-2
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 75.46894414778029
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; not selected, native tasks not run; long-context all-document retrieval remains unqualified.
+    Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c1
+- id: gemma26-r3-vllm-mtp-2-short-c8
+  entry: gemma26-r3-vllm-mtp-2
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 299.78448130607916
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; not selected, native tasks not run; long-context all-document retrieval remains unqualified.
+    Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c8
+- id: gemma26-r3-vllm-mtp-3-short-c1
+  entry: gemma26-r3-vllm-mtp-3
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 79.55677283505699
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Exact native quality passed; family c1/c8 winner; long-context all-document retrieval remains unqualified.
+    GSM8K 244/250. Tools 30/30. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c1
+- id: gemma26-r3-vllm-mtp-3-short-c8
+  entry: gemma26-r3-vllm-mtp-3
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 302.28909516337285
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Exact native quality passed; family c1/c8 winner; long-context all-document retrieval remains unqualified.
+    GSM8K 244/250. Tools 30/30. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c8
+- id: gemma26-r3-vllm-mtp-4-short-c1
+  entry: gemma26-r3-vllm-mtp-4
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 70.5817824687766
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; not selected, native tasks not run; long-context all-document retrieval remains unqualified.
+    Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c1
+- id: gemma26-r3-vllm-mtp-4-short-c8
+  entry: gemma26-r3-vllm-mtp-4
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 293.2023351303292
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; not selected, native tasks not run; long-context all-document retrieval remains unqualified.
+    Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c8
+- id: gemma26-r3-vllm-dspark-6-short-c1
+  entry: gemma26-r3-vllm-dspark-6
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 74.65960350332645
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Exact native quality passed; long-context all-document retrieval remains unqualified. GSM8K 242/250.
+    Tools 30/30. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c1
+- id: gemma26-r3-vllm-dspark-6-short-c8
+  entry: gemma26-r3-vllm-dspark-6
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 261.00939214050373
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Exact native quality passed; long-context all-document retrieval remains unqualified. GSM8K 242/250.
+    Tools 30/30. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c8
+- id: gemma26-r3-vllm-eagle3-1-short-c1
+  entry: gemma26-r3-vllm-eagle3-1
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 71.79003701386739
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Exact native quality passed; long-context all-document retrieval remains unqualified. GSM8K 244/250.
+    Tools 30/30. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c1
+- id: gemma26-r3-vllm-eagle3-1-short-c8
+  entry: gemma26-r3-vllm-eagle3-1
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 264.2956812449203
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Exact native quality passed; long-context all-document retrieval remains unqualified. GSM8K 244/250.
+    Tools 30/30. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c8
+- id: gemma26-r3-vllm-eagle3-2-short-c1
+  entry: gemma26-r3-vllm-eagle3-2
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 72.49199077346148
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; below same-engine MTP objectives, native accuracy skipped; long-context all-document retrieval
+    remains unqualified. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c1
+- id: gemma26-r3-vllm-eagle3-2-short-c8
+  entry: gemma26-r3-vllm-eagle3-2
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 282.5576056616423
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; below same-engine MTP objectives, native accuracy skipped; long-context all-document retrieval
+    remains unqualified. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c8
+- id: gemma26-r3-vllm-eagle3-3-short-c1
+  entry: gemma26-r3-vllm-eagle3-3
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 69.54209722965052
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; below same-engine MTP objectives, native accuracy skipped; long-context all-document retrieval
+    remains unqualified. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c1
+- id: gemma26-r3-vllm-eagle3-3-short-c8
+  entry: gemma26-r3-vllm-eagle3-3
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 272.57711621528074
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; below same-engine MTP objectives, native accuracy skipped; long-context all-document retrieval
+    remains unqualified. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c8
+- id: gemma26-r3-vllm-eagle3-4-short-c1
+  entry: gemma26-r3-vllm-eagle3-4
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 67.30440615588624
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; below same-engine MTP objectives, native accuracy skipped; long-context all-document retrieval
+    remains unqualified. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c1
+- id: gemma26-r3-vllm-eagle3-4-short-c8
+  entry: gemma26-r3-vllm-eagle3-4
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 267.00419254170174
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; below same-engine MTP objectives, native accuracy skipped; long-context all-document retrieval
+    remains unqualified. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c8
+- id: gemma26-r3-vllm-dspark-1-short-c1
+  entry: gemma26-r3-vllm-dspark-1
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 62.621614007567125
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; below same-engine MTP objectives, native accuracy skipped; long-context all-document retrieval
+    remains unqualified. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c1
+- id: gemma26-r3-vllm-dspark-1-short-c8
+  entry: gemma26-r3-vllm-dspark-1
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 248.00832043935281
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; below same-engine MTP objectives, native accuracy skipped; long-context all-document retrieval
+    remains unqualified. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c8
+- id: gemma26-r3-vllm-dspark-2-short-c1
+  entry: gemma26-r3-vllm-dspark-2
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 71.5747545210578
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; below same-engine MTP objectives, native accuracy skipped; long-context all-document retrieval
+    remains unqualified. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c1
+- id: gemma26-r3-vllm-dspark-2-short-c8
+  entry: gemma26-r3-vllm-dspark-2
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 270.3609838243586
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; below same-engine MTP objectives, native accuracy skipped; long-context all-document retrieval
+    remains unqualified. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c8
+- id: gemma26-r3-vllm-dspark-4-short-c1
+  entry: gemma26-r3-vllm-dspark-4
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 70.05463124172182
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; below same-engine MTP objectives, native accuracy skipped; long-context all-document retrieval
+    remains unqualified. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c1
+- id: gemma26-r3-vllm-dspark-4-short-c8
+  entry: gemma26-r3-vllm-dspark-4
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+        max_num_batched_tokens: 4096
+    cache: LMCache off; page/JIT caches not cleared; prefix/radix cache defaults retained unless recorded launch
+      settings override them.
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 260.25121802057384
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Screened; below same-engine MTP objectives, native accuracy skipped; long-context all-document retrieval
+    remains unqualified. Performance is not quality approval.
+  baseline: gemma26-r3-vllm-none-short-c8
+- id: gemma26-full-sweep-vllm-context-500
+  entry: gemma26-full-sweep-vllm
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 500 target input tokens, shipped full sweep
+    concurrency: 1
+    workload: retained capyctl-bench shipped-file context sweep; per-request native input counts and output budgets
+      retained in source
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        max_num_batched_tokens: 4096
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+    cache: LMCache off; prefix/radix policy per recorded launch; OS/file/JIT caches not cleared.
+    uncertainty: Source median; n=3, min=62.329589308379546, max=71.35111434458068; observed spread, not confidence
+      interval.
+  metrics:
+    decode_tps: 70.00253861310988
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Separate shipped-file finite sweep; task/output gate passes for exact shipped settings, long all-document
+    retrieval remains unqualified. Performance is not quality approval.
+- id: gemma26-full-sweep-vllm-context-1000
+  entry: gemma26-full-sweep-vllm
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 1000 target input tokens, shipped full sweep
+    concurrency: 1
+    workload: retained capyctl-bench shipped-file context sweep; per-request native input counts and output budgets
+      retained in source
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        max_num_batched_tokens: 4096
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+    cache: LMCache off; prefix/radix policy per recorded launch; OS/file/JIT caches not cleared.
+    uncertainty: Source median; n=3, min=61.19556972218143, max=67.96241211126929; observed spread, not confidence
+      interval.
+  metrics:
+    decode_tps: 67.00531618709827
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Separate shipped-file finite sweep; task/output gate passes for exact shipped settings, long all-document
+    retrieval remains unqualified. Performance is not quality approval.
+- id: gemma26-full-sweep-vllm-context-2000
+  entry: gemma26-full-sweep-vllm
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 2000 target input tokens, shipped full sweep
+    concurrency: 1
+    workload: retained capyctl-bench shipped-file context sweep; per-request native input counts and output budgets
+      retained in source
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        max_num_batched_tokens: 4096
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+    cache: LMCache off; prefix/radix policy per recorded launch; OS/file/JIT caches not cleared.
+    uncertainty: Source median; n=3, min=58.34968059210202, max=62.98442283440876; observed spread, not confidence
+      interval.
+  metrics:
+    decode_tps: 61.972907775901774
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Separate shipped-file finite sweep; task/output gate passes for exact shipped settings, long all-document
+    retrieval remains unqualified. Performance is not quality approval.
+- id: gemma26-full-sweep-vllm-context-4000
+  entry: gemma26-full-sweep-vllm
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 4000 target input tokens, shipped full sweep
+    concurrency: 1
+    workload: retained capyctl-bench shipped-file context sweep; per-request native input counts and output budgets
+      retained in source
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        max_num_batched_tokens: 4096
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+    cache: LMCache off; prefix/radix policy per recorded launch; OS/file/JIT caches not cleared.
+    uncertainty: Source median; n=3, min=53.59603929433438, max=60.41254021525626; observed spread, not confidence
+      interval.
+  metrics:
+    decode_tps: 53.86921054093291
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Separate shipped-file finite sweep; task/output gate passes for exact shipped settings, long all-document
+    retrieval remains unqualified. Performance is not quality approval.
+- id: gemma26-full-sweep-vllm-context-8000
+  entry: gemma26-full-sweep-vllm
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 8000 target input tokens, shipped full sweep
+    concurrency: 1
+    workload: retained capyctl-bench shipped-file context sweep; per-request native input counts and output budgets
+      retained in source
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        max_num_batched_tokens: 4096
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+    cache: LMCache off; prefix/radix policy per recorded launch; OS/file/JIT caches not cleared.
+    uncertainty: Source median; n=3, min=50.81718193708928, max=53.167157240426334; observed spread, not confidence
+      interval.
+  metrics:
+    decode_tps: 52.93875436636268
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Separate shipped-file finite sweep; task/output gate passes for exact shipped settings, long all-document
+    retrieval remains unqualified. Performance is not quality approval.
+- id: gemma26-full-sweep-vllm-context-16000
+  entry: gemma26-full-sweep-vllm
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 16000 target input tokens, shipped full sweep
+    concurrency: 1
+    workload: retained capyctl-bench shipped-file context sweep; per-request native input counts and output budgets
+      retained in source
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        max_num_batched_tokens: 4096
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+    cache: LMCache off; prefix/radix policy per recorded launch; OS/file/JIT caches not cleared.
+    uncertainty: Source median; n=3, min=39.736053088551515, max=42.71945967550143; observed spread, not confidence
+      interval.
+  metrics:
+    decode_tps: 41.636231482493024
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Separate shipped-file finite sweep; task/output gate passes for exact shipped settings, long all-document
+    retrieval remains unqualified. Performance is not quality approval.
+- id: gemma26-full-sweep-vllm-context-32000
+  entry: gemma26-full-sweep-vllm
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 32000 target input tokens, shipped full sweep
+    concurrency: 1
+    workload: retained capyctl-bench shipped-file context sweep; per-request native input counts and output budgets
+      retained in source
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        max_num_batched_tokens: 4096
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+    cache: LMCache off; prefix/radix policy per recorded launch; OS/file/JIT caches not cleared.
+    uncertainty: Source median; n=3, min=29.03243047661886, max=30.24304616790562; observed spread, not confidence
+      interval.
+  metrics:
+    decode_tps: 29.44696722635924
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Separate shipped-file finite sweep; task/output gate passes for exact shipped settings, long all-document
+    retrieval remains unqualified. Performance is not quality approval.
+- id: gemma26-full-sweep-vllm-short-c1
+  entry: gemma26-full-sweep-vllm
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: shipped-file short chat/code full sweep
+    concurrency: 1
+    workload: exact-token input, temperature zero; decode excludes first-token latency
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        max_num_batched_tokens: 4096
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+    cache: LMCache off; OS/file/JIT caches not cleared.
+    uncertainty: Source median; n=5, min=61.55029945693806, max=98.01123657124938; observed spread, not confidence
+      interval.
+  metrics:
+    decode_tps: 76.36292260583376
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Separate shipped-file finite sweep; no task approval inferred for untested workloads. Performance is
+    not quality approval.
+- id: gemma26-full-sweep-vllm-short-c8
+  entry: gemma26-full-sweep-vllm
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: shipped-file short chat/code full sweep
+    concurrency: 8
+    workload: exact-token input, temperature zero; decode excludes first-token latency
+    launch_settings:
+      context_length: 131072
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 40GiB
+      vllm:
+        max_num_batched_tokens: 4096
+        tool_call_parser: gemma4
+        reasoning_parser: gemma4
+    cache: LMCache off; OS/file/JIT caches not cleared.
+    uncertainty: Source median; n=5, min=295.50098193763154, max=302.3329189451943; observed spread, not confidence
+      interval.
+  metrics:
+    aggregate_tps: 297.1021046022504
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json
+  quality: Separate shipped-file finite sweep; no task approval inferred for untested workloads. Performance is
+    not quality approval.

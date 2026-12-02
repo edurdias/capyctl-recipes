@@ -23,9 +23,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install the latest CapyCTL release
+          # Numeric provenance reads the exact merged comparison commits offline.
+          fetch-depth: 0
+      # Drafter catalogs need CapyCTL 0.2.0. Until it is released, pin its
+      # release candidate: a pre-release is never the "latest" release, so it
+      # has to be named. Return to the latest release once 0.2.0 is out.
+      - name: Install CapyCTL 0.2.0-rc.2
         run: |
-          curl -fsSL https://edurdias.github.io/capyctl/install.sh | sh
+          curl -fsSL https://edurdias.github.io/capyctl/install.sh | sh -s -- --version v0.2.0-rc.2
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Validate every deployment.yaml
         run: |
@@ -38,6 +43,8 @@ jobs:
           done
           echo "checked ${#files[@]} file(s)"
           exit "$status"
+      - name: Validate every drafter catalog and its numeric provenance
+        run: python3 tools/validate-drafters.py
 
   bench-tests:
     name: capyctl-bench tests

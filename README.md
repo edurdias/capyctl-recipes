@@ -131,6 +131,89 @@ most include deployment files and a capyctl-bench report.
 | [comparisons/nemotron-3.5-super-vl-engines-gb10](comparisons/nemotron-3.5-super-vl-engines-gb10/) | vLLM 0.31.0, llama.cpp v0.7.0, SGLang 0.5.21 | Nemotron 3.5 Super VL 120B-A12B: NVFP4 on vLLM, NVFP4 and Q4_0 GGUF on llama.cpp; LiLiCorr, MTP and no drafts | 1x GB10 | vLLM wins: 34 to 45 tokens/s for one user (1k to 32k prompts) and about 3,000 tokens/s of prompt processing, against 26 to 37 and about 800 on llama.cpp (a 32k prompt: 11 s against 40 s to the first token); LiLiCorr beats MTP on vLLM; 4 running requests cost one user nothing; SGLang 0.5.21 does not start it; deep parking fails CapyCTL's wake canary, so the recipe restarts instead | 2026-10-16 |
 | [comparisons/decision-models-gb10](comparisons/decision-models-gb10/) | llama.cpp v0.7.0, SGLang 0.5.22 | Six decision models: Clef, Clef-Flash, Kev-4B, lev, Julia-1, Laya | 1x GB10 | Clef-Flash the pick: 15 GiB and 203 ms on llama.cpp, within 3 points of Clef 27B on every test; published scores reproduced (Clef 91.9% API-Bank, Julia-1 73.0% Typed Decisions); Julia-1 20 ms but narrow and overconfident; SGLang reads 8k inputs twice as fast for 3x the memory; more users add no throughput; CapyCTL adds 12 to 26 ms per request | 2026-10-18 |
 
+## Explicit drafter catalogs
+
+The per-model `drafters.yaml` files expose pinned, explicit alternatives, not a
+recommendation or an automatic selector:
+
+| Comparison family | Catalog |
+|---|---|
+| GPT-OSS-20B | [catalog](vllm/gpt-oss-20b-capyctl-gb10/drafters.yaml) |
+| GPT-OSS-120B | [catalog](vllm/gpt-oss-120b-capyctl-gb10/drafters.yaml) |
+| Gemma 4 26B-A4B | [catalog](vllm/gemma-4-26b-a4b-capyctl-nvfp4-gb10/drafters.yaml) |
+| Gemma 4 31B | [catalog](vllm/gemma-4-31b-w4a16-32gib-gb10/drafters.yaml) |
+| Qwen3.6-35B-A3B | [catalog](vllm/qwen3.6-35b-a3b-capyctl-nvfp4-gb10/drafters.yaml) |
+| Qwen3.8-27B | [catalog](vllm/qwen3.8-27b-capyctl-nvfp4-gb10/drafters.yaml) |
+| Nemotron Super native MTP | [catalog](sglang/nemotron-3.5-super-vl-120b-a12b-mtp-gb10/drafters.yaml) |
+
+Each catalog contains only the explicit no-drafter entry and measured drafter
+choices for its published target, engine and build. Other checkpoint, engine,
+KV-cache and backend controls stay in the linked comparison. GPT-OSS-120B and
+Gemma 31B have no measured drafter for their published recipe.
+
+The seven catalogs retain 30 entries and 105 summary observations: one-stream
+decode, eight-stream aggregate throughput, and single-stream context decode
+at the lengths reported by the comparison. Every metric keeps its immutable
+source link. Quality gates remain separate from speed, including failed
+GSM8K/tool/output gates, HumanEval where measured, and retrieval limitations.
+Missing metrics or gates mean **unknown**, not zero or an inferred control.
+Baseline links identify only explicit same-target, same-build, exact-scope
+no-draft controls; another engine, checkpoint or tuning run is not substituted.
+
+CapyCTL's schema requires a full deployment for each available entry and all
+eight scope fields for every measurement. Those requirements keep some catalogs
+above 300 lines; the catalogs do not replace them with a second schema or
+unsupported YAML aliases. `method: none` explicitly sets `speculation: off`.
+External drafters use declared pinned `model.draft` sources.
+
+`availability: measured_only` cannot generate a deployment. Nemotron native
+launches and unsupported native Gemma DSpark settings retain their reasons.
+Excluded llama.cpp external GGUF drafter contracts, custom-engine EXL3
+observations and local-only builds remain explained beside the comparison link;
+they are not fabricated choices for the published target. Quality-only Bonsai
+probes and pure deployment controls remain in the source comparison.
+
+Nemotron's native measurements do **not** establish a CapyCTL packaged-runtime
+reproduction: its fixed static fraction is blocked by
+[#264](https://github.com/edurdias/capyctl/issues/264). Its separate ordinary
+explicit entries are configuration-only, use the published lower context, and
+have no attached measurements. Retrieval/safe operation at 96k/111k remains
+unqualified after a hard freeze; a completed decode-speed probe is not a safety
+or retrieval pass.
+
+Using CapyCTL 0.2.0-rc.2 or later (the first published version containing
+[#273](https://github.com/edurdias/capyctl/issues/273)):
+
+```sh
+capyctl validate drafters --file vllm/gpt-oss-20b-capyctl-gb10/drafters.yaml
+capyctl show drafters --file vllm/gpt-oss-20b-capyctl-gb10/drafters.yaml --json
+capyctl compare drafters --file vllm/gpt-oss-20b-capyctl-gb10/drafters.yaml --json
+capyctl generate deployment --catalog vllm/gpt-oss-20b-capyctl-gb10/drafters.yaml \
+  --entry gptoss20-capyctl-auto --host host-config.yaml
+python3 tools/validate-drafters.py
+```
+
+Generation requires an explicit entry and ordinary host validation; it does not
+deploy, activate, download, switch per request or choose an alternative. An
+optional `compare drafters --scope scope.yaml` uses an exact scope, never
+extrapolation to another workload or concurrency.
+
+CapyCTL owns
+[`schemas/drafters.schema.json`](https://github.com/edurdias/capyctl/blob/main/schemas/drafters.schema.json);
+this repository does not carry a second schema. CI invokes
+`capyctl validate drafters --file` for every catalog and checks that each non-null
+metric's exact numeric value exists in its linked immutable comparison file.
+That membership check catches transcription drift, not row misattribution or
+engine qualification; changes still require source/row review. It reads the
+named Git objects offline, so a full-history checkout is required. A source link
+never falls back to the current file or a mutable branch.
+
+CI pins CapyCTL `v0.2.0-rc.2` explicitly because the installer's latest-release
+lookup does not select pre-releases. For local review, install that version and
+set `CAPYCTL_BIN` to its binary before running the script. Offline validation
+proves document/source consistency, not runtime compatibility, memory safety,
+statistical equivalence or quality.
+
 ## Contribute one
 
 Open a pull request that adds `<engine>/<model>-<gpu>/` with a
@@ -196,8 +279,8 @@ A custom engine (one CapyCTL starts from a manifest, registered with
   installation matches.
 
 Every pull request runs `capyctl validate config --file` on each
-`deployment.yaml` with the latest CapyCTL release. That check is offline: it
-does not prove the recipe runs.
+`deployment.yaml` with CapyCTL `v0.2.0-rc.2`. That check is offline: it does not
+prove the recipe runs.
 
 ## License
 

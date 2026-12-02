@@ -1,0 +1,254 @@
+# Only explicit drafter choices for the published recipe; never automatic selection.
+# Missing measurements and quality gates are unknown, not zero.
+# Comparison: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/README.md
+# No measured drafter for the published checkpoint; other checkpoints, allocators and older engine builds remain in the comparison.
+schema_version: 1
+kind: drafters
+entries:
+- id: gptoss120-capyctl-vl032
+  engine: vllm
+  engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/README.md'
+  method: none
+  target:
+    hf: capyctl/gpt-oss-120b-MXFP4-FP8@628e2ca15177aaea61dfe8cb4fbe1be9737129dc
+  lineage:
+    base:
+      hf: capyctl/gpt-oss-120b-MXFP4-FP8@628e2ca15177aaea61dfe8cb4fbe1be9737129dc
+    relationship: none
+    evidence:
+    - https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/README.md
+  deployment:
+    schema_version: 1
+    kind: deployment
+    name: gptoss120-capyctl-vl032
+    engine: vllm
+    model:
+      hf: capyctl/gpt-oss-120b-MXFP4-FP8@628e2ca15177aaea61dfe8cb4fbe1be9737129dc
+    speculation: 'off'
+    residency: restart_only
+    lmcache: 'off'
+    timeouts:
+      initialize: 1800s
+    engine_config:
+      context_length: 131072
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 8GiB
+        startup: 90GiB
+      env:
+        PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+        safetensors_load_strategy: lazy
+      accept_extra_args: true
+      extra_args:
+      - --no-enable-prefix-caching
+      - --moe-backend
+      - marlin
+measurements:
+- id: gptoss120-capyctl-vl032-short-c1
+  entry: gptoss120-capyctl-vl032
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 1
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 8GiB
+        startup: 90GiB
+      env:
+        PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+        safetensors_load_strategy: lazy
+      extra_args:
+      - --no-enable-prefix-caching
+      - --moe-backend
+      - marlin
+    cache: '{''kv_cache_dtype'': ''fp8_e4m3'', ''enable_prefix_caching'': ''False''}; prefix caching disabled'
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 45.34460262880353
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/bench/final-matrix.json
+  quality: 'GSM8K 239/250, tools 30/30, HumanEval 157/164; no HTTP errors or truncations. Retrieval regression:
+    47/48 observations and 143/144 codes; Hub provisioning was not exercised in the source benchmark. Performance
+    is not quality approval.'
+- id: gptoss120-capyctl-vl032-short-c8
+  entry: gptoss120-capyctl-vl032
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: short chat/code prompts
+    concurrency: 8
+    workload: fixed eight chat/code prompts, temperature zero, normal EOS, 512 total completion-token cap
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 8GiB
+        startup: 90GiB
+      env:
+        PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+        safetensors_load_strategy: lazy
+      extra_args:
+      - --no-enable-prefix-caching
+      - --moe-backend
+      - marlin
+    cache: '{''kv_cache_dtype'': ''fp8_e4m3'', ''enable_prefix_caching'': ''False''}; prefix caching disabled'
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    aggregate_tps: 112.05404463817085
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/bench/final-matrix.json
+  quality: 'GSM8K 239/250, tools 30/30, HumanEval 157/164; no HTTP errors or truncations. Retrieval regression:
+    47/48 observations and 143/144 codes; Hub provisioning was not exercised in the source benchmark. Performance
+    is not quality approval.'
+- id: gptoss120-capyctl-vl032-long-8000
+  entry: gptoss120-capyctl-vl032
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 8000 exact input tokens
+    concurrency: 1
+    workload: long-document input, 512 output-token cap; three measured serial requests per length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 8GiB
+        startup: 90GiB
+      env:
+        PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+        safetensors_load_strategy: lazy
+      extra_args:
+      - --no-enable-prefix-caching
+      - --moe-backend
+      - marlin
+    cache: '{''kv_cache_dtype'': ''fp8_e4m3'', ''enable_prefix_caching'': ''False''}; prefix caching disabled'
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 43.84809983375251
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/bench/final-matrix.json
+  quality: 'GSM8K 239/250, tools 30/30, HumanEval 157/164; no HTTP errors or truncations. Retrieval regression:
+    47/48 observations and 143/144 codes; Hub provisioning was not exercised in the source benchmark. Performance
+    is not quality approval.'
+- id: gptoss120-capyctl-vl032-long-32000
+  entry: gptoss120-capyctl-vl032
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 32000 exact input tokens
+    concurrency: 1
+    workload: long-document input, 512 output-token cap; three measured serial requests per length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 8GiB
+        startup: 90GiB
+      env:
+        PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+        safetensors_load_strategy: lazy
+      extra_args:
+      - --no-enable-prefix-caching
+      - --moe-backend
+      - marlin
+    cache: '{''kv_cache_dtype'': ''fp8_e4m3'', ''enable_prefix_caching'': ''False''}; prefix caching disabled'
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 40.25909909056502
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/bench/final-matrix.json
+  quality: 'GSM8K 239/250, tools 30/30, HumanEval 157/164; no HTTP errors or truncations. Retrieval regression:
+    47/48 observations and 143/144 codes; Hub provisioning was not exercised in the source benchmark. Performance
+    is not quality approval.'
+- id: gptoss120-capyctl-vl032-long-64000
+  entry: gptoss120-capyctl-vl032
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 64000 exact input tokens
+    concurrency: 1
+    workload: long-document input, 512 output-token cap; three measured serial requests per length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 8GiB
+        startup: 90GiB
+      env:
+        PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+        safetensors_load_strategy: lazy
+      extra_args:
+      - --no-enable-prefix-caching
+      - --moe-backend
+      - marlin
+    cache: '{''kv_cache_dtype'': ''fp8_e4m3'', ''enable_prefix_caching'': ''False''}; prefix caching disabled'
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 35.88234044725966
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/bench/final-matrix.json
+  quality: 'GSM8K 239/250, tools 30/30, HumanEval 157/164; no HTTP errors or truncations. Retrieval regression:
+    47/48 observations and 143/144 codes; Hub provisioning was not exercised in the source benchmark. Performance
+    is not quality approval.'
+- id: gptoss120-capyctl-vl032-long-110000
+  entry: gptoss120-capyctl-vl032
+  scope:
+    engine_build: 'vllm 0.32.0; installed source commit unknown; declared package/source fingerprint evidence: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/README.md'
+    device: 1x NVIDIA GB10, unified memory, aarch64
+    context: 110000 exact input tokens
+    concurrency: 1
+    workload: long-document input, 512 output-token cap; three measured serial requests per length
+    launch_settings:
+      context_length: 131072
+      max_concurrent_requests: 8
+      kv_cache_dtype: fp8_e4m3
+      memory:
+        kv_cache: 8GiB
+        startup: 90GiB
+      env:
+        PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+      vllm:
+        reasoning_parser: openai_gptoss
+        tool_call_parser: openai
+        safetensors_load_strategy: lazy
+      extra_args:
+      - --no-enable-prefix-caching
+      - --moe-backend
+      - marlin
+    cache: '{''kv_cache_dtype'': ''fp8_e4m3'', ''enable_prefix_caching'': ''False''}; prefix caching disabled'
+    uncertainty: One warm-up; median of three measured rounds; uncertainty interval not reported. Finite workload,
+      not equivalence or general-speed evidence.
+  metrics:
+    decode_tps: 31.735036555945253
+  source: https://github.com/edurdias/capyctl-recipes/blob/dfe70e34fc4d49242aef72e0fb81092b871eda79/comparisons/gpt-oss-120b-builds-gb10/bench/final-matrix.json
+  quality: 'GSM8K 239/250, tools 30/30, HumanEval 157/164; no HTTP errors or truncations. Retrieval regression:
+    47/48 observations and 143/144 codes; Hub provisioning was not exercised in the source benchmark. Performance
+    is not quality approval.'
