@@ -17,6 +17,18 @@ standalone's managed limit has to be raised from its default (half the
 memory) to 96 GiB. TensorFold 0.6.5: not supported on GB10; gpt-oss is not a
 TensorFold model family. Needs new model support in TensorFold.
 
+### Source download
+
+The source allow-list keeps the 15 shards named by the root safetensors
+index, the index, tokenizer, chat template, configuration and license files.
+It excludes the unused `metal/` and `original/` weight copies.
+At this pinned revision, the fetched size falls from **195,764,040,609 bytes**
+to **65,276,850,729 bytes**; loaded checkpoint weights remain
+**65,248,893,184 bytes**. These are file-list totals, not a new runtime measurement.
+The corrected recipe still needs a live run with CapyCTL fetching the source;
+the campaign will do it. The separate `o200k_base` vocabulary requirement
+is unchanged. See the [source audit](../../audits/source-files/).
+
 ### SGLang 0.5.21 does not load it on one GB10
 
 There is no SGLang recipe for this model: on the GB10, SGLang 0.5.21 ran out

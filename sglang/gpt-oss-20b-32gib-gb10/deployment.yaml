@@ -7,7 +7,25 @@ name: gpt-oss-20b-sglang
 # The profile `capyctl engine add <sglang venv>` registered.
 engine: sglang
 # Downloaded into <models>/sources on first deploy, pinned to this commit.
-model: {hf: openai/gpt-oss-20b@6cee5e81ee83917806bbde320786a8fb61efebee}
+model:
+  source:
+    type: huggingface
+    repo: openai/gpt-oss-20b
+    revision: 6cee5e81ee83917806bbde320786a8fb61efebee
+    # Root index shards only; exclude the metal/ and original/ copies.
+    files:
+      - LICENSE
+      - USAGE_POLICY
+      - chat_template.jinja
+      - config.json
+      - generation_config.json
+      - model-00000-of-00002.safetensors
+      - model-00001-of-00002.safetensors
+      - model-00002-of-00002.safetensors
+      - model.safetensors.index.json
+      - special_tokens_map.json
+      - tokenizer.json
+      - tokenizer_config.json
 # SGLang 0.5.21 does not reload gpt-oss weights from disk, which a deep
 # park's wake does, so the model restarts instead of parking (README).
 residency: restart_only
