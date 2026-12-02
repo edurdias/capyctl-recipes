@@ -18,6 +18,17 @@ serves the same weights in less memory. TensorFold 0.6.5: not supported on
 GB10; gpt-oss is not a TensorFold model family. Needs new model support in
 TensorFold.
 
+### Source download
+
+The source allow-list keeps the three shards named by the root safetensors
+index, the index, tokenizer, chat template, configuration and license files.
+It excludes the unused `metal/` and `original/` weight copies.
+At this pinned revision, the fetched size falls from **41,301,465,516 bytes**
+to **13,789,256,009 bytes**; loaded checkpoint weights remain
+**13,761,316,904 bytes**. These are file-list totals, not a new runtime measurement.
+The corrected recipe still needs a live run with CapyCTL fetching the source;
+the campaign will do it. See the [source audit](../../audits/source-files/).
+
 ### What the file sets, and why
 
 - `memory.request: 32GiB`: SGLang loads this checkpoint as 17.1 GB of
