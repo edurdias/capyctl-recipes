@@ -18,7 +18,7 @@ I elect NVIDIA's unchanged checkpoint on SGLang 0.5.22 with native MTP and the m
 
 ## Run through CapyCTL
 
-I tested ordinary managed deployments on CapyCTL main `678a5159da7a720c1c680a545f91dab0842f93b8` on 2026-11-30. Its version string is `0.2.0-rc.1`, but it is **not the published 0.2.0-rc.1**. This recipe requires **0.2.0-rc.2 or later containing the fixed-share changes**; the published rc.1 does not suffice.
+I tested ordinary managed deployments on CapyCTL main `678a5159da7a720c1c680a545f91dab0842f93b8` on 2026-11-30. Its version string is `0.2.0-rc.1`, but I measured that main build, **not the published candidate**. This recipe requires **0.2.0-rc.2 or later**, the first published version with fixed engine memory shares.
 
 I served a local copy of the same pinned revision. The `model.hf` form in `deployment.yaml` is the portable source declaration, not a completed managed-download receipt. CapyCTL's Nemotron download started correctly, including the empty publisher file, but I cancelled it before completion. I did not qualify Inkling Hub provisioning.
 
@@ -86,7 +86,7 @@ curl --fail-with-body --silent --show-error "$API/chat/completions" \
 
 [`bench/managed/`](bench/managed/) contains sanitised raw receipts and comparison data. `qualification.txt` records the complete live notes; `receipts.json` retains selected original evidence entries with their original relative names. The comparison tables above use the timing and memory sections of those notes, backed by `speed.json`, Ready/start receipts and guard timelines in `receipts.json`. Physical peak is MemTotal minus minimum MemAvailable, not isolated engine allocation and not CapyCTL's compiler-excluded baseline-drop startup measurement. I do not equate those metrics.
 
-The CI workflow `.github/workflows/validate.yml` installs the **latest stable release**, without a version pin, using `curl -fsSL https://edurdias.github.io/capyctl/install.sh | sh`, then validates every deployment. This cannot select a release candidate automatically. Once rc.2 exists, change only that installation command to `curl -fsSL https://edurdias.github.io/capyctl/install.sh | sh -s -- --version 0.2.0-rc.2` (or a later qualified release). I leave the workflow unchanged here. Older released validators do not understand this fixed-share document. Offline document validation is not a live memory-fit check; capacity must come from the target observation, not an invented role field.
+The CI workflow `.github/workflows/validate.yml` explicitly installs published `v0.2.0-rc.2` and validates every deployment. The installer's unversioned latest-release lookup still selects 0.1.12, which does not understand this fixed-share document. I validated the document with the published rc.2 binary; the live measurements above remain from main `678a5159`, not rc.2. Offline document validation is not a live memory-fit check; capacity must come from the target observation, not an invented role field.
 
 ## Run outside CapyCTL (alternative)
 
