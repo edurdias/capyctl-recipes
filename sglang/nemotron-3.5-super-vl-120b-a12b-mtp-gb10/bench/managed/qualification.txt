@@ -1,0 +1,124 @@
+# Nemotron Super second managed live check
+
+## Resume status
+
+**The machine is clean. I completed the twelve checks, with a loading-stop finding and an isolation caveat.** Deployment stopped, role exited, no live owned engine-group member, GPU empty, test listeners closed and both guards inactive. I left the new mode-0700 private root in place. I did not start the second model or change engine packages, drivers or system configuration.
+
+| Check | Current result | Evidence |
+|---|---|---|
+| 1. Install | Pass for build/install; isolation caveat below: CapyCTL automatically imported a legacy engine registry. Version 0.2.0-rc.1, commit 678a5159da7a720c1c680a545f91dab0842f93b8, clean ARM64 build. | `final-evidence.json`: version, BUILDINFO and installer receipt |
+| 2. Download | Pass for the empty-file regression and progress; full download not completed. At 90.729 seconds: 1,133,663,568 / 75,063,309,486 bytes, 12,495,029 bytes/s; projected total 6,007 seconds, exceeding the 25-minute limit. I stopped/deleted the deployment and gracefully stopped its role. The zero-byte `__init__.py` was materialized successfully, alongside a 1,232,033,146-byte partial shard. The full 75,063,309,486-byte storage reservation remains while partial files remain, matching the source-store contract. I continued with the authorized same-revision local checkpoint. | `evidence.json`: source progress, stop/delete and leftover receipts |
+| 3. Admission | Pass: physical basis 130,662,936,576 B; declared peak 95,563,022,336 B plus 1,342,177,280 B allowance = 96,905,199,616 B cold and Ready; policy 101 GiB managed / 20 GiB reserve. | `evidence.json`: `effective-before.json`, `cold-ready.json` |
+| 4. Engine arguments | Pass: actual native `mem_fraction_static=0.78`, no `invalid_descriptor`; requested pools, parsers, context and MTP settings match. Differences are explicitly accounted below. | `evidence.json`: native engine log |
+| 5. Readiness | Pass: 321.085 s from start-command invocation to returned Ready. Actual 262,144-token pools, 32 state slots, 2 request slots, 73,728 context. | `evidence.json`: cold timestamps and engine log |
+| 6. Peak | Pass: cold measured startup peak 88,708,800,512 B (82.617 GiB); restart peak 89,903,124,480 B (83.729 GiB), both below the unchanged 90.25 GiB charge. Neither independent guard nor overrun enforcement fired. Whole-run minimum MemAvailable 36,301,615,104 B (33.809 GiB); maximum availability-derived host use 94,361,321,472 B (87.881 GiB). | `final-evidence.json`: Ready statuses and 3,130 combined guard samples |
+| 7. Chat/tool/logging | Pass: streamed and collected answers 42, usage and SSE completion markers present; structured `get_weather` call with `{\"city\":\"Paris\"}`. Engine logs contain 663 `/metrics` request lines, zero `TypeError` and zero logging-error markers across all three starts. | `final-evidence.json`: chat responses and native logs |
+| 8. Cold first/second TTFT | Pass: first 0.229530 s, second 0.263017 s to first reasoning/content token; first final-content latencies 0.994689 / 1.026106 s. No slow-first-request symptom in this cold deployment sample. | `evidence.json`: `chat-timings.json` |
+| 9. Context and speed | Pass for requested lengths and three-round timing; published retrieval accuracy gate not reproduced. Native usage matched all safe targets. c1/c8 aggregate 35.585 / 50.185 tokens/s; detailed qualified comparison below. | `evidence-context.json`: `long-probes.json`; `evidence-speed.json`: `speed.json` |
+| 10. Restart-only | Pass: stopped with verified GPU-empty boundary, then Ready in 280.898 s. Charge unchanged at 96,905,199,616 B; measured startup peak 89,903,124,480 B. First request TTFT 0.222526 s, first final content 0.993819 s, total 1.166630 s, HTTP 200. | `evidence-restart.json`: restart stop/start, effective config, Ready status and request timing |
+| 11. Stop during loading | **Fail against the requested 120-second observation criterion:** stop accepted but deferred; engine and GPU processes still present 120.329 s later. I ended only the verified owned group. This matches an existing intentional startup gate, not a proven violation of the documented asynchronous acceptance contract. | `final-evidence.json`: `stop-loading-timeline.jsonl`, loading log and final stop; `cpu-deferred-stop.txt` |
+| 12. Cleanup | Pass: deployment stopped, no engine-group member, GPU empty, role exited, both guards inactive, all twelve test ports closed, private root mode 0700. Final MemAvailable 126,893,342,720 B. | `final-evidence.json`: `cleanup.json`, `final-stopped.json`, role shutdown and guard logs |
+I tested the corrected guard against a harmless independently created process and a synthetic runtime-binding ledger; it recognized the verified process group on both samples. I then armed both independent services against the new private state before any engine start. `evidence/guard-fixture.json` records the fixture result.
+
+Initial prerequisites: 489,647,493,120 bytes free disk; 126,899,580,928 bytes available memory; no GPU compute process. I used only the authorized existing connection. I used the explicitly authorized same-revision local checkpoint alternative after preserving cancellation accounting.
+
+## Actual native launch accounting
+
+I read the engine's actual `server_args` log, not only protected input. The native argument values are preserved in `evidence.json`.
+
+| Published item | Managed observation / difference |
+|---|---|
+| Pinned checkpoint | Authorized same-revision local alternative; measured digest `sha256:57c1cb7d3e1a3fca5159668165428e415f9499d647bf65d0fd2babbff0428112`, weight bytes 75,010,188,240. Hub transfer was bounded as above. |
+| Entry and bytecode | Protected interpreter entry instead of native module entry; bytecode disabled. |
+| Remote code / served name | true / `nemotron-super`, matching. |
+| Listener / port | Private loopback and allocated non-default engine port rather than fixed published port. |
+| Context | 73,728, matching packaged launcher; published measured comparison used 114,688. |
+| Attention / KV / state | `flashinfer` / `fp8_e4m3` / `bfloat16`, matching. |
+| Request / token / state slots | 2 / 262,144 / 32, matching actual native log. |
+| Chunked / maximum prefill | 1,024 / 8,192, matching. |
+| Parsers | `nemotron_3` / `qwen3_coder`, matching. |
+| MTP | EAGLE; steps 3; top-k 1; draft tokens 4, matching. |
+| Static share | Actual native `0.78`, exactly. |
+| Metrics / cache / auth / logging | Metrics and cache report enabled; private authentication and protected request logging added by CapyCTL. |
+| Readiness warmup | Actual `skip_server_warmup=true` versus false in the published native log; CapyCTL performs its own model readiness request. First owner-request timings are measured separately above. |
+| Other native log differences | HTTP log level `info` versus unset; generated random seed 415866333 versus 219463215. The current log omits two fields recorded false in the older native log (`remote_instance_weight_loader_start_seed_via_transfer_engine`, `speculative_dspark_align_verify_tokens_to_graph_tier`); I do not infer different behavior from omission. One protected/redacted field cannot be compared by name. |
+| Build environment / PATH | Exact existing registered interpreter; approved `MAX_JOBS=2`; CapyCTL owns toolchain PATH and compiler policy. Native shell environment is not sourced. |
+| Memory scope / lifecycle | No tighter cgroup; 101/20 admission, measured overrun enforcement and two independent guards replace the native scope. Explicit activation, restart-only, LMCache off, 1,800-second initialization and 2,400-second request/queue deadlines. |
+
+The cold deployment uses existing kernel caches; I did not delete caches to manufacture a first-ever installation/JIT measurement. Its log records actual loading, graph capture and autotuning. “Cold” here means a newly started engine, not erased persistent caches.
+
+## Probe-method note
+
+My first exact-length probe client sent no request: this tokenizer returns a mapping rather than a bare token list, so its initial length calculation could not reach the target. I corrected the client to count `input_ids`; retained client logs distinguish that measurement-harness error from an engine or CapyCTL failure. Long decode probes use exactly 8,192 / 32,768 / 65,536 full-chat input tokens and a 512-token output cap. Separate 32,000 / 64,000 retrieval probes are deterministic code-retrieval smoke tests, not the unavailable published six-document fixture generator or its full accuracy gate.
+
+## Completed context and speed observations
+
+All five timed context probes succeeded, with native usage exactly matching their full-chat input targets and no truncation. The 8k/32k/64k decode probes returned 357/433/359 completion tokens rather than forcing the 512-token cap. Their decode speeds were 35.697 / 35.700 / 34.931 tokens/s. Their first-token times were 21.888 / 10.832 / 15.808 seconds: short-chat readiness does not imply low first-token latency for a long prefill.
+
+I ran the unchanged canonical benchmark client with the published prompt offsets, one warmup and three measured rounds at each requested concurrency. Prompt IDs match the published rounds exactly. All rounds are valid, with no HTTP or usage errors.
+
+| Metric | Published | Managed | Difference |
+|---|---:|---:|---:|
+| c1 aggregate tokens/s | 35.501 | 35.585 | +0.24% |
+| c1 decode tokens/s | 36.241 | 36.346 | +0.29% |
+| c1 TTFT seconds | 0.2573 | 0.3302 | +28.3%, +0.073 s |
+| c8 aggregate tokens/s | 50.796 | 50.185 | -1.20% |
+| c8 decode tokens/s | 26.381 | 26.501 | +0.45% |
+| c8 TTFT seconds | 29.225 | 30.078 | +2.92% |
+| Decode 8,192 input tokens/s | 33.74 | 35.697 | +5.80% |
+| Decode 32,768 input tokens/s | 35.42 | 35.700 | +0.79% |
+| Decode 65,536 input tokens/s | 36.43 | 34.931 | -4.12% |
+
+Throughput closely agrees: short-request differences are at most 1.2%, and long decode differences at most 5.8%. [INFERENCE] That is consistent with ordinary run-to-run variation, but this is not a statistical equivalence study. **I cannot say every metric agrees within the measured variation:** c1 TTFT is 73 ms / 28% slower, and c8 managed aggregate rounds (50.110–50.699) do not overlap the unusually narrow published three-round range (50.771–51.018), despite the small median difference. Context differs as explicitly recorded above, and long-probe content is not paired to the published corpus.
+
+The retained collected retrieval responses returned exactly `GATE123456789ABCDEF0` at both 32,000 and 64,000 native input tokens, without truncation. These are **2/2 smoke checks**, not the published 5/6 and 6/6 six-document accuracy results. I sent them after the timed probes to retain answer content because the unchanged timing client's output records sizes and timing rather than text. The retained 64k response reports 31,936 cached prompt tokens; I do not describe it as cold-prefill retrieval.
+
+## Loading-stop finding and documented comparison
+
+I read `git show origin/main:docs/SPEC.md` and the guides' stop/readiness descriptions. SPEC §6.3 says stop suspends activation, drains and terminates workers; §6.4 says an acknowledgement is durable acceptance, not completed cleanup. The supervision example states a 30-second stop grace. The controller guide requires waiting for observed `stopped`; the engine guide describes group SIGTERM and release only after exit. None of those statements establishes that the termination grace starts at acknowledgement while the initialization gate is held.
+
+The existing code explicitly defers an administrative stop behind an unsettled launch (`crates/capyctl-store/src/ordinary_lifecycle/recorded_stop.rs:18–23`). I ran the existing focused CPU characterization `an_operator_stop_during_an_unassociated_launch_is_deferred_until_it_settles`: **1 test passed in 0.62 s**, preserved in `cpu-deferred-stop.txt`. It proves the deliberate gate and follow-up cleanup after gate release; it does not simulate the GPU load or independently prove a 120-second delay. My initial exact short-name test filter selected zero tests; I corrected the filter and report only the one executed test.
+
+| Observed event | Unix seconds |
+|---|---:|
+| Start invoked | 1796076341.138336 |
+| Weight-load beginning first observed | 1796076368.672124 |
+| Stop invoked, 30.002 s later | 1796076398.673943 |
+| CLI acknowledgement, exit 0 | 1796076398.712930 |
+| Last observation before escalation, 120.329 s after acknowledgement | 1796076519.042023 |
+| SIGKILL to re-verified owned group | 1796076519.046560 |
+| Independent guard first proves GPU empty and no live recorded leaders | 1796076520.782628 |
+| Final cleanup proves no engine-group members, stopped deployment and exited role | 1796076529.616296 |
+
+The CLI returned deployment/operation identifiers, without an error or a claim that cleanup was complete. Every sampled status after acknowledgement remained `observed_state=starting`, `desired_state=ready`, latest operation `administrative_stop_deferred`, `pending`. Four live group members and two GPU compute processes remained at the final pre-escalation sample. I revalidated the saved leader's boot identity, start ticks and process group before the group signal. Exact exit time is bounded by the signal and subsequent observations; I did not measure a kernel exit-event timestamp. I interrupted the launch as instructed, so eventual natural gate settlement is unmeasured.
+
+**Operational finding:** stop during loading is not a prompt memory-recovery control in this case. The 30-second supervision grace cannot be interpreted as a bound from this CLI acknowledgement. The independent guards remain necessary; I did not patch or change this behavior.
+
+## Isolation caveat
+
+The first role's own log reports that CapyCTL automatically copied the legacy engine registry from `/home/me/.config/capyctl/engines.yaml` into the new private state before it became ready. It initially published five inherited profiles. I did not explicitly open that source file, modify it, or start an inherited profile; I registered and started only `sglang-super`. Nevertheless, **CapyCTL read another registry automatically**, so I cannot claim that the run satisfied the strict no-other-state-read requirement. This is the deliberate legacy migration in `crates/capyctl-config/src/registration.rs:387–441`, not evidence of reused runtime state or the old store schema. The new deployment/runtime/source state was private and newly created; the first live installation was not reused.
+
+## Final comparison and clean resume boundary
+
+| Memory metric | Published | Managed |
+|---|---:|---:|
+| Availability-derived peak host use, GiB | 88.077 | 87.881 |
+| Minimum MemAvailable, GiB | 33.612 | 33.809 |
+| CapyCTL reported startup peak, GiB | Not measured | 82.617 cold / 83.729 restart |
+| Token / state / request slots; context | 262144 / 32 / 2; measured 114688 | 262144 / 32 / 2; 73728 |
+| Retrieval 32k / 64k | 5/6 / 6/6 published fixtures | 1/1 / 1/1 separate smoke fixtures; not equivalent accuracy evidence |
+
+I do not equate CapyCTL's startup measurement with the published whole-host availability peak. Whole-run raw samples include loading, compiler activity and requests; no guard sample was excluded from the minimum above.
+
+Both reported blocking regressions are resolved in this live run: the empty repository object is verified with SHA-256 `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`, and the declared-peak protected launch succeeds with the actual native share 0.78. I did not exercise a failed-fetch diagnostic, so the richer failure-description behavior is unmeasured. I found no new launch, request, logging or overrun failure. The deferred-stop behavior and automatic legacy-registry import remain explicitly disclosed findings rather than silently bypassed checks.
+
+There is no unfinished engine phase to resume. The private installation, stopped deployment, kernel caches, partial download and its retained 75,063,309,486-byte storage reservation remain in place. No engine memory reservation remains (`reservation_owner: null` in final status). I stopped only my role, guards and verified owned engine processes.
+
+For offline inspection without restarting anything:
+
+```sh
+cd /var/tmp/capyctl-webui/managed-recipes/live/nemotron-super-2
+python3 -c 'import json; d=json.load(open(\"final-evidence.json\")); print(d[\"evidence/cleanup.json\"])'
+```
+
+Any later live retry is a separate authorized run: first require the original bound socket, GPU compute empty, at least 115 GiB MemAvailable, the same 101/20 policy, and re-armed guards against the new private root. Do not reuse the first run's state, start the stopped serving service, raise the declared peak, or run the second model from this report.

@@ -1,0 +1,42 @@
+# Managed GB10 recipe; requires CapyCTL 0.2.0-rc.2 or later and pre-warm. See README.md.
+# ADR 0014 A25/A26: fixed share, BF16 KV, explicit parsers, restart only.
+schema_version: 1
+kind: deployment
+name: inkling-2-mini
+engine: sglang-inkling
+model: {hf: capyctl/Inkling-2-Mini-NVFP4-FP8@f3a7d6f69777e2713adaffbda1460581b1dabf60}
+residency: restart_only
+lmcache: "off"
+lifecycle: {activation: explicit}
+timeouts: {initialize: 1800s}
+request_deadline: 2400s
+engine_config:
+  # Deliberately different from the native model default of 1048576.
+  context_length: 262144
+  dtype: bfloat16
+  kv_cache_dtype: bfloat16
+  # Published warm peak 109369610240B, rounded up to the next whole GiB.
+  memory: {share: 0.80, startup: 102GiB}
+  sglang:
+    reasoning_parser: inkling
+    tool_call_parser: inkling2
+  env:
+    # Deliberate managed deviation: pre-warm and real starts compile one job.
+    MAX_JOBS: "1"
+    SGLANG_OPT_INKLING2_VERIFY_REL_BIAS_KERNEL: "1"
+    SGLANG_OPT_DSV41_DSPARK_MID_FOLD: "1"
+    SGLANG_OPT_DSV41_DSPARK_PREPARE_INPUTS_ONCE: "1"
+    SGLANG_OPT_DSV41_DSPARK_SKIP_PREFILLED_INPUTS: "1"
+  accept_extra_args: true
+  extra_args:
+    - --attention-backend
+    - fa4
+    - --page-size
+    - "128"
+    - --grammar-backend
+    - xgrammar
+    - --enable-multimodal
+    - --speculative-algorithm
+    - DSPARK
+    - --speculative-num-draft-tokens
+    - "8"
