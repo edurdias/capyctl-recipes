@@ -181,8 +181,8 @@ have no attached measurements. Retrieval/safe operation at 96k/111k remains
 unqualified after a hard freeze; a completed decode-speed probe is not a safety
 or retrieval pass.
 
-Using a CapyCTL binary containing
-[#273](https://github.com/edurdias/capyctl/issues/273):
+Using CapyCTL 0.2.0-rc.2 or later (the first published version containing
+[#273](https://github.com/edurdias/capyctl/issues/273)):
 
 ```sh
 capyctl validate drafters --file vllm/gpt-oss-20b-capyctl-gb10/drafters.yaml
@@ -208,12 +208,11 @@ engine qualification; changes still require source/row review. It reads the
 named Git objects offline, so a full-history checkout is required. A source link
 never falls back to the current file or a mutable branch.
 
-The existing installer selects the latest CapyCTL release. Until that release
-contains #273, catalog CI fails with an explicit feature-dependency diagnostic;
-it never skips catalogs or substitutes deployment validation. For local review,
-set `CAPYCTL_BIN` to a feature-capable binary before running the script. Offline
-validation proves document/source consistency, not runtime compatibility,
-memory safety, statistical equivalence or quality.
+CI pins CapyCTL `v0.2.0-rc.2` explicitly because the installer's latest-release
+lookup does not select pre-releases. For local review, install that version and
+set `CAPYCTL_BIN` to its binary before running the script. Offline validation
+proves document/source consistency, not runtime compatibility, memory safety,
+statistical equivalence or quality.
 
 ## Contribute one
 
@@ -280,8 +279,8 @@ A custom engine (one CapyCTL starts from a manifest, registered with
   installation matches.
 
 Every pull request runs `capyctl validate config --file` on each
-`deployment.yaml` with the latest CapyCTL release. That check is offline: it
-does not prove the recipe runs.
+`deployment.yaml` with CapyCTL `v0.2.0-rc.2`. That check is offline: it does not
+prove the recipe runs.
 
 ## License
 
