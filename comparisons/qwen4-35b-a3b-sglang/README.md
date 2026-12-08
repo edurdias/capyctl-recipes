@@ -1,6 +1,8 @@
 # Qwen4-35B-A3B NVFP4 on SGLang: DFlash2, PLE file offload, and drafts-off baseline
 
-[Benchmark report](bench/report.html) · [Tables](bench/summary.md) · [CSV](bench/data.csv) · [Baseline manifest](deployment-baseline.yaml)
+[Benchmark report](bench/report.html) · [Tables](bench/summary.md) · [CSV](bench/data.csv) · [Baseline manifest](deployment-baseline.yaml) · [Summary card (dark)](bench/summary/summary-wide-dark.png) · [(light)](bench/summary/summary-wide.png)
+
+![Qwen4-35B-A3B NVFP4 on SGLang summary card](bench/summary/summary-wide-dark.png)
 
 All three configurations serve [`RadixArk/Qwen4-35B-A3B-NVFP4`](https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4) (`b5e5f103d0413640b83981af5b9cb932fd0e6d53`) on the same NVIDIA GB10 through published **CapyCTL 0.2.3** and **SGLang `0.0.0.dev1+gb69214f35`** (PR #55182), measured with `capyctl-bench 0.3.1` on 2026-12-08.
 
