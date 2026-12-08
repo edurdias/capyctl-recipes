@@ -1,0 +1,27 @@
+schema_version: 1
+kind: deployment
+name: qwen4-35b-a3b-gb10-nodraft
+engine: sglang
+model: Qwen4-35B-A3B-NVFP4
+residency: restart_only
+timeouts: {initialize: 1800s}
+engine_config:
+  trust_remote_code: true
+  quantization: modelopt_fp4
+  context_length: 131072
+  max_concurrent_requests: 8
+  memory: {request: 80GiB, kv_cache: 16GiB}
+  sglang:
+    reasoning_parser: qwen4
+    tool_call_parser: qwen4
+    chunked_prefill_size: 4096
+  accept_extra_args: true
+  extra_args:
+    - --qsa-indexer-dtype
+    - fp8_e4m3
+    - --linear-attn-prefill-backend
+    - flashinfer
+    - --linear-attn-decode-backend
+    - flashinfer
+    - --mamba-ssm-dtype
+    - bfloat16

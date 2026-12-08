@@ -1,0 +1,62 @@
+# Qwen4-35B-A3B NVFP4 + DFlash2 on SGLang with PLE offload, sized for 48 GiB, 8 streams, one GB10.
+# Measured through CapyCTL 0.2.3 on 2026-12-08 (SGLang GPU allocation 41.5 GiB; 60.2 tok/s C1 -> 162 tok/s C8).
+#
+# Note on --ple-offload-backend:
+#   - On unified-memory GB10 (DGX Spark), use `file` (keeps the 19.1 GiB FP8 PLE table on NVMe
+#     so it does not consume unified memory; resident page cache capped at 8.0 GiB).
+#   - On a discrete 48 GiB GPU with separate host RAM, switch `file` to `pinned` so the PLE
+#     table lives in host RAM without SSD page faults on long prefills.
+#
+# Prerequisites:
+#   1. Download the DFlash2 drafter pinned to commit 162f0a55c9d0649a91eaf7d4514df15f6c5c95c8:
+#        hf download RadixArk/Qwen4-35B-A3B-Dflash2 \
+#          --revision 162f0a55c9d0649a91eaf7d4514df15f6c5c95c8 \
+#          --local-dir /home/me/drafters/Qwen4-35B-A3B-Dflash2
+#   2. Register SGLang (PR #55182 / commit b69214f35 or newer with PR #55681):
+#        capyctl engine add <sglang venv> --allow-remote-code --env MAX_JOBS=2 \
+#          --approve-option=--speculative-draft-model-path --approve-path /home/me/drafters
+#   3. Deploy:
+#        capyctl deploy model --file sglang/qwen4-35b-a3b-nvfp4-dflash2-48gib-gb10/deployment.yaml
+schema_version: 1
+kind: deployment
+name: qwen4-35b-a3b-48gib
+engine: sglang
+model: {hf: RadixArk/Qwen4-35B-A3B-NVFP4@b5e5f103d0413640b83981af5b9cb932fd0e6d53}
+residency: restart_only
+timeouts: {initialize: 1800s}
+engine_config:
+  trust_remote_code: true
+  quantization: modelopt_fp4
+  context_length: 65536
+  max_concurrent_requests: 8
+  # 24.91 GB non-PLE weights + 1.26 GB DFlash2 + 8 GiB BF16 KV + Mamba + CUDA graphs = 44.6 GB (41.5 GiB) GPU.
+  memory: {request: 48GiB, kv_cache: 8GiB}
+  sglang:
+    reasoning_parser: qwen4
+    tool_call_parser: qwen4
+    chunked_prefill_size: 4096
+  accept_extra_args: true
+  extra_args:
+    - --ple-offload-embedding
+    - --ple-offload-backend
+    - file
+    - --qsa-indexer-dtype
+    - fp8_e4m3
+    - --linear-attn-prefill-backend
+    - flashinfer
+    - --linear-attn-decode-backend
+    - flashinfer
+    - --mamba-ssm-dtype
+    - bfloat16
+    - --speculative-algorithm
+    - DFLASH
+    # Local snapshot of RadixArk/Qwen4-35B-A3B-Dflash2@162f0a55c9d0649a91eaf7d4514df15f6c5c95c8
+    # (CapyCTL does not download drafters). Change the path to where yours is.
+    - --speculative-draft-model-path
+    - /home/me/drafters/Qwen4-35B-A3B-Dflash2
+    - --speculative-dflash-block-size
+    - "8"
+    # Required: BF16 draft KV cache prevents CUDA graph capture failure.
+    - --speculative-draft-kv-cache-dtype
+    - bf16
+    - --speculative-use-block-verification
