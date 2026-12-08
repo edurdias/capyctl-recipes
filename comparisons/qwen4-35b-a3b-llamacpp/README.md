@@ -1,6 +1,10 @@
 # Qwen4-35B-A3B on llama.cpp: weight, KV precision, and VRAM-tier choices (8–16 GiB)
 
-[Benchmark report](bench/report.html) · [Tables](bench/summary.md) · [CSV](bench/data.csv) · [8 GiB 1×32k recipe](../../llamacpp/qwen4-35b-a3b-iq1s-8gib/) · [8 GiB 8×16k recipe](../../llamacpp/qwen4-35b-a3b-iq1s-8gib-8x16k/) · [12 GiB recipe](../../llamacpp/qwen4-35b-a3b-iq1s-12gib/) · [16 GiB recipe](../../llamacpp/qwen4-35b-a3b-iq2s-16gib/)
+[Benchmark report](bench/report.html) · [Tables](bench/summary.md) · [CSV](bench/data.csv) · [8 GiB 1×32k recipe](../../llamacpp/qwen4-35b-a3b-iq1s-8gib/) · [8 GiB 8×16k recipe](../../llamacpp/qwen4-35b-a3b-iq1s-8gib-8x16k/) · [12 GiB recipe](../../llamacpp/qwen4-35b-a3b-iq1s-12gib/) · [16 GiB recipe](../../llamacpp/qwen4-35b-a3b-iq2s-16gib/) · [Summary cards (dark)](bench/summary/summary-wide-dark.png) · [(all tiers)](bench/summary/all-tiers-wide-dark.png)
+
+![Qwen4-35B-A3B on 8, 12, and 16 GiB GPUs summary card](bench/summary/summary-wide-dark.png)
+
+![Qwen4-35B-A3B measured recipes from 8 GiB to 100 GiB](bench/summary/all-tiers-wide-dark.png)
 
 At four streams, IQ1_S/F16 reached 247.6 tok/s at 12.34 GiB, versus 232.1 tok/s at 15.13 GiB for IQ2_S/Q8. With IQ2_S weights, Q8 KV made four 32k slots possible but barely changed two-stream throughput (166.3 vs 167.7 tok/s). None of the three configurations started at eight slots.
 
