@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B: weight and KV choices on a 16 GB RTX 4090 Laptop
 
-[Benchmark report](bench/report.html) · [Tables](bench/summary.md) · [CSV](bench/data.csv) · [8 GiB recipe](../../llamacpp/qwen4-35b-a3b-iq1s-8gib-rtx4090/) · [12 GiB recipe](../../llamacpp/qwen4-35b-a3b-iq1s-12gib-rtx4090/) · [16 GiB recipe](../../llamacpp/qwen4-35b-a3b-iq2s-rtx4090/)
+[Benchmark report](bench/report.html) · [Tables](bench/summary.md) · [CSV](bench/data.csv) · [8 GiB 1×32k recipe](../../llamacpp/qwen4-35b-a3b-iq1s-8gib-rtx4090/) · [8 GiB 8×16k recipe](../../llamacpp/qwen4-35b-a3b-iq1s-8gib-8x16k-rtx4090/) · [12 GiB recipe](../../llamacpp/qwen4-35b-a3b-iq1s-12gib-rtx4090/) · [16 GiB recipe](../../llamacpp/qwen4-35b-a3b-iq2s-rtx4090/)
 
 At four streams, IQ1_S/F16 reached 247.6 tok/s at 12.34 GiB, versus 232.1 tok/s at 15.13 GiB for IQ2_S/Q8. With IQ2_S weights, Q8 KV made four 32k slots possible but barely changed two-stream throughput (166.3 vs 167.7 tok/s). None of the three configurations started at eight slots.
 
@@ -32,10 +32,10 @@ Using `kv_cache_dtype: q8_0` (`q4_0` KV failed engine init under Qwen4 FlashAtte
 | Target | Weights / Slots / KV | C1 / C2 / C4 / **C8** aggregate (tok/s) | Per stream @ max | Peak `llama-server` GiB | GSM8K (C8, Q8 KV) | Tool calls |
 |---|---|---:|---:|---:|---:|---:|
 | **8 GiB** (capped, `--n-cpu-moe 26`) | `UD-IQ1_S` / 8×16k / Q8 | 29.2 / 35.6 / 32.1 / **47.5** | 6.07 | **7.02** | 243/250 (97.2%)* | 29/30* |
-| **8 GiB** (capped, `--n-cpu-moe 16`) | `UD-IQ1_S` / 1×32k / Q8 | **41.9** / — / — / — | **44.0** | **6.77** | 243/250 (97.2%)* | 29/30* |
+| **8 GiB** (capped, `--n-cpu-moe 16`) | `UD-IQ1_S` / 1×32k / Q8 | **40.5–42.9** (37.0 @ 512t / 41.9 @ 256t) / — / — / — | **42.9** (44.0 burst) | **6.81** | 243/250 (97.2%)* | 29/30* |
 | **12 GiB** (capped) | `UD-IQ1_S` / 8×16k / Q8 | 109.2 / 179.4 / 248.8 / **350.2** | **44.9** | **11.20** | 243/250 (97.2%) | 29/30 |
 | **12 GiB** (capped) | `UD-IQ1_S` / 4×32k / Q8 | 109.9 / 172.2 / **243.2** / — | 66.1 | **11.04** | 243/250 (97.2%) | 29/30 |
 | **16 GiB** | `UD-IQ1_S` / 8×32k / Q8 | 110.1 / 175.7 / 244.3 / **344.8** | **44.8** | **13.18** | **243/250 (97.2%)** | 29/30 |
 | **16 GiB** | `UD-IQ2_S` / 8×16k / Q8 | 89.7 / 133.3 / 200.4 / **297.1** | 37.8 | 15.17 | 239/250 (95.6%) | 29/30 |
 
-\* Same `UD-IQ1_S` checkpoint and `q8_0` KV cache as the 12 GiB accuracy run; only MoE layer placement differs (`--n-cpu-moe`). Per-run JSONs: [8 GiB full bench](../../llamacpp/qwen4-35b-a3b-iq1s-8gib-rtx4090/bench/results.json) · [8 GiB 1×32k](../../llamacpp/qwen4-35b-a3b-iq1s-8gib-rtx4090/bench/concurrency/1x32k-m16.json) · [12-iq1s-q8_0-8x16k.json](bench/runs/12-iq1s-q8_0-8x16k.json) · [12-iq1s-q8_0-4x32k.json](bench/runs/12-iq1s-q8_0-4x32k.json) · [16-iq1s-q8_0-8x32k.json](bench/runs/16-iq1s-q8_0-8x32k.json) · [16-iq2s-q8_0-8x16k.json](bench/runs/16-iq2s-q8_0-8x16k.json).
+\* Same `UD-IQ1_S` checkpoint and `q8_0` KV cache as the 12 GiB accuracy run; only MoE layer placement differs (`--n-cpu-moe`). Per-run JSONs: [8 GiB 1×32k full bench](../../llamacpp/qwen4-35b-a3b-iq1s-8gib-rtx4090/bench/results.json) · [8 GiB 8×16k full bench](../../llamacpp/qwen4-35b-a3b-iq1s-8gib-8x16k-rtx4090/bench/results.json) · [12-iq1s-q8_0-8x16k.json](bench/runs/12-iq1s-q8_0-8x16k.json) · [12-iq1s-q8_0-4x32k.json](bench/runs/12-iq1s-q8_0-4x32k.json) · [16-iq1s-q8_0-8x32k.json](bench/runs/16-iq1s-q8_0-8x32k.json) · [16-iq2s-q8_0-8x16k.json](bench/runs/16-iq2s-q8_0-8x16k.json).

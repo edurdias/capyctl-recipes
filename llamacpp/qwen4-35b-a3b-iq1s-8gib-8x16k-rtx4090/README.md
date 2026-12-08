@@ -1,0 +1,101 @@
+# Qwen4-35B-A3B UD-IQ1_S on llama.cpp, sized for 8 GiB (8×16k C8, RTX 4090 Laptop VRAM-capped)
+
+Measured through published CapyCTL 0.2.3 on a 16 GB RTX 4090 Laptop GPU with **8,430 MiB** pinned in a separate CUDA process (`cudaMalloc(8192 MiB)` + CUDA context), leaving **7,451 MiB (7.28 GiB)** of free physical VRAM before launch. Decode speed reflects this laptop's CPU RAM and GPU memory bandwidth rather than a specific physical 8 GB card's; the memory cap enforces the 8 GiB fit with ~1 GiB headroom for display/OS overhead on an 8 GB GPU.
+
+For faster **single-stream 32k** interactive speed (~40.5–42.9 tok/s across 0.5k–30k context at 6.81 GiB peak), see [llamacpp/qwen4-35b-a3b-iq1s-8gib-rtx4090](../qwen4-35b-a3b-iq1s-8gib-rtx4090/).
+
+| | |
+|---|---|
+| Hardware | NVIDIA GeForce RTX 4090 Laptop GPU, 16 GB (8,430 MiB pinned externally → 7.28 GiB free VRAM before launch), 61 GiB RAM, x86_64 |
+| System | Ubuntu 26.04.1, NVIDIA driver 620.70.10, CUDA 13.5 |
+| Engine | llama.cpp `llama-server` `1.1.1-dev`, commit `8b8662c`, `-DGGML_CUDA=ON` |
+| Model | [`unsloth/Qwen4-35B-A3B-GGUF`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) at `400b9113d44de8dfb8541a690aebbeaf8f597d3b`, `UD-IQ1_S`: two shards (19.81 GiB total), the second (10.73 GiB) holding only the PLE table |
+| CapyCTL | `0.2.3` (official `capyctl-0.2.3-linux-x86_64.tar.gz`), `capyctl start standalone`. Requires 0.2.3 or later (0.2.1 refuses split PLE manifests, [capyctl#337](https://github.com/edurdias/capyctl/issues/337)) |
+| Measured | 2026-12-08 (capped timing & `capyctl-bench`), 2026-12-07–08 (`UD-IQ1_S` Q8 KV accuracy) |
+
+Fitting `UD-IQ1_S` plus **8 concurrent 16k slots** inside 7.02 GiB of VRAM combines three settings:
+
+1. `--override-tensor per_layer_token_embd.weight=CPU` keeps the 10.73 GiB PLE shard in host RAM.
+2. `kv_cache_dtype: q8_0` halves KV cache VRAM (`q4_0` KV is unsupported by llama.cpp's Qwen4 FlashAttention kernels).
+3. `--n-cpu-moe 26` places 26 MoE expert layers on the CPU and keeps the remaining MoE layers, attention weights, router, compute buffers, and the 8×16k Q8 KV cache on the GPU. Host RAM reservation is set to `20GiB` (PLE shard + CPU MoE layers).
+
+## Run it
+
+```bash
+hf download unsloth/Qwen4-35B-A3B-GGUF \
+  UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf \
+  UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00002-of-00002.gguf \
+  --revision 400b9113d44de8dfb8541a690aebbeaf8f597d3b \
+  --local-dir ~/models/Qwen4-35B-A3B-UD-IQ1_S
+capyctl engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
+```
+
+```text
+Registered llamacpp (llamacpp 1.1.1-dev)
+
+  Executable     /home/me/llama.cpp/build/bin/llama-server
+  Deep park      disabled
+```
+
+```bash
+capyctl deploy model --file deployment.yaml
+capyctl start deployment qwen4-35b-a3b-8gib-8x16k --wait
+```
+
+```text
+Waiting for the checkpoint digest of qwen4-35b-a3b-8gib-8x16k to be measured (at most 900s)
+Started qwen4-35b-a3b-8gib-8x16k: ready
+
+  Ready       1/1
+  Operation   initialize succeeded
+```
+
+```bash
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+curl -s http://127.0.0.1:8443/v1/chat/completions -H "Authorization: Bearer $KEY" \
+  -H 'content-type: application/json' \
+  -d '{"model":"qwen4-35b-a3b-8gib-8x16k","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":256,"temperature":0}'
+```
+
+Returned `content: "391"` with separated `reasoning_content` (`31.5 tok/s`). A tool call (`get_weather`, `{"city":"Lisbon"}`) returned through the CapyCTL endpoint with `finish_reason: tool_calls` (`31.4 tok/s`).
+
+## Measured through CapyCTL 0.2.3 (under 7.28 GiB free-VRAM cap)
+
+| | |
+|---|---|
+| Ready time, cold | 24.1 s (includes measuring the checkpoint digest across both shards) |
+| Ready time, warm | 3.7 s |
+| Decode, 0.5k / 2k / 8k / 16k prompt | 31.2 / 29.8 / 27.5 / 29.4 tokens/s |
+| Prompt processing, 0.5k / 2k / 8k / 16k | 590 / 1,078 / 1,320 / 1,331 tokens/s |
+| Time to first token, 0.5k / 2k / 8k / 16k | 0.852 / 1.89 / 6.12 / 12.1 s |
+| Concurrency 1 / 2 / 4 / **8** (256 tokens, 3 rounds) | 29.2 / 35.6 / 32.1 / **47.5** tokens/s aggregate (30.4 / 18.8 / 8.98 / **6.07** per stream; TTFT p50 0.403 / 0.805 / 1.91 / **0.998** s) |
+| Peak GPU memory (`llama-server`) | **7.02 GiB** (`7,140 MiB` at ready, 308 MiB still free under the 7.28 GiB ceiling), against the 7 GiB GPU and 20 GiB RAM reserved |
+| Concurrency | 8 concurrent 16k slots (`max_concurrent_requests: 8`) |
+
+Full `capyctl-bench 0.3.1` output (2 runs per context point, 128 output tokens; 3 rounds at 1, 2, 4, and 8 streams, 256 output tokens, `temperature: 0`, thinking on): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
+
+![Single-stream decode speed by prompt length under the 8 GiB cap](bench/charts/context-decode_tps.png)
+
+![Aggregate throughput across 1 to 8 concurrent streams under the 8 GiB cap](bench/charts/concurrency-aggregate_tps.png)
+
+## Tuning `--n-cpu-moe` and slot count under 8 GiB
+
+All five screened configurations ran through CapyCTL 0.2.3 under the same hard 7.28 GiB free-VRAM cap (`q8_0` KV, 2 rounds × 256 output tokens):
+
+| Config | `--n-cpu-moe` | Slots | C1 / C2 / C4 / C8 aggregate (tok/s) | Per stream @ max | TTFT p50 @ max (s) | Peak `llama-server` GiB |
+|---|---:|---|---:|---:|---:|---:|
+| [deployment.yaml](deployment.yaml) (**C8 default**) | 26 | 8×16k | 29.2 / 35.6 / 32.1 / **47.5** | 6.07 | 0.998 | **7.02** |
+| [8 GiB 1×32k recipe](../qwen4-35b-a3b-iq1s-8gib-rtx4090/) (fast C1) | 16 | 1×32k | **41.9** / — / — / — | **44.0** | 0.327 | **6.81** |
+| 4×32k ([JSON](bench/concurrency/4x32k-m26.json)) | 26 | 4×32k | 26.1 / 34.9 / **40.1** / — | 10.6 | 1.62 | **6.76** |
+| 4×16k ([JSON](bench/concurrency/4x16k-m22.json)) | 22 | 4×16k | 30.9 / 37.6 / 34.3 / — | 9.13 | 1.96 | **6.46** |
+| 8×16k extra headroom ([JSON](bench/concurrency/8x16k-m30.json)) | 30 | 8×16k | 25.7 / 30.3 / 34.9 / **35.3** | 4.44 | 0.980 | **6.29** |
+
+- Use [deployment.yaml](deployment.yaml) when you want **C8 serving** on an 8 GB card; raise `--n-cpu-moe` from `26` to `30` if a desktop compositor shares the GPU and needs extra VRAM margin (~6.29 GiB peak).
+- Use [llamacpp/qwen4-35b-a3b-iq1s-8gib-rtx4090](../qwen4-35b-a3b-iq1s-8gib-rtx4090/) for **single-user interactive speed** (40.5–42.9 tok/s across 0.5k–30k context with a full 32k window).
+
+## Accuracy
+
+This recipe serves the exact same `UD-IQ1_S` GGUF checkpoint (`400b9113`) and `kv_cache_dtype: q8_0` setting evaluated in the [12 GiB recipe](../qwen4-35b-a3b-iq1s-12gib-rtx4090/#accuracy), differing only in CPU vs. GPU placement of MoE layers (`--n-cpu-moe`). On the full suite through CapyCTL 0.2.3 (`temperature: 0`, 2,048-token cap):
+
+- **Q8_0 KV (`UD-IQ1_S`, C8):** GSM8K **243/250 (97.2%)**, tool-call checks **29/30** ([12 GiB accuracy JSON](../qwen4-35b-a3b-iq1s-12gib-rtx4090/bench/accuracy-q8_0.json)).
+- **F16 KV (`UD-IQ1_S`, C1):** GSM8K **244/250 (97.6%)**, tool-call checks **29/30** ([12 GiB F16 JSON](../qwen4-35b-a3b-iq1s-12gib-rtx4090/bench/accuracy.json)).
