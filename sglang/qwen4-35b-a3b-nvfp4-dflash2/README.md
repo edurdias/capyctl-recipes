@@ -1,4 +1,4 @@
-# Qwen4-35B-A3B NVFP4 + DFlash2 on SGLang, one GB10
+# Qwen4-35B-A3B NVFP4 + DFlash2 on SGLang
 
 Measured through published CapyCTL 0.2.3 on a single NVIDIA GB10 (DGX Spark class).
 
@@ -40,7 +40,7 @@ capyctl engine add /home/me/sglang-qwen4-pr55182-venv \
   --approve-path /home/me/drafters \
   --env MAX_JOBS=2
 capyctl deploy model --file deployment.yaml
-capyctl start deployment qwen4-35b-a3b-gb10 --wait
+capyctl start deployment qwen4-35b-a3b-nvfp4 --wait
 ```
 
 > [!NOTE]
@@ -52,7 +52,7 @@ Smoke test through the CapyCTL endpoint:
 KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
 curl -sS http://127.0.0.1:8443/v1/chat/completions \
   -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
-  -d '{"model":"qwen4-35b-a3b-gb10","temperature":0,"max_tokens":256,"messages":[{"role":"user","content":"What is 17 * 23? Answer with the number."}]}'
+  -d '{"model":"qwen4-35b-a3b-nvfp4","temperature":0,"max_tokens":256,"messages":[{"role":"user","content":"What is 17 * 23? Answer with the number."}]}'
 ```
 
 Returned `content: "391"` with separated `reasoning_content` (`149.1 tok/s`, `78.9 ms` TTFT). A tool-call smoke test (`get_weather`, `{"city": "Lisbon"}`) returned `finish_reason: tool_calls` (`84.5 tok/s`, `133.7 ms` TTFT).

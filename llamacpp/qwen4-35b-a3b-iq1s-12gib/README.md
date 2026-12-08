@@ -1,4 +1,4 @@
-# Qwen4-35B-A3B UD-IQ1_S on llama.cpp, sized for 12 GiB (RTX 4090 Laptop, VRAM-capped)
+# Qwen4-35B-A3B UD-IQ1_S on llama.cpp, 12 GiB
 
 Measured through published CapyCTL 0.2.3 on a 16 GB RTX 4090 Laptop GPU with **4,334 MiB** pinned in a separate CUDA process (`cudaMalloc(4096 MiB)` + CUDA context), leaving **11,549 MiB (11.28 GiB)** of free physical VRAM before launch. Decode speed reflects the RTX 4090 Laptop's memory bandwidth rather than a physical 12 GB card's; the memory cap enforces the 12 GiB fit.
 
