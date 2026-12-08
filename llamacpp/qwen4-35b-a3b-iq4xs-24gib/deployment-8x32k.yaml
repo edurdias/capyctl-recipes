@@ -1,0 +1,35 @@
+# Qwen4-35B-A3B UD-IQ4_XS, 8 concurrent streams x 32k context with Q8_0 KV cache.
+# Higher per-slot context variant for dedicated 24 GiB GPUs (estimated ~22.6-23.2 GiB GPU VRAM
+# from 19.11 GiB non-PLE shard + ~4.1 GiB 8x32k Q8_0 KV/state/compute overhead; tight margin on 24 GiB).
+# Validated through CapyCTL 0.2.3 on a unified-memory NVIDIA GB10: 57.3 C1 -> 191.6 tok/s C8 (256-tok screen).
+schema_version: 1
+kind: deployment
+name: qwen4-24gib-8x32k
+engine: llamacpp
+model: Qwen4-35B-A3B-UD-IQ4_XS
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 23.5GiB, ram: 16GiB}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 8
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+  accept_extra_args: true
+  extra_args:
+    - --override-tensor
+    - per_layer_token_embd.weight=CPU
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --temp
+    - "1.0"
+    - --top-p
+    - "0.95"
+    - --top-k
+    - "20"
