@@ -1,8 +1,8 @@
-# Qwen4-35B-A3B UD-IQ1_S on llama.cpp, sized for 8 GiB (fast 1×32k, RTX 4090 Laptop VRAM-capped)
+# Qwen4-35B-A3B UD-IQ1_S on llama.cpp, 8 GiB (fast 1×32k)
 
 Measured through published CapyCTL 0.2.3 on a 16 GB RTX 4090 Laptop GPU with **8,430 MiB** pinned in a separate CUDA process (`cudaMalloc(8192 MiB)` + CUDA context), leaving **7,451 MiB (7.28 GiB)** of free physical VRAM before launch. Decode speed reflects this laptop's CPU RAM and GPU memory bandwidth rather than a specific physical 8 GB card's; the memory cap enforces the 8 GiB fit with ~1.2 GiB headroom for display/OS overhead on an 8 GB GPU.
 
-For **8 concurrent streams** under the same 8 GiB cap, see the companion [8×16k C8 recipe](../qwen4-35b-a3b-iq1s-8gib-8x16k-rtx4090/).
+For **8 concurrent streams** under the same 8 GiB cap, see the companion [8×16k C8 recipe](../qwen4-35b-a3b-iq1s-8gib-8x16k/).
 
 | | |
 |---|---|
@@ -81,11 +81,11 @@ Full `capyctl-bench 0.3.1` output (3 runs per context point, 128 output tokens; 
 
 ## Concurrent alternative under 8 GiB
 
-If you need multiple concurrent users on an 8 GB card, use [llamacpp/qwen4-35b-a3b-iq1s-8gib-8x16k-rtx4090](../qwen4-35b-a3b-iq1s-8gib-8x16k-rtx4090/) (`8×16k`, `--n-cpu-moe 26`, **29.2–31.2 tok/s C1 → 47.5 tok/s C8**, **7.02 GiB** peak VRAM).
+If you need multiple concurrent users on an 8 GB card, use [llamacpp/qwen4-35b-a3b-iq1s-8gib-8x16k](../qwen4-35b-a3b-iq1s-8gib-8x16k/) (`8×16k`, `--n-cpu-moe 26`, **29.2–31.2 tok/s C1 → 47.5 tok/s C8**, **7.02 GiB** peak VRAM).
 
 ## Accuracy
 
-This recipe serves the exact same `UD-IQ1_S` GGUF checkpoint (`400b9113`) and `kv_cache_dtype: q8_0` setting evaluated in the [12 GiB recipe](../qwen4-35b-a3b-iq1s-12gib-rtx4090/#accuracy), differing only in CPU vs. GPU placement of MoE layers (`--n-cpu-moe 16`). On the full suite through CapyCTL 0.2.3 (`temperature: 0`, 2,048-token cap):
+This recipe serves the exact same `UD-IQ1_S` GGUF checkpoint (`400b9113`) and `kv_cache_dtype: q8_0` setting evaluated in the [12 GiB recipe](../qwen4-35b-a3b-iq1s-12gib/#accuracy), differing only in CPU vs. GPU placement of MoE layers (`--n-cpu-moe 16`). On the full suite through CapyCTL 0.2.3 (`temperature: 0`, 2,048-token cap):
 
-- **Q8_0 KV (`UD-IQ1_S`, C8):** GSM8K **243/250 (97.2%)**, tool-call checks **29/30** ([12 GiB accuracy JSON](../qwen4-35b-a3b-iq1s-12gib-rtx4090/bench/accuracy-q8_0.json)).
-- **F16 KV (`UD-IQ1_S`, C1):** GSM8K **244/250 (97.6%)**, tool-call checks **29/30** ([12 GiB F16 JSON](../qwen4-35b-a3b-iq1s-12gib-rtx4090/bench/accuracy.json)).
+- **Q8_0 KV (`UD-IQ1_S`, C8):** GSM8K **243/250 (97.2%)**, tool-call checks **29/30** ([12 GiB accuracy JSON](../qwen4-35b-a3b-iq1s-12gib/bench/accuracy-q8_0.json)).
+- **F16 KV (`UD-IQ1_S`, C1):** GSM8K **244/250 (97.6%)**, tool-call checks **29/30** ([12 GiB F16 JSON](../qwen4-35b-a3b-iq1s-12gib/bench/accuracy.json)).

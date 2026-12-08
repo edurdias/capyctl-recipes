@@ -1,4 +1,4 @@
-# Qwen4-35B-A3B UD-IQ2_S on llama.cpp, 16 GiB card (RTX 4090 Laptop)
+# Qwen4-35B-A3B UD-IQ2_S on llama.cpp, 16 GiB
 
 Measured through published CapyCTL 0.2.3 on a 16 GB RTX 4090 Laptop GPU.
 
@@ -84,7 +84,7 @@ With `kv_cache_dtype: q8_0` (`q4_0` KV is unsupported by llama.cpp's Qwen4 Flash
 | [deployment-8x16k.yaml](deployment-8x16k.yaml) | `UD-IQ2_S` 8×16k | 89.7 / 133.3 / 200.4 / **297.1** | 37.8 (@ C8) | 15.17 | 239/250 (95.6%) |
 | [deployment-iq1s-8x32k.yaml](deployment-iq1s-8x32k.yaml) | `UD-IQ1_S` 8×32k | 110.1 / 175.7 / 244.3 / **344.8** | **44.8** (@ C8) | **13.18** | **243/250 (97.2%)** |
 
-For 8 concurrent streams on a 16 GiB card, [deployment-iq1s-8x32k.yaml](deployment-iq1s-8x32k.yaml) (`UD-IQ1_S` + `q8_0` KV) is the strongest option: **+16% faster at C8** (`344.8` vs `297.1 tok/s`), **2× the context per slot** (`32k` vs `16k`), **2.0 GiB less VRAM** (`13.18` vs `15.17 GiB`, cleanly under the 14.5 GiB reservation), and higher pinned GSM8K accuracy (**243/250** vs **239/250**). Full sweep in [comparisons/qwen4-35b-a3b-laptop/](../../comparisons/qwen4-35b-a3b-laptop/).
+For 8 concurrent streams on a 16 GiB card, [deployment-iq1s-8x32k.yaml](deployment-iq1s-8x32k.yaml) (`UD-IQ1_S` + `q8_0` KV) is the strongest option: **+16% faster at C8** (`344.8` vs `297.1 tok/s`), **2× the context per slot** (`32k` vs `16k`), **2.0 GiB less VRAM** (`13.18` vs `15.17 GiB`, cleanly under the 14.5 GiB reservation), and higher pinned GSM8K accuracy (**243/250** vs **239/250**). Full sweep in [comparisons/qwen4-35b-a3b-llamacpp/](../../comparisons/qwen4-35b-a3b-llamacpp/).
 
 ## Accuracy
 

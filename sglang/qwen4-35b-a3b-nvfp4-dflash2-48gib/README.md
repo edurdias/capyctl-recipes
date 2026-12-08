@@ -1,6 +1,6 @@
-# Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload on SGLang, sized for 48 GiB, 8 streams, one GB10
+# Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload on SGLang, 48 GiB (8 streams)
 
-Measured through published CapyCTL 0.2.3 on one NVIDIA GB10 (DGX Spark class). Offloading the 20.5B FP8 PLE table (`--ple-offload-embedding --ple-offload-backend file`) brings SGLang's GPU allocation down to **41.5 GiB** (44.6 GB) with DFlash2 and 8 concurrent slots, saving ~30 GiB compared to the [resident-PLE GB10 recipe](../qwen4-35b-a3b-nvfp4-dflash2-gb10/). Validated on a GB10, not on a discrete 48 GB card.
+Measured through published CapyCTL 0.2.3 on one NVIDIA GB10 (DGX Spark class). Offloading the 20.5B FP8 PLE table (`--ple-offload-embedding --ple-offload-backend file`) brings SGLang's GPU allocation down to **41.5 GiB** (44.6 GB) with DFlash2 and 8 concurrent slots, saving ~30 GiB compared to the [resident-PLE recipe](../qwen4-35b-a3b-nvfp4-dflash2/). Validated on a GB10, not on a discrete 48 GB card.
 
 | | |
 |---|---|
@@ -63,7 +63,7 @@ capyctl start deployment qwen4-35b-a3b-48gib --wait
 | 4 | 102 | 28.2 | 0.159 / 0.168 | 35.5 | 54.0 |
 | 8 | 162 | 21.5 | 0.197 / 0.217 | 46.5 | 54.1 |
 
-Full `capyctl-bench` output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json). See [comparisons/qwen4-35b-a3b-gb10-sglang/](../../comparisons/qwen4-35b-a3b-gb10-sglang/) for the side-by-side comparison against the drafts-off baseline and resident-PLE GB10 recipe.
+Full `capyctl-bench` output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json). See [comparisons/qwen4-35b-a3b-sglang/](../../comparisons/qwen4-35b-a3b-sglang/) for the side-by-side comparison against the drafts-off baseline and resident-PLE recipe.
 
 ![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
 
