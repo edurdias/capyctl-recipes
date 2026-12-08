@@ -1,0 +1,39 @@
+# GPT-OSS-20B MXFP4 (11.28 GiB GGUF) on llama.cpp, sized for a 16 GB GPU (8 concurrent streams x 16k, Q8_0 KV).
+# Measured through CapyCTL 0.2.3 on RTX 4090 Laptop 16 GB:
+# 151-130 tok/s across 0.5k-15k context, 146 -> 324 tok/s aggregate at C1 -> C8, 12.95 GiB peak VRAM,
+# GSM8K 239/250 (95.6%), Tools 30/30, HumanEval 153/164 (93.3%, 0 truncated).
+#
+# Prerequisites:
+#   1. Download the pinned GGUF into ~/models/gpt-oss-20b-MXFP4-GGUF:
+#        hf download ggml-org/gpt-oss-20b-GGUF gpt-oss-20b-MXFP4.gguf \
+#          --revision 41e8a94d15d62070b36cf4553a0250717ecf46b8 \
+#          --local-dir ~/models/gpt-oss-20b-MXFP4-GGUF
+#   2. Register llama-server (commit 8b8662c or newer):
+#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#   3. Deploy:
+#        capyctl deploy model --file llamacpp/gpt-oss-20b-mxfp4-16gib/deployment.yaml
+schema_version: 1
+kind: deployment
+name: gpt-oss-20b-16gib
+engine: llamacpp
+model: gpt-oss-20b-MXFP4-GGUF
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 14.5GiB, ram: 8GiB}
+engine_config:
+  context_length: 16384
+  max_concurrent_requests: 8
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: gpt-oss-20b-MXFP4.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - deepseek

@@ -1,0 +1,27 @@
+# Qwen3.5-9B UD-Q4_K_XL (5.56 GiB GGUF) on llama.cpp, 8 concurrent streams x 32k context, Q8_0 KV.
+# Verified on CapyCTL 0.2.3 under a hard 11.28 GiB free-VRAM cap (4,334 MiB pinned externally)
+# on an RTX 4090 Laptop 16 GB: 81.4-72.5 tok/s across 0.5k-30k context, 80.6 -> 378 tok/s at C1 -> C8,
+# 11.05 GiB peak VRAM (228 MiB free under 11.28 GiB cap; >4 GiB free on a 16 GB card), 100% GPU-resident.
+schema_version: 1
+kind: deployment
+name: qwen35-9b-12gib-8x32k
+engine: llamacpp
+model: Qwen3.5-9B-UD-Q4_K_XL
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 11GiB, ram: 8GiB}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 8
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: Qwen3.5-9B-UD-Q4_K_XL.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja

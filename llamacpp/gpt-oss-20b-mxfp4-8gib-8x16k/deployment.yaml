@@ -1,0 +1,31 @@
+# GPT-OSS-20B MXFP4 (11.28 GiB GGUF) on llama.cpp, sized for an 8 GB GPU (8 concurrent streams x 16k, Q8_0 KV).
+# Verified on CapyCTL 0.2.3 under a hard 7.28 GiB free-VRAM cap (8,430 MiB pinned externally)
+# on an RTX 4090 Laptop 16 GB: 27.1 -> 38.2 tok/s aggregate at C1 -> C8, 7.05 GiB peak VRAM.
+# Keeps 9 of 24 MoE layers, attention, router, and 8x16k Q8_0 KV cache on GPU (--n-cpu-moe 15).
+schema_version: 1
+kind: deployment
+name: gpt-oss-20b-8gib-8x16k
+engine: llamacpp
+model: gpt-oss-20b-MXFP4-GGUF
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 7GiB, ram: 20GiB}
+engine_config:
+  context_length: 16384
+  max_concurrent_requests: 8
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: gpt-oss-20b-MXFP4.gguf
+  accept_extra_args: true
+  extra_args:
+    - --n-cpu-moe
+    - "15"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - deepseek
