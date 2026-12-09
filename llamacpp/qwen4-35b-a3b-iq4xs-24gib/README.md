@@ -84,9 +84,21 @@ Full `capyctl-bench 0.3.1` output (2 runs per context point, 128 output tokens; 
 
 ## Serving contract
 
-Both manifests carry the same serving flags as the smaller Qwen4-35B-A3B llama.cpp recipes: `--jinja` for tool calling and `--reasoning-format auto` for `reasoning_content` separation. Thinking is on by default; send `chat_template_kwargs: {"enable_thinking": false}` per request to turn it off.
+Checked 2026-12-09 through published CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on one NVIDIA GB10, same llama.cpp build as above (`74e7f44`). Most of the unified memory was pinned in a separate CUDA process (`cudaMalloc` in 256 MiB chunks, 51,497 MiB held) so that the launch saw roughly a 24 GiB card plus the 16 GiB host-RAM reservation instead of the full 121 GiB.
 
-The contract checks (thinking on and off, tool call, JSON-schema `response_format`, prefix-cache hit rate, long-context retrieval) were **not re-run on this recipe** after the flag change, because no 24 GiB device was available. They pass with the same flags and llama.cpp build on the [8 GiB](../qwen4-35b-a3b-iq1s-8gib/#serving-contract), [12 GiB](../qwen4-35b-a3b-iq1s-12gib/#serving-contract) and [16 GiB](../qwen4-35b-a3b-iq2s-16gib/#serving-contract) recipes.
+| Manifest | Thinking on | Thinking off | Tool call | JSON schema | Cached prompt tokens, turn 2 / 3 | TTFT, cold → cached | Retrieval | `llama-server` GPU memory | Memory available before launch | Raw |
+|---|---|---|---|---|---|---|---|---|---|---|
+| [deployment.yaml](deployment.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 1.16 → 0.15 s | pass at 12,909 tokens (TTFT 5.9 s) | 21.02 GiB (`21,521 MiB`) | 43.6 GiB | [JSON](bench/contract/deployment.json) |
+| [deployment-8x32k.yaml](deployment-8x32k.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 1.27 → 0.15 s | pass at 27,849 tokens (TTFT 13.6 s) | 22.98 GiB (`23,528 MiB`) | 65.7 GiB | [JSON](bench/contract/deployment-8x32k.json) |
+
+- **Tool calling:** `--jinja`. A `get_weather` call returned `finish_reason: tool_calls` with valid JSON arguments.
+- **Reasoning separation:** `--reasoning-format auto`. Thinking is on by default and arrives in `reasoning_content`; `content` holds only the answer.
+- **Thinking off:** send `chat_template_kwargs: {"enable_thinking": false}` per request. `reasoning_content` is then empty and no thinking tags reach `content`. No `reasoning_effort` levels were tested.
+- **Structured output:** a strict `json_schema` `response_format` returned a matching object.
+- **Prefix caching:** on (llama.cpp default). The table shows the share of prompt tokens served from cache on turns 2 and 3 of a three-turn conversation with a 2.4k-token shared prefix.
+- **Memory:** `llama-server` GPU memory is the per-process figure from `nvidia-smi` after the checks, including the 28k-token retrieval prompt. Both stay under 24 GiB; the 8×32k variant leaves about 1 GiB.
+- **Cap limits:** on unified memory the pin bounds GPU and host RAM together, so it cannot enforce a GPU-only 24 GiB ceiling. The 8×32k run had 65.7 GiB available rather than about 42 GiB: under the tighter pin CapyCTL refused the launch (`insufficient_memory`: 39.5 GiB needed plus the host's 24.3 GiB unified free reserve). During the `deployment.yaml` run another workload's process (about 20 GiB) was resident on the same GPU.
+- **Checkpoint:** this run used a local copy of the two shards whose SHA-256 digests match the pinned commit (`9ac1d6d2…bd1832`, `419b9385…8dc4b4`), declared as `model: Qwen4-35B-A3B-UD-IQ4_XS`; every other manifest field was unchanged. The Hugging Face source form is exercised on the [8, 12 and 16 GiB recipes](../qwen4-35b-a3b-iq2s-16gib/#serving-contract).
 
 ## Sampling
 
