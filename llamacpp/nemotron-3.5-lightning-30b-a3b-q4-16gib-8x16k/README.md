@@ -15,10 +15,13 @@ Other small-card Nemotron 3.5 Lightning tiers using the same pinned Q4_0 checkpo
 
 ## Run it
 
+The manifest pins the GGUF at the commit above, so no manual download is needed: the host
+downloads and verifies it into its model store (`~/models/sources`) on the first start.
+`capyctl start deployment --wait` waits at most 900 s for that download; if it takes longer, the
+command exits with `model_source_pending` while the download continues, and running it again
+resumes the wait.
+
 ```bash
-hf download ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf \
-  --revision 75d8aba6a80eb9481ae3802f39ed8abb06d6e2e0 \
-  --local-dir ~/models/Nemotron-3.5-Lightning-30B-A3B-Q4_0
 capyctl engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
 capyctl deploy model --file deployment.yaml
 capyctl start deployment nemotron-30b-16gib-8x16k --wait
@@ -55,6 +58,20 @@ Full `capyctl-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 ro
 
 ![Context decode speed](bench/charts/context-decode_tps.png)
 
+
+## Serving contract
+
+Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the RTX 4090 Laptop GPU.
+
+| Manifest | Thinking on | Thinking off | Tool call | JSON schema | Cached prompt tokens, turn 2 / 3 | TTFT, cold → cached | Retrieval | Raw |
+|---|---|---|---|---|---|---|---|---|
+| [deployment.yaml](deployment.yaml) | pass | pass | pass | pass | 98.9% / 99.2% | 2.39 → 0.30 s | pass at 13,757 tokens (TTFT 11.5 s) | [JSON](bench/contract/deployment.json) |
+
+- **Tool calling:** `--jinja`. A `get_weather` call returned `finish_reason: tool_calls` with valid JSON arguments.
+- **Reasoning separation:** `--reasoning-format deepseek`. Thinking is on by default and arrives in `reasoning_content`; `content` holds only the answer.
+- **Thinking off:** send `chat_template_kwargs: {"enable_thinking": false}` per request; `reasoning_content` is then empty. `reasoning_effort: "none"` has the same effect; `"low"` changes nothing.
+- **Structured output:** a strict `json_schema` `response_format` returned a matching object.
+- **Prefix caching:** on (llama.cpp default). The table shows the share of prompt tokens served from cache on turns 2 and 3 of a three-turn conversation with a 2.4k-token shared prefix.
 
 ## Accuracy
 

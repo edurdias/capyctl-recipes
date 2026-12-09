@@ -1,12 +1,9 @@
 # Gemma 4 26B-A4B QAT Q4_0 on llama.cpp, 16 GiB (8×16k C8)
 # Prerequisites:
-#   1. Download the pinned official QAT GGUF into ~/models/gemma-4-26B-A4B-it-qat-q4_0:
-#        hf download google/gemma-4-26B-A4B-it-qat-q4_0-gguf gemma-4-26B_q4_0-it.gguf \
-#          --revision d1c082be9cf3c8a514acf63b8761f4b41935842e \
-#          --local-dir ~/models/gemma-4-26B-A4B-it-qat-q4_0
-#   2. Register llama-server (commit 8b8662c or newer):
+#   1. Register llama-server (commit 8b8662c or newer):
 #        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
-#   3. Deploy:
+#   2. Deploy. The manifest pins the GGUF on Hugging Face; the host downloads and verifies
+#      it into its model store (~/models/sources) on the first start:
 #        capyctl deploy model --file llamacpp/gemma-4-26b-a4b-qat-16gib-8x16k/deployment.yaml
 schema_version: 1
 kind: deployment
@@ -37,6 +34,8 @@ engine_config:
     - --flash-attn
     - "on"
     - --jinja
+    - --reasoning-format
+    - auto
     - --reasoning
     - "off"
     - --n-cpu-moe

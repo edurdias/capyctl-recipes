@@ -1,12 +1,9 @@
 # Inkling 2 Mini ISTA IQ3_S (10.64 GiB) on llama.cpp, 16 GiB (8x16k C8, full GPU).
 # Prerequisites:
-#   1. Download the pinned GGUF into ~/models/Inkling-2-Mini-GSQ-RCO-IQ3_S:
-#        hf download ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf \
-#          --revision f0da1097633dd7c2f5733e4077cff861be122245 \
-#          --local-dir ~/models/Inkling-2-Mini-GSQ-RCO-IQ3_S
-#   2. Register llama-server (commit 8b8662c or newer):
+#   1. Register llama-server (commit 8b8662c or newer):
 #        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
-#   3. Deploy:
+#   2. Deploy. The manifest pins the GGUF on Hugging Face; the host downloads and verifies
+#      it into its model store (~/models/sources) on the first start:
 #        capyctl deploy model --file llamacpp/inkling-2-mini-iq3s-16gib/deployment.yaml
 schema_version: 1
 kind: deployment
@@ -37,5 +34,7 @@ engine_config:
     - --flash-attn
     - "on"
     - --jinja
+    - --reasoning-format
+    - auto
     - --reasoning-effort
     - none

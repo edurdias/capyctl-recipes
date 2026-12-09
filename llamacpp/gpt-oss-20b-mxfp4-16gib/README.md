@@ -15,10 +15,13 @@ For **12 GiB** and **8 GiB** cards using the same pinned checkpoint with selecti
 
 ## Run it
 
+The manifest pins the GGUF at the commit above, so no manual download is needed: the host
+downloads and verifies it into its model store (`~/models/sources`) on the first start.
+`capyctl start deployment --wait` waits at most 900 s for that download; if it takes longer, the
+command exits with `model_source_pending` while the download continues, and running it again
+resumes the wait.
+
 ```bash
-hf download ggml-org/gpt-oss-20b-GGUF gpt-oss-20b-MXFP4.gguf \
-  --revision 41e8a94d15d62070b36cf4553a0250717ecf46b8 \
-  --local-dir ~/models/gpt-oss-20b-MXFP4-GGUF
 capyctl engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
 capyctl deploy model --file deployment.yaml
 capyctl start deployment gpt-oss-20b-16gib --wait
@@ -57,6 +60,20 @@ Full `capyctl-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 ro
 
 > [!NOTE]
 > `8×32k` Q8 KV also loads on a 16 GB card (`15,162 MiB` = `14.81 GiB` `llama-server` VRAM, 719 MiB free), but exceeds CapyCTL's derived `14.7 GiB` card limit on a 16 GB GPU (`capacity_blocked` at a `15 GiB` reservation). `8×16k` fits cleanly inside `14.5 GiB` with 2.56 GiB free headroom.
+
+## Serving contract
+
+Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the RTX 4090 Laptop GPU.
+
+| Manifest | Thinking on | Thinking off | Tool call | JSON schema | Cached prompt tokens, turn 2 / 3 | TTFT, cold → cached | Retrieval | Raw |
+|---|---|---|---|---|---|---|---|---|
+| [deployment.yaml](deployment.yaml) | pass | pass | pass | pass | 99.0% / 98.9% | 0.40 → 0.09 s | pass at 11,811 tokens (TTFT 1.9 s) | [JSON](bench/contract/deployment.json) |
+
+- **Tool calling:** `--jinja`. A `get_weather` call returned `finish_reason: tool_calls` with valid JSON arguments.
+- **Reasoning separation:** `--reasoning-format deepseek`. Reasoning arrives in `reasoning_content`; `content` holds only the answer.
+- **Thinking cannot be turned off.** Use `reasoning_effort`: `low` (about 20 characters of reasoning on the test prompt), `medium` (the default, about 130) or `high` (about 190). `minimal` behaves as `low`; `none` and `enable_thinking: false` do not disable it. The "Thinking off" column is the `reasoning_effort: low` run.
+- **Structured output:** a strict `json_schema` `response_format` returned a matching object.
+- **Prefix caching:** on (llama.cpp default). The table shows the share of prompt tokens served from cache on turns 2 and 3 of a three-turn conversation with a 2.4k-token shared prefix.
 
 ## Accuracy
 

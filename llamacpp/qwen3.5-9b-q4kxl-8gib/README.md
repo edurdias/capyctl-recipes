@@ -15,10 +15,13 @@ For **8 concurrent streams** on 12–16 GiB cards (`8×16k` at 8.41 GiB or `8×3
 
 ## Run it
 
+The manifest pins the GGUF at the commit above, so no manual download is needed: the host
+downloads and verifies it into its model store (`~/models/sources`) on the first start.
+`capyctl start deployment --wait` waits at most 900 s for that download; if it takes longer, the
+command exits with `model_source_pending` while the download continues, and running it again
+resumes the wait.
+
 ```bash
-hf download unsloth/Qwen3.5-9B-GGUF Qwen3.5-9B-UD-Q4_K_XL.gguf \
-  --revision 3885219b6810b007914f3a7950a8d1b469d598a5 \
-  --local-dir ~/models/Qwen3.5-9B-UD-Q4_K_XL
 capyctl engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
 capyctl deploy model --file deployment.yaml
 capyctl start deployment qwen35-9b-8gib --wait
@@ -45,6 +48,20 @@ Full `capyctl-bench 0.3.1` output: [bench/summary.md](bench/summary.md) · [benc
 > Under the same 7.28 GiB cap, `1×32k` fits at **6.09 GiB** (`6,234 MiB`, 1.2 GiB free) and `2×32k` fits at **6.79 GiB** (`6,956 MiB`, 492 MiB free). Each additional concurrent slot reserves DeltaNet recurrent state, so `4×16k` is the maximum full-GPU concurrency under 8 GiB.
 
 ![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
+
+## Serving contract
+
+Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the RTX 4090 Laptop GPU without the free-VRAM cap (the checks cover behavior, not memory fit).
+
+| Manifest | Thinking on | Thinking off | Tool call | JSON schema | Cached prompt tokens, turn 2 / 3 | TTFT, cold → cached | Retrieval | Raw |
+|---|---|---|---|---|---|---|---|---|
+| [deployment.yaml](deployment.yaml) | pass | pass | pass | pass | 98.9% / 98.7% | 0.54 → 0.15 s | pass at 12,898 tokens (TTFT 2.6 s) | [JSON](bench/contract/deployment.json) |
+
+- **Tool calling:** `--jinja`. A `get_weather` call returned `finish_reason: tool_calls` with valid JSON arguments.
+- **Reasoning separation:** `--reasoning-format auto`. Thinking is on by default and arrives in `reasoning_content`; `content` holds only the answer.
+- **Thinking off:** send `chat_template_kwargs: {"enable_thinking": false}` per request; `reasoning_content` is then empty. `reasoning_effort: "none"` has the same effect; `"low"` changes nothing.
+- **Structured output:** a strict `json_schema` `response_format` returned a matching object.
+- **Prefix caching:** on (llama.cpp default). The table shows the share of prompt tokens served from cache on turns 2 and 3 of a three-turn conversation with a 2.4k-token shared prefix.
 
 ## Accuracy
 

@@ -4,13 +4,10 @@
 # 6.90 GiB peak VRAM, 100% GPU-resident (zero CPU offload).
 #
 # Prerequisites:
-#   1. Download the pinned GGUF into ~/models/Qwen3.5-9B-UD-Q4_K_XL:
-#        hf download unsloth/Qwen3.5-9B-GGUF Qwen3.5-9B-UD-Q4_K_XL.gguf \
-#          --revision 3885219b6810b007914f3a7950a8d1b469d598a5 \
-#          --local-dir ~/models/Qwen3.5-9B-UD-Q4_K_XL
-#   2. Register llama-server (commit 8b8662c or newer):
+#   1. Register llama-server (commit 8b8662c or newer):
 #        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
-#   3. Deploy:
+#   2. Deploy. The manifest pins the GGUF on Hugging Face; the host downloads and verifies
+#      it into its model store (~/models/sources) on the first start:
 #        capyctl deploy model --file llamacpp/qwen3.5-9b-q4kxl-8gib/deployment.yaml
 schema_version: 1
 kind: deployment
@@ -41,3 +38,5 @@ engine_config:
     - --flash-attn
     - "on"
     - --jinja
+    - --reasoning-format
+    - auto

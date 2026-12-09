@@ -1,13 +1,10 @@
 # Nemotron 3.5 Lightning 30B-A3B Q4_0 on llama.cpp, 12 GiB (1×32k C1)
 # Note: Nemotron 3.5 Lightning has 52 blocks total, of which 23 are MoE blocks; --n-cpu-moe counts block indices.
 # Prerequisites:
-#   1. Download the pinned GGUF into ~/models/Nemotron-3.5-Lightning-30B-A3B-Q4_0:
-#        hf download ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf \
-#          --revision 75d8aba6a80eb9481ae3802f39ed8abb06d6e2e0 \
-#          --local-dir ~/models/Nemotron-3.5-Lightning-30B-A3B-Q4_0
-#   2. Register llama-server (commit 8b8662c or newer):
+#   1. Register llama-server (commit 8b8662c or newer):
 #        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
-#   3. Deploy:
+#   2. Deploy. The manifest pins the GGUF on Hugging Face; the host downloads and verifies
+#      it into its model store (~/models/sources) on the first start:
 #        capyctl deploy model --file llamacpp/nemotron-3.5-lightning-30b-a3b-q4-12gib/deployment.yaml
 schema_version: 1
 kind: deployment
