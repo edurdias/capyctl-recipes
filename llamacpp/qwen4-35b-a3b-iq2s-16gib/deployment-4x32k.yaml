@@ -2,7 +2,14 @@ schema_version: 1
 kind: deployment
 name: qwen4-16gib-4x32k-q8-0
 engine: llamacpp
-model: Qwen4-35B-A3B-UD-IQ2_S
+model:
+  source:
+    type: huggingface
+    repo: unsloth/Qwen4-35B-A3B-GGUF
+    revision: 400b9113d44de8dfb8541a690aebbeaf8f597d3b
+    files:
+      - UD-IQ2_S/Qwen4-35B-A3B-UD-IQ2_S-00001-of-00002.gguf
+      - UD-IQ2_S/Qwen4-35B-A3B-UD-IQ2_S-00002-of-00002.gguf
 residency: restart_only
 devices: [{id: gpu0}]
 # 13.06 GiB GPU weights + KV and compute; 13.8 GiB peak measured, card limit 14.7 GiB. 10.73 GiB PLE shard in host RAM/mmap.
@@ -26,9 +33,5 @@ engine_config:
     - --flash-attn
     - "on"
     - --jinja
-    - --temp
-    - "1.0"
-    - --top-p
-    - "0.95"
-    - --top-k
-    - "20"
+    - --reasoning-format
+    - auto

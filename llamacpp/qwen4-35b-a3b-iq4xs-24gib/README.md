@@ -15,12 +15,13 @@ llama.cpp keeps the 10.73 GiB PLE shard in host RAM and places the remaining `UD
 
 ## Run it
 
+The manifest pins both shards at the commit above, so no manual download is needed: the host
+downloads and verifies them into its model store (`~/models/sources`) on the first start.
+The cold ready time below excludes that one-time download. `capyctl start deployment --wait`
+waits at most 900 s for it; if the download takes longer, the command exits with
+`model_source_pending` while the download continues, and running it again resumes the wait.
+
 ```bash
-hf download unsloth/Qwen4-35B-A3B-GGUF \
-  UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf \
-  UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf \
-  --revision 400b9113d44de8dfb8541a690aebbeaf8f597d3b \
-  --local-dir ~/models/Qwen4-35B-A3B-UD-IQ4_XS
 capyctl engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
 ```
 
@@ -80,6 +81,30 @@ Full `capyctl-bench 0.3.1` output (2 runs per context point, 128 output tokens; 
 |---|---|---:|---:|---:|---:|
 | [deployment.yaml](deployment.yaml) (**default**) | 8×16k | 58.5 / 137 / **192** | 24.4 | 0.422 | 39.8 |
 | [deployment-8x32k.yaml](deployment-8x32k.yaml) | 8×32k | 57.3 / 134 / **192** | 24.5 | 0.331 | 41.3 |
+
+## Serving contract
+
+Checked 2026-12-09 through published CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on one NVIDIA GB10, same llama.cpp build as above (`74e7f44`). Most of the unified memory was pinned in a separate CUDA process (`cudaMalloc` in 256 MiB chunks, 51,497 MiB held) so that the launch saw roughly a 24 GiB card plus the 16 GiB host-RAM reservation instead of the full 121 GiB.
+
+| Manifest | Thinking on | Thinking off | Tool call | JSON schema | Cached prompt tokens, turn 2 / 3 | TTFT, cold → cached | Retrieval | `llama-server` GPU memory | Memory available before launch | Raw |
+|---|---|---|---|---|---|---|---|---|---|---|
+| [deployment.yaml](deployment.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 1.16 → 0.15 s | pass at 12,909 tokens (TTFT 5.9 s) | 21.02 GiB (`21,521 MiB`) | 43.6 GiB | [JSON](bench/contract/deployment.json) |
+| [deployment-8x32k.yaml](deployment-8x32k.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 1.27 → 0.15 s | pass at 27,849 tokens (TTFT 13.6 s) | 22.98 GiB (`23,528 MiB`) | 65.7 GiB | [JSON](bench/contract/deployment-8x32k.json) |
+
+- **Tool calling:** `--jinja`. A `get_weather` call returned `finish_reason: tool_calls` with valid JSON arguments.
+- **Reasoning separation:** `--reasoning-format auto`. Thinking is on by default and arrives in `reasoning_content`; `content` holds only the answer.
+- **Thinking off:** send `chat_template_kwargs: {"enable_thinking": false}` per request. `reasoning_content` is then empty and no thinking tags reach `content`. No `reasoning_effort` levels were tested.
+- **Structured output:** a strict `json_schema` `response_format` returned a matching object.
+- **Prefix caching:** on (llama.cpp default). The table shows the share of prompt tokens served from cache on turns 2 and 3 of a three-turn conversation with a 2.4k-token shared prefix.
+- **Memory:** `llama-server` GPU memory is the per-process figure from `nvidia-smi` after the checks, including the 28k-token retrieval prompt. Both stay under 24 GiB; the 8×32k variant leaves about 1 GiB.
+- **Cap limits:** on unified memory the pin bounds GPU and host RAM together, so it cannot enforce a GPU-only 24 GiB ceiling. The 8×32k run had 65.7 GiB available rather than about 42 GiB: under the tighter pin CapyCTL refused the launch (`insufficient_memory`: 39.5 GiB needed plus the host's 24.3 GiB unified free reserve). During the `deployment.yaml` run another workload's process (about 20 GiB) was resident on the same GPU.
+- **Checkpoint:** this run used a local copy of the two shards whose SHA-256 digests match the pinned commit (`9ac1d6d2…bd1832`, `419b9385…8dc4b4`), declared as `model: Qwen4-35B-A3B-UD-IQ4_XS`; every other manifest field was unchanged. The Hugging Face source form is exercised on the [8, 12 and 16 GiB recipes](../qwen4-35b-a3b-iq2s-16gib/#serving-contract).
+
+## Sampling
+
+The manifest sets no sampler flags, so llama.cpp defaults apply unless the request overrides
+them. Recommended per-request sampling for this model: `temperature: 1.0`, `top_p: 0.95`,
+`top_k: 20`. The measurements on this page use `temperature: 0`.
 
 ## Accuracy
 
