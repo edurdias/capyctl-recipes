@@ -22,6 +22,7 @@ python3 tools/chat-contract/verify_chat_contract.py \
 ```
 
 `--thinking-off-mode` selects how thinking is disabled: `enable_thinking` or `thinking` (sent in
-`chat_template_kwargs`), `reasoning_effort_low`, `reasoning_effort_none`, or `skip`. Size
+`chat_template_kwargs`), `reasoning_effort_low`, `reasoning_effort_none`, `always_on` (the model cannot disable thinking;
+the default request is repeated and reasoning is allowed), or `skip`. Size
 `--retrieval-tokens` below the per-request context. The filler text is calibrated at about
 45 tokens per line on Qwen tokenizers; the result records the real `prompt_tokens`.

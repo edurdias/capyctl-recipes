@@ -1,0 +1,42 @@
+# Inkling 2 Mini Ora 2.6bpw on llama.cpp, 12 GiB (8×16k C8)
+# Prerequisites:
+#   1. Register llama-server (commit 8b8662c or newer):
+#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#   2. Deploy. The manifest pins the GGUF on Hugging Face; the host downloads and verifies
+#      it into its model store (~/models/sources) on the first start:
+#        capyctl deploy model --file llamacpp/inkling-2-mini-ora-12gib-8x16k/deployment.yaml
+schema_version: 1
+kind: deployment
+name: inkling-2-mini-12gib-8x16k
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: oracomputing/Inkling-2-Mini-Ora-GGUF
+    revision: bb3f8842fbaa865e000796de404d737b604b2728
+    files:
+      - Inkling-2-Mini-Ora-2.6bpw.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 10.5GiB, ram: 8GiB}
+engine_config:
+  context_length: 16384
+  max_concurrent_requests: 8
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: Inkling-2-Mini-Ora-2.6bpw.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "1024"
+    - --ubatch-size
+    - "256"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
+    - --reasoning-effort
+    - none
+    - --n-cpu-moe
+    - "3"

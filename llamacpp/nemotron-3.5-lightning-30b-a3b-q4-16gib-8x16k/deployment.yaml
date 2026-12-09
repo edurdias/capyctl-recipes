@@ -1,0 +1,41 @@
+# Nemotron 3.5 Lightning 30B-A3B Q4_0 on llama.cpp, 16 GiB (8×16k C8)
+# Note: Nemotron 3.5 Lightning has 52 blocks total, of which 23 are MoE blocks; --n-cpu-moe counts block indices.
+# Prerequisites:
+#   1. Register llama-server (commit 8b8662c or newer):
+#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#   2. Deploy. The manifest pins the GGUF on Hugging Face; the host downloads and verifies
+#      it into its model store (~/models/sources) on the first start:
+#        capyctl deploy model --file llamacpp/nemotron-3.5-lightning-30b-a3b-q4-16gib-8x16k/deployment.yaml
+schema_version: 1
+kind: deployment
+name: nemotron-30b-16gib-8x16k
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF
+    revision: 75d8aba6a80eb9481ae3802f39ed8abb06d6e2e0
+    files:
+      - NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 14.5GiB, ram: 10GiB}
+engine_config:
+  context_length: 16384
+  max_concurrent_requests: 8
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - deepseek
+    - --n-cpu-moe
+    - "14"
