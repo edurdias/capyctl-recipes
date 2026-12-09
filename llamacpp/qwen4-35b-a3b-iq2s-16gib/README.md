@@ -97,6 +97,7 @@ Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../to
 | [deployment-4x32k.yaml](deployment-4x32k.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 0.66 → 0.16 s | pass at 27,849 tokens (TTFT 7.1 s) | [JSON](bench/contract/deployment-4x32k.json) |
 | [deployment-8x16k.yaml](deployment-8x16k.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 0.73 → 0.25 s | pass at 12,909 tokens (TTFT 3.3 s) | [JSON](bench/contract/deployment-8x16k.json) |
 | [deployment-iq1s-8x32k.yaml](deployment-iq1s-8x32k.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 0.87 → 0.15 s | pass at 27,849 tokens (TTFT 8.6 s) | [JSON](bench/contract/deployment-iq1s-8x32k.json) |
+| [deployment-iq1s-8x32k-mtp2.yaml](deployment-iq1s-8x32k-mtp2.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 0.94 → 0.22 s | pass at 27,849 tokens (TTFT 9.5 s) | [JSON](bench/contract/deployment-iq1s-8x32k-mtp2.json) |
 
 - **Tool calling:** `--jinja`. A `get_weather` call returned `finish_reason: tool_calls` with valid JSON arguments.
 - **Reasoning separation:** `--reasoning-format auto`. Thinking is on by default and arrives in `reasoning_content`; `content` holds only the answer.
@@ -104,6 +105,7 @@ Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../to
 - **Structured output:** a strict `json_schema` `response_format` returned a matching object.
 - **Prefix caching:** on (llama.cpp default). The table shows the share of prompt tokens served from cache on turns 2 and 3 of a three-turn conversation with a 2.4k-token shared prefix.
 - With thinking off, `UD-IQ1_S` answered `19 * 21` with `401` (correct: 399); with thinking on it answered `17 * 23` correctly. Keep thinking on for arithmetic at this quant.
+- **MTP variant:** `deployment-iq1s-8x32k-mtp2.yaml` adds the embedded MTP drafter (`--spec-type draft-mtp --spec-draft-n-max 2`) to the `UD-IQ1_S` 8×32k layout. It reserves `15052MiB` (14.70 GiB), the most this 16 GB card admits; during the checks `llama-server` held about 14.77 GiB (15,169 MiB in use on the whole GPU), so it runs with no headroom. Speed and accuracy for it are in the [Atomic Engine vs. llama.cpp comparison](../../comparisons/qwen4-35b-a3b-atomic-vs-llamacpp/).
 
 ## Sampling
 

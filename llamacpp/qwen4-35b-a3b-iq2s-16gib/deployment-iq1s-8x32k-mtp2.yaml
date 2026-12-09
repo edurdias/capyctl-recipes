@@ -1,0 +1,43 @@
+# Qwen4-35B-A3B UD-IQ1_S, 8x32k with Q8_0 KV and embedded MTP (n=2), 16 GiB GPU.
+# Measured on RTX 4090 Laptop 16 GB: 162.2 tok/s diverse C1 (176.2 cold / 183.0 warm Tetris),
+# 155.9-168.8 tok/s across 0.5k-19.6k context, 198.2 tok/s C2, 274.7 tok/s C8,
+# 14.70 GiB peak VRAM, GSM8K 246/250 (98.4%), tools 29/30.
+# For max C4-C8 aggregate throughput (345 tok/s at C8), use deployment-iq1s-8x32k.yaml without MTP.
+schema_version: 1
+kind: deployment
+name: qwen4-16gib-iq1s-8x32k-mtp2
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/Qwen4-35B-A3B-GGUF
+    revision: 400b9113d44de8dfb8541a690aebbeaf8f597d3b
+    files:
+      - UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf
+      - UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00002-of-00002.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 15052MiB, ram: 16GiB}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 8
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf
+  accept_extra_args: true
+  extra_args:
+    - --override-tensor
+    - per_layer_token_embd.weight=CPU
+    - --spec-type
+    - draft-mtp
+    - --spec-draft-n-max
+    - "2"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
