@@ -90,15 +90,17 @@ Checked 2026-12-09 through published CapyCTL 0.2.3 with [verify_chat_contract.py
 |---|---|---|---|---|---|---|---|---|---|---|
 | [deployment.yaml](deployment.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 1.16 → 0.15 s | pass at 12,909 tokens (TTFT 5.9 s) | 21.02 GiB (`21,521 MiB`) | 43.6 GiB | [JSON](bench/contract/deployment.json) |
 | [deployment-8x32k.yaml](deployment-8x32k.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 1.27 → 0.15 s | pass at 27,849 tokens (TTFT 13.6 s) | 22.98 GiB (`23,528 MiB`) | 65.7 GiB | [JSON](bench/contract/deployment-8x32k.json) |
+| [deployment-mtp2.yaml](deployment-mtp2.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 1.48 → 0.19 s | pass at 12,909 tokens (TTFT 7.5 s) | 22.21 GiB (`22,741 MiB`) | 68.1 GiB | [JSON](bench/contract/deployment-mtp2.json) |
 
 - **Tool calling:** `--jinja`. A `get_weather` call returned `finish_reason: tool_calls` with valid JSON arguments.
 - **Reasoning separation:** `--reasoning-format auto`. Thinking is on by default and arrives in `reasoning_content`; `content` holds only the answer.
 - **Thinking off:** send `chat_template_kwargs: {"enable_thinking": false}` per request. `reasoning_content` is then empty and no thinking tags reach `content`. No `reasoning_effort` levels were tested.
 - **Structured output:** a strict `json_schema` `response_format` returned a matching object.
 - **Prefix caching:** on (llama.cpp default). The table shows the share of prompt tokens served from cache on turns 2 and 3 of a three-turn conversation with a 2.4k-token shared prefix.
-- **Memory:** `llama-server` GPU memory is the per-process figure from `nvidia-smi` after the checks, including the 28k-token retrieval prompt. Both stay under 24 GiB; the 8×32k variant leaves about 1 GiB.
+- **Memory:** `llama-server` GPU memory is the per-process figure from `nvidia-smi` after the checks, including the 28k-token retrieval prompt. All three stay under 24 GiB; the 8×32k variant leaves about 1 GiB.
 - **Cap limits:** on unified memory the pin bounds GPU and host RAM together, so it cannot enforce a GPU-only 24 GiB ceiling. The 8×32k run had 65.7 GiB available rather than about 42 GiB: under the tighter pin CapyCTL refused the launch (`insufficient_memory`: 39.5 GiB needed plus the host's 24.3 GiB unified free reserve). During the `deployment.yaml` run another workload's process (about 20 GiB) was resident on the same GPU.
 - **Checkpoint:** this run used a local copy of the two shards whose SHA-256 digests match the pinned commit (`9ac1d6d2…bd1832`, `419b9385…8dc4b4`), declared as `model: Qwen4-35B-A3B-UD-IQ4_XS`; every other manifest field was unchanged. The Hugging Face source form is exercised on the [8, 12 and 16 GiB recipes](../qwen4-35b-a3b-iq2s-16gib/#serving-contract).
+- **MTP variant:** `deployment-mtp2.yaml` adds the embedded MTP drafter (`--spec-type draft-mtp --spec-draft-n-max 2`) to the 8×16k layout and costs about 1.2 GiB more GPU memory than `deployment.yaml` here. It ran with 21,602 MiB pinned (68.1 GiB available), for the same `insufficient_memory` reason as the 8×32k run, and from the same local shards. Speed for it is in the [Atomic Engine vs. llama.cpp comparison](../../comparisons/qwen4-35b-a3b-atomic-vs-llamacpp/).
 
 ## Sampling
 

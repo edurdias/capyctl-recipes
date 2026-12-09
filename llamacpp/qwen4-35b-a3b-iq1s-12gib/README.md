@@ -92,6 +92,7 @@ Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../to
 |---|---|---|---|---|---|---|---|---|
 | [deployment.yaml](deployment.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 0.85 → 0.15 s | pass at 27,849 tokens (TTFT 8.6 s) | [JSON](bench/contract/deployment.json) |
 | [deployment-8x16k.yaml](deployment-8x16k.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 0.96 → 0.26 s | pass at 12,909 tokens (TTFT 4.0 s) | [JSON](bench/contract/deployment-8x16k.json) |
+| [deployment-mtp2.yaml](deployment-mtp2.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 0.90 → 0.17 s | pass at 27,849 tokens (TTFT 9.2 s) | [JSON](bench/contract/deployment-mtp2.json) |
 
 - **Tool calling:** `--jinja`. A `get_weather` call returned `finish_reason: tool_calls` with valid JSON arguments.
 - **Reasoning separation:** `--reasoning-format auto`. Thinking is on by default and arrives in `reasoning_content`; `content` holds only the answer.
@@ -99,6 +100,7 @@ Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../to
 - **Structured output:** a strict `json_schema` `response_format` returned a matching object.
 - **Prefix caching:** on (llama.cpp default). The table shows the share of prompt tokens served from cache on turns 2 and 3 of a three-turn conversation with a 2.4k-token shared prefix.
 - With thinking off, `UD-IQ1_S` answered `19 * 21` with `401` (correct: 399); with thinking on it answered `17 * 23` correctly. Keep thinking on for arithmetic at this quant.
+- **MTP variant:** `deployment-mtp2.yaml` adds the embedded MTP drafter (`--spec-type draft-mtp --spec-draft-n-max 2`) to the 1×32k layout. Speed, memory and accuracy for it are in the [Atomic Engine vs. llama.cpp comparison](../../comparisons/qwen4-35b-a3b-atomic-vs-llamacpp/).
 
 ## Sampling
 
