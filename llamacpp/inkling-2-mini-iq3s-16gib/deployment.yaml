@@ -1,0 +1,35 @@
+# Inkling 2 Mini ISTA IQ3_S (10.64 GiB) on llama.cpp, 16 GiB (8x16k C8, full GPU).
+# Prerequisites:
+#   1. Download the pinned GGUF into ~/models/Inkling-2-Mini-GSQ-RCO-IQ3_S:
+#        hf download ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf \
+#          --revision f0da1097633dd7c2f5733e4077cff861be122245 \
+#          --local-dir ~/models/Inkling-2-Mini-GSQ-RCO-IQ3_S
+#   2. Register llama-server (commit 8b8662c or newer):
+#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#   3. Deploy:
+#        capyctl deploy model --file llamacpp/inkling-2-mini-iq3s-16gib/deployment.yaml
+schema_version: 1
+kind: deployment
+name: inkling-2-mini-16gib
+engine: llamacpp
+model: Inkling-2-Mini-GSQ-RCO-IQ3_S
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 14.5GiB, ram: 8GiB}
+engine_config:
+  context_length: 16384
+  max_concurrent_requests: 8
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-effort
+    - none

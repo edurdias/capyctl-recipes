@@ -1,22 +1,40 @@
-# Gemma 4 26B-A4B GGUF on llama.cpp (16 GiB): fast throughput, failed greedy truncation gate
+# Gemma 4 26B-A4B on llama.cpp: 8, 12, and 16 GiB VRAM tiers (QAT Q4_0 vs. PTQ GGUF)
 
-[Benchmark report](bench/report.html) · [Tables](bench/summary.md) · [CSV](bench/data.csv)
+[Benchmark report](bench/report.html) · [Tables](bench/summary.md) · [CSV](bench/data.csv) · [16 GiB 1×32k](../../llamacpp/gemma-4-26b-a4b-qat-16gib/) · [16 GiB 8×16k](../../llamacpp/gemma-4-26b-a4b-qat-16gib-8x16k/) · [12 GiB 1×32k](../../llamacpp/gemma-4-26b-a4b-qat-12gib/) · [12 GiB 8×16k](../../llamacpp/gemma-4-26b-a4b-qat-12gib-8x16k/) · [8 GiB 1×32k](../../llamacpp/gemma-4-26b-a4b-qat-8gib/) · [8 GiB 8×16k](../../llamacpp/gemma-4-26b-a4b-qat-8gib-8x16k/)
 
-**No recipe published.** Both `UD-IQ2_M` (9.33 GiB) and `UD-IQ4_XS` (12.66 GiB) from [`unsloth/gemma-4-26B-A4B-it-GGUF`](https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF) (`c099eb48e663fd284577b04978a94ffccb261841`) run quickly on a 16 GB RTX 4090 Laptop GPU through published **CapyCTL 0.2.3** and **llama.cpp `8b8662c`** (2026-12-08), but **both fail the GSM8K greedy truncation gate**, even with F16 KV cache.
+Measured through published **CapyCTL 0.2.3** and **llama.cpp `8b8662c`** on an RTX 4090 Laptop 16 GB (with external CUDA pins enforcing hard `11.28 GiB` and `7.28 GiB` free-VRAM ceilings for the 12 GiB and 8 GiB targets).
 
-## Measured throughput (16 GiB, Q8 KV, full GPU)
+## Key finding: `--reasoning off` + official QAT Q4_0 resolves the Wave 1 truncation loop
 
-| Quant / Slots | Decode 0.5k / 8k / max (tok/s) | C1 / C2 / C4 / C8 aggregate (tok/s) | Peak `llama-server` GiB | GSM8K truncation screen (`temp=0`) |
-|---|---:|---:|---:|---|
-| `UD-IQ2_M` / 8×16k | 132 / 122 / 113 (15k) | 129 / 201 / 281 / **379** | 12.78 | **31 / ~84 (~37%)** hit 8,192-tok cap (stopped early) |
-| `UD-IQ4_XS` / 1×32k | 107 / 101 / 80.9 (30k) | 105 / — / — / — | 13.64 | — |
-| `UD-IQ4_XS` / 4×16k | 107 / 101 / 93.9 (15k) | 104 / 166 / **243** / — | 14.58 | **12 / ~50 (~24%)** hit 8,192-tok cap (stopped early) |
-| `UD-IQ4_XS` / 1×32k (F16 KV diagnostic) | — | — | 14.01 | **4 / 15 (26.7%)** hit 2,048-tok cap (`Q1, Q3, Q11, Q12`) |
+- **Why Wave 1 PTQ GGUFs failed:** On `llama.cpp 8b8662c`, `--jinja` enables thinking **by default** for Gemma 4, whereas Gemma 4's source Hugging Face chat template (used by our `vLLM`/`SGLang` NVFP4 baseline at 244/250 GSM8K) defaults to **`enable_thinking: false`**. With thinking forced on under greedy decoding (`temperature: 0`), `unsloth/gemma-4-26B-A4B-it-GGUF` `UD-IQ2_M` (9.33 GiB) and `UD-IQ4_XS` (12.66 GiB) hit 24–37% GSM8K truncation caps (even under F16 KV).
+- **Official QAT Q4_0 (`google/gemma-4-26B-A4B-it-qat-q4_0-gguf@d1c082be`, 13.45 GiB) with `--reasoning off` clears every quality gate:**
+  - **GSM8K:** **242/250 (96.8%, 0 truncated, 0 errors)** — inside the 244/250 NVFP4 r3 no-draft 95% Wilson interval (`94.86%–98.90%`).
+  - **Tools:** **30/30 (100%)**, 0 errors.
+  - **HumanEval:** **160/164 (97.6%, 1 truncated, 0 errors)**.
+- **30 MoE blocks × 408.4 MiB/layer (`1.47 GiB` non-MoE) scale cleanly down to 8 GiB:** `16 GiB` runs `1×32k` **100% GPU-resident** at **126–92 tok/s** (`14.45 GiB`), while selective `--n-cpu-moe` offload delivers `8×16k` C8 at **114.9 / 68.1 / 42.2 tok/s** across `16 / 12 / 8 GiB`.
 
-## Why no recipe is published
+## Summary across VRAM tiers (`gemma-4-26B_q4_0-it.gguf`, Q8 KV, `--reasoning off`)
 
-In our [Gemma 4 26B-A4B NVFP4 comparison](../gemma-4-26b-a4b-nvfp4-builds-gb10/), the same model scores **244/250 (97.6%)** on GSM8K at a 2,048-token cap (`temperature: 0`, 95% Wilson lower bound **94.86%**) and **30/30** on tools. Here, `UD-IQ2_M` truncated ~37% of GSM8K prompts at 8,192 tokens and `UD-IQ4_XS` truncated ~24% at 8,192 tokens under `q8_0` KV — and still truncated **4/15 (26.7%)** at 2,048 tokens when switching to **F16 KV**, isolating the failure to the GGUF / `llama.cpp 8b8662c` Gemma 4 greedy decoding path rather than KV quantization.
+| Target | Slots / Offload | Decode 0.5k / 8k / max (tok/s) | C1 / C2 / C4 / **C8** aggregate (tok/s) | Peak `llama-server` GiB |
+|---|---|---:|---:|---:|
+| **16 GiB** ([C1 recipe](../../llamacpp/gemma-4-26b-a4b-qat-16gib/)) | 1×32k / full GPU | **126 / 116 / 92.1** (30k) | **128** / — / — / — | **14.45** |
+| **16 GiB** ([C8 recipe](../../llamacpp/gemma-4-26b-a4b-qat-16gib-8x16k/)) | 8×16k / `--n-cpu-moe 5` | 70.0 / 30.7 / 25.7 (15k) | 37.2 / 87.3 / 106 / **115** | **15.02** |
+| **12 GiB** ([C1 recipe](../../llamacpp/gemma-4-26b-a4b-qat-12gib/)) | 1×32k / `--n-cpu-moe 10` | **41.5 / 44.2 / 40.5** (30k) | 23.4* / — / — / — | **10.71** |
+| **12 GiB** ([C8 recipe](../../llamacpp/gemma-4-26b-a4b-qat-12gib-8x16k/)) | 8×16k / `--n-cpu-moe 16` | 39.1 / 36.8 / 37.5 (15k) | 37.2 / 44.1 / 51.3 / **68.1** | **10.64** |
+| **8 GiB** ([C1 recipe](../../llamacpp/gemma-4-26b-a4b-qat-8gib/)) | 1×32k / `--n-cpu-moe 20` | **31.1 / 29.6 / 28.0** (30k) | **30.3** / — / — / — | **6.72** |
+| **8 GiB** ([C8 recipe](../../llamacpp/gemma-4-26b-a4b-qat-8gib-8x16k/)) | 8×16k / `--n-cpu-moe 26` | 27.6 / 26.5 / 25.6 (15k) | 29.6 / 39.9 / 32.7 / **42.2** | **6.65** |
 
-Both `UD-IQ2_M` and `UD-IQ4_XS` also loaded under 12 GiB (`UD-IQ2_M` `1×32k` full GPU at 10.31 GiB; `8×16k` `--n-cpu-moe 8` at 10.83 GiB) and 8 GiB (`UD-IQ2_M` `1×32k` `--n-cpu-moe 14` at 6.86 GiB; `8×16k` `--n-cpu-moe 24` at 6.76 GiB), but none is promoted until a GGUF / `llama.cpp` revision clears the full GSM8K + Tools + HumanEval truncation gate. For 24–48 GiB cards, use the qualified NVFP4 recipes instead.
+\* `12 GiB 1×32k` C1 512-tok round experienced transient host CPU contention during its concurrency block; context sweep ran clean at `41.5–46.0 tok/s`.
 
-![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
+![Concurrency aggregate throughput across 8, 12, and 16 GiB](bench/charts/concurrency-aggregate_tps.png)
+
+![Context decode speed across 8, 12, and 16 GiB](bench/charts/context-decode_tps.png)
+
+## Wave 1 PTQ negative finding (retained)
+
+Before switching to official QAT + `--reasoning off`, both `unsloth/gemma-4-26B-A4B-it-GGUF` PTQ builds failed GSM8K under `llama-server --jinja` default thinking:
+
+| Build | Size | KV dtype | Result |
+|---|---:|---|---|
+| `UD-IQ2_M` (`0f62d50f`) | 9.33 GiB | `q8_0` | 379 tok/s @ C8, aborted at ~37% (31/~84) 8,192-tok GSM8K truncations |
+| `UD-IQ4_XS` (`0f62d50f`) | 12.66 GiB | `q8_0` / `f16` | 243 tok/s @ C4, aborted at ~24% (12/~50) 8,192-tok truncations under Q8 KV and 4/15 (26.7%) 2,048-tok truncations under F16 KV |
