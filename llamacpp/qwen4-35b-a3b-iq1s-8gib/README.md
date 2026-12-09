@@ -21,12 +21,13 @@ Fitting `UD-IQ1_S` with a full **32,768-token window** inside **6.81 GiB** of VR
 
 ## Run it
 
+The manifest pins both shards at the commit above, so no manual download is needed: the host
+downloads and verifies them into its model store (`~/models/sources`) on the first start.
+The cold ready time below excludes that one-time download. `capyctl start deployment --wait`
+waits at most 900 s for it; if the download takes longer, the command exits with
+`model_source_pending` while the download continues, and running it again resumes the wait.
+
 ```bash
-hf download unsloth/Qwen4-35B-A3B-GGUF \
-  UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf \
-  UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00002-of-00002.gguf \
-  --revision 400b9113d44de8dfb8541a690aebbeaf8f597d3b \
-  --local-dir ~/models/Qwen4-35B-A3B-UD-IQ1_S
 capyctl engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
 ```
 
@@ -82,6 +83,27 @@ Full `capyctl-bench 0.3.1` output (3 runs per context point, 128 output tokens; 
 ## Concurrent alternative under 8 GiB
 
 If you need multiple concurrent users on an 8 GB card, use [llamacpp/qwen4-35b-a3b-iq1s-8gib-8x16k](../qwen4-35b-a3b-iq1s-8gib-8x16k/) (`8×16k`, `--n-cpu-moe 26`, **29.2–31.2 tok/s C1 → 47.5 tok/s C8**, **7.02 GiB** peak VRAM).
+
+## Serving contract
+
+Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the RTX 4090 Laptop GPU without the free-VRAM cap (the checks cover behavior, not memory fit).
+
+| Manifest | Thinking on | Thinking off | Tool call | JSON schema | Cached prompt tokens, turn 2 / 3 | TTFT, cold → cached | Retrieval | Raw |
+|---|---|---|---|---|---|---|---|---|
+| [deployment.yaml](deployment.yaml) | pass | pass | pass | pass | 99.0% / 99.2% | 1.86 → 0.35 s | pass at 27,849 tokens (TTFT 16.6 s) | [JSON](bench/contract/deployment.json) |
+
+- **Tool calling:** `--jinja`. A `get_weather` call returned `finish_reason: tool_calls` with valid JSON arguments.
+- **Reasoning separation:** `--reasoning-format auto`. Thinking is on by default and arrives in `reasoning_content`; `content` holds only the answer.
+- **Thinking off:** send `chat_template_kwargs: {"enable_thinking": false}` per request. `reasoning_content` is then empty and no thinking tags reach `content`. No `reasoning_effort` levels were tested.
+- **Structured output:** a strict `json_schema` `response_format` returned a matching object.
+- **Prefix caching:** on (llama.cpp default). The table shows the share of prompt tokens served from cache on turns 2 and 3 of a three-turn conversation with a 2.4k-token shared prefix.
+- With thinking off, `UD-IQ1_S` answered `19 * 21` with `401` (correct: 399); with thinking on it answered `17 * 23` correctly. Keep thinking on for arithmetic at this quant.
+
+## Sampling
+
+The manifest sets no sampler flags, so llama.cpp defaults apply unless the request overrides
+them. Recommended per-request sampling for this model: `temperature: 1.0`, `top_p: 0.95`,
+`top_k: 20`. The measurements on this page use `temperature: 0`.
 
 ## Accuracy
 

@@ -15,12 +15,13 @@ llama.cpp keeps the 10.73 GiB PLE shard in host RAM and places the remaining `UD
 
 ## Run it
 
+The manifest pins both shards at the commit above, so no manual download is needed: the host
+downloads and verifies them into its model store (`~/models/sources`) on the first start.
+The cold ready time below excludes that one-time download. `capyctl start deployment --wait`
+waits at most 900 s for it; if the download takes longer, the command exits with
+`model_source_pending` while the download continues, and running it again resumes the wait.
+
 ```bash
-hf download unsloth/Qwen4-35B-A3B-GGUF \
-  UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf \
-  UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf \
-  --revision 400b9113d44de8dfb8541a690aebbeaf8f597d3b \
-  --local-dir ~/models/Qwen4-35B-A3B-UD-IQ4_XS
 capyctl engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
 ```
 
@@ -80,6 +81,18 @@ Full `capyctl-bench 0.3.1` output (2 runs per context point, 128 output tokens; 
 |---|---|---:|---:|---:|---:|
 | [deployment.yaml](deployment.yaml) (**default**) | 8×16k | 58.5 / 137 / **192** | 24.4 | 0.422 | 39.8 |
 | [deployment-8x32k.yaml](deployment-8x32k.yaml) | 8×32k | 57.3 / 134 / **192** | 24.5 | 0.331 | 41.3 |
+
+## Serving contract
+
+Both manifests carry the same serving flags as the smaller Qwen4-35B-A3B llama.cpp recipes: `--jinja` for tool calling and `--reasoning-format auto` for `reasoning_content` separation. Thinking is on by default; send `chat_template_kwargs: {"enable_thinking": false}` per request to turn it off.
+
+The contract checks (thinking on and off, tool call, JSON-schema `response_format`, prefix-cache hit rate, long-context retrieval) were **not re-run on this recipe** after the flag change, because no 24 GiB device was available. They pass with the same flags and llama.cpp build on the [8 GiB](../qwen4-35b-a3b-iq1s-8gib/#serving-contract), [12 GiB](../qwen4-35b-a3b-iq1s-12gib/#serving-contract) and [16 GiB](../qwen4-35b-a3b-iq2s-16gib/#serving-contract) recipes.
+
+## Sampling
+
+The manifest sets no sampler flags, so llama.cpp defaults apply unless the request overrides
+them. Recommended per-request sampling for this model: `temperature: 1.0`, `top_p: 0.95`,
+`top_k: 20`. The measurements on this page use `temperature: 0`.
 
 ## Accuracy
 
