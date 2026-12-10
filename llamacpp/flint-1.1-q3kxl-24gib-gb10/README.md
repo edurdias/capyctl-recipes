@@ -82,8 +82,9 @@ and 300 output tokens. The figure is the decode rate of the slowest stream.
 
 Cold prompt processing in the same runs: 3,254 tokens/s at 6.3k and 3,738 at 29.8k.
 Unlike vLLM's shared prefix cache, llama.cpp keeps a separate KV cache per slot, so streams
-2 to 4 do not inherit slot 0's cached prefix on their first request (`cached_min: 0` at 6.3k
-and `6,301` leftover tokens at 29.8k, raising TTFT to 2.13 s and 8.38 s).
+2 to 4 did not hit slot 0's cached prefix on their first request (`cached_min: 0` at 6.3k
+and `6,301` leftover tokens at 29.8k), giving 4-stream TTFT median / max of 1.71 / 2.13 s at
+6.3k and 2.05 / 8.38 s at 29.8k.
 Raw: [bench/ladder-6k.jsonl](bench/ladder-6k.jsonl) · [bench/ladder-30k.jsonl](bench/ladder-30k.jsonl).
 
 ## Serving contract
@@ -121,10 +122,10 @@ and [pinned inputs](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb
 `temperature: 0`:
 
 - **GSM8K:** **237/250 (94.8%)**, 4 truncated at the 4,096-token cap, 0 errors ([bench/accuracy-gsm8k.json](bench/accuracy-gsm8k.json)).
-- **Tool calls:** **27/30** ([bench/accuracy-tools.json](bench/accuracy-tools.json)). All three misses hit the output token limit (`finish_reason: length`): `create_calendar_event`, `send_email`, `schedule_meeting`.
+- **Tool calls:** **27/30** (invoked with a 2,048-token cap; runner settings are not stored inside the JSON: [bench/accuracy-tools.json](bench/accuracy-tools.json)). All three misses hit the output token limit (`finish_reason: length`): `create_calendar_event`, `send_email`, `schedule_meeting`.
 
 ## Limits
 
 - Validated on a unified-memory GB10, not on a discrete 24 GB card: the 20.00 GiB peak fits a 24 GiB card with headroom, while decode speed reflects GB10 memory bandwidth rather than a discrete GPU's.
-- Per-stream speed at long shared prompts drops sharply past 2 streams (36.9 tokens/s at 4×6.3k and 16.1 at 4×29.8k on the slowest stream) because llama.cpp does not share prefix KV blocks across slots.
+- Per-stream speed at long shared prompts drops past 2 streams (36.9 tokens/s at 4×6.3k and 16.1 at 4×29.8k on the slowest stream), alongside higher cold/partial-prefill TTFT on slots 1–3 (max 2.13 s and 8.38 s).
 - DFlash2 speculative decoding (`incoai/Flint-DFlash2-GGUF`) was measured on `UD-Q4_K_XL` in the [GB10 comparison](../../comparisons/flint-1.1-engines-gb10/): it helped at 1–2 streams (+35% / +18%) but slowed 4–8 streams and added 2.6 GiB, so this concurrent recipe omits it.

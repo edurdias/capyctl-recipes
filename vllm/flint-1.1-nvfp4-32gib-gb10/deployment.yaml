@@ -11,10 +11,11 @@
 # Notes:
 #   - files: the checkpoint has 378 weight shards and CapyCTL accepts at most 256 `files`
 #     entries, so one pattern names the shards. The pinned commit keeps the set immutable.
-#   - reasoning_parser: deepseek_r1 instead of vLLM's glm47 reasoning parser. With glm47 a
-#     request that asked for thinking off got the raw <think>...</think> text in `content`
+#   - reasoning_parser: deepseek_r1 instead of vLLM's glm47 reasoning parser. With glm47,
+#     a request with reasoning_effort="none" returned raw <think>...</think> text in `content`
 #     (comparisons/flint-1.1-engines-gb10/bench/contract/vllm-glm47-reasoning-parser-thinking-off.json).
-#     deepseek_r1 splits on the tags whatever the request asks; Flint 1.1 always thinks.
+#     With deepseek_r1, the recorded enable_thinking=false check separated thinking cleanly
+#     (reasoning_effort="none" was not re-tested under deepseek_r1); Flint 1.1 always thinks.
 #   - --enable-prompt-tokens-details makes vLLM report cached prompt tokens in `usage`.
 schema_version: 1
 kind: deployment

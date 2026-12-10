@@ -88,7 +88,7 @@ Checked 2026-12-10 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../to
 | [deployment.yaml](deployment.yaml) | always on; reasoning separated, no tag in `content` | pass | pass | 97.9% | 0.33 → 0.08 s | pass at 21,174 tokens (TTFT 3.2 s) | [JSON](bench/contract/deployment.json) |
 
 - **Tool calling:** `tool_call_parser: glm47`. A `get_weather` call returned `finish_reason: tool_calls` with valid JSON arguments.
-- **Reasoning separation:** `reasoning_parser: deepseek_r1`. Thinking arrives in the reasoning field; `content` holds only the answer. vLLM's `glm47` reasoning parser also separated it on a default request, but returned the raw `<think>…</think>` text in `content` when the request asked for thinking off ([raw](../../comparisons/flint-1.1-engines-gb10/bench/contract/vllm-glm47-reasoning-parser-thinking-off.json)), so this recipe does not use it.
+- **Reasoning separation:** `reasoning_parser: deepseek_r1`. On both the default request and the recorded `chat_template_kwargs: {"enable_thinking": false}` request, thinking arrived in the reasoning field and `content` held only the answer. In an earlier check with vLLM's `glm47` reasoning parser, a default request separated cleanly, while a request passing `reasoning_effort: "none"` returned raw `<think>…</think>` text in `content` ([raw](../../comparisons/flint-1.1-engines-gb10/bench/contract/vllm-glm47-reasoning-parser-thinking-off.json)); `reasoning_effort: "none"` was not re-run under `deepseek_r1`.
 - **Thinking cannot be turned off.** The verifier's thinking-off check sends `chat_template_kwargs: {"enable_thinking": false}` and is recorded as not passing: the answer is correct and the model still reasons (67 characters of reasoning). Leave room for thinking in `max_tokens`.
 - **Structured output:** a strict `json_schema` `response_format` returned a matching object.
 - **Prefix caching:** `--enable-prefix-caching`, with `--enable-prompt-tokens-details` so `usage` reports cached tokens. The table shows the share of prompt tokens served from cache on turn 2 of a conversation with a 2k-token shared prefix.
@@ -117,8 +117,8 @@ Through CapyCTL 0.2.3 with the repo's
 and [pinned inputs](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/accuracy/),
 `temperature: 0`:
 
-- **GSM8K:** **237/250 (94.8%)**, 4 truncated at the 4,096-token cap, 0 errors, 8 concurrent streams ([bench/accuracy-gsm8k.json](bench/accuracy-gsm8k.json)).
-- **Tool calls:** **27/30** at 4 concurrent streams ([bench/accuracy-tools.json](bench/accuracy-tools.json)). Not passing: `convert_timezone` (`finish_reason: length`), `create_ticket` (`finish_reason: tool_calls`), `schedule_meeting` (`finish_reason: length`).
+- **GSM8K:** **237/250 (94.8%)**, 4 truncated at the 4,096-token cap, 0 errors (invoked at 8 concurrent streams; concurrency is not stored inside the JSON: [bench/accuracy-gsm8k.json](bench/accuracy-gsm8k.json)).
+- **Tool calls:** **27/30** (invoked at 4 concurrent streams with a 2,048-token cap; runner settings are not stored inside the JSON: [bench/accuracy-tools.json](bench/accuracy-tools.json)). Not passing: `convert_timezone` (`finish_reason: length`), `create_ticket` (`finish_reason: tool_calls`), `schedule_meeting` (`finish_reason: length`).
 
 ## Limits
 

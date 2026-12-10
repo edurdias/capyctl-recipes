@@ -30,10 +30,11 @@ host downloads and verifies it into its model store on the first start.
 `capyctl start deployment --wait` waits a limited time for that download (the first start in
 this work exited with `model_source_pending` and was run again while the download continued).
 
-CapyCTL sizes this deployment at 71.8 GiB of unified memory, above a GB10 standalone's
-default managed limit (60.8 GiB), and refuses the start with `capacity_blocked` until the
-limit is raised. The measured run set this in the standalone's configuration and restarted
-it (108 GiB was refused: the limit plus the free reserve must fit in the machine's memory):
+CapyCTL's CLI refusal messages during deployment sized this manifest at 71.8 GiB of unified
+memory, above a GB10 standalone's default 60.8 GiB managed limit (`capacity_blocked`; those
+CLI outputs are not stored in `bench/`). The measured run set this in the standalone's
+configuration and restarted it (`108GiB` was refused by CapyCTL because the limit plus the
+free reserve exceeds machine memory):
 
 ```yaml
 host:
@@ -101,7 +102,7 @@ Checked 2026-12-10 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../to
 | [deployment.yaml](deployment.yaml) | always on; reasoning separated, no tag in `content` | pass | pass | 97.9% | 0.34 → 0.09 s | pass at 84,774 tokens (TTFT 20.3 s) | [JSON](bench/contract/deployment.json) |
 
 - **Tool calling:** `tool_call_parser: glm47`. A `get_weather` call returned `finish_reason: tool_calls` with valid JSON arguments.
-- **Reasoning separation:** `reasoning_parser: deepseek_r1`. Thinking arrives in the reasoning field; `content` holds only the answer. vLLM's `glm47` reasoning parser also separated it on a default request, but returned the raw `<think>…</think>` text in `content` when the request asked for thinking off ([raw](../../comparisons/flint-1.1-engines-gb10/bench/contract/vllm-glm47-reasoning-parser-thinking-off.json)), so this recipe does not use it.
+- **Reasoning separation:** `reasoning_parser: deepseek_r1`. On both the default request and the recorded `chat_template_kwargs: {"enable_thinking": false}` request, thinking arrived in the reasoning field and `content` held only the answer. In an earlier check with vLLM's `glm47` reasoning parser, a default request separated cleanly, while a request passing `reasoning_effort: "none"` returned raw `<think>…</think>` text in `content` ([raw](../../comparisons/flint-1.1-engines-gb10/bench/contract/vllm-glm47-reasoning-parser-thinking-off.json)); `reasoning_effort: "none"` was not re-run under `deepseek_r1`.
 - **Thinking cannot be turned off.** The verifier's thinking-off check sends `chat_template_kwargs: {"enable_thinking": false}` and is recorded as not passing: the answer is correct and the model still reasons (67 characters of reasoning). Leave room for thinking in `max_tokens`.
 - **Structured output:** a strict `json_schema` `response_format` returned a matching object.
 - **Prefix caching:** `--enable-prefix-caching`, with `--enable-prompt-tokens-details` so `usage` reports cached tokens. The table shows the share of prompt tokens served from cache on turn 2 of a conversation with a 2k-token shared prefix.
@@ -130,11 +131,11 @@ Through CapyCTL 0.2.3 with the repo's
 and [pinned inputs](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/accuracy/),
 `temperature: 0`:
 
-- **GSM8K:** **237/250 (94.8%)**, 4 truncated at the 4,096-token cap, 0 errors, 8 concurrent streams ([bench/accuracy-gsm8k.json](bench/accuracy-gsm8k.json)).
-- **Tool calls:** **28/30** at 4 concurrent streams ([bench/accuracy-tools.json](bench/accuracy-tools.json)). Not passing: `run_sql` (`finish_reason: length`), `schedule_meeting` (`finish_reason: length`).
+- **GSM8K:** **237/250 (94.8%)**, 4 truncated at the 4,096-token cap, 0 errors (invoked at 8 concurrent streams; concurrency is not stored inside the JSON: [bench/accuracy-gsm8k.json](bench/accuracy-gsm8k.json)).
+- **Tool calls:** **28/30** (invoked at 4 concurrent streams with a 2,048-token cap; runner settings are not stored inside the JSON: [bench/accuracy-tools.json](bench/accuracy-tools.json)). Not passing: `run_sql` (`finish_reason: length`), `schedule_meeting` (`finish_reason: length`).
 
 ## Limits
 
 - Drafter: vLLM 0.34.0 did not start with [`incoai/Flint-DFlash2`](https://huggingface.co/incoai/Flint-DFlash2) (`Model does not support EAGLE3 interface`), so this recipe has none.
 - Per-stream speed falls with prompt length: 108 tokens/s after a 1k prompt, 46.4 after 96k.
-- 8 streams on 30k-token prompts is at the 40 tokens/s mark, not clearly above it; see the [comparison](../../comparisons/flint-1.1-engines-gb10/) for 6, 10 and 12 streams.
+- On 29.8k-token prompts, 8 streams measured **35.4 tokens/s** on the slowest stream — below the 40 tokens/s target and below the 40.6 and 40.2 tokens/s of the 32 and 48 GiB recipes on the same test (the cause was not investigated; see the [comparison](../../comparisons/flint-1.1-engines-gb10/) for the full ladder).
