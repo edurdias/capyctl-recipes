@@ -56,7 +56,7 @@ def main():
     gguf = ggufs[0]  # a single file, or the first shard
 
     key = hashlib.sha256(f"{gguf}:{gguf.stat().st_size}".encode()).hexdigest()[:16]
-    state = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "capyctl-atomic" / key
+    state = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "capyctl-atomic" / "v2" / key
     state.mkdir(parents=True, exist_ok=True)
     if not (state / "tokenizer").is_dir():
         # Extract into a private directory and publish it with one rename, so a launch that is

@@ -76,7 +76,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions -H "Authorization: Bearer $KEY
 
 [capyctl-atomic-serve](capyctl-atomic-serve) is the program CapyCTL starts. It finds the
 GGUF in the deployment's model directory, extracts the tokenizer from it once (cached under
-`~/.cache/capyctl-atomic`, published with one rename so a partial extraction is never used), writes the server's run config and replaces itself with Atomic
+`~/.cache/capyctl-atomic/v2`, published with one rename so a partial extraction is never used), writes the server's run config and replaces itself with Atomic
 Engine's server on the port CapyCTL gave it, with the per-launch key CapyCTL made. The key travels in the `STRATA_API_KEY` environment
 variable, not in the process arguments, and the launcher exits if it is missing, an
 unfilled placeholder or `none` (which the server would read as "no key").
