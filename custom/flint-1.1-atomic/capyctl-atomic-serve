@@ -32,8 +32,11 @@ def main():
     p.add_argument("--model-dir", required=True)
     p.add_argument("--context", required=True, type=int)
     p.add_argument("--name", required=True)
-    p.add_argument("--api-key", required=True)
     a = p.parse_args()
+    # The API key arrives in the environment (manifest.yaml sets STRATA_API_KEY), never in argv:
+    # every local user can read a process's arguments. The server reads the variable itself.
+    if not os.environ.get("STRATA_API_KEY", "").strip():
+        sys.exit("capyctl-atomic-serve: STRATA_API_KEY is not set")
 
     root = Path(os.environ["ATOMIC_ENGINE_DIR"]) / "terminal"
     exe = os.environ["ATOMIC_ENGINE_EXE"]
@@ -72,7 +75,7 @@ def main():
 
     os.chdir(root)
     os.execv(python, [python, "serve/server.py", "--engine", "strata", "--config", str(cfg_path),
-                      "--host", a.host, "--port", str(a.port), "--api-key", a.api_key])
+                      "--host", a.host, "--port", str(a.port)])
 
 
 if __name__ == "__main__":
