@@ -1,0 +1,32 @@
+# Comparison manifest, not a recipe: Flint 1.1 UD-IQ3_XXS on llama.cpp, 16 GB GPU, 1x32k, all layers on the GPU.
+schema_version: 1
+kind: deployment
+name: flint-1.1-16gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/flint-v1.1-GGUF
+    revision: 3a53d35c54c9cc25c24d535df4d262e10ab04b33
+    files:
+      - flint-v1.1-UD-IQ3_XXS.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 14746MiB, ram: 4GiB}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: flint-v1.1-UD-IQ3_XXS.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
