@@ -91,9 +91,9 @@ FrogNano thinks before it answers and returns the thinking in
 
 ```bash
 curl -s http://127.0.0.1:8443/v1/chat/completions \
-  -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -H @- -H 'Content-Type: application/json' \
   -d '{"model": "frognano-4b-tf", "messages": [{"role": "user", "content": "Name the largest planet in one sentence."}]}' \
-  | jq -r '.choices[0].message.content'
+ <<< "Authorization: Bearer $KEY" | jq -r '.choices[0].message.content'
 ```
 
 ```text
@@ -104,10 +104,10 @@ Tool calls come back structured, with `finish_reason: tool_calls`:
 
 ```bash
 curl -s http://127.0.0.1:8443/v1/chat/completions \
-  -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -H @- -H 'Content-Type: application/json' \
   -d '{"model": "frognano-4b-tf", "messages": [{"role": "user", "content": "What is the weather in Lisbon, in celsius?"}],
        "tools": [{"type": "function", "function": {"name": "get_weather", "description": "Get the current weather for a city.",
-         "parameters": {"type": "object", "properties": {"city": {"type": "string"}, "unit": {"type": "string", "enum": ["celsius", "fahrenheit"]}}, "required": ["city"]}}}]}' \
+         "parameters": {"type": "object", "properties": {"city": {"type": "string"}, "unit": {"type": "string", "enum": ["celsius", "fahrenheit"]}}, "required": ["city"]}}}]}' <<< "Authorization: Bearer $KEY" \
   | jq -c '.choices[0] | {finish_reason, tool_calls: .message.tool_calls}'
 ```
 

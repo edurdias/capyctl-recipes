@@ -29,9 +29,9 @@ capyctl start deployment gpt-oss-20b-16gib --wait
 
 ```bash
 KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
-curl -s http://127.0.0.1:8443/v1/chat/completions -H "Authorization: Bearer $KEY" \
+curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
   -H 'content-type: application/json' \
-  -d '{"model":"gpt-oss-20b-16gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":256,"temperature":0,"reasoning_effort":"low"}'
+  -d '{"model":"gpt-oss-20b-16gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":256,"temperature":0,"reasoning_effort":"low"}' <<< "Authorization: Bearer $KEY"
 ```
 
 Returned `content: "391"` (`finish_reason: stop`, 20 completion tokens). A tool call (`get_weather`, `{"city":"Lisbon"}`) returned `finish_reason: tool_calls` through the CapyCTL endpoint.

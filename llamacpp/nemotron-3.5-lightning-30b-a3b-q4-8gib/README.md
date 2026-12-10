@@ -29,9 +29,9 @@ capyctl start deployment nemotron-30b-8gib --wait
 
 ```bash
 KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
-curl -s http://127.0.0.1:8443/v1/chat/completions -H "Authorization: Bearer $KEY" \
+curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
   -H 'content-type: application/json' \
-  -d '{"model":"nemotron-30b-8gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":1024,"temperature":0}'
+  -d '{"model":"nemotron-30b-8gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":1024,"temperature":0}' <<< "Authorization: Bearer $KEY"
 ```
 
 Tool call smoke (`get_weather`, `{"city":"Lisbon"}`) returned `finish_reason: tool_calls` through the CapyCTL endpoint; default thinking outputs >256 tokens before the final answer, so pass `max_tokens >= 1024` for reasoning prompts.

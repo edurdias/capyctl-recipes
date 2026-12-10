@@ -53,9 +53,9 @@ Started qwen4-35b-a3b-8gib: ready
 
 ```bash
 KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
-curl -s http://127.0.0.1:8443/v1/chat/completions -H "Authorization: Bearer $KEY" \
+curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
   -H 'content-type: application/json' \
-  -d '{"model":"qwen4-35b-a3b-8gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":256,"temperature":0}'
+  -d '{"model":"qwen4-35b-a3b-8gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":256,"temperature":0}' <<< "Authorization: Bearer $KEY"
 ```
 
 Returned `content: "391"` with separated `reasoning_content` (`41.8 tok/s`). A tool call (`get_weather`, `{"city":"Lisbon"}`) returned through the CapyCTL endpoint with `finish_reason: tool_calls` (`43.6 tok/s`).

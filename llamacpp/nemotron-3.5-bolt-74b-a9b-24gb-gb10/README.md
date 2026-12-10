@@ -62,9 +62,9 @@ Started nemotron-bolt: ready
 ```bash
 KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/chat/completions \
-  -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -H @- -H 'Content-Type: application/json' \
   -d '{"model": "nemotron-bolt", "messages": [{"role": "user", "content": "What is the capital of Australia? Answer in one sentence."}], "temperature": 0}' \
-  | jq -r '.choices[0].message.content'
+ <<< "Authorization: Bearer $KEY" | jq -r '.choices[0].message.content'
 ```
 
 ```text
