@@ -1,0 +1,52 @@
+# Flint 1.1 NVFP4 on vLLM 0.34.0, sized for 32 GiB on one GB10: 8 streams, 32k context each request,
+# 8 GiB BF16 KV cache shared by all requests.
+# Measured through CapyCTL 0.2.3 on 2026-12-10: 111 / 82.4 / 62.7 / 42.4 tokens/s per stream at
+# 1 / 2 / 4 / 8 streams (334 tokens/s aggregate at 8), 30.94 GiB peak, GSM8K 237/250, tools 27/30.
+# Prerequisites:
+#   1. Register a vLLM 0.34.0 installation:
+#        capyctl engine add <vllm 0.34.0 venv>
+#   2. Deploy. The host downloads and verifies the pinned checkpoint (21.3 GiB) into its
+#      model store on the first start:
+#        capyctl deploy model --file vllm/flint-1.1-nvfp4-32gib-gb10/deployment.yaml
+# Notes:
+#   - files: the checkpoint has 378 weight shards and CapyCTL accepts at most 256 `files`
+#     entries, so one pattern names the shards. The pinned commit keeps the set immutable.
+#   - reasoning_parser: deepseek_r1 instead of vLLM's glm47 reasoning parser. With glm47 a
+#     request that asked for thinking off got the raw <think>...</think> text in `content`
+#     (comparisons/flint-1.1-engines-gb10/bench/contract/vllm-glm47-reasoning-parser-thinking-off.json).
+#     deepseek_r1 splits on the tags whatever the request asks; Flint 1.1 always thinks.
+#   - --enable-prompt-tokens-details makes vLLM report cached prompt tokens in `usage`.
+schema_version: 1
+kind: deployment
+name: flint-1.1-32gib
+engine: vllm
+model:
+  source:
+    type: huggingface
+    repo: RecursiveSI/flint-v1.1-nvfp4
+    revision: cfe46781e18094d2cd010f043dafb67c280e6ff1
+    files:
+      - chat_template.jinja
+      - config.json
+      - embedding-head.safetensors
+      - generation_config.json
+      - hf_quant_config.json
+      # 378 weight shards (CapyCTL accepts at most 256 entries, so one pattern names them).
+      - "layer-*-rank-*.safetensors"
+      - model.safetensors.index.json
+      - tokenizer_config.json
+      - tokenizer.json
+residency: restart_only
+lmcache: "off"
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 8
+  memory: {kv_cache: 8GiB}
+  vllm:
+    tool_call_parser: glm47
+    reasoning_parser: deepseek_r1
+  accept_extra_args: true
+  extra_args:
+    - --enable-prefix-caching
+    - --enable-prompt-tokens-details
