@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Start Atomic Engine's OpenAI-compatible server for one CapyCTL deployment.
+
+CapyCTL's custom-engine manifest runs this program with fixed arguments (manifest.yaml).
+It finds the GGUF in the deployment's model directory, extracts the tokenizer from it once,
+writes the server's run config and replaces itself with the server.
+
+Environment (set in the manifest's `env`):
+  ATOMIC_ENGINE_DIR   an Atomic Engine checkout at the release tag (holds terminal/serve/server.py)
+  ATOMIC_ENGINE_EXE   the strata-poly executable of the same release
+  ATOMIC_PYTHON       a Python with the checkout's terminal/requirements.txt installed
+  ATOMIC_ENGINE_ARGS  optional extra strata-poly arguments, separated by spaces
+  ATOMIC_CUDA_LIBS    optional directories with the CUDA runtime libraries, separated by ':'
+  ATOMIC_VRAM_CAP_MIB optional: the most VRAM the engine may take, in MiB. Atomic Engine fills the
+                      card's free VRAM but for a reserve, so the cap is passed as
+                      --vram-reserve-mib (free VRAM at launch minus the cap, plus 512 MiB of margin). Set it per
+                      deployment in engine_config.env to match resources.gpu.
+"""
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--host", required=True)
+    p.add_argument("--port", required=True, type=int)
+    p.add_argument("--model-dir", required=True)
+    p.add_argument("--context", required=True, type=int)
+    p.add_argument("--name", required=True)
+    p.add_argument("--api-key", required=True)
+    a = p.parse_args()
+
+    root = Path(os.environ["ATOMIC_ENGINE_DIR"]) / "terminal"
+    exe = os.environ["ATOMIC_ENGINE_EXE"]
+    python = os.environ["ATOMIC_PYTHON"]
+    for path in (root / "serve" / "server.py", Path(exe), Path(python)):
+        if not path.exists():
+            sys.exit(f"capyctl-atomic-serve: {path} does not exist")
+
+    ggufs = sorted(Path(a.model_dir).rglob("*.gguf"))
+    if not ggufs:
+        sys.exit(f"capyctl-atomic-serve: no .gguf file under {a.model_dir}")
+    gguf = ggufs[0]  # a single file, or the first shard
+
+    key = hashlib.sha256(f"{gguf}:{gguf.stat().st_size}".encode()).hexdigest()[:16]
+    state = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "capyctl-atomic" / key
+    state.mkdir(parents=True, exist_ok=True)
+    if not (state / "tokenizer" / "tokenizer.json").exists():
+        subprocess.run([python, str(root / "tools" / "strata_tokenizer.py"), "--gguf", str(gguf), "--out", str(state)],
+                       check=True, stdout=sys.stderr)
+
+    args = ["--model", str(gguf), "--max-context", str(a.context),
+            "--expert-profile", str(state / "expert-profile.txt")]
+    args += os.environ.get("ATOMIC_ENGINE_ARGS", "").split()
+    cap = os.environ.get("ATOMIC_VRAM_CAP_MIB")
+    if cap:
+        free = int(subprocess.run(["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits", "-i", "0"],
+                                  check=True, capture_output=True, text=True).stdout.split()[0])
+        # 512 MiB of margin: the engine's prompt-batch staging buffers are taken after load.
+        args += ["--vram-reserve-mib", str(max(256, free - int(cap) + 512))]
+    cfg = {"exe": exe, "args": args, "cwd": str(root), "tokenizer": str(state / "tokenizer"),
+           "model_name": a.name, "log": str(state / "engine.log"),
+           "lib_dirs": [d for d in os.environ.get("ATOMIC_CUDA_LIBS", "").split(":") if d],
+           "port": a.port, "host": a.host, "gpu": 0, "gpus_asked": True, "open_browser": False}
+    cfg_path = state / f"run-{a.port}.json"
+    cfg_path.write_text(json.dumps(cfg, indent=1))
+
+    os.chdir(root)
+    os.execv(python, [python, "serve/server.py", "--engine", "strata", "--config", str(cfg_path),
+                      "--host", a.host, "--port", str(a.port), "--api-key", a.api_key])
+
+
+if __name__ == "__main__":
+    main()

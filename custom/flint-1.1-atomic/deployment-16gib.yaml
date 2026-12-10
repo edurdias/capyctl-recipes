@@ -1,0 +1,26 @@
+# Flint 1.1 UD-IQ3_XXS on Atomic Engine 0.1.66 (a custom engine), 16 GB GPU, one stream, 32k context.
+# Measured through CapyCTL 0.2.3 on a 16 GB card: 137-177 tokens/s decode across 0.5k-30k prompts,
+# 14,607 MiB peak GPU memory.
+# Prerequisites: Atomic Engine installed and registered as the custom engine `atomic` (README.md):
+#   capyctl engine add --custom capyctl-atomic-serve --name atomic --manifest manifest.yaml \
+#     --approve-env ATOMIC_VRAM_CAP_MIB --yes
+# The host downloads and verifies the pinned GGUF into its model store on the first start.
+# ATOMIC_VRAM_CAP_MIB is resources.gpu in MiB: Atomic Engine otherwise fills the card's free VRAM.
+schema_version: 1
+kind: deployment
+name: flint-1.1-atomic-16gib
+engine: atomic
+model:
+  source:
+    type: huggingface
+    repo: unsloth/flint-v1.1-GGUF
+    revision: 3a53d35c54c9cc25c24d535df4d262e10ab04b33
+    files:
+      - flint-v1.1-UD-IQ3_XXS.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 14746MiB, ram: 6GiB}
+engine_config:
+  context_length: 32768
+  env:
+    ATOMIC_VRAM_CAP_MIB: "14746"
