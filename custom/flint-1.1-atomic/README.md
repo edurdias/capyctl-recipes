@@ -82,6 +82,12 @@ Engine's server on the port CapyCTL gave it, with the per-launch key CapyCTL mad
 variable, not in the process arguments, and the launcher exits if it is missing, an
 unfilled placeholder or `none` (which the server would read as "no key").
 
+The engine counts which experts a workload uses, keeps the most used ones in VRAM, and
+saves the counts when it stops. The launcher keeps one such file per deployment name in the
+same cache directory. The measurements below were taken when the launcher still kept one file
+per checkpoint, so runs after the first started with counts saved by earlier runs; a
+deployment's first session may be slower than these figures. That effect was not measured.
+
 Atomic Engine fills the card's free VRAM but for a reserve. To keep it inside the
 deployment's reservation, each manifest sets `engine_config.env.ATOMIC_VRAM_CAP_MIB` to
 `resources.gpu` in MiB, and the launcher passes the engine

@@ -73,8 +73,11 @@ def main():
         finally:
             shutil.rmtree(work, ignore_errors=True)
 
+    # The engine reads its expert-use counts at start and writes them back when it stops:
+    # one file per deployment, so two deployments of the same GGUF do not overwrite each other.
+    name_key = "".join(c if c.isalnum() or c in "-_." else "_" for c in a.name)
     args = ["--model", str(gguf), "--max-context", str(a.context),
-            "--expert-profile", str(state / "expert-profile.txt")]
+            "--expert-profile", str(state / f"expert-profile-{name_key}.txt")]
     args += os.environ.get("ATOMIC_ENGINE_ARGS", "").split()
     cap = os.environ.get("ATOMIC_VRAM_CAP_MIB")
     if cap:
