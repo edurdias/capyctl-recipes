@@ -16,8 +16,9 @@ The concurrent recipe for [Flint 1.1](https://huggingface.co/RecursiveSI/flint-v
 on this card; `UD-Q2_K_XL` and `UD-IQ3_XXS` do not fit that layout.
 
 For one user at a time, [Atomic Engine with `UD-IQ3_XXS`](../../custom/flint-1.1-atomic/)
-is the better choice on 8, 12 and 16 GB cards: a larger checkpoint at similar or higher
-single-stream speed. The [engine comparison](../../comparisons/flint-1.1-engines-small-cards/)
+is the better choice on 8 and 12 GB cards (a larger checkpoint at higher single-stream
+speed). On a 16 GB card it serves the larger checkpoint at 145 tokens/s against this
+recipe's 151 at one stream. The [engine comparison](../../comparisons/flint-1.1-engines-small-cards/)
 has the whole matrix.
 
 ## Run it
@@ -54,7 +55,7 @@ rounds a concurrency level with 512 output tokens on the benchmark's varied prom
 | Decode, 0.5k / 2k / 8k / 14k prompt | 146 / 139 / 131 / 122 tokens/s |
 | Prompt processing, 0.5k / 2k / 8k / 14k | 3,860 / 5,137 / 5,594 / 5,450 tokens/s |
 | Time to first token, 0.5k / 2k / 8k / 14k | 0.13 / 0.40 / 1.44 / 2.58 s |
-| Ready time, checkpoint in the page cache | 4.9 s |
+| Ready time, checkpoint in the page cache (read from `capyctl`, not in the raw results) | 4.9 s |
 | Peak GPU memory (`llama-server`) | **13.32 GiB** (14 GiB GPU and 4 GiB RAM reserved) |
 
 Full output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) ·
@@ -72,7 +73,7 @@ Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../to
 
 - **Tool calling:** `--jinja`. A `get_weather` call returned `finish_reason: tool_calls` with valid JSON arguments.
 - **Reasoning separation:** `--reasoning-format auto`. Thinking arrives in `reasoning_content`; `content` holds only the answer.
-- **Thinking cannot be turned off.** Neither `chat_template_kwargs: {"enable_thinking": false}` nor `reasoning_effort: "none"` empties `reasoning_content`. Leave room for it in `max_tokens`.
+- **Thinking cannot be turned off.** The run in the table uses the verifier's `always_on` mode, which sends no switch. In a separate direct-launch run on llama.cpp, `chat_template_kwargs: {"enable_thinking": false}` did not empty `reasoning_content` ([raw](../../comparisons/flint-1.1-engines-small-cards/bench/contract/thinking-off/llamacpp-direct-enable_thinking.json)); `reasoning_effort: "none"` was not tried on llama.cpp. Leave room for thinking in `max_tokens`.
 - **Structured output:** a strict `json_schema` `response_format` returned a matching object.
 - **Prefix caching:** on (llama.cpp default). The table shows the share of prompt tokens served from cache on turn 2 of a conversation with a 2k-token shared prefix.
 

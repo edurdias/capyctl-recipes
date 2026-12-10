@@ -14,8 +14,9 @@ model for coding agents with about 2.5B parameters active per token. Atomic Engi
 experts that do not fit the card in host RAM and caches the most used ones in VRAM, so one
 checkpoint serves an 8, 12 or 16 GB card. In the
 [engine comparison](../../comparisons/flint-1.1-engines-small-cards/) it is the fastest
-single-stream option on all three tiers: about 2.3× llama.cpp at 8 GB, with a larger
-checkpoint. It serves one request at a time; for concurrent users on a 16 GB card use the
+single-stream option at 8 and 12 GB (about 2.3× llama.cpp at 8 GB, with a larger
+checkpoint) and 6% ahead of llama.cpp on the same checkpoint at 16 GB, where llama.cpp with
+the smaller `UD-IQ1_M` is as fast or faster. It serves one request at a time; for concurrent users on a 16 GB card use the
 [llama.cpp 8×16k recipe](../../llamacpp/flint-1.1-iq1m-16gib-8x16k/).
 
 CapyCTL has no built-in Atomic Engine integration. It runs here as a
@@ -32,7 +33,8 @@ the process, its memory accounting, the readiness check and the API key.
 | [deployment-q3-16gib.yaml](deployment-q3-16gib.yaml) | 16 GB | `UD-Q3_K_XL` | 14,746 MiB / 10 GiB |
 
 Use the `UD-IQ3_XXS` manifests unless you have a reason to prefer the larger checkpoint: the
-`q3` variants are 20 to 25% slower and did not score higher here ([Accuracy](#accuracy)).
+`q3` variants were 20 to 25% slower on varied prompts (5 to 29% across the context sweep,
+measured under CPU load) and did not score higher here ([Accuracy](#accuracy)).
 
 ## Run it
 
@@ -74,14 +76,17 @@ curl -s http://127.0.0.1:8443/v1/chat/completions -H "Authorization: Bearer $KEY
 
 [capyctl-atomic-serve](capyctl-atomic-serve) is the program CapyCTL starts. It finds the
 GGUF in the deployment's model directory, extracts the tokenizer from it once (cached under
-`~/.cache/capyctl-atomic`), writes the server's run config and replaces itself with Atomic
-Engine's server on the port CapyCTL gave it, with the per-launch key CapyCTL made.
+`~/.cache/capyctl-atomic`, published with one rename so a partial extraction is never used), writes the server's run config and replaces itself with Atomic
+Engine's server on the port CapyCTL gave it, with the per-launch key CapyCTL made. The key travels in the `STRATA_API_KEY` environment
+variable, not in the process arguments, and the launcher exits if it is missing, an
+unfilled placeholder or `none` (which the server would read as "no key").
 
 Atomic Engine fills the card's free VRAM but for a reserve. To keep it inside the
 deployment's reservation, each manifest sets `engine_config.env.ATOMIC_VRAM_CAP_MIB` to
 `resources.gpu` in MiB, and the launcher passes the engine
 `--vram-reserve-mib <free VRAM at launch − cap + 512>`. The 512 MiB margin covers buffers
-the engine takes after load; without it the engine went 200 to 350 MiB over the cap. The
+the engine takes after load; without it the engine went 200 to 350 MiB over the cap in an
+earlier pass that is not kept in `bench/`. The
 manifest also passes `--kv-whole` (attention caches allocated for the whole context at load)
 and `--prompt-batch 2048`.
 
@@ -99,7 +104,7 @@ card free.
 | Prompt processing, 0.5k / 2k / 8k / 16k / 30k (tokens/s) | 845 / 1,924 / 3,446 / 3,954 / 3,859 | 1,294 / 2,553 / 3,834 / 4,082 / 3,839 | 2,068 / 4,436 / 4,919 / 4,832 / 4,312 |
 | Time to first token, 0.5k / 2k / 8k / 16k / 30k (s) | 0.61 / 1.05 / 2.32 / 4.04 / 7.81 | 0.39 / 0.79 / 2.09 / 3.92 / 7.86 | 0.25 / 0.45 / 1.62 / 3.31 / 6.99 |
 | Ready time, first start / later starts (s) | 21.2 / 4.9 | 19.1 / 5.4 | 18.5 / 5.4 |
-| Peak GPU memory (`strata-poly`) | 7,014 MiB (6.85 GiB) | 11,116 MiB (10.86 GiB) | 14,607 MiB (14.27 GiB) |
+| Peak GPU memory (`strata-poly`) | 7,014 MiB (6.85 GiB) | 11,116 MiB (10.86 GiB) | 14,608 MiB (14.27 GiB) |
 | Engine host RAM (resident) | 10.6 GiB | 6.1 GiB | 3.3 GiB |
 
 | | 8 GB, `UD-Q3_K_XL` | 12 GB, `UD-Q3_K_XL` | 16 GB, `UD-Q3_K_XL` |
@@ -108,10 +113,13 @@ card free.
 | Decode, varied prompts, one stream (tokens/s) | 71.6 | 84.5 | 111 |
 | Prompt processing at 30k (tokens/s) | 3,745 | 3,901 | 4,012 |
 | Time to first token at 30k (s) | 8.06 | 7.75 | 7.53 |
-| Peak GPU memory (`strata-poly`) | 7,026 MiB | 11,257 MiB | 14,731 MiB |
+| Peak GPU memory (`strata-poly`) | 7,026 MiB | 11,258 MiB | 14,732 MiB |
 
 Full output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) ·
-[bench/data.csv](bench/data.csv) · [bench/results/](bench/results/).
+[bench/data.csv](bench/data.csv) · [bench/results/](bench/results/). The ready times, the
+engine's resident host RAM, the free memory left by the pin and the load average quoted
+below were read from `capyctl`, `ps`, `nvidia-smi` and `uptime` during the runs and are not
+in those files.
 
 ![Context decode speed](bench/charts/context-decode_tps.png)
 
@@ -126,7 +134,8 @@ Read these numbers with the following in mind:
   somewhat low.
 - **One request at a time.** The server queues concurrent requests. With 4 batch slots,
   launched directly rather than through CapyCTL, the engine reached 210 tokens/s aggregate at
-  4 streams on a 16 GB card; the llama.cpp recipe reaches 495 at 8.
+  4 streams on a 16 GB card (a first pass with no raw record); the llama.cpp recipe, with a
+  smaller checkpoint, reaches 347 at 4 and 495 at 8.
 - The 8 and 12 GB figures come from a 16 GB card with part of its memory pinned, not from
   8 and 12 GB cards.
 
@@ -147,9 +156,12 @@ Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../to
   returned `finish_reason: tool_calls` with valid JSON arguments.
 - **Reasoning separation:** thinking arrives in `reasoning_content`; `content` holds only the
   answer.
-- **Thinking cannot be turned off.** Neither `chat_template_kwargs: {"enable_thinking": false}`
-  nor `reasoning_effort: "none"` empties `reasoning_content`. Leave room for it in
-  `max_tokens`.
+- **Thinking cannot be turned off.** The runs in the table use the verifier's `always_on`
+  mode, which sends no switch. In separate runs, neither
+  `chat_template_kwargs: {"enable_thinking": false}` (direct launch) nor
+  `reasoning_effort: "none"` (16 GB manifest, through CapyCTL) emptied `reasoning_content`
+  ([raw](../../comparisons/flint-1.1-engines-small-cards/bench/contract/thinking-off/)).
+  Leave room for thinking in `max_tokens`.
 - **Structured output:** a strict `json_schema` `response_format` returned a matching object.
 - **Prefix caching:** on. The table shows the share of prompt tokens served from cache on
   turn 2 of a conversation with a 2k-token shared prefix.
@@ -178,4 +190,5 @@ and [pinned inputs](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb
 - Three questions out of 250 is within what one run can show: these runs do not rank the two
   checkpoints. An earlier `UD-Q3_K_XL` GSM8K run on the 8 GB tier scored 236 of 248 answered;
   two requests failed because the deployment's first start was refused for lack of free host
-  RAM (`insufficient_memory`, 18 GiB needed) while another job held it, and it is not used here.
+  RAM (`insufficient_memory`, 18 GiB needed) while another job held it. It is not used here
+  and its file is not kept.

@@ -14,8 +14,8 @@ recipes.
 |---|---|---|
 | 8 GB, one stream | **Atomic Engine**, `UD-IQ3_XXS`: 89.9 tokens/s on varied prompts against 38.6 for llama.cpp with the smaller `UD-IQ1_M`; a 30k prompt reaches its first token in 7.8 s against 29.3 s | [custom/flint-1.1-atomic](../../custom/flint-1.1-atomic/) |
 | 12 GB, one stream | **Atomic Engine**, `UD-IQ3_XXS`: 111 against 104 tokens/s on varied prompts, with the larger checkpoint, and 127 against 78 after a 30k prompt | [custom/flint-1.1-atomic](../../custom/flint-1.1-atomic/) |
-| 16 GB, one stream | **Atomic Engine** by a small margin, same checkpoint on both: 145 against 137 tokens/s on varied prompts; prompt processing equal | [custom/flint-1.1-atomic](../../custom/flint-1.1-atomic/) |
-| 16 GB, concurrent | **llama.cpp**, `UD-IQ1_M` 8×16k: 495 tokens/s aggregate at 8 streams; Atomic Engine reached 210 at 4 | [llamacpp/flint-1.1-iq1m-16gib-8x16k](../../llamacpp/flint-1.1-iq1m-16gib-8x16k/) |
+| 16 GB, one stream | **Atomic Engine** by a small margin on the same checkpoint (`UD-IQ3_XXS`): 145 against 137 tokens/s on varied prompts. Prompt processing is equal from 8k up; llama.cpp is faster on short prompts (3,793 against 2,068 tokens/s at 0.5k). llama.cpp with the smaller `UD-IQ1_M` is as fast or faster (151 tokens/s at one stream in the 8×16k recipe) and scored lower on GSM8K (234 against 242) | [custom/flint-1.1-atomic](../../custom/flint-1.1-atomic/) |
+| 16 GB, concurrent | **llama.cpp**, `UD-IQ1_M` 8×16k: 347 tokens/s aggregate at 4 streams and 495 at 8. The only Atomic Engine figure is a first pass with a larger checkpoint (`UD-IQ3_XXS`, 210 at 4 streams, direct launch), so this is the measured recipe, not a like-for-like engine ranking | [llamacpp/flint-1.1-iq1m-16gib-8x16k](../../llamacpp/flint-1.1-iq1m-16gib-8x16k/) |
 | 8 and 12 GB, concurrent | not measured | none |
 
 ## Matrix
@@ -33,7 +33,10 @@ recipes.
 | Transformers | none | ruled out: the model card states that Transformers modeling code is not included yet | | | |
 
 "Direct launch" cells ran the engine's own server without CapyCTL, as a first pass to choose
-what to measure properly; they are not comparable digit for digit with the CapyCTL rows.
+what to measure properly. Their speed and memory figures were read from those runs as they
+happened and have no raw record in [bench/](bench/); they are not comparable digit for digit
+with the CapyCTL rows, and the "under CPU load" cells ran while another job used the CPU.
+The direct-launch accuracy runs do have raw records ([bench/accuracy/](bench/accuracy/)).
 
 ## One stream, through CapyCTL 0.2.3
 
@@ -64,7 +67,7 @@ Time to first token in seconds:
 | 16 GB | llama.cpp | 0.14 | 0.44 | 1.61 | 3.32 | 6.86 |
 
 - **The context-sweep prompts are repeated filler sentences.** Atomic Engine guesses repeated
-  token runs ahead, so those columns flatter it: at 16 GB it leads by 30 to 40% there and by
+  token runs ahead, so those columns flatter it: at 16 GB it leads by 31 to 41% there and by
   6% on varied prompts. The varied-prompt column is the fairer one.
 - **8 GB:** llama.cpp must move about half of the MoE layers to the CPU (`--n-cpu-moe 24`)
   even with the smallest checkpoint; Atomic Engine keeps the most used experts of a larger checkpoint in VRAM and
@@ -75,7 +78,10 @@ Time to first token in seconds:
 - The Atomic Engine rows are from its final configuration, measured a few minutes after the
   llama.cpp rows: a 512 MiB margin added to its VRAM cap after an earlier pass went 200 to
   350 MiB over the reservation. That earlier pass read speeds within 8% of these, apart from
-  one point that did not repeat (8 GB at 8k: 30.7 tokens/s).
+  one point that did not repeat (8 GB at 8k: 30.7 tokens/s). The earlier pass is not in
+  [bench/](bench/); those three figures are from notes taken during it.
+- The free memory left by the pin (7.05 and 11.28 GiB) was read from `nvidia-smi` before each
+  launch and is not in the raw results.
 
 ## Concurrency at 16 GB
 
@@ -86,9 +92,11 @@ llama.cpp `UD-IQ1_M`, 8×16k, through CapyCTL, varied prompts, 512 output tokens
 | Aggregate tokens/s | 148 | 257 | 347 | 495 |
 | Per stream tokens/s | 151 | 131 | 88.5 | 62.8 |
 
-Peak GPU memory 13.32 GiB. Atomic Engine's server answers one request at a time by default;
-with 4 batch slots, launched directly, it reached 210 tokens/s aggregate at 4 streams on
-`UD-IQ3_XXS`.
+Peak GPU memory 13.32 GiB ([raw results](../../llamacpp/flint-1.1-iq1m-16gib-8x16k/bench/results.json)).
+Atomic Engine's server answers one request at a time by default; with 4 batch slots, launched
+directly, it reached 210 tokens/s aggregate at 4 streams on `UD-IQ3_XXS` (first pass, no raw
+record). That is a larger checkpoint than the llama.cpp row, so the two do not rank the
+engines on concurrency.
 
 ## Accuracy
 
@@ -99,7 +107,7 @@ GSM8K (250 pinned questions, 4,096-token cap) and 30 tool calls (2,048-token cap
 | Engine | Checkpoint | Launched | GSM8K | Truncated | Tool calls |
 |---|---|---|---|---|---|
 | Atomic Engine | `UD-IQ3_XXS` | through CapyCTL, 8 GB tier | **242/250 (96.8%)** | 0 | 29/30 |
-| Atomic Engine | `UD-Q3_K_XL` | through CapyCTL, 16 GB tier | 239/250 (95.6%) | 0 | 29/30 |
+| Atomic Engine | `UD-Q3_K_XL` | through CapyCTL, 16 GB tier (GSM8K) and 8 GB tier (tool calls) | 239/250 (95.6%) | 0 | 29/30 |
 | llama.cpp | `UD-IQ1_M`, 8×16k | through CapyCTL, 8 streams | 234/250 (93.6%) | 6 | 29/30 |
 | Atomic Engine | `UD-IQ3_XXS` | directly | 242/250 (96.8%) | 0 | 29/30 |
 | llama.cpp | `UD-IQ3_XXS` | directly | 237/250 (94.8%) | 5 | 29/30 |
@@ -112,7 +120,8 @@ runs are with [each](../../custom/flint-1.1-atomic/bench/accuracy/)
 
 - The one tool case every run misses is `schedule_meeting`, which ends without a call.
 - With the tool scorer's default 256-token cap, 3 or 4 of 30 cases ended with
-  `finish_reason: length`: Flint always thinks, and the cap cut the thinking before the call.
+  `finish_reason: length` in earlier runs that are not kept here: Flint always thinks, and
+  the cap cut the thinking before the call.
 - A difference of a few questions out of 250 between checkpoints is within what one run can
   show; these runs do not rank `UD-IQ3_XXS` against `UD-Q3_K_XL`.
 
@@ -123,9 +132,16 @@ Every deployment measured through CapyCTL passes the six
 [bench/contract/](bench/contract/); the recipes carry their own): reasoning arrives in
 `reasoning_content`, a tool call returns `finish_reason: tool_calls`, a strict `json_schema`
 is honoured, 99.2 to 99.3% of prompt tokens come from cache on turn 2, and a fact is
-retrieved from a 24,734-token prompt. Thinking cannot be turned off on either engine: neither
-`chat_template_kwargs: {"enable_thinking": false}` nor `reasoning_effort: "none"` empties
-`reasoning_content`.
+retrieved from a 24,734-token prompt (11,454 tokens for the 8×16k recipe, whose slots hold
+16,384).
+
+Those runs use the verifier's `always_on` mode, which sends no switch. Thinking could not be
+turned off in the three runs that did send one
+([bench/contract/thinking-off/](bench/contract/thinking-off/)): with
+`chat_template_kwargs: {"enable_thinking": false}` on both engines (direct launch) and with
+`reasoning_effort: "none"` on Atomic Engine through CapyCTL, `reasoning_content` came back
+with the same 67 characters as with no switch. `reasoning_effort: "none"` was not tried on
+llama.cpp.
 
 ## What running Atomic Engine through CapyCTL costs
 
