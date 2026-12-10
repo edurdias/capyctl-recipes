@@ -51,7 +51,7 @@ request and the answer from the [Clef-Flash recipe](../../llamacpp/clef-flash-gb
 
 ```bash
 curl -s http://127.0.0.1:8443/v1/systemone \
-  -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -H @- -H 'Content-Type: application/json' \
   -d '{"model": "clef-flash",
        "state": "The ticket says: my card was charged twice for one order.",
        "questions": {
@@ -59,7 +59,7 @@ curl -s http://127.0.0.1:8443/v1/systemone \
                   "criteria": {"billing": "charges, refunds, invoices",
                                "shipping": "deliveries and tracking",
                                "technical": "bugs and errors"}},
-         "urgent": {"type": "noul", "instructions": "Is the customer losing money right now?"}}}'
+         "urgent": {"type": "noul", "instructions": "Is the customer losing money right now?"}}}' <<< "Authorization: Bearer $KEY"
 ```
 
 ```text

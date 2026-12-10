@@ -117,8 +117,8 @@ Neither value belongs in the deployment file. Send a first request:
 
 ```bash
 curl -s "$CAPYCTL_INFERENCE_URL/v1/chat/completions" \
-  -H "Authorization: Bearer $CAPYCTL_API_KEY" -H 'Content-Type: application/json' \
-  -d '{"model":"gpt-oss-20b-capyctl-vllm","messages":[{"role":"user","content":"Hello"}],"reasoning_effort":"low","temperature":0,"max_tokens":512}'
+  -H @- -H 'Content-Type: application/json' \
+  -d '{"model":"gpt-oss-20b-capyctl-vllm","messages":[{"role":"user","content":"Hello"}],"reasoning_effort":"low","temperature":0,"max_tokens":512}' <<< "Authorization: Bearer $CAPYCTL_API_KEY"
 ```
 
 ## Measured through CapyCTL

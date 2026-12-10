@@ -105,10 +105,10 @@ Beyond smoke checking, I repeated the paired published retrieval/copy corpus: st
 
 After Ready, set `API` to the public CapyCTL inference base ending in `/v1` and load the owner credential into `CAPYCTL_API_KEY` without printing it:
 
-```sh
+```bash
 curl --fail-with-body --silent --show-error "$API/chat/completions" \
-  -H "Authorization: Bearer $CAPYCTL_API_KEY" -H 'Content-Type: application/json' \
-  -d '{"model":"inkling-2-mini","messages":[{"role":"user","content":"What is 6 times 7?"}],"temperature":0,"max_tokens":512,"stream":true,"stream_options":{"include_usage":true}}'
+  -H @- -H 'Content-Type: application/json' \
+  -d '{"model":"inkling-2-mini","messages":[{"role":"user","content":"What is 6 times 7?"}],"temperature":0,"max_tokens":512,"stream":true,"stream_options":{"include_usage":true}}' <<< "Authorization: Bearer $CAPYCTL_API_KEY"
 ```
 
 ## Evidence and validation boundary

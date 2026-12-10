@@ -111,9 +111,9 @@ The API key comes from the credentials file the start banner names:
 ```bash
 KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/chat/completions \
-  -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -H @- -H 'Content-Type: application/json' \
   -d '{"model": "qwen38-27b-mtp", "messages": [{"role": "user", "content": "Name the largest planet in one sentence."}]}' \
-  | jq -r '.choices[0].message.content'
+ <<< "Authorization: Bearer $KEY" | jq -r '.choices[0].message.content'
 ```
 
 Qwen3.8 thinks before it answers: SGLang returns the thinking in

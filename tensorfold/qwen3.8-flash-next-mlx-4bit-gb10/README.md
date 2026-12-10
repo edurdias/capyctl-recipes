@@ -166,9 +166,9 @@ in `reasoning_content` and the answer in `content`:
 
 ```bash
 curl -s http://127.0.0.1:8443/v1/chat/completions \
-  -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -H @- -H 'Content-Type: application/json' \
   -d '{"model": "qwen38-flash-next-tf", "messages": [{"role": "user", "content": "Name the largest planet in one sentence."}]}' \
-  | jq -r '.choices[0].message.content'
+ <<< "Authorization: Bearer $KEY" | jq -r '.choices[0].message.content'
 ```
 
 ```text

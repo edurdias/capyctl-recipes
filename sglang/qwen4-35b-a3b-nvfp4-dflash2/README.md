@@ -51,8 +51,8 @@ Smoke test through the CapyCTL endpoint:
 ```bash
 KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
 curl -sS http://127.0.0.1:8443/v1/chat/completions \
-  -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
-  -d '{"model":"qwen4-35b-a3b-nvfp4","temperature":0,"max_tokens":256,"messages":[{"role":"user","content":"What is 17 * 23? Answer with the number."}]}'
+  -H @- -H "Content-Type: application/json" \
+  -d '{"model":"qwen4-35b-a3b-nvfp4","temperature":0,"max_tokens":256,"messages":[{"role":"user","content":"What is 17 * 23? Answer with the number."}]}' <<< "Authorization: Bearer $KEY"
 ```
 
 Returned `content: "391"` with separated `reasoning_content` (`149.1 tok/s`, `78.9 ms` TTFT). A tool-call smoke test (`get_weather`, `{"city": "Lisbon"}`) returned `finish_reason: tool_calls` (`84.5 tok/s`, `133.7 ms` TTFT).

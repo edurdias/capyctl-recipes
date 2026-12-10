@@ -206,9 +206,9 @@ vLLM returns the reasoning in `reasoning` and the answer in `content`:
 
 ```bash
 curl -s http://127.0.0.1:8443/v1/chat/completions \
-  -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -H @- -H 'Content-Type: application/json' \
   -d '{"model": "gpt-oss-120b-vllm", "messages": [{"role": "user", "content": "Name the largest planet in one sentence."}]}' \
-  | jq -r '.choices[0].message.content'
+ <<< "Authorization: Bearer $KEY" | jq -r '.choices[0].message.content'
 ```
 
 ```text

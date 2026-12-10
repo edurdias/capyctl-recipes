@@ -126,12 +126,12 @@ state directory; otherwise the command is as it was sent:
 ```bash
 KEY=$(sed -n "s/^api_key: //p" ~/.local/state/capyctl/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/systemone \
-  -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -H @- -H 'Content-Type: application/json' \
   -w '\nHTTP %{http_code} %{time_total}s\n' \
   -d '{"model": "basal-20",
        "state": "The invoice amount is right, but the app crashes every time I open the order page on my phone.",
        "questions": {"route": {"type": "choice", "instructions": "Which team should handle this ticket?",
-         "criteria": {"billing": "payments, invoices and refunds", "shipping": "delivery and tracking", "technical": "the app and the website"}}}}'
+         "criteria": {"billing": "payments, invoices and refunds", "shipping": "delivery and tracking", "technical": "the app and the website"}}}}' <<< "Authorization: Bearer $KEY"
 ```
 
 ```text
@@ -146,9 +146,9 @@ request is refused without reaching the engine:
 
 ```bash
 curl -s http://127.0.0.1:8443/v1/chat/completions \
-  -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -H @- -H 'Content-Type: application/json' \
   -w '\nHTTP %{http_code} %{time_total}s\n' \
-  -d '{"model": "basal-20", "messages": [{"role": "user", "content": "Hello"}]}'
+  -d '{"model": "basal-20", "messages": [{"role": "user", "content": "Hello"}]}' <<< "Authorization: Bearer $KEY"
 ```
 
 ```text
