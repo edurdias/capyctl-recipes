@@ -67,9 +67,10 @@ while the download continues, and running it again resumes the wait.
 
 ```bash
 KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
-curl -s http://127.0.0.1:8443/v1/chat/completions -H "Authorization: Bearer $KEY" \
+# The key goes to curl on stdin (-H @-), so it never appears in the process arguments.
+curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
   -H 'content-type: application/json' \
-  -d '{"model":"flint-1.1-atomic-8gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":1024,"temperature":0}'
+  -d '{"model":"flint-1.1-atomic-8gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":1024,"temperature":0}' <<< "Authorization: Bearer $KEY"
 ```
 
 ### What the launcher does

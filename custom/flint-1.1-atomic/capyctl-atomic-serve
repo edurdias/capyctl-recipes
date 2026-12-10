@@ -83,7 +83,7 @@ def main():
         # 512 MiB of margin: the engine's prompt-batch staging buffers are taken after load.
         args += ["--vram-reserve-mib", str(max(256, free - int(cap) + 512))]
     cfg = {"exe": exe, "args": args, "cwd": str(root), "tokenizer": str(state / "tokenizer"),
-           "model_name": a.name, "log": str(state / "engine.log"),
+           "model_name": a.name, "log": str(state / f"engine-{a.port}.log"),
            "lib_dirs": [d for d in os.environ.get("ATOMIC_CUDA_LIBS", "").split(":") if d],
            "port": a.port, "host": a.host, "gpu": 0, "gpus_asked": True, "open_browser": False}
     cfg_path = state / f"run-{a.port}.json"
