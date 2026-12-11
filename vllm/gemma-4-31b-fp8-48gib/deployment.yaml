@@ -15,5 +15,8 @@ engine_config:
   context_length: 131072
   max_concurrent_requests: 8
   # 12 GiB FP8 KV cache: 225,363 tokens (1.72x at 131,072 ctx; 8 concurrent streams).
+  # Measured on GB10 (43.62 GiB VLLM::EngineCore allocation). On a discrete 48 GiB GPU,
+  # CapyCTL 0.2.3's derived default charge (47.33 GiB) exceeds the 8% standalone reserve
+  # (44.16 GiB managed); see README.md for the standalone policy / kv_cache override.
   memory: {kv_cache: 12GiB}
   vllm: {tool_call_parser: gemma4, reasoning_parser: gemma4}

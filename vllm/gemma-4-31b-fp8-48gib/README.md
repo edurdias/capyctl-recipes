@@ -1,12 +1,12 @@
 # Gemma 4 31B FP8 on vLLM 0.34.0, 48 GiB (131k ctx, C8)
 
-Measured through published CapyCTL 0.2.3 on one NVIDIA GB10 (128 GB unified memory), sized for a 48 GiB GPU once ready (**43.62 GiB** / `44,669 MiB` `VLLM::EngineCore` GPU allocation, leaving **4.38 GiB** headroom). Serves `RedHatAI/gemma-4-31B-it-FP8-dynamic` with **131,072-token context**, **8 concurrent streams**, and a **12 GiB FP8 KV cache** (`225,363` KV tokens), hitting **6.63 tok/s** single-stream and **52.4 tok/s** aggregate at 8 streams on the GB10's unified memory bandwidth while scoring **246/250 (98.4%)** on GSM8K, **30/30 (100%)** on tool calls, and passing needle retrieval at **91,150 prompt tokens**.
+Measured through published CapyCTL 0.2.3 on one NVIDIA GB10 (128 GB unified memory); **48 GiB discrete-card fit is projected** from the GB10 measurement (**43.62 GiB** / `44,669 MiB` `VLLM::EngineCore` GPU allocation observed post-benchmark, leaving ~4.38 GiB of nominal 48 GiB VRAM). Serves `RedHatAI/gemma-4-31B-it-FP8-dynamic` with **131,072-token context**, **8 concurrent streams**, and a **12 GiB FP8 KV cache** (`225,363` KV tokens), hitting **6.63 tok/s** single-stream and **52.4 tok/s** aggregate at 8 streams on GB10's unified memory bandwidth while scoring **246/250 (98.4%)** on GSM8K, **30/30 (100%)** on tool calls, and passing needle retrieval at **91,150 prompt tokens**.
 
 Other tiers in this Gemma 4 31B ladder: [24 GiB llama.cpp QAT](../../llamacpp/gemma-4-31b-qat-24gib/) · [32 GiB vLLM NVFP4](../gemma-4-31b-nvfp4-32gib/) · [48 GiB vLLM FP8 (this recipe)](.) · [96–128 GiB vLLM FP8 BF16-KV](../gemma-4-31b-fp8-96gib/) · [side-by-side ladder comparison](../../comparisons/gemma-4-31b-gb10-ladder/).
 
 | | |
 |---|---|
-| Test hardware | 1x NVIDIA GB10, compute capability 12.1, 128 GB unified memory (121.7 GiB OS-visible), aarch64 (validated on GB10, sized for 48 GiB GPUs) |
+| Test hardware | 1x NVIDIA GB10, compute capability 12.1, 128 GB unified memory (121.7 GiB OS-visible), aarch64 (measured on GB10; discrete 48 GiB fit projected) |
 | System | Ubuntu 24.04, NVIDIA driver 580.173.02, CUDA 13.0 |
 | Engine | vLLM `0.34.0` (`torch 2.14.0+cu130`) |
 | Model | [`RedHatAI/gemma-4-31B-it-FP8-dynamic`](https://huggingface.co/RedHatAI/gemma-4-31B-it-FP8-dynamic) at `260f2143947c491ee6c2885706df5564d80473b7` (30.98 GiB safetensors; 30.63 GiB text-only in VRAM) |
@@ -18,7 +18,8 @@ Other tiers in this Gemma 4 31B ladder: [24 GiB llama.cpp QAT](../../llamacpp/ge
 - `language_model_only: true`: skips the vision tower, keeping FP8 weights to **30.63 GiB** in VRAM.
 - `kv_cache_dtype: fp8` with `memory: {kv_cache: 12GiB}`: allocates **225,363 KV tokens** (1.72× at 131,072 tokens/request, up to 8 concurrent requests), with `0.08 GiB` CUDA graph overhead.
 - `vllm: {tool_call_parser: gemma4, reasoning_parser: gemma4}`: enables native Gemma 4 tool-call parsing and separated `reasoning_content`.
-- `residency: restart_only`: keeps the ready GPU footprint inside 48 GiB (**43.62 GiB** `VLLM::EngineCore`).
+- `residency: restart_only`: keeps the ready GPU footprint inside 48 GiB (**43.62 GiB** `VLLM::EngineCore` observed on GB10).
+- **Discrete 48 GiB standalone admission note:** The shipped manifest runs unmodified on GB10 unified memory. On a discrete 48 GiB card, CapyCTL 0.2.3 reserves 8% (`44.16 GiB` managed limit) while deriving a default vLLM charge of `1.10 × 30.98 GiB safetensors + 12 GiB KV + 1.25 GiB discrete allowance = 47.33 GiB`. To admit on a discrete 48 GiB GPU under the default 8% reserve, either trim `kv_cache` to `10GiB` with an explicit `memory: {kv_cache: 10GiB, request: 42800MiB, startup: 42800MiB}` (`43.05 GiB <= 44.16 GiB` managed), or lower the standalone GPU reserve (`--set host.resource_policy.memory.devices.gpu0.free_reserve=2GiB`) with `request: 44000MiB, startup: 44000MiB` (`44.22 GiB <= 46 GiB`), and re-verify on the target card.
 
 ## Run it
 
@@ -41,15 +42,15 @@ All benchmarks use `temperature: 0` with Gemma 4's default thinking-off mode. Me
 
 | | |
 |---|---|
-| Ready time, cold | 187.0 s (first deploy: checkpoint digest + `torch.compile` + CUDA graphs; excludes download) |
-| Ready time, warm | 52.3 s (reuses compiled cache after `stop`) |
+| Ready time, cold *(operator observation outside `bench/`)* | 187.0 s (first deploy: checkpoint digest + `torch.compile` + CUDA graphs; excludes download) |
+| Ready time, warm *(operator observation outside `bench/`)* | 52.3 s (reuses compiled cache after `stop`) |
 | Decode, 0.5k / 2k / 8k / 16k / 32k / 64k | **6.63 / 6.57 / 6.51 / 6.43 / 6.28 / 6.07** tokens/s |
 | Prompt processing, 0.5k / 2k / 8k / 16k / 32k / 64k | 1,634 / 1,811 / 1,679 / 1,519 / 1,268 / 953 tokens/s |
 | Time to first token, 0.5k / 2k / 8k / 16k / 32k / 64k | 0.301 / 1.13 / 4.76 / 10.5 / 25.5 / 67.8 s |
 | Concurrency 1 / 2 / 4 / **8** aggregate (512 tok, 3 rounds) | 6.64 / 13.6 / 26.8 / **52.4** tokens/s (6.65 / 6.79 / 6.73 / **6.58** per stream) |
 | TTFT p50, 1 / 2 / 4 / 8 streams | 0.205 / 0.271 / 0.357 / 0.426 s |
-| `VLLM::EngineCore` GPU memory (`nvidia-smi`) | **43.62 GiB** (`44,669 MiB` post-91k-retrieval and post-benchmark; 43.09 GiB idle) |
-| Machine unified memory in use, peak (`MemTotal - MemAvailable`) | 51.4 GiB (includes OS, engine host RAM, and GPU allocations on unified memory) |
+| `VLLM::EngineCore` GPU memory *(post-run `nvidia-smi` outside `bench/`)* | **43.62 GiB** (`44,669 MiB` post-91k-retrieval and post-benchmark; 43.09 GiB idle) |
+| Machine unified memory in use, max sampled (`MemTotal - MemAvailable`) | 51.5 GiB max (`51.4 GiB` highest point median; includes OS, engine host RAM, and GPU allocations on unified memory) |
 
 Full `capyctl-bench 0.3.1` output (3 runs per context point, 128 output tokens; 3 rounds per concurrency level, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 

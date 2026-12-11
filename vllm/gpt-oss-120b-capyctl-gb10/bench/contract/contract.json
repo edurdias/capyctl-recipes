@@ -1,0 +1,111 @@
+{
+  "model": "gpt-oss-120b-capyctl-vllm",
+  "checks": {
+    "thinking_on": {
+      "pass": true,
+      "content": "391",
+      "reasoning_len": 166,
+      "reasoning_preview": "The user asks: \"What is 17 * 23? Reply with the number only.\" So compute 17*23 = 391? Let's calculate: 20*23=460, subtract 3*23=69 => 460-69=391. Yes. So answer",
+      "tag_leak": null,
+      "elapsed_s": 1.836,
+      "usage": {
+        "prompt_tokens": 81,
+        "total_tokens": 154,
+        "completion_tokens": 73,
+        "completion_tokens_details": {
+          "reasoning_tokens": 62
+        }
+      }
+    },
+    "thinking_off": {
+      "mode": "reasoning_effort_low",
+      "pass": true,
+      "answer_correct": true,
+      "content": "399",
+      "reasoning_len": 55,
+      "reasoning_preview": "Just compute 19*21 = 399. Wait 20*21=420 minus 21 =399.",
+      "tag_leak": null,
+      "elapsed_s": 0.945,
+      "usage": {
+        "prompt_tokens": 81,
+        "total_tokens": 115,
+        "completion_tokens": 34,
+        "completion_tokens_details": {
+          "reasoning_tokens": 23
+        }
+      }
+    },
+    "tool_call": {
+      "pass": true,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\n  \"city\": \"Lisbon\",\n  \"unit\": \"celsius\"\n}",
+            "name": "get_weather"
+          },
+          "id": "call_redacted",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "city": "Lisbon",
+        "unit": "celsius"
+      },
+      "elapsed_s": 1.406
+    },
+    "json_schema": {
+      "pass": true,
+      "content": "{\n  \"name\": \"Capybara\",\n  \"score\": 95,\n  \"tags\": [\"fast\", \"calm\"]\n}",
+      "parsed": {
+        "name": "Capybara",
+        "score": 95,
+        "tags": [
+          "fast",
+          "calm"
+        ]
+      },
+      "elapsed_s": 3.483
+    },
+    "prefix_cache": {
+      "pass": false,
+      "turn1_cold": {
+        "prompt_tokens": 2201,
+        "cached_tokens": null,
+        "hit_rate": null,
+        "ttft_s": 0.739
+      },
+      "turn2_cached": {
+        "prompt_tokens": 2224,
+        "cached_tokens": null,
+        "hit_rate": null,
+        "ttft_s": 0.7514
+      },
+      "turn3_cached": {
+        "prompt_tokens": 2250,
+        "cached_tokens": null,
+        "hit_rate": null,
+        "ttft_s": 0.7671
+      },
+      "best_hit_rate": null,
+      "ttft_speedup_t1_to_t2": 0.98,
+      "turn2_answer_has_needle": true
+    },
+    "long_context_retrieval": {
+      "target_tokens": 32000,
+      "pass": true,
+      "content": "ORBIT-9481-COBALT",
+      "ttft_s": 8.008,
+      "total_s": 9.342,
+      "usage": {
+        "prompt_tokens": 29031,
+        "total_tokens": 29088,
+        "completion_tokens": 57,
+        "completion_tokens_details": {
+          "reasoning_tokens": 38
+        }
+      },
+      "error": null
+    }
+  }
+}
