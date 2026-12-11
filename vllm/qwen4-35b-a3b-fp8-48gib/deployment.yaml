@@ -1,0 +1,33 @@
+# Qwen4-35B-A3B FP8 on vLLM nightly (0.35.0rc1.dev836+gc9f30c6eb), sized for 48 GiB non-Blackwell Ada (SM89) GPUs.
+# GPU-resident FP8 weights + 4 GiB FP8 KV cache fit inside 48 GiB VRAM (41.4 GiB peak);
+# the 20.5 GB N-gram (PLE) embedding table is offloaded automatically by vLLM to host RAM (~70 GiB host RAM recommended).
+#
+# Prerequisites (requires CapyCTL >= 0.3.2 for vLLM nightly argparse compatibility):
+#   capyctl engine add ~/vllm-nightly-venv --name vllm --allow-remote-code \
+#     --approve-option=--enable-prefix-caching \
+#     --approve-option=--disable-flashinfer-autotune
+# capyctl deploy model --file deployment.yaml
+schema_version: 1
+kind: deployment
+name: qwen4-35b-a3b-fp8-48gib
+engine: vllm
+model: {hf: Qwen/Qwen4-35B-A3B-FP8@96ea0a8503cae69ab63ba4710bce595e50d2998e}
+residency: restart_only
+timeouts: {initialize: 1800s}
+engine_config:
+  trust_remote_code: true
+  kv_cache_dtype: fp8
+  language_model_only: true
+  context_length: 65536
+  max_concurrent_requests: 8
+  # 4 GiB FP8 KV cache (270,882 tokens; 4.13x full 65k context). Explicit request/startup
+  # reflects GPU-resident FP8 weights (~37 GiB text-only) because the 20.5 GB N-gram table
+  # is offloaded to host RAM rather than VRAM.
+  memory: {kv_cache: 4GiB, request: 42GiB, startup: 42GiB}
+  vllm:
+    tool_call_parser: qwen4
+    reasoning_parser: qwen4
+  accept_extra_args: true
+  extra_args:
+    - --enable-prefix-caching
+    - --disable-flashinfer-autotune

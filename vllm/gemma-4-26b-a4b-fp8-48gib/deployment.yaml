@@ -1,0 +1,25 @@
+# Gemma 4 26B-A4B FP8 on vLLM 0.34.0, sized for 48 GiB non-Blackwell Ada (SM89) GPUs.
+# Register vLLM first:
+#   capyctl engine add ~/vllm-0.34.0-venv --name vllm \
+#     --approve-option=--enable-prefix-caching
+# capyctl deploy model --file deployment.yaml
+schema_version: 1
+kind: deployment
+name: gemma-4-26b-a4b-fp8-48gib
+engine: vllm
+model: {hf: RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic@24225d6fc3613bb4367d1b48953d2c35722c9135}
+residency: restart_only
+timeouts: {initialize: 1800s}
+engine_config:
+  kv_cache_dtype: fp8
+  language_model_only: true
+  context_length: 65536
+  max_concurrent_requests: 8
+  # 8 GiB FP8 KV cache (468,328 tokens; 7.15x full 65k context). Peak GPU VRAM: 34.0 GiB.
+  memory: {kv_cache: 8GiB}
+  vllm:
+    tool_call_parser: gemma4
+    reasoning_parser: gemma4
+  accept_extra_args: true
+  extra_args:
+    - --enable-prefix-caching
