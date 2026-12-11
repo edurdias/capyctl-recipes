@@ -18,7 +18,9 @@ model:
       - Inkling-2-Mini-UD-Q4_K_XL.gguf
 residency: restart_only
 devices: [{id: gpu0}]
-resources: {gpu: 23GiB, ram: 8GiB}
+# 22GiB (22,528 MiB) clears CapyCTL 0.2.3's default 8% standalone reserve on a 24 GiB GPU (~22,598 MiB managed)
+# while staying above the 21,646 MiB (21.14 GiB) observed llama-server allocation on GB10.
+resources: {gpu: 22GiB, ram: 8GiB}
 engine_config:
   context_length: 16384
   max_concurrent_requests: 8

@@ -1,6 +1,6 @@
 # Gemma 4 26B-A4B QAT Q4_0 on llama.cpp, 24 GiB (8×32k C8, all-GPU)
 
-Measured through published CapyCTL 0.2.3 on one NVIDIA GB10 (128 GB unified memory). Validated on a GB10, not on a discrete 24 GB card: decode speed reflects the GB10's unified memory bandwidth, and the discrete 24 GiB VRAM fit is confirmed by `llama-server`'s per-process GPU memory of **18.69 GiB (`19,134 MiB`)** with all 30 MoE layers and **8 concurrent 32,768-token `q8_0` KV slots** kept **100% GPU-resident** (zero CPU MoE offload, leaving >5.3 GiB free on a 24 GiB GPU).
+Measured through published CapyCTL 0.2.3 on one NVIDIA GB10 (128 GB unified memory); **24 GiB discrete-card fit is projected** from the GB10 measurement. Decode speed reflects the GB10's unified memory bandwidth, while the projected 24 GiB fit comes from `llama-server`'s observed per-process GPU allocation of **18.69 GiB (`19,134 MiB`)** with all 30 MoE layers and **8 concurrent 32,768-token `q8_0` KV slots** kept **100% GPU-resident** (zero CPU MoE offload; projected >5.3 GiB free on a nominal 24 GiB GPU; `resources.gpu: 22GiB` = `22,528 MiB` clears CapyCTL 0.2.3's default 8% discrete standalone reserve of ~`22,598 MiB` managed).
 
 Other Gemma 4 26B-A4B llama.cpp tiers using the same pinned QAT checkpoint: [16 GiB 1×32k](../gemma-4-26b-a4b-qat-16gib/) · [16 GiB 8×16k](../gemma-4-26b-a4b-qat-16gib-8x16k/) · [12 GiB 1×32k](../gemma-4-26b-a4b-qat-12gib/) · [12 GiB 8×16k](../gemma-4-26b-a4b-qat-12gib-8x16k/) · [8 GiB 1×32k](../gemma-4-26b-a4b-qat-8gib/) · [8 GiB 8×16k](../gemma-4-26b-a4b-qat-8gib-8x16k/) · [small-card comparison](../../comparisons/gemma-4-26b-a4b-llamacpp-small-cards/).
 
@@ -38,16 +38,16 @@ All benchmarks use `temperature: 0` with `--reasoning off` (matching Gemma 4's s
 
 | | |
 |---|---|
-| Ready time, cold (local digest + load) | 43.58 s |
-| Ready time, warm | **15.80 s** |
+| Ready time, cold *(operator observation outside `bench/`)* | 43.58 s (local digest + load) |
+| Ready time, warm *(operator observation outside `bench/`)* | **15.80 s** |
 | Decode, 0.5k / 2k / 8k / 16k / 30k prompt | **74.0 / 71.1 / 64.9 / 57.3 / 48.1** tokens/s |
 | Prompt processing, 0.5k / 2k / 8k / 16k / 30k | 2,003 / 2,647 / 3,230 / 3,147 / 2,921 tokens/s |
 | Time to first token, 0.5k / 2k / 8k / 16k / 30k | 0.261 / 0.768 / 2.50 / 5.13 / 10.3 s |
 | Concurrency aggregate (1 / 2 / 4 / **8** streams, 512 tok) | **74.2 / 70.0 / 106 / 186** tokens/s |
 | Per-stream decode (1 / 2 / 4 / **8** streams) | 75.6 / 35.3 / 26.7 / **23.4** tokens/s |
 | TTFT p50 (1 / 2 / 4 / **8** streams) | 0.132 / 0.150 / 0.126 / **0.172** s |
-| `llama-server` GPU memory (ready / post-bench) | **18.63 / 18.69 GiB** (`19,082 / 19,134 MiB`, against `23GiB` GPU + `8GiB` RAM reserved) |
-| Peak unified memory in use (`MemTotal - MemAvailable`) | 28.7 GiB |
+| `llama-server` GPU memory *(ready / post-bench `nvidia-smi` outside `bench/`)* | **18.63 / 18.69 GiB** (`19,082 / 19,134 MiB`, against `22GiB` GPU + `8GiB` RAM reserved) |
+| Max sampled unified memory in use (`MemTotal - MemAvailable`) | 28.9 GiB max (`28.7 GiB` highest point median) |
 | Concurrency | 8 concurrent 32k slots (`max_concurrent_requests: 8`, `kv_cache_dtype: q8_0`, 100% GPU-resident) |
 
 Full `capyctl-bench 0.3.1` output (2 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).

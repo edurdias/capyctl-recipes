@@ -1,16 +1,16 @@
-# Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0
+# Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0.
+Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0 | `inkling-2-mini-24gib` | 2026-12-11 | – |
+| Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 | `inkling-2-mini-24gib` | 2026-12-11 | hardware=1x NVIDIA GB10 (128 GB unified memory), target_tier=24 GiB discrete (projected) |
 
 ## Context sweep
 
 ### Generation (tok/s, higher is better)
 
-| Context | Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0 |
+| Context | Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 0.5k | 39.3 |
 | 2k | 38.4 |
@@ -19,7 +19,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0 |
+| Context | Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 0.5k | 651 |
 | 2k | 608 |
@@ -28,7 +28,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time to first token (s, lower is better)
 
-| Context | Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0 |
+| Context | Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 0.5k | 0.777 |
 | 2k | 3.32 |
@@ -37,7 +37,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time per output token (ms, lower is better)
 
-| Context | Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0 |
+| Context | Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 0.5k | 25.4 |
 | 2k | 26.1 |
@@ -46,7 +46,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Total time (s, lower is better)
 
-| Context | Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0 |
+| Context | Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 0.5k | 4.01 |
 | 2k | 6.63 |
@@ -55,7 +55,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB, lower is better)
 
-| Context | Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0 |
+| Context | Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 0.5k | 28.2 |
 | 2k | 27.7 |
@@ -64,7 +64,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0 |
+| Context | Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 0.5k | 183 |
 | 2k | 181 |
@@ -75,7 +75,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Aggregate (tok/s)
 
-| Streams | Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0 |
+| Streams | Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 1 | 38.6 |
 | 2 | 54.8 |
@@ -84,7 +84,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Per stream (tok/s)
 
-| Streams | Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0 |
+| Streams | Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 1 | 39.3 |
 | 2 | 28.2 |
@@ -93,7 +93,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p50 (s)
 
-| Streams | Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0 |
+| Streams | Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 1 | 0.275 |
 | 2 | 0.516 |
@@ -102,7 +102,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p95 (s)
 
-| Streams | Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0 |
+| Streams | Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 1 | 0.277 |
 | 2 | 0.540 |
@@ -111,7 +111,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TPOT (ms)
 
-| Streams | Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0 |
+| Streams | Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 1 | 25.4 |
 | 2 | 35.5 |
@@ -120,7 +120,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB)
 
-| Streams | Inkling 2 Mini UD-Q4_K_XL 24 GiB (8x16k) · llama.cpp 1.1.0 |
+| Streams | Inkling 2 Mini UD-Q4_K_XL (8x16k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 1 | 27.8 |
 | 2 | 27.6 |

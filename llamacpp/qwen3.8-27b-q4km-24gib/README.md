@@ -1,6 +1,6 @@
 # Qwen3.8-27B UD-Q4_K_M on llama.cpp, 24 GiB (8×16k C8, all-GPU)
 
-Measured through published CapyCTL 0.2.3 on one NVIDIA GB10 (128 GB unified memory). Validated on a GB10, not on a discrete 24 GB card: decode speed reflects the GB10's unified memory bandwidth, and the discrete 24 GiB VRAM fit is confirmed by `llama-server`'s per-process GPU memory of **20.67 GiB (`21,168 MiB`)** with all 64 layers (16 attention + 48 Gated DeltaNet) and **8 concurrent 16,384-token `q8_0` KV slots** kept **100% GPU-resident** (leaving >3.3 GiB free on a 24 GiB GPU).
+Measured through published CapyCTL 0.2.3 on one NVIDIA GB10 (128 GB unified memory); **24 GiB discrete-card fit is projected** from the GB10 measurement. Decode speed reflects the GB10's unified memory bandwidth, while the projected 24 GiB fit comes from `llama-server`'s observed per-process GPU allocation of **20.67 GiB (`21,168 MiB`)** with all 64 layers (16 attention + 48 Gated DeltaNet) and **8 concurrent 16,384-token `q8_0` KV slots** kept **100% GPU-resident** (projected >3.3 GiB free on a nominal 24 GiB GPU; `resources.gpu: 22GiB` = `22,528 MiB` clears CapyCTL 0.2.3's default 8% discrete standalone reserve of ~`22,598 MiB` managed).
 
 | | |
 |---|---|
@@ -36,16 +36,16 @@ All benchmarks use `temperature: 0` with thinking on (Qwen3.8 default).
 
 | | |
 |---|---|
-| Ready time, cold (local digest + load) | 50.15 s |
-| Ready time, warm | **19.83 s** |
+| Ready time, cold *(operator observation outside `bench/`)* | 50.15 s (local digest + load) |
+| Ready time, warm *(operator observation outside `bench/`)* | **19.83 s** |
 | Decode, 0.5k / 2k / 8k / 15k prompt | **12.5 / 12.4 / 12.2 / 12.1** tokens/s |
 | Prompt processing, 0.5k / 2k / 8k / 15k | 667 / 850 / 924 / 923 tokens/s |
 | Time to first token, 0.5k / 2k / 8k / 15k | 0.738 / 2.38 / 8.73 / 16.4 s |
 | Concurrency aggregate (1 / 2 / 4 / **8** streams, 512 tok) | **12.4 / 25.3 / 46.6 / 78.5** tokens/s (**6.3×** C1→C8 scaling) |
 | Per-stream decode (1 / 2 / 4 / **8** streams) | 12.5 / 12.8 / 12.0 / **10.0** tokens/s |
 | TTFT p50 (1 / 2 / 4 / **8** streams) | 0.345 / 0.614 / 1.26 / **1.05** s |
-| `llama-server` GPU memory (ready / post-bench) | **20.66 / 20.67 GiB** (`21,154 / 21,168 MiB`, against `23GiB` GPU + `8GiB` RAM reserved) |
-| Peak unified memory in use (`MemTotal - MemAvailable`) | 30.9 GiB |
+| `llama-server` GPU memory *(ready / post-bench `nvidia-smi` outside `bench/`)* | **20.66 / 20.67 GiB** (`21,154 / 21,168 MiB`, against `22GiB` GPU + `8GiB` RAM reserved) |
+| Max sampled unified memory in use (`MemTotal - MemAvailable`) | 30.9 GiB |
 | Concurrency | 8 concurrent 16k slots (`max_concurrent_requests: 8`, `kv_cache_dtype: q8_0`, 100% GPU-resident) |
 
 Full `capyctl-bench 0.3.1` output (2 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).

@@ -1,6 +1,6 @@
 # Inkling 2 Mini UD-Q4_K_XL on llama.cpp, 24 GiB (8×16k C8, all-GPU)
 
-Measured through published CapyCTL 0.2.3 on one NVIDIA GB10 (128 GB unified memory). Validated on a GB10, not on a discrete 24 GB card: decode speed reflects the GB10's unified memory bandwidth, and the discrete 24 GiB VRAM fit is confirmed by `llama-server`'s per-process GPU memory of **21.14 GiB (`21,646 MiB`)** with all 24 MoE layers (including the 3× recurrent loop blocks 6–18) and **8 concurrent 16,384-token `q8_0` KV slots** kept **100% GPU-resident** (leaving ~2.9 GiB free on a 24 GiB GPU).
+Measured through published CapyCTL 0.2.3 on one NVIDIA GB10 (128 GB unified memory); **24 GiB discrete-card fit is projected** from the GB10 measurement. Decode speed reflects the GB10's unified memory bandwidth, while the projected 24 GiB fit comes from `llama-server`'s observed per-process GPU allocation of **21.14 GiB (`21,646 MiB`)** with all 24 MoE layers (including the 3× recurrent loop blocks 6–18) and **8 concurrent 16,384-token `q8_0` KV slots** kept **100% GPU-resident** (projected ~2.9 GiB free on a nominal 24 GiB GPU; `resources.gpu: 22GiB` = `22,528 MiB` clears CapyCTL 0.2.3's default 8% discrete standalone reserve of ~`22,598 MiB` managed).
 
 Other Inkling 2 Mini llama.cpp tiers: [16 GiB 8×16k IQ3_S](../inkling-2-mini-iq3s-16gib/) · [12 GiB 1×32k Ora](../inkling-2-mini-ora-12gib/) · [12 GiB 8×16k Ora](../inkling-2-mini-ora-12gib-8x16k/) · [8 GiB 1×32k Ora](../inkling-2-mini-ora-8gib/) · [8 GiB 4×16k Ora](../inkling-2-mini-ora-8gib-4x16k/) · [small-card comparison](../../comparisons/inkling-2-mini-llamacpp-small-cards/).
 
@@ -38,16 +38,16 @@ All benchmarks use `temperature: 0` with `--reasoning-effort none`.
 
 | | |
 |---|---|
-| Ready time, cold (local digest + load) | 53.78 s |
-| Ready time, warm | **20.89 s** |
+| Ready time, cold *(operator observation outside `bench/`)* | 53.78 s (local digest + load) |
+| Ready time, warm *(operator observation outside `bench/`)* | **20.89 s** |
 | Decode, 0.5k / 2k / 8k / 15k prompt | **39.3 / 38.4 / 37.2 / 36.2** tokens/s |
 | Prompt processing, 0.5k / 2k / 8k / 15k | 651 / 608 / 540 / 462 tokens/s |
 | Time to first token, 0.5k / 2k / 8k / 15k | 0.777 / 3.32 / 14.9 / 32.8 s |
 | Concurrency aggregate (1 / 2 / 4 / **8** streams, 512 tok) | **38.6 / 54.8 / 70.0 / 86.6** tokens/s |
 | Per-stream decode (1 / 2 / 4 / **8** streams) | 39.3 / 28.2 / 18.0 / **10.9** tokens/s |
 | TTFT p50 (1 / 2 / 4 / **8** streams) | 0.275 / 0.516 / 0.834 / **0.501** s |
-| `llama-server` GPU memory (ready / post-bench) | **21.10 / 21.14 GiB** (`21,610 / 21,646 MiB`, against `23GiB` GPU + `8GiB` RAM reserved) |
-| Peak unified memory in use (`MemTotal - MemAvailable`) | 28.2 GiB |
+| `llama-server` GPU memory *(ready / post-bench `nvidia-smi` outside `bench/`)* | **21.10 / 21.14 GiB** (`21,610 / 21,646 MiB`, against `22GiB` GPU + `8GiB` RAM reserved) |
+| Max sampled unified memory in use (`MemTotal - MemAvailable`) | 28.2 GiB |
 | Concurrency | 8 concurrent 16k slots (`max_concurrent_requests: 8`, `kv_cache_dtype: q8_0`, 100% GPU-resident) |
 
 Full `capyctl-bench 0.3.1` output (2 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).

@@ -1,16 +1,16 @@
-# Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0
+# Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0.
+Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0 | `gemma4-26b-24gib` | 2026-12-11 | – |
+| Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 | `gemma4-26b-24gib` | 2026-12-11 | hardware=1x NVIDIA GB10 (128 GB unified memory), target_tier=24 GiB discrete (projected) |
 
 ## Context sweep
 
 ### Generation (tok/s, higher is better)
 
-| Context | Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0 |
+| Context | Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 0.5k | 74.0 |
 | 2k | 71.1 |
@@ -20,7 +20,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0 |
+| Context | Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 0.5k | 2,003 |
 | 2k | 2,647 |
@@ -30,7 +30,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time to first token (s, lower is better)
 
-| Context | Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0 |
+| Context | Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 0.5k | 0.261 |
 | 2k | 0.768 |
@@ -40,7 +40,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time per output token (ms, lower is better)
 
-| Context | Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0 |
+| Context | Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 0.5k | 13.5 |
 | 2k | 14.1 |
@@ -50,7 +50,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Total time (s, lower is better)
 
-| Context | Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0 |
+| Context | Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 0.5k | 1.98 |
 | 2k | 2.55 |
@@ -60,7 +60,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB, lower is better)
 
-| Context | Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0 |
+| Context | Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 0.5k | 28.1 |
 | 2k | 27.6 |
@@ -70,7 +70,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0 |
+| Context | Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 0.5k | 389 |
 | 2k | 374 |
@@ -82,7 +82,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Aggregate (tok/s)
 
-| Streams | Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0 |
+| Streams | Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 1 | 74.2 |
 | 2 | 70.0 |
@@ -91,7 +91,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Per stream (tok/s)
 
-| Streams | Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0 |
+| Streams | Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 1 | 75.6 |
 | 2 | 35.3 |
@@ -100,7 +100,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p50 (s)
 
-| Streams | Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0 |
+| Streams | Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 1 | 0.132 |
 | 2 | 0.150 |
@@ -109,7 +109,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p95 (s)
 
-| Streams | Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0 |
+| Streams | Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 1 | 0.151 |
 | 2 | 0.235 |
@@ -118,7 +118,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TPOT (ms)
 
-| Streams | Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0 |
+| Streams | Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 1 | 13.2 |
 | 2 | 28.3 |
@@ -127,7 +127,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB)
 
-| Streams | Gemma 4 26B-A4B QAT Q4_0 24 GiB (8x32k) · llama.cpp 1.1.0 |
+| Streams | Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10 |
 |---|---|
 | 1 | 28.6 |
 | 2 | 24.7 |
