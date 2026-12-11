@@ -21,16 +21,16 @@ The exhaustive CPU audit covers 687 source tensors and 28,263 output tensors. Al
 
 | Measurement | vLLM 0.34.0 (CapyCTL 0.2.3) | Prior vLLM 0.32.0 (CapyCTL 0.1.12) |
 |---|---:|---:|
-| Ready, cold (first start + digest + compile) | 521.89 s | 480.64 s |
-| Ready, warm restart | 377.52 s | — |
+| Ready, cold (first start + digest + compile; recorded outside `bench/`) | 521.89 s | 480.64 s |
+| Ready, warm restart *(recorded outside `bench/`)* | 377.52 s | — |
 | Aggregate tokens/s, 1 / 2 / 4 / **8** streams (`reasoning_effort: low`) | **43.5 / 65.1 / 86.5 / 110** | 45.3 (c1 decode) / 66.9 / 88.2 / 112.1 |
 | Per-stream decode, 1 / 2 / 4 / 8 streams (tok/s) | **44.5 / 33.5 / 22.1 / 14.0** | — |
 | Short TTFT p50, 1 / 2 / 4 / 8 streams (s) | 0.282 / 0.459 / 0.529 / 0.771 | — |
 | Context decode, 0.5k / 2k / 8k / 16k / 32k (tok/s) | **45.0 / 45.7 / 43.7 / 42.6 / 40.3** | 43.8 (8k) / 40.3 (32k) |
 | Context prompt processing, 0.5k / 2k / 8k / 16k / 32k (tok/s) | 1,505 / 3,671 / 4,198 / 4,039 / 3,553 | — |
 | Context TTFT, 0.5k / 2k / 8k / 16k / 32k (s) | 0.333 / 0.554 / 1.92 / 3.99 / 9.09 | — |
-| Engine GPU memory (`VLLM::EngineCore`, ready / post-bench) | 76,859 / 76,959 MiB (75.1–75.2 GiB) | — |
-| Peak unified memory in use (`MemTotal - MemAvailable`) | 86.5 GiB (35.4 GiB available at ready) | 39.7 GiB min avail |
+| Engine GPU memory (`VLLM::EngineCore`, ready / post-bench; recorded outside `bench/`) | 76,859 / 76,959 MiB (75.1–75.2 GiB) | — |
+| Peak sampled unified memory in use (`MemTotal - MemAvailable`, `bench/results.json`) | **86.6 GiB** (35.4 GiB available at ready, recorded outside `bench/`) | 39.7 GiB min avail |
 | GSM8K-250 / Tools-30 | **241/250 (96.4%, 0 trunc)** / **29/30** | 239/250 (0 trunc) / 30/30 |
 
 Full `capyctl-bench 0.3.1` output (2 runs per context point, 128 output tokens; 3 rounds at 1, 2, 4, and 8 streams, 512 output tokens, `temperature: 0`, `reasoning_effort: low`): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).

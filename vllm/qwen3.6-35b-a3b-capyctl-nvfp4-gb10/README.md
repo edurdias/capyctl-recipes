@@ -51,9 +51,9 @@ The deployment pins both the target weights and the DFlash2 drafter (`model.sour
 | Context prompt processing, 0.5k / 2k / 8k / 16k / 32k (tok/s) | 2,942 / 5,771 / 7,138 / 6,863 / 6,006 | — |
 | Context TTFT, 0.5k / 2k / 8k / 16k / 32k (s) | 0.173 / 0.350 / 1.13 / 2.35 / 5.38 | 1.171 (8k) / 5.523 (32k) |
 | Mean accepted length across sweep (incl. bonus) | **3.95** (24,988 accepted / 8,470 drafts) | 3.51–4.23 |
-| Ready time, warm restart | **65.50 s** | — |
-| Engine GPU memory (`VLLM::EngineCore`, ready / post-bench) | 48,416 / 49,414 MiB (47.3–48.3 GiB) | — |
-| Peak unified memory in use (`MemTotal - MemAvailable`) | 62.0 GiB | 54.02 GiB delta |
+| Ready time, warm restart *(recorded outside `bench/`)* | **65.50 s** | — |
+| Engine GPU memory (`VLLM::EngineCore`, ready / post-bench; recorded outside `bench/`) | 48,416 / 49,414 MiB (47.3–48.3 GiB) | — |
+| Peak sampled unified memory in use (`MemTotal - MemAvailable`, `bench/results.json`) | 62.0 GiB | 54.02 GiB delta |
 | GSM8K-250 / Tools-30 | **230/250** (92.0%, 15 trunc at 8k cap; 230/235 = 97.9% finished) / **30/30** | 234/250 (10 trunc at 32k cap) / 30/30 |
 
 Full `capyctl-bench 0.3.1` output (2 runs per context point, 128 output tokens; 3 rounds at 1, 2, 4, and 8 streams, 512 output tokens, `temperature: 0`, thinking on): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).

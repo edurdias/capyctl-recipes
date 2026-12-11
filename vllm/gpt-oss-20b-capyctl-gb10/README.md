@@ -64,16 +64,16 @@ The shipped [`deployment.yaml`](deployment.yaml) pins `capyctl/gpt-oss-20b-MXFP4
 
 | Measurement | vLLM 0.34.0 (CapyCTL 0.2.3) | Prior vLLM 0.32.0 (CapyCTL 0.1.12) |
 |---|---:|---:|
-| Ready, cold (first start + digest + compile) | **98.83 s** | — |
-| Ready, warm restart | **78.49 s** | — |
+| Ready, cold (first start + digest + compile; recorded outside `bench/`) | **98.83 s** | — |
+| Ready, warm restart *(recorded outside `bench/`)* | **78.49 s** | — |
 | Aggregate tokens/s, 1 / 2 / 4 / **8** streams (`reasoning_effort: low`) | **57.0 / 93.8 / 133 / 197** | 57.77 (c1) / 196.71 (c8) |
 | Per-stream decode, 1 / 2 / 4 / 8 streams (tok/s) | **57.7 / 47.6 / 33.7 / 24.9** | — |
 | Short TTFT p50, 1 / 2 / 4 / 8 streams (s) | **0.123 / 0.131 / 0.204 / 0.248** | — |
 | Context decode, 0.5k / 2k / 8k / 16k / 32k (tok/s) | **58.9 / 58.6 / 57.5 / 56.0 / 53.5** | 56.25 (8k) / 52.30 (32k) |
 | Context prompt processing, 0.5k / 2k / 8k / 16k / 32k (tok/s) | **3,224 / 6,737 / 7,707 / 7,314 / 6,271** | — |
 | Context TTFT, 0.5k / 2k / 8k / 16k / 32k (s) | **0.155 / 0.302 / 1.05 / 2.20 / 5.15** | — |
-| Engine GPU memory (`VLLM::EngineCore`, ready / post-bench) | 56,905 / 56,989 MiB (55.6 GiB) | — |
-| Peak unified memory in use (`MemTotal - MemAvailable`) | 66.1 GiB | — |
+| Engine GPU memory (`VLLM::EngineCore`, ready / post-bench; recorded outside `bench/`) | 56,905 / 56,989 MiB (55.6 GiB) | — |
+| Peak sampled unified memory in use (`MemTotal - MemAvailable`, `bench/results.json`) | **66.2 GiB** | — |
 | GSM8K-250 / Tools-30 | **238/250 (95.2%, 3 trunc)** / **29/30** | 237/250 / 30/30 |
 
 Full `capyctl-bench 0.3.1` output (2 runs per context point, 128 output tokens; 3 rounds at 1, 2, 4, and 8 streams, 512 output tokens, `temperature: 0`, `reasoning_effort: low`): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).

@@ -65,8 +65,8 @@ The shipped [`deployment.yaml`](deployment.yaml) pins both `model.source` (expli
 
 | Measurement | vLLM 0.34.0 (CapyCTL 0.2.3) | Prior vLLM 0.32.0 (CapyCTL 0.1.12) |
 |---|---:|---:|
-| Ready, cold (first start + compile) | 1,155.67 s | — |
-| Ready, warm restart | **63.53 s** | — |
+| Ready, cold (first start + compile; recorded outside `bench/`) | 1,155.67 s | — |
+| Ready, warm restart *(recorded outside `bench/`)* | **63.53 s** | — |
 | Aggregate tokens/s, 1 / 2 / 4 / **8** streams | **72.7 / 132 / 196 / 298** | 76.36 (c1) / 297.10 (c8) |
 | Per-stream decode, 1 / 2 / 4 / 8 streams (tok/s) | **73.4 / 67.6 / 53.0 / 43.3** | — |
 | Short TTFT p50, 1 / 2 / 4 / 8 streams (s) | **0.080 / 0.100 / 0.154 / 0.181** | — |
@@ -74,8 +74,8 @@ The shipped [`deployment.yaml`](deployment.yaml) pins both `model.source` (expli
 | Context prompt processing, 0.5k / 2k / 8k / 16k / 32k (tok/s) | **4,270 / 8,860 / 8,657 / 7,522 / 5,850** | — |
 | Context TTFT, 0.5k / 2k / 8k / 16k / 32k (s) | **0.115 / 0.229 / 0.932 / 2.14 / 5.52** | — |
 | Mean accepted length across sweep (incl. bonus) | **2.82** (20,946 accepted / 11,483 drafts) | — |
-| Engine GPU memory (`VLLM::EngineCore`, ready / post-bench) | 61,586 / 62,154 MiB (60.1–60.7 GiB) | — |
-| Peak unified memory in use (`MemTotal - MemAvailable`) | 75.7 GiB | — |
+| Engine GPU memory (`VLLM::EngineCore`, ready / post-bench; recorded outside `bench/`) | 61,586 / 62,154 MiB (60.1–60.7 GiB) | — |
+| Peak sampled unified memory in use (`MemTotal - MemAvailable`, `bench/results.json`) | **75.9 GiB** | — |
 | GSM8K-250 / Tools-30 | **244/250 (97.6%, 0 trunc)** / **30/30** | 244/250 / 30/30 |
 
 Full `capyctl-bench 0.3.1` output (2 runs per context point, 128 output tokens; 3 rounds at 1, 2, 4, and 8 streams, 512 output tokens, `temperature: 0`, source-template default thinking off): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
@@ -94,7 +94,7 @@ Checked 2026-12-11 through CapyCTL 0.2.3 on vLLM 0.34.0 with [verify_chat_contra
 | Thinking off (default / `enable_thinking: false`) | **pass** | `content: "399"`, `reasoning_len: 0`, zero tag leaks | [contract.json](bench/contract/contract.json) |
 | Tool call (`gemma4` parser) | **pass** | `get_weather({"city":"Lisbon","unit":"celsius"})`, `finish_reason: tool_calls` (`0.301 s`) | [contract.json](bench/contract/contract.json) |
 | JSON schema (`response_format`) | **pass** | Exact strict schema match (`name`, `score`, `tags`) | [contract.json](bench/contract/contract.json) |
-| Prefix caching | **pass** | **98.24%** cached hit rate (`5,760 / 5,863` tokens on turn 2 via vLLM `/metrics`, latency `0.764 → 0.209 s`); streaming TTFT `0.266 → 0.106 s` (2.53×) | [contract-extra.json](bench/contract/contract-extra.json) |
+| Prefix caching | **pass via `/metrics`** *(standard probe `pass: false`)* | `/metrics` confirmed **98.24%** cached hit rate (`5,760 / 5,863` tokens on turn 2, latency `0.764 → 0.209 s`); standard verifier recorded `pass: false` because vLLM returned `cached_tokens: null` and streaming TTFT speedup `0.266 → 0.106 s` (`2.53×`) fell below its `3.0×` fallback threshold | [contract.json](bench/contract/contract.json) · [contract-extra.json](bench/contract/contract-extra.json) |
 | Long-context retrieval (32k) | **pass** | Exact needle `ORBIT-9481-COBALT` at 30,391 tokens (TTFT `5.193 s`) | [contract.json](bench/contract/contract.json) |
 
 ## Accuracy
