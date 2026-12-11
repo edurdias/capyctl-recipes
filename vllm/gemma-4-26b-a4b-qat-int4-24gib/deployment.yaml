@@ -1,4 +1,5 @@
-# Gemma 4 26B-A4B QAT AWQ-INT4 on vLLM 0.34.0, sized for 24 GiB non-Blackwell Ada (SM89) GPUs.
+# Gemma 4 26B-A4B QAT AWQ-INT4 on vLLM 0.34.0, projected for 24 GiB non-Blackwell Ada (SM89) GPUs.
+# Measured on an RTX 6000 Ada 48 GB (20.63 GiB / 21,128 MiB peak VRAM).
 # Register vLLM first:
 #   capyctl engine add ~/vllm-0.34.0-venv --name vllm \
 #     --approve-option=--enable-prefix-caching
@@ -15,8 +16,11 @@ engine_config:
   language_model_only: true
   context_length: 32768
   max_concurrent_requests: 8
-  # 4 GiB FP8 KV cache (162,402 tokens; 4.96x full 32k context). Peak GPU VRAM: 20.6 GiB.
-  memory: {kv_cache: 4GiB}
+  # 4 GiB FP8 KV cache (162,402 tokens observed in engine logs; 4.96x full 32k context).
+  # Explicit request/startup: 21200MiB (20.70 GiB, above the 21,128 MiB measured peak) brings
+  # CapyCTL 0.2.3 total device charge (incl. 1.25 GiB allowance) to 21.95 GiB <= 22.08 GiB
+  # default standalone managed limit on a 24 GiB card (vs. 22.86 GiB default charge).
+  memory: {kv_cache: 4GiB, request: 21200MiB, startup: 21200MiB}
   vllm:
     tool_call_parser: gemma4
     reasoning_parser: gemma4

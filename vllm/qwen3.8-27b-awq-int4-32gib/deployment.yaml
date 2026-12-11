@@ -1,4 +1,6 @@
-# Qwen3.8-27B AWQ-INT4 on vLLM 0.34.0, sized for 24 GiB non-Blackwell Ada (SM89) GPUs.
+# Qwen3.8-27B AWQ-INT4 on vLLM 0.34.0, sized for 32 GiB+ non-Blackwell Ada (SM89) GPUs
+# (default CapyCTL 0.2.3 charge is 24.78 GiB, admitting cleanly on 32 GiB cards; measured peak
+# on an RTX 6000 Ada 48 GB is 21.77 GiB / 22,294 MiB).
 # Register vLLM first:
 #   capyctl engine add ~/vllm-0.34.0-venv --name vllm \
 #     --approve-option=--enable-prefix-caching \
@@ -6,7 +8,7 @@
 # capyctl deploy model --file deployment.yaml
 schema_version: 1
 kind: deployment
-name: qwen3.8-27b-int4-24gib
+name: qwen3.8-27b-int4-32gib
 engine: vllm
 model: {hf: cyankiwi/Qwen3.8-27B-AWQ-INT4@e3a700906e6a73ba4290b1873dc2ba8198527ab5}
 residency: restart_only
@@ -16,7 +18,8 @@ engine_config:
   language_model_only: true
   context_length: 32768
   max_concurrent_requests: 8
-  # 2 GiB FP8 KV cache (55,563 tokens; 1.70x full 32k context). Peak GPU VRAM: 21.8 GiB.
+  # 2 GiB FP8 KV cache (55,563 tokens observed in engine logs; 1.70x full 32k context).
+  # Peak GPU VRAM on RTX 6000 Ada 48 GB: 21.77 GiB (22,294 MiB); default CapyCTL 0.2.3 charge: 24.78 GiB.
   memory: {kv_cache: 2GiB}
   vllm:
     tool_call_parser: qwen3_coder

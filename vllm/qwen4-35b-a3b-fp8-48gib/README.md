@@ -6,17 +6,17 @@ For Blackwell 48 GiB with NVFP4 + DFlash2, see [sglang/qwen4-35b-a3b-nvfp4-dflas
 
 | | |
 |---|---|
-| Hardware | 1x NVIDIA RTX 6000 Ada Generation (SM89 Ada, compute capability 8.9, 48 GiB GDDR6), 70 GiB RAM, x86_64 |
+| Hardware | 1x NVIDIA RTX 6000 Ada Generation (SM89 Ada, compute capability 8.9, 48 GiB GDDR6), 70 GiB host RAM *(recorded outside `bench/`)*, x86_64 |
 | System | Ubuntu 22.04.5 LTS, NVIDIA driver 595.91.07, CUDA 13.0 runtime/nvcc |
 | Engine | vLLM nightly `0.35.0rc1.dev836+gc9f30c6eb` in a `uv` venv (`torch 2.14.0+cu130`, `transformers 5.25.1`, `tiktoken 0.14.0`) |
 | Model | [`Qwen/Qwen4-35B-A3B-FP8`](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) at `96ea0a8503cae69ab63ba4710bce595e50d2998e` (56.0 GiB total: ~37 GiB text-only FP8 GPU weights + 20.5 GB N-gram PLE table offloaded to host RAM) |
-| KV cache | FP8 (`kv_cache_dtype: fp8`); 4 GiB grant provides **270,882 KV tokens** (4.13× full 65k context) |
+| KV cache | FP8 (`kv_cache_dtype: fp8`); 4 GiB grant reported **270,882 KV tokens** (4.13× full 65k context) in engine startup logs *(recorded outside `bench/`)* |
 | CapyCTL | `0.3.2` (official `capyctl-0.3.2-linux-x86_64.tar.gz`; required because vLLM nightly dropped `--log-config-file` which CapyCTL 0.2.3 required), `capyctl start standalone` |
 | Measured | 2026-12-11 |
 
 ## Engine and memory notes
 
-- **Requires vLLM nightly (`>= 0.35.0rc1.dev836`) and CapyCTL `>= 0.3.2`:** Qwen4 (`Qwen4MoeForConditionalGeneration`) is not yet in vLLM 0.34.0 or 0.35.0. CapyCTL 0.3.2 handles vLLM nightly's updated logging CLI flags cleanly (`RESERVED_IF_DEFINED`).
+- **Requires vLLM nightly (`>= 0.35.0rc1.dev836`), CapyCTL `>= 0.3.2`, and `trust_remote_code: true`:** Qwen4 (`Qwen4MoeForConditionalGeneration`) is not yet in released vLLM 0.34.0/0.35.0, and the pinned Hugging Face revision includes 4 custom modeling `.py` files required by vLLM nightly (so `--allow-remote-code` and `trust_remote_code: true` are temporarily required, matching [sglang/qwen4-35b-a3b-nvfp4-dflash2-48gib](../../sglang/qwen4-35b-a3b-nvfp4-dflash2-48gib/), until native upstream support lands). CapyCTL 0.3.2 handles vLLM nightly's updated logging CLI flags cleanly (`RESERVED_IF_DEFINED`).
 - **Host RAM for PLE offload:** vLLM offloads Qwen4's 20.5 GB FP8 N-gram table to host RAM automatically, keeping GPU VRAM at **41.4 GiB** (`42,430 MiB`). Plan for at least 48–64 GiB of system RAM.
 - **Explicit `memory: {kv_cache: 4GiB, request: 42GiB, startup: 42GiB}`:** Because total checkpoint size on disk is 56.0 GiB (including the CPU-offloaded N-gram table and skipped vision tower), stating the GPU-resident budget lets CapyCTL admit the deployment inside a 48 GiB card's `44.15 GiB` derived limit.
 
@@ -44,19 +44,19 @@ curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
 
 ## Measured through CapyCTL 0.3.2
 
-All benchmarks use `temperature: 0`.
+All benchmarks use `temperature: 0`. Ready times, free VRAM, and engine KV token capacity were recorded outside the attached `bench/` files.
 
 | | |
 |---|---|
-| Ready time, cold (after source verified) | 304 s |
-| Ready time, warm restart | 121 s |
+| Ready time, cold (after source verified; recorded outside `bench/`) | 304 s |
+| Ready time, warm restart *(recorded outside `bench/`)* | 121 s |
 | Decode, 0.5k / 2k / 8k / 16k / 32k / 60k prompt | **122 / 120 / 120 / 120 / 120 / 119** tokens/s |
 | Prompt processing, 0.5k / 2k / 8k / 16k / 32k / 60k | 4,376 / 15,650 / 11,151 / 11,635 / 10,572 / 10,675 tokens/s |
 | Time to first token, 0.5k / 2k / 8k / 16k / 32k / 60k | 0.117 / 0.129 / 0.719 / 1.38 / 3.06 / 5.68 s |
 | Concurrency aggregate (1 / 2 / 4 / **8** streams, 512 tok) | **119 / 205 / 325 / 482** tokens/s |
 | Per-stream decode (1 / 2 / 4 / **8** streams) | 122 / 107 / 84.1 / **61.7** tokens/s |
 | TTFT p50 (1 / 2 / 4 / 8 streams) | 0.120 / 0.214 / 0.218 / 0.223 s |
-| Peak GPU memory (`nvidia-smi` during bench) | **41.4 GiB** (`42,430 MiB`, 6,082 MiB free on the 48 GB card; 270,882 FP8 KV tokens) |
+| Peak sampled GPU memory (`bench/results.json`) | **41.4 GiB** (`42,430 MiB`); `6,082 MiB` free and `270,882` FP8 KV tokens observed outside `bench/` |
 
 Full `capyctl-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 
@@ -70,7 +70,7 @@ Checked 2026-12-11 through CapyCTL 0.3.2 with [verify_chat_contract.py](../../to
 
 | Manifest | Thinking on | Thinking off (`enable_thinking: false`) | Tool call | JSON schema | Prefix cache TTFT (turn 1 → 2 / 3) | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|
-| [deployment.yaml](deployment.yaml) | pass | pass | pass | pass | 0.319 → 1.407 / 0.118 s (turn-3 **2.71×** speedup; vLLM omits `cached_tokens` on stream) | pass at 55,659 tokens (TTFT 5.32 s) | [JSON](bench/contract/deployment.json) |
+| [deployment.yaml](deployment.yaml) | pass | pass | pass | pass | **fail** (`pass: false` — 0.319 → 1.407 / 0.118 s; turn-2 spike gave 0.23×, turn-3 was 2.71×; `cached_tokens: null`) | pass at 55,659 tokens (TTFT 5.32 s) | [JSON](bench/contract/deployment.json) |
 
 - **Tool calling:** `tool_call_parser: qwen4`. Returned `finish_reason: tool_calls` with valid JSON arguments (`get_weather`, `{"city": "Lisbon", "unit": "celsius"}`).
 - **Reasoning separation:** `reasoning_parser: qwen4`. Thinking separates cleanly into `reasoning_content` and disables cleanly with `chat_template_kwargs: {"enable_thinking": false}` (or `reasoning_effort: "none"`).

@@ -1,16 +1,16 @@
-# Qwen3.6-35B-A3B AWQ-4bit on vLLM 0.34.0 (32 GiB Ada)
+# Qwen3.6-35B-A3B AWQ-4bit on vLLM 0.34.0 (32 GiB target, measured on RTX 6000 Ada 48 GB)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada).
+Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada) | `qwen3.6-35b-a3b-awq-24gib` | 2026-12-11 | – |
+| Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) | `qwen3.6-35b-a3b-awq-24gib` | 2026-12-11 | – |
 
 ## Context sweep
 
 ### Generation (tok/s, higher is better)
 
-| Context | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada) |
+| Context | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 0.5k | 150 |
 | 2k | 150 |
@@ -20,7 +20,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada) |
+| Context | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 0.5k | 5,134 |
 | 2k | 10,350 |
@@ -30,7 +30,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time to first token (s, lower is better)
 
-| Context | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada) |
+| Context | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 0.5k | 0.101 |
 | 2k | 0.196 |
@@ -40,7 +40,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time per output token (ms, lower is better)
 
-| Context | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada) |
+| Context | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 0.5k | 6.65 |
 | 2k | 6.66 |
@@ -50,7 +50,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Total time (s, lower is better)
 
-| Context | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada) |
+| Context | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 0.5k | 0.945 |
 | 2k | 1.04 |
@@ -60,7 +60,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB, lower is better)
 
-| Context | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada) |
+| Context | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 0.5k | 25.4 |
 | 2k | 25.4 |
@@ -70,7 +70,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada) |
+| Context | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 0.5k | 604 |
 | 2k | 530 |
@@ -82,7 +82,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Aggregate (tok/s)
 
-| Streams | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada) |
+| Streams | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 1 | 146 |
 | 2 | 244 |
@@ -90,7 +90,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Per stream (tok/s)
 
-| Streams | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada) |
+| Streams | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 1 | 150 |
 | 2 | 127 |
@@ -98,7 +98,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p50 (s)
 
-| Streams | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada) |
+| Streams | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 1 | 0.088 |
 | 2 | 0.174 |
@@ -106,7 +106,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p95 (s)
 
-| Streams | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada) |
+| Streams | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 1 | 0.092 |
 | 2 | 0.181 |
@@ -114,7 +114,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TPOT (ms)
 
-| Streams | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada) |
+| Streams | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 1 | 6.67 |
 | 2 | 7.88 |
@@ -122,7 +122,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB)
 
-| Streams | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, 32 GiB Ada) |
+| Streams | Qwen3.6-35B-A3B AWQ-4bit (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 1 | 25.4 |
 | 2 | 25.4 |

@@ -1,16 +1,16 @@
-# Gemma 4 26B-A4B QAT INT4 on vLLM 0.34.0 (24 GiB Ada)
+# Gemma 4 26B-A4B QAT INT4 on vLLM 0.34.0 (projected 24 GiB fit, measured on RTX 6000 Ada 48 GB)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada).
+Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada) | `gemma-4-26b-a4b-int4-24gib` | 2026-12-11 | – |
+| Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) | `gemma-4-26b-a4b-int4-24gib` | 2026-12-11 | – |
 
 ## Context sweep
 
 ### Generation (tok/s, higher is better)
 
-| Context | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada) |
+| Context | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 0.5k | 162 |
 | 2k | 158 |
@@ -20,7 +20,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada) |
+| Context | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 0.5k | 9,424 |
 | 2k | 15,443 |
@@ -30,7 +30,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time to first token (s, lower is better)
 
-| Context | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada) |
+| Context | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 0.5k | 0.051 |
 | 2k | 0.132 |
@@ -40,7 +40,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time per output token (ms, lower is better)
 
-| Context | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada) |
+| Context | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 0.5k | 6.16 |
 | 2k | 6.32 |
@@ -50,7 +50,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Total time (s, lower is better)
 
-| Context | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada) |
+| Context | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 0.5k | 0.835 |
 | 2k | 0.936 |
@@ -60,7 +60,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB, lower is better)
 
-| Context | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada) |
+| Context | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 0.5k | 20.6 |
 | 2k | 20.6 |
@@ -70,7 +70,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada) |
+| Context | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 0.5k | 862 |
 | 2k | 854 |
@@ -82,7 +82,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Aggregate (tok/s)
 
-| Streams | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada) |
+| Streams | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 1 | 161 |
 | 2 | 267 |
@@ -91,7 +91,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Per stream (tok/s)
 
-| Streams | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada) |
+| Streams | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 1 | 163 |
 | 2 | 136 |
@@ -100,7 +100,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p50 (s)
 
-| Streams | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada) |
+| Streams | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 1 | 0.047 |
 | 2 | 0.083 |
@@ -109,7 +109,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p95 (s)
 
-| Streams | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada) |
+| Streams | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 1 | 0.049 |
 | 2 | 0.091 |
@@ -118,7 +118,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TPOT (ms)
 
-| Streams | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada) |
+| Streams | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 1 | 6.12 |
 | 2 | 7.33 |
@@ -127,7 +127,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB)
 
-| Streams | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, 24 GiB Ada) |
+| Streams | Gemma 4 26B-A4B QAT INT4 (vLLM 0.34.0, measured on RTX 6000 Ada 48 GB) |
 |---|---|
 | 1 | 20.6 |
 | 2 | 20.6 |

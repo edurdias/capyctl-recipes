@@ -6,11 +6,11 @@ For faster decode and 24 GiB fit on Ada cards, see [Gemma 4 26B-A4B QAT INT4 (24
 
 | | |
 |---|---|
-| Hardware | 1x NVIDIA RTX 6000 Ada Generation (SM89 Ada, compute capability 8.9, 48 GiB GDDR6), 70 GiB RAM, x86_64 |
+| Hardware | 1x NVIDIA RTX 6000 Ada Generation (SM89 Ada, compute capability 8.9, 48 GiB GDDR6), 70 GiB host RAM *(recorded outside `bench/`)*, x86_64 |
 | System | Ubuntu 22.04.5 LTS, NVIDIA driver 595.91.07, CUDA 13.0 runtime/nvcc |
 | Engine | vLLM 0.34.0 in a `uv` venv (`torch 2.14.0+cu130`, `transformers 5.22.2`) |
 | Model | [`RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic`](https://huggingface.co/RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic) at `24225d6fc3613bb4367d1b48953d2c35722c9135` (`compressed-tensors` FP8 dynamic, 26.7 GiB) |
-| KV cache | FP8 (`kv_cache_dtype: fp8`); 8 GiB grant provides **468,328 KV tokens** (7.15× full 65k context) |
+| KV cache | FP8 (`kv_cache_dtype: fp8`); 8 GiB grant reported **468,328 KV tokens** (7.15× full 65k context) in engine startup logs *(recorded outside `bench/`)* |
 | CapyCTL | `0.2.3` (official `capyctl-0.2.3-linux-x86_64.tar.gz`), `capyctl start standalone` |
 | Measured | 2026-12-11 |
 
@@ -32,19 +32,19 @@ curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
 
 ## Measured through CapyCTL 0.2.3
 
-All benchmarks use `temperature: 0`.
+All benchmarks use `temperature: 0`. Ready times, free VRAM, and engine KV token capacity were recorded outside the attached `bench/` files.
 
 | | |
 |---|---|
-| Ready time, cold (incl. download + verification) | 542 s |
-| Ready time, warm restart | 72 s |
+| Ready time, cold (incl. download + verification; recorded outside `bench/`) | 542 s |
+| Ready time, warm restart *(recorded outside `bench/`)* | 72 s |
 | Decode, 0.5k / 2k / 8k / 16k / 32k / 60k prompt | **141 / 138 / 132 / 127 / 120 / 116** tokens/s |
 | Prompt processing, 0.5k / 2k / 8k / 16k / 32k / 60k | 8,974 / 19,031 / 17,814 / 15,852 / 12,881 / 9,602 tokens/s |
 | Time to first token, 0.5k / 2k / 8k / 16k / 32k / 60k | 0.056 / 0.107 / 0.450 / 1.01 / 2.51 / 6.30 s |
 | Concurrency aggregate (1 / 2 / 4 / **8** streams, 512 tok) | **140 / 216 / 331 / 504** tokens/s |
 | Per-stream decode (1 / 2 / 4 / **8** streams) | 142 / 111 / 84.3 / **63.8** tokens/s |
 | TTFT p50 (1 / 2 / 4 / 8 streams) | 0.051 / 0.104 / 0.097 / 0.101 s |
-| Peak GPU memory (`nvidia-smi` during bench) | **34.0 GiB** (`34,832 MiB`, 13,680 MiB free on the 48 GB card; 468,328 FP8 KV tokens) |
+| Peak sampled GPU memory (`bench/results.json`) | **34.0 GiB** (`34,832 MiB`); `13,680 MiB` free and `468,328` FP8 KV tokens observed outside `bench/` |
 
 Full `capyctl-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 
@@ -58,7 +58,7 @@ Checked 2026-12-11 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../to
 
 | Manifest | Thinking on (`enable_thinking: true`) | Thinking off (`enable_thinking: false`) | Tool call | JSON schema | Prefix cache TTFT (turn 1 → 2 / 3) | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|
-| [deployment.yaml](deployment.yaml) | pass | pass | pass | pass | 1.159 → 1.518 / 1.493 s (vLLM omits `cached_tokens` on stream; see raw JSON) | pass at 53,181 tokens (TTFT 6.24 s) | [JSON](bench/contract/deployment.json) |
+| [deployment.yaml](deployment.yaml) | pass | pass | pass | pass | **fail** (`pass: false` — 1.159 → 1.518 / 1.493 s, **0.76×**; `cached_tokens: null`) | pass at 53,181 tokens (TTFT 6.24 s) | [JSON](bench/contract/deployment.json) |
 
 - **Tool calling:** `tool_call_parser: gemma4`. Returned `finish_reason: tool_calls` with valid JSON arguments.
 - **Reasoning separation:** `reasoning_parser: gemma4`. Passing `chat_template_kwargs: {"enable_thinking": true}` cleanly separates reasoning into `reasoning_content` (`435` chars) while returning `"391"` in `content`.
