@@ -1,0 +1,29 @@
+# Qwen3.6-35B-A3B FP8 on vLLM 0.34.0, sized for 48 GiB non-Blackwell Ada (SM89) GPUs.
+# Register vLLM first:
+#   capyctl engine add ~/vllm-0.34.0-venv --name vllm \
+#     --approve-option=--enable-prefix-caching \
+#     --approve-option=--mamba-ssm-cache-dtype
+# capyctl deploy model --file deployment.yaml
+schema_version: 1
+kind: deployment
+name: qwen3.6-35b-a3b-fp8-48gib
+engine: vllm
+model: {hf: Qwen/Qwen3.6-35B-A3B-FP8@c653bba46dfa06e9658dcc0b0dc87fe4685f14a2}
+residency: restart_only
+timeouts: {initialize: 1800s}
+engine_config:
+  kv_cache_dtype: fp8
+  language_model_only: true
+  context_length: 65536
+  max_concurrent_requests: 8
+  # 4 GiB FP8 KV cache (376,587 tokens; 5.75x full 65k context). Explicit request/startup
+  # accounts for skipping the vision encoder (language_model_only: true); peak VRAM: 38.8 GiB.
+  memory: {kv_cache: 4GiB, request: 42GiB, startup: 42GiB}
+  vllm:
+    tool_call_parser: qwen3_coder
+    reasoning_parser: qwen3
+  accept_extra_args: true
+  extra_args:
+    - --enable-prefix-caching
+    - --mamba-ssm-cache-dtype
+    - bfloat16
