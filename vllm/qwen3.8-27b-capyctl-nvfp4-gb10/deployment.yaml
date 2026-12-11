@@ -1,15 +1,35 @@
-# Qwen3.8-27B with every large Linear in NVFP4 (capyctl/Qwen3.8-27B-NVFP4) on vLLM 0.32.0
-# with the DFlash2 drafter, one GB10 machine.
+# Qwen3.8-27B with every large Linear in NVFP4 (capyctl/Qwen3.8-27B-NVFP4) on vLLM 0.34.0
+# with the pinned DFlash2 drafter, one GB10 machine.
 # capyctl deploy model --file deployment.yaml
 schema_version: 1
 kind: deployment
 name: qwen38-27b-capyctl-nvfp4-vllm
-# The profile `capyctl engine add <vllm 0.32.0 venv> --approve-option=--speculative-config
-# --approve-path /home/me/drafters` registered.
 engine: vllm
-# Downloaded into <models>/sources on first deploy, pinned to this commit. It is converted
-# from Qwen/Qwen3.8-27B by convert/ in this directory.
-model: {hf: capyctl/Qwen3.8-27B-NVFP4@0ce7e69f126b6b6f6fd2058373d9f81ec360adee}
+model:
+  source:
+    type: huggingface
+    repo: capyctl/Qwen3.8-27B-NVFP4
+    revision: 0ce7e69f126b6b6f6fd2058373d9f81ec360adee
+    files:
+      - model-00001-of-00002.safetensors
+      - model-00002-of-00002.safetensors
+      - model.safetensors.index.json
+      - config.json
+      - generation_config.json
+      - hf_quant_config.json
+      - tokenizer.json
+      - tokenizer_config.json
+      - vocab.json
+      - merges.txt
+      - chat_template.jinja
+      - preprocessor_config.json
+      - video_preprocessor_config.json
+  draft:
+    type: huggingface
+    repo: z-lab/Qwen3.8-27B-DFlash2
+    revision: 50307d4c4cde6860d4eee73e2547cd786fe8e8a4
+residency: restart_only
+lmcache: "off"
 # A first start with empty kernel caches compiles and autotunes for several minutes.
 timeouts: {initialize: 1800s}
 engine_config:
@@ -19,16 +39,16 @@ engine_config:
   context_length: 32768
   # Up to 8 requests decoded together.
   max_concurrent_requests: 8
-  # A 16 GiB FP8 KV cache; CapyCTL derives the memory request around it (measured startup
-  # peak 51.2 GiB).
+  # A 16 GiB FP8 KV cache; CapyCTL derives the memory request around it.
   memory: {kv_cache: 16GiB}
-  # The drafter is z-lab/Qwen3.8-27B-DFlash2, downloaded by hand (CapyCTL does not download
-  # drafters). Change the path to where yours is.
+  vllm:
+    tool_call_parser: qwen3_coder
+    reasoning_parser: qwen3
   accept_extra_args: true
   extra_args:
+    - --enable-prefix-caching
     - --speculative-config
-    - '{"method":"dflash","model":"/home/me/drafters/Qwen3.8-27B-DFlash2","num_speculative_tokens":7}'
-    # The Gated DeltaNet state cache in bf16 instead of the checkpoint's float32: 8 streams
-    # went from 150 to 181 tokens/s in the sweep, accuracy checked (README).
+    - '{"method":"dflash","num_speculative_tokens":7}'
+    # The Gated DeltaNet state cache in bf16 instead of the checkpoint's float32.
     - --mamba-ssm-cache-dtype
     - bfloat16
