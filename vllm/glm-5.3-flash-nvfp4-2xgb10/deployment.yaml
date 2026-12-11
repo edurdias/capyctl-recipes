@@ -1,0 +1,70 @@
+# GLM-5.3-Flash NVFP4 on vLLM 0.34.0 across two GB10 unified-memory hosts
+# (TP=2, PP=1 over 200GbE dual-rail RoCE): native glm5_next_mtp (k=3), 64k context,
+# up to 8 concurrent streams, 399k shared KV tokens (6.09x 64k).
+# Measured through CapyCTL 0.2.3 on 2026-12-11:
+#   - 10.6k shared-prompt ladder (slowest stream / aggregate): C1 29.9 (27.4), C2 18.0 (33.8),
+#     C4 13.9 (48.9), C8 8.8 (66.2) tok/s (+69% C1 over plain NVFP4 without MTP).
+#   - 30.3k shared-prompt ladder (91.2% cached): C1 28.1 (24.4), C2 19.4 (35.2),
+#     C4 12.1 (44.5), C8 8.0 (59.8) tok/s.
+#   - Context sweep medians (1k / 8k / 24k / 48k): 27.7 / 29.3 / 33.6 / 31.4 tok/s.
+#   - Peak unified memory: 104.1 GiB per host (106,614 MiB); GSM8K 244/250 (97.6%); tools 30/30.
+#
+# Prerequisites:
+#   1. Enroll two GB10 hosts (each with unified managed_limit >= 112GiB and peer_address on the
+#      private RoCE link) with a CapyCTL 0.2.3+ server.
+#   2. Register vLLM 0.34.0 on both hosts approving --speculative-config:
+#        capyctl engine add <vllm-0.34.0-venv> --approve-option=--speculative-config
+#   3. Deploy (the hosts download and verify the pinned 184.26 GiB NVFP4 + MTP weights):
+#        capyctl deploy model --file vllm/glm-5.3-flash-nvfp4-2xgb10/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: glm-5.3-flash-nvfp4-2xgb10
+engine: vllm
+model:
+  source:
+    type: huggingface
+    repo: RedHatAI/GLM-5.3-Flash-NVFP4
+    revision: 6550832d4233ac6159a42a851768349096d8f1ff
+    files:
+      - chat_template.jinja
+      - config.json
+      - generation_config.json
+      - model-00001-of-00010.safetensors
+      - model-00002-of-00010.safetensors
+      - model-00003-of-00010.safetensors
+      - model-00004-of-00010.safetensors
+      - model-00005-of-00010.safetensors
+      - model-00006-of-00010.safetensors
+      - model-00007-of-00010.safetensors
+      - model-00008-of-00010.safetensors
+      - model-00009-of-00010.safetensors
+      - model-00010-of-00010.safetensors
+      - model_mtp.safetensors
+      - model.safetensors.index.json
+      - processor_config.json
+      - recipe.yaml
+      - tokenizer.json
+      - tokenizer_config.json
+topology:
+  tensor_parallel: 2
+  pipeline_parallel: 1
+residency: restart_only
+lmcache: "off"
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 65536
+  max_concurrent_requests: 8
+  language_model_only: true
+  memory:
+    request: 108GiB
+    kv_cache: 6GiB
+    startup: 110GiB
+  vllm:
+    tool_call_parser: glm47
+    reasoning_parser: glm47
+  accept_extra_args: true
+  extra_args:
+    - --enable-prefix-caching
+    - --enable-prompt-tokens-details
+    - --speculative-config
+    - '{"method":"glm5_next_mtp","num_speculative_tokens":3}'

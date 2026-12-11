@@ -1,0 +1,53 @@
+# GLM-5.3-Flash UD-Q2_K_XL on llama.cpp v1.1.0, sized for one 128 GiB GB10 unified-memory host:
+# 4 streams x 32k context, all layers resident on GPU, Q8_0 KV cache.
+# Measured through CapyCTL 0.2.3 on 2026-12-11:
+#   - Context sweep medians (1k / 8k / 24k): 18.7 / 18.4 / 17.7 tok/s.
+#   - Short-prompt concurrency medians (per stream / aggregate): C1 18.8 (17.4),
+#     C2 14.5 (25.8), C4 9.65 (33.3) tok/s.
+#   - 10.6k shared-prompt C1: 18.3 tok/s, 0.52 s cached TTFT (99.8% cached).
+#   - Peak unified memory: 101.4 GiB (103,878 MiB); tools 30/30; prefix cache 99.08%.
+#
+# Prerequisites:
+#   1. Register llama-server built from llama.cpp v1.1.0 (commit 1715275) with CUDA:
+#        capyctl engine add <llama.cpp v1.1.0>/build/bin/llama-server
+#   2. Ensure unified managed_limit >= 112GiB on the host.
+#   3. Deploy (downloads and verifies the four pinned UD-Q2_K_XL shards, 101.26 GiB):
+#        capyctl deploy model --file llamacpp/glm-5.3-flash-q2kxl-gb10/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: glm-5.3-flash-q2kxl-gb10
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/GLM-5.3-Flash-GGUF
+    revision: a38483c8cd5df544f53d70fb281afe97369d5ab6
+    files:
+      - UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00001-of-00004.gguf
+      - UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00002-of-00004.gguf
+      - UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00003-of-00004.gguf
+      - UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00004-of-00004.gguf
+residency: restart_only
+lmcache: "off"
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 4
+  kv_cache_dtype: q8_0
+  memory:
+    request: 109GiB
+    kv_cache: 4GiB
+    startup: 110GiB
+  llamacpp:
+    gguf_file: UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00001-of-00004.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "4096"
+    - --ubatch-size
+    - "2048"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
