@@ -1,6 +1,7 @@
 # Clef-Flash (Q8_0 GGUF, 8.99 GiB) on llama.cpp, 8,192-token companion for a 12 GiB discrete GPU:
 # a decision model (POST /v1/systemone) covering up to 8,192-token inputs (including full API-Bank),
-# sized under CapyCTL standalone's 11.0 GiB managed limit (resources.gpu: 11GiB).
+# sized inside a 12 GiB card's standalone managed limit (~11,258 MiB on a 12,282 MiB card;
+# 10.78 GiB / 11,038 MiB measured peak VRAM against resources.gpu: 11200MiB).
 #
 # Offloads 12 of 32 backbone blocks to host RAM via --override-tensor to make room for the
 # 5.17 GiB O(ubatch^2) decision-head compute buffer at --ubatch-size 8192 while keeping peak
@@ -19,7 +20,7 @@ model:
 api: decisions
 residency: restart_only
 devices: [{id: gpu0}]
-resources: {gpu: 11GiB, ram: 4GiB}
+resources: {gpu: 11200MiB, ram: 4GiB}
 engine_config:
   context_length: 16384
   max_concurrent_requests: 1

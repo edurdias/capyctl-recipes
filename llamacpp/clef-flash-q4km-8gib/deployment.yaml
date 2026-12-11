@@ -3,7 +3,8 @@
 #
 # Offloads 5 of 32 backbone blocks to host RAM (--override-tensor "blk\.[0-4]\..*=CPU") so
 # the model weights and 1.52 GiB --ubatch-size 4096 decision-head compute buffer fit strictly
-# inside a 7.0 GiB standalone managed limit (6.79 GiB / 6,948 MiB measured peak VRAM).
+# inside an 8 GiB discrete card's standalone managed limit (~7,164 MiB on an 8,188 MiB card;
+# 6.79 GiB / 6,948 MiB measured peak VRAM against resources.gpu: 7100MiB).
 #
 # Measured through CapyCTL 0.2.1 on an RTX 4090 Laptop 16 GB: 6.79 GiB peak VRAM,
 # 171 / 176 ms p50/p95 (1 question, 200-token state), 1.76-1.78 requests/s (5.28-5.33 questions/s)
@@ -36,7 +37,7 @@ api: decisions
 # Decision models start and stop; they do not park.
 residency: restart_only
 devices: [{id: gpu0}]
-resources: {gpu: 7GiB, ram: 4GiB}
+resources: {gpu: 7100MiB, ram: 4GiB}
 engine_config:
   context_length: 16384
   max_concurrent_requests: 1

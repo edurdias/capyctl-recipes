@@ -1,6 +1,6 @@
 # Clef-Flash (Q4_K_M GGUF) on llama.cpp, 8 GiB discrete GPU
 
-Measured through CapyCTL `0.2.1` on an RTX 4090 Laptop 16 GB discrete GPU. Sized to admit and run strictly inside CapyCTL standalone's **7.0 GiB** managed GPU limit on an 8 GiB card (`max(1 GiB, 8%)` display/OS reserve; `resources: {gpu: 7GiB, ram: 4GiB}`). Offloads 5 of 32 backbone blocks to host RAM (`--override-tensor "blk\\.[0-4]\\..*=CPU"`) so [`ggml-org/Clef-Flash-GGUF`](https://huggingface.co/ggml-org/Clef-Flash-GGUF) (`Clef-Flash-Q4_K_M.gguf`, 6.27 GiB) plus the `1.52 GiB` `--ubatch-size 4096` decision-head compute buffer peaks at **6.79 GiB** (`6,948 MiB`, measured on the engine process with `nvidia-smi` across the entire benchmark). Answers one question about a 200-token state in **171 ms** p50 (**176 ms** p95) and sustains **1.76–1.78 requests/s** (**5.28–5.33 questions/s**) across C1–C8 with zero errors.
+Measured through CapyCTL `0.2.1` on an RTX 4090 Laptop 16 GB discrete GPU. Sized to admit and run inside CapyCTL standalone's managed GPU limit on an 8 GiB discrete card (`total - max(1 GiB, 8%)`, ~`7,164 MiB` on an `8,188 MiB` driver-reported card; `resources: {gpu: 7100MiB, ram: 4GiB}`). Offloads 5 of 32 backbone blocks to host RAM (`--override-tensor "blk\\.[0-4]\\..*=CPU"`) so [`ggml-org/Clef-Flash-GGUF`](https://huggingface.co/ggml-org/Clef-Flash-GGUF) (`Clef-Flash-Q4_K_M.gguf`, 6.27 GiB) plus the `1.52 GiB` `--ubatch-size 4096` decision-head compute buffer peaks at **6.79 GiB** (`6,948 MiB`, measured on the engine process with `nvidia-smi` across the entire benchmark). Answers one question about a 200-token state in **171 ms** p50 (**176 ms** p95) and sustains **1.76–1.78 requests/s** (**5.28–5.33 questions/s**) across C1–C8 with zero errors.
 
 For **12 GiB** cards (`Q8_0` at 9.83 GiB full-GPU with **99.263%** held-out BF16 agreement on the 8k cohort, plus an 8,192-token companion at 10.78 GiB), see [12 GiB Q8_0](../clef-flash-q8-12gib/) and the [Clef-Flash small-card comparison](../../comparisons/clef-flash-llamacpp-small-cards/).
 
@@ -45,7 +45,7 @@ HTTP 400
 | Number | Value |
 |---|---|
 | Warm start (CLI wall clock, off-record) | 2.79 s (`capyctl start deployment clef-flash-q4km-8gib --wait`) |
-| Peak GPU memory (`llama-server`) | **6.79 GiB** (`6,904 MiB` idle → `6,948 MiB` / `6.785 GiB` peak under load; 28/33 layers on GPU, 5 blocks on CPU) against `7GiB` GPU and `4GiB` RAM reserved |
+| Peak GPU memory (`llama-server`) | **6.79 GiB** (`6,904 MiB` idle → `6,948 MiB` / `6.785 GiB` peak under load; 28/33 layers on GPU, 5 blocks on CPU) against `7100MiB` GPU and `4GiB` RAM reserved |
 | Decisions/s, 1 / 2 / 4 / 8 users (3q, 2k state) | **1.76 / 1.76 / 1.78 / 1.77** (0.0% error rate) |
 | Questions/s, 1 / 2 / 4 / 8 users (3q, 2k state) | **5.28 / 5.29 / 5.33 / 5.32** |
 | Repeated text (3q, 2k state) | 568 ms p50 against 565 ms cold (prompt cache off for decision models) |

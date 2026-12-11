@@ -9,9 +9,9 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Latency cells are the p50 or 
 
 ## Scoreboard
 
-The summary's scoreboard. Typed is Typed Decisions; ↓ marks columns where lower is better. Memory is the highest --memory-cmd sample during the run, GiB: host-wide, so it includes the OS and anything else running, not the model's own footprint.
+The summary's scoreboard. Typed is Typed Decisions; ↓ marks columns where lower is better. Memory is the highest `--memory-cmd` sample during the run, GiB: here sampled directly on the `llama-server` engine process via `nvidia-smi` (process GPU VRAM, not host-wide memory).
 
-| Series | Typed accuracy % | GPQA score % | Home score % | AG News accuracy % | BoolQ accuracy % | Typed ECE ↓ | Latency 1q 2k ms ↓ | Questions/s 1 stream 3q 2k | Memory host peak GiB ↓ |
+| Series | Typed accuracy % | GPQA score % | Home score % | AG News accuracy % | BoolQ accuracy % | Typed ECE ↓ | Latency 1q 2k ms ↓ | Questions/s 1 stream 3q 2k | Memory process peak GiB ↓ |
 |---|---|---|---|---|---|---|---|---|---|
 | Clef-Flash Q8_0 12 GiB (4k, full GPU) | 70.6 | 52.0 | 95.5 | 89.6 | 89.6 | 0.012 | 437 | 6.46 | 9.83 |
 | Clef-Flash Q8_0 12 GiB (8k) | – | – | – | – | – | – | 709 | 3.98 | 10.8 |
