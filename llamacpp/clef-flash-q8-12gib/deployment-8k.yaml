@@ -1,0 +1,38 @@
+# Clef-Flash (Q8_0 GGUF, 8.99 GiB) on llama.cpp, 8,192-token companion for a 12 GiB discrete GPU:
+# a decision model (POST /v1/systemone) covering up to 8,192-token inputs (including full API-Bank).
+#
+# Offloads 8 of 32 backbone blocks to host RAM via --override-tensor to make room for the
+# 5.17 GiB O(ubatch^2) decision-head compute buffer at --ubatch-size 8192.
+# Measured through CapyCTL 0.2.1 on an RTX 4090 Laptop 16 GB: 11.54 GiB peak VRAM,
+# 265 ms p50 (1q 200 tok), 621 ms p50 (1q 2k), 2,387 ms p50 (1q 7.5k), 1.53 requests/s at C8,
+# and 99.263% held-out BF16 top-1 agreement (5,255/5,294 questions; API-Bank 472/508 = 92.91%).
+schema_version: 1
+kind: deployment
+name: clef-flash-q8-12gib-8k
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: ggml-org/Clef-Flash-GGUF
+    revision: c3d925454595d792d5333da8b35f3c09911f7568
+    files:
+      - Clef-Flash-Q8_0.gguf
+api: decisions
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 12GiB, ram: 4GiB}
+engine_config:
+  context_length: 16384
+  max_concurrent_requests: 1
+  llamacpp:
+    gguf_file: Clef-Flash-Q8_0.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "8192"
+    - --ubatch-size
+    - "8192"
+    - --flash-attn
+    - "on"
+    - --override-tensor
+    - "blk\\.[0-7]\\..*=CPU"
