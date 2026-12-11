@@ -1,0 +1,53 @@
+# Clef-Flash (Q8_0 GGUF, 8.99 GiB) on llama.cpp, sized for a 12 GiB discrete GPU:
+# a decision model (POST /v1/systemone), 100% GPU-resident (all 33/33 layers on GPU),
+# sized under CapyCTL standalone's 11.0 GiB managed limit (resources.gpu: 10GiB).
+#
+# Measured through CapyCTL 0.2.1 on an RTX 4090 Laptop 16 GB: 9.83 GiB (10,070 MiB) peak VRAM
+# (>1.1 GiB headroom under the 11.0 GiB standalone managed limit), 84.7 / 87.6 ms p50/p95
+# (1 question, 200-token state), 2.14-2.16 requests/s (6.41-6.47 questions/s) across C1-C8.
+# Held-out BF16 top-1 agreement (evaluated via 8k companion across all 2,192 requests /
+# 5,294 questions up to 7,389 tokens): 99.263% (5,255/5,294); API-Bank 472/508 = 92.91%
+# (equal gold score to BF16's 472/508; 503/508 top-1 agreement).
+#
+# Note on --ubatch-size 4096: llama.cpp evaluates a decision request in one physical batch and
+# reserves an O(ubatch^2) F32 attention buffer in the Clef decision head (19.55 GiB at 16384,
+# 5.17 GiB at 8192, 1.52 GiB at 4096). Setting --ubatch-size 4096 keeps all 33/33 layers
+# GPU-resident under 10 GiB for inputs up to 4,096 tokens. For inputs up to 8,192 tokens
+# (such as full API-Bank tool catalogs) on a 12 GiB card, use the companion deployment-8k.yaml.
+#
+# Prerequisites:
+#   1. Register llama-server (commit 8b8662c or newer, or any llama.cpp v0.7.0+ CUDA build):
+#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#   2. Deploy. The manifest pins the GGUF on Hugging Face; the host downloads and verifies
+#      it into its model store (~/models/sources) on the first start:
+#        capyctl deploy model --file llamacpp/clef-flash-q8-12gib/deployment.yaml
+schema_version: 1
+kind: deployment
+name: clef-flash-q8-12gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: ggml-org/Clef-Flash-GGUF
+    revision: c3d925454595d792d5333da8b35f3c09911f7568
+    files:
+      - Clef-Flash-Q8_0.gguf
+# Answers POST /v1/systemone; chat completions are refused with api_mismatch.
+api: decisions
+# Decision models start and stop; they do not park.
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 10GiB, ram: 2GiB}
+engine_config:
+  context_length: 16384
+  max_concurrent_requests: 1
+  llamacpp:
+    gguf_file: Clef-Flash-Q8_0.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "4096"
+    - --ubatch-size
+    - "4096"
+    - --flash-attn
+    - "on"

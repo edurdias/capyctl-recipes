@@ -1,0 +1,73 @@
+{
+  "engine": "llama.cpp 1.1.1-dev (commit 8b8662c, -DGGML_CUDA=ON)",
+  "gpu": "NVIDIA GeForce RTX 4090 Laptop GPU (16,376 MiB / 15.99 GiB total)",
+  "checkpoint_repo": "ggml-org/Clef-Flash-GGUF",
+  "checkpoint_revision": "c3d925454595d792d5333da8b35f3c09911f7568",
+  "method": "Direct llama-server startup probes with -np 1 -fa on --fit off --cache-ram 0; CUDA0 model/compute buffer sizes from llama-server -lv 4 logs and process VRAM from nvidia-smi --query-compute-apps.",
+  "full_gpu_sweep": [
+    {
+      "ubatch": 2048,
+      "compute_buffer_mib": 570.29,
+      "q4km_model_mib": 5864.77,
+      "q4km_process_mib": 6716,
+      "q8_model_mib": 8168.77,
+      "q8_process_mib": 9020
+    },
+    {
+      "ubatch": 3072,
+      "compute_buffer_mib": 908.16,
+      "q4km_model_mib": 5864.77,
+      "q4km_process_mib": 7054,
+      "q4km_load_peak_mib": 7100,
+      "q8_model_mib": 8168.77,
+      "q8_process_mib": 9358
+    },
+    {
+      "ubatch": 4096,
+      "compute_buffer_mib": 1554.13,
+      "q4km_model_mib": 5864.77,
+      "q4km_process_mib": 7700,
+      "q8_model_mib": 8168.77,
+      "q8_process_mib": 10004
+    },
+    {
+      "ubatch": 6144,
+      "compute_buffer_mib": 3194.07,
+      "q4km_model_mib": 5864.77,
+      "q4km_process_mib": 9340,
+      "q8_model_mib": 8168.77,
+      "q8_process_mib": 11644
+    },
+    {
+      "ubatch": 8192,
+      "compute_buffer_mib": 5298.02,
+      "q4km_model_mib": 5864.77,
+      "q4km_process_mib": 11444,
+      "q8_model_mib": 8168.77,
+      "q8_process_mib": 13748,
+      "q8_load_peak_mib": 13794
+    },
+    {
+      "ubatch": 16384,
+      "compute_buffer_mib": 20017.78,
+      "q4km_status": "cudaMalloc OOM on 16 GiB discrete GPU",
+      "q8_status": "cudaMalloc OOM on 16 GiB discrete GPU"
+    }
+  ],
+  "offloaded_discrete_fits": [
+    {
+      "name": "Q4_K_M 8 GiB (4k, 5 CPU blocks)",
+      "ubatch": 4096,
+      "override_tensor": "blk\\.[0-4]\\..*=CPU",
+      "probe_peak_mib": 6926,
+      "standalone_managed_limit_gib": 7.0
+    },
+    {
+      "name": "Q8_0 12 GiB (8k, 12 CPU blocks)",
+      "ubatch": 8192,
+      "override_tensor": "blk\\.([0-9]|1[01])\\..*=CPU",
+      "probe_peak_mib": 10872,
+      "standalone_managed_limit_gib": 11.0
+    }
+  ]
+}
