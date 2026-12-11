@@ -5,13 +5,14 @@
 #   - Short-prompt concurrency medians (per stream / aggregate): C1 18.8 (17.4),
 #     C2 14.5 (25.8), C4 9.65 (33.3) tok/s.
 #   - 10.6k shared-prompt C1: 18.3 tok/s, 0.52 s cached TTFT (99.8% cached).
-#   - Peak unified memory: 101.4 GiB (103,878 MiB); tools 30/30; prefix cache 99.08%.
+#   - Max observed resident memory: 101.5 GiB (103,930 MiB; 101.4 GiB at startup);
+#     GSM8K 243/250 (97.2%); tools 30/30; HumanEval 145/164 (145/147 non-truncated); prefix cache 99.08%.
 #
 # Prerequisites:
 #   1. Register llama-server built from llama.cpp v1.1.0 (commit 1715275) with CUDA:
 #        capyctl engine add <llama.cpp v1.1.0>/build/bin/llama-server
 #   2. Ensure unified managed_limit >= 112GiB on the host.
-#   3. Deploy (downloads and verifies the four pinned UD-Q2_K_XL shards, 101.26 GiB):
+#   3. Deploy (downloads and verifies the four pinned UD-Q2_K_XL shards, 101.25 GiB):
 #        capyctl deploy model --file llamacpp/glm-5.3-flash-q2kxl-gb10/deployment.yaml --activate --wait
 schema_version: 1
 kind: deployment
