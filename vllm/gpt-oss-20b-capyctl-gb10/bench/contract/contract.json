@@ -1,0 +1,111 @@
+{
+  "model": "gpt-oss-20b-capyctl-vllm",
+  "checks": {
+    "thinking_on": {
+      "pass": true,
+      "content": "391",
+      "reasoning_len": 126,
+      "reasoning_preview": "The user asks: \"What is 17 * 23? Reply with the number only.\" So we need to compute 17 * 23. 17*23 = 391. So reply with \"391\".",
+      "tag_leak": null,
+      "elapsed_s": 1.014,
+      "usage": {
+        "prompt_tokens": 81,
+        "total_tokens": 136,
+        "completion_tokens": 55,
+        "completion_tokens_details": {
+          "reasoning_tokens": 44
+        }
+      }
+    },
+    "thinking_off": {
+      "mode": "reasoning_effort_low",
+      "pass": true,
+      "answer_correct": true,
+      "content": "399",
+      "reasoning_len": 20,
+      "reasoning_preview": "Compute 19*21 = 399.",
+      "tag_leak": null,
+      "elapsed_s": 0.411,
+      "usage": {
+        "prompt_tokens": 81,
+        "total_tokens": 101,
+        "completion_tokens": 20,
+        "completion_tokens_details": {
+          "reasoning_tokens": 9
+        }
+      }
+    },
+    "tool_call": {
+      "pass": true,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"city\":\"Lisbon\",\"unit\":\"celsius\"}",
+            "name": "get_weather"
+          },
+          "id": "call_redacted",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "city": "Lisbon",
+        "unit": "celsius"
+      },
+      "elapsed_s": 0.944
+    },
+    "json_schema": {
+      "pass": true,
+      "content": "{\"name\":\"Capybara\",\"score\":95,\"tags\":[\"fast\",\"calm\"]}",
+      "parsed": {
+        "name": "Capybara",
+        "score": 95,
+        "tags": [
+          "fast",
+          "calm"
+        ]
+      },
+      "elapsed_s": 2.538
+    },
+    "prefix_cache": {
+      "pass": false,
+      "turn1_cold": {
+        "prompt_tokens": 2201,
+        "cached_tokens": null,
+        "hit_rate": null,
+        "ttft_s": 0.365
+      },
+      "turn2_cached": {
+        "prompt_tokens": 2224,
+        "cached_tokens": null,
+        "hit_rate": null,
+        "ttft_s": 0.3686
+      },
+      "turn3_cached": {
+        "prompt_tokens": 2250,
+        "cached_tokens": null,
+        "hit_rate": null,
+        "ttft_s": 0.3656
+      },
+      "best_hit_rate": null,
+      "ttft_speedup_t1_to_t2": 0.99,
+      "turn2_answer_has_needle": false
+    },
+    "long_context_retrieval": {
+      "target_tokens": 32000,
+      "pass": true,
+      "content": "ORBIT-9481-COBALT",
+      "ttft_s": 4.5,
+      "total_s": 6.182,
+      "usage": {
+        "prompt_tokens": 29031,
+        "total_tokens": 29124,
+        "completion_tokens": 93,
+        "completion_tokens_details": {
+          "reasoning_tokens": 74
+        }
+      },
+      "error": null
+    }
+  }
+}

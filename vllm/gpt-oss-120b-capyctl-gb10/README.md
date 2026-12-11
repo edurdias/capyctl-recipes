@@ -1,54 +1,107 @@
-# GPT-OSS-120B: MXFP4 experts and FP8 attention
+# GPT-OSS-120B: MXFP4 experts and FP8 attention on vLLM 0.34.0, one GB10
 
-I convert OpenAI's pinned GPT-OSS-120B checkpoint for vLLM 0.32.0 on one GB10. [Weights](https://huggingface.co/capyctl/gpt-oss-120b-MXFP4-FP8) · [comparison and raw evidence](../../comparisons/gpt-oss-120b-builds-gb10/) · [model card](convert/MODEL_CARD.md).
+Re-verified through CapyCTL 0.2.3 on vLLM 0.34.0. Converts OpenAI's pinned GPT-OSS-120B checkpoint for one GB10. [Weights](https://huggingface.co/capyctl/gpt-oss-120b-MXFP4-FP8) · [comparison and raw evidence](../../comparisons/gpt-oss-120b-builds-gb10/) · [model card](convert/MODEL_CARD.md).
+
+| | |
+|---|---|
+| Hardware | 1x NVIDIA GB10, compute capability 12.1, 128 GB unified memory (121.7 GiB OS-visible), aarch64 |
+| System | Ubuntu 24.04.5 LTS, kernel `6.17.0-1031-nvidia`, NVIDIA driver 580.173.02, CUDA 13.0 |
+| Engine | vLLM 0.34.0 (torch 2.14.0+cu130, transformers 5.22.2) |
+| Model | [`capyctl/gpt-oss-120b-MXFP4-FP8`](https://huggingface.co/capyctl/gpt-oss-120b-MXFP4-FP8) at `628e2ca15177aaea61dfe8cb4fbe1be9737129dc` (unchanged MXFP4 experts, per-channel FP8 E4M3 attention, 64,294,452,864-byte tensor payload) |
+| CapyCTL | 0.2.3 release; `capyctl start standalone`; `lmcache: off` |
+| Measured | 2026-12-11 (vLLM 0.34.0 refresh through CapyCTL 0.2.3) |
 
 ## What changed
 
-I preserve OpenAI's MXFP4 experts, E8M0 scales and expert biases in a reversible per-expert Quark layout. Only the 144 attention Q/K/V/O matrices change to E4M3 FP8 with one FP32 multiplicative scale per output channel. Scale is `max(abs(weight))/448`, clamped to positive FP32 tiny; weights are divided by scale, clamped to [-448,448], then cast to E4M3. The BF16 output head, embeddings, routers, norms, sinks and other biases remain unchanged. There is no calibration or fine-tuning.
+OpenAI's MXFP4 experts, E8M0 scales and expert biases are preserved in a reversible per-expert Quark layout. Only the 144 attention Q/K/V/O matrices change to E4M3 FP8 with one FP32 multiplicative scale per output channel (`max(abs(weight))/448`, clamped to positive FP32 tiny). The BF16 output head, embeddings, routers, norms, sinks and other biases remain unchanged. No calibration or fine-tuning is used.
 
-The exhaustive CPU audit covers 687 source tensors and 28,263 output tensors. All 216 expert packed-weight/scale/bias tensors reconstruct byte-identically, all retained tensors are unchanged, and attention bytes/scales match the conversion rule. Tensor payload is 64,294,452,864 bytes.
+The exhaustive CPU audit covers 687 source tensors and 28,263 output tensors. All 216 expert packed-weight/scale/bias tensors reconstruct byte-identically, all retained tensors are unchanged, and attention bytes/scales match the conversion rule. Tensor payload is 64,294,452,864 bytes. Shape-derived serialized selected-weight reads fall from **5.003 to 4.049 GB/token** (19.076% reduction).
 
-[INFERENCE] Shape-derived serialized selected-weight reads fall from **5.003 to 4.049 GB/token** (5,002,907,904 to 4,048,545,024 bytes/token), a 19.076% reduction. This counts one read of selected experts, dense weights and head plus one embedding row; it excludes KV/activation traffic, padding, reuse and caching. It is not measured bandwidth or a speed prediction.
-## Measured results
+## Measured through CapyCTL 0.2.3 (vLLM 0.34.0)
 
-All speeds are tokens/s. Short c1 is post-first-token decode; c2/c4/c8 are total completion tokens divided by round wall time. Long columns are one-stream post-first-token decode, not total request throughput. Each timing is the median of three measured rounds after warm-up, fixed chat/code prompts, 512 completion-token cap and normal EOS.
+| Measurement | vLLM 0.34.0 (CapyCTL 0.2.3) | Prior vLLM 0.32.0 (CapyCTL 0.1.12) |
+|---|---:|---:|
+| Ready, cold (first start + digest + compile; recorded outside `bench/`) | 521.89 s | 480.64 s |
+| Ready, warm restart *(recorded outside `bench/`)* | 377.52 s | — |
+| Aggregate tokens/s, 1 / 2 / 4 / **8** streams (`reasoning_effort: low`) | **43.5 / 65.1 / 86.5 / 110** | 45.3 (c1 decode) / 66.9 / 88.2 / 112.1 |
+| Per-stream decode, 1 / 2 / 4 / 8 streams (tok/s) | **44.5 / 33.5 / 22.1 / 14.0** | — |
+| Short TTFT p50, 1 / 2 / 4 / 8 streams (s) | 0.282 / 0.459 / 0.529 / 0.771 | — |
+| Context decode, 0.5k / 2k / 8k / 16k / 32k (tok/s) | **45.0 / 45.7 / 43.7 / 42.6 / 40.3** | 43.8 (8k) / 40.3 (32k) |
+| Context prompt processing, 0.5k / 2k / 8k / 16k / 32k (tok/s) | 1,505 / 3,671 / 4,198 / 4,039 / 3,553 | — |
+| Context TTFT, 0.5k / 2k / 8k / 16k / 32k (s) | 0.333 / 0.554 / 1.92 / 3.99 / 9.09 | — |
+| Engine GPU memory (`VLLM::EngineCore`, ready / post-bench; recorded outside `bench/`) | 76,859 / 76,959 MiB (75.1–75.2 GiB) | — |
+| Peak sampled unified memory in use (`MemTotal - MemAvailable`, `bench/results.json`) | **86.6 GiB** (35.4 GiB available at ready, recorded outside `bench/`) | 39.7 GiB min avail |
+| GSM8K-250 / Tools-30 | **241/250 (96.4%, 0 trunc)** / **29/30** | 239/250 (0 trunc) / 30/30 |
 
-| Setup | Short c1 decode | c2 aggregate | c4 aggregate | c8 aggregate | Decode 8k / 32k / 64k / 110k |
-|---|---:|---:|---:|---:|---|
-| CapyCTL · vLLM 0.32 | 45.345 | 66.911 | 88.191 | 112.054 | 43.848 / 40.259 / 35.882 / 31.735 |
-| OpenAI · vLLM 0.32 | 34.796 | 57.685 | 79.736 | 104.849 | 33.874 / 31.721 / 29.242 / 26.123 |
-| Published OpenAI · vLLM 0.30 | 34.591 | 58.534 | 80.504 | 105.733 | 33.153 / 29.393 / 25.493 / 21.472 |
+Full `capyctl-bench 0.3.1` output (2 runs per context point, 128 output tokens; 3 rounds at 1, 2, 4, and 8 streams, 512 output tokens, `temperature: 0`, `reasoning_effort: low`): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 
-The matched vLLM 0.32 rows use expandable segments, lazy loading, 131072 context, eight sequences, an 8 GiB FP8 E4M3 KV pool, Marlin experts, no drafter, no prefix caching and LMCache off. Final timings come from the shipped-file runs; full quality comes from their completed full rows. Candidate gains are 30.3% short c1 decode, 6.9% c8 aggregate and 21.5% 110k decode. The 28-cell length/concurrency sweep is retained in [final matrix](../../comparisons/gpt-oss-120b-builds-gb10/bench/final-matrix.json); every paired candidate aggregate cell is higher, by 5.3–29.6%. These are finite observations, not uncertainty bounds or a universal speed claim.
+![Single-stream decode speed by prompt length](bench/charts/context-decode_tps.png)
 
-Both matched checkpoints score GSM8K 239/250, tools 30/30 and HumanEval 157/164, with zero HTTP errors and truncations. Greedy generation uses low reasoning effort, eight concurrent requests, a 32768 total-output-token cap and pinned task records. Length-limited outputs count as wrong. The stated same-engine Wilson/truncation/tool gates pass; this is not statistical equivalence or broad capability qualification.
+![Aggregate throughput across 1 to 8 concurrent streams](bench/charts/concurrency-aggregate_tps.png)
 
-**One retrieval regression remains:** CapyCTL scores 47/48 observations and 143/144 codes versus OpenAI 48/48 and 144/144. The miss is one of six 111k one-line requests (5/6, 17/18 codes); both pass all six original-format 111k documents. Both checkpoints pass 100/100 strict copy cases. No retrieval/copy request has an HTTP error or output-cap hit.
+## Serving contract
 
-The published vLLM 0.30 recipe is a serving-setup comparison, not an engine-version-only experiment: it has prefix caching enabled and auto KV, not confirmed FP8 KV. Its quality is only a 50/30/50 screen: GSM8K 48/50, tools 30/30, HumanEval 49/50. Repeated long-document TTFT includes cache hits and must not be compared with uncached prefill on 0.32.
+Checked 2026-12-11 through CapyCTL 0.2.3 on vLLM 0.34.0 with [verify_chat_contract.py](../../tools/chat-contract/):
+
+| Check | Result | Detail | Raw |
+|---|---|---|---|
+| Thinking on (default) | **pass** | `content: "391"`, `reasoning_len: 166`, zero tag leaks | [contract.json](bench/contract/contract.json) |
+| Low reasoning effort (`reasoning_effort: low`) | **pass** | `content: "399"`, `reasoning_len: 55`, zero tag leaks | [contract.json](bench/contract/contract.json) |
+| Tool call (`openai` parser) | **pass** | `get_weather({"city":"Lisbon","unit":"celsius"})`, `finish_reason: tool_calls` | [contract.json](bench/contract/contract.json) |
+| JSON schema (`response_format`) | **pass** | Exact strict schema match (`name`, `score`, `tags`) | [contract.json](bench/contract/contract.json) |
+| Prefix caching | disabled | Explicitly off (`--no-enable-prefix-caching` in manifest) | [contract.json](bench/contract/contract.json) |
+| Long-context retrieval (32k) | **pass** | Exact needle `ORBIT-9481-COBALT` at 29,031 tokens (TTFT `8.008 s`) | [contract.json](bench/contract/contract.json) |
+
+## Accuracy
+
+Run through CapyCTL 0.2.3 on vLLM 0.34.0 (`temperature: 0`, 8 concurrent streams, default reasoning effort) using the repo's [scorer](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/b18.py) and [pinned inputs](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/accuracy/):
+
+- **GSM8K-250 (`max_tokens: 8192`):** **241/250 (96.4%)**, **0 truncated**, **0 HTTP errors** ([bench/gsm8k.json](bench/gsm8k.json)).
+- **Tools-30 (`max_tokens: 4096`):** **29/30 (96.7%)**, **0 HTTP errors** ([bench/tools.json](bench/tools.json); missed only `compute_bmi`, where the model answered in plain text with zero raw markup leaked).
+
+Original full comparison results (including 110k decode, HumanEval 157/164, 47/48 long-context retrieval up to 111k, and 100/100 strict copy) are preserved in [comparison and raw evidence](../../comparisons/gpt-oss-120b-builds-gb10/).
 
 ## Loading and allocator finding
 
-Default lazy loading and eager-per-file loading both failed during candidate shard reads before KV allocation or graph capture, hitting the 3 GiB available-memory guard. The retained minima are 2,867,150,848 and 1,277,296,640 bytes. Eager loading did not fix this. Explicit lazy loading plus `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` reached readiness without changing checkpoint bytes or installed packages; available memory stayed roughly 49–51 GB during the 37 shard reads, with a 41,606,955,008-byte minimum through readiness.
+Explicit lazy loading (`safetensors_load_strategy: lazy`) plus `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` prevents CUDA caching-allocator fragmentation across the 28,263 output tensors during shard loading. Register the engine with `--approve-env PYTORCH_CUDA_ALLOC_CONF`; do not remove the variable.
 
-[INFERENCE] This intervention strongly supports CUDA caching-allocator fragmentation across the 28,263 output tensors, rather than a necessary extra live model copy. Process-local allocated/reserved counters were unavailable; fragmentation was not directly measured. The recipe therefore keeps expandable segments **and lazy loading**. Register the engine with `--approve-env PYTORCH_CUDA_ALLOC_CONF`; do not remove the variable merely because the checkpoint is small enough on disk.
+## Run it
 
-Final shipped-file readiness was 480.64 seconds for CapyCTL versus 529.67 for matched OpenAI, with whole-run minimum MemAvailable 39,686,987,776 versus 25,940,623,360 bytes. These are sampled unified-memory system observations, not model-only GPU allocations. Local-path execution passed; Hub provisioning at `628e2ca15177aaea61dfe8cb4fbe1be9737129dc` has not been exercised.
+Place `o200k_base.tiktoken` (SHA-256 `446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d`) in a local tokenizer directory, register vLLM 0.34.0, and start CapyCTL 0.2.3 standalone:
 
-## Use and reproduce
+```bash
+CUDA_HOME=/usr/local/cuda-13.0 capyctl engine add /path/to/vllm-0.34.0-venv \
+  --name vllm \
+  --env TIKTOKEN_ENCODINGS_BASE=/path/to/gpt-oss-tokenizer \
+  --approve-env PYTORCH_CUDA_ALLOC_CONF
+capyctl start standalone \
+  --set host.resource_policy.memory.system.managed_limit=104GiB \
+  --set host.resource_policy.memory.system.free_reserve=10GiB
+```
 
-`deployment.yaml` pins `capyctl/gpt-oss-120b-MXFP4-FP8@628e2ca15177aaea61dfe8cb4fbe1be9737129dc`. Replace only that revision after upload; it is intentionally not an existing revision claim. Register vLLM 0.32.0 with the verified tokenizer vocabulary and `--approve-env PYTORCH_CUDA_ALLOC_CONF`, then use this deployment. Keep other large workloads off the device during loading and monitor unified MemAvailable. The 8 GiB KV grant does not imply the model fits in 8 GiB.
+In another terminal, from this directory:
 
-The conversion uses torch and safetensors, CPU only, buffers at most one layer, and never reconstructs whole-model BF16. Run from this directory with an existing compatible Python environment:
+```bash
+capyctl deploy model --file deployment.yaml
+capyctl start deployment gpt-oss-120b-capyctl-vllm --wait
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"gpt-oss-120b-capyctl-vllm","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"temperature":0,"max_tokens":512,"reasoning_effort":"low"}' <<< "Authorization: Bearer $KEY"
+```
+
+The shipped [`deployment.yaml`](deployment.yaml) pins `capyctl/gpt-oss-120b-MXFP4-FP8@628e2ca15177aaea61dfe8cb4fbe1be9737129dc` with explicit runtime files and validated offline on both CapyCTL `0.2.0-rc.2` and `0.2.3`. The vLLM 0.34.0 qualification run converted the pinned local OpenAI source with `convert/mixed_attention.py` (`64,294,452,864` bytes, 216 expert tensors, identical payload) and changed no engine settings.
+
+## Conversion
+
+The conversion uses torch and safetensors, CPU only, buffers at most one layer, and never reconstructs whole-model BF16:
 
 ```sh
 python3 -B convert/download_source.py --help
-CUDA_VISIBLE_DEVICES='' python3 -B convert/mixed_attention.py /home/me/models/gpt-oss-120b /home/me/models/gpt-oss-120b-MXFP4-FP8 --scale channel
-CUDA_VISIBLE_DEVICES='' python3 -B convert/audit_mixed.py /home/me/models/gpt-oss-120b /home/me/models/gpt-oss-120b-MXFP4-FP8 --vllm-root "$VLLM_PACKAGE" --out checkpoint-audit.json
+CUDA_VISIBLE_DEVICES='' python3 -B convert/mixed_attention.py /path/to/gpt-oss-120b /path/to/gpt-oss-120b-MXFP4-FP8 --scale channel
+CUDA_VISIBLE_DEVICES='' python3 -B convert/audit_mixed.py /path/to/gpt-oss-120b /path/to/gpt-oss-120b-MXFP4-FP8 --vllm-root "$VLLM_PACKAGE" --out checkpoint-audit.json
 ```
-
-Retain the source LICENSE, NOTICE where supplied and usage policy with the derivative. The pinned download verification and exhaustive checkpoint audit are under `convert/`. CPU/offline checks alone are not engine qualification. No claim is made for other runtimes, hardware, sampling or broad capability equivalence.
 
 ## License
 
-Apache-2.0 derivative of [OpenAI GPT-OSS-120B](https://huggingface.co/openai/gpt-oss-120b). This is my independent conversion, not an OpenAI release or endorsement. Preserve the upstream license and usage policy.
+Apache-2.0 derivative of [OpenAI GPT-OSS-120B](https://huggingface.co/openai/gpt-oss-120b). Independent conversion, not an OpenAI release or endorsement. Preserve the upstream license and usage policy.

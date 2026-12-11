@@ -1,203 +1,109 @@
-# Gemma 4 26B-A4B CapyCTL NVFP4 on vLLM 0.32.0 with Google MTP drafts, one GB10
+# Gemma 4 26B-A4B CapyCTL NVFP4 on vLLM 0.34.0 with Google MTP3 drafts, one GB10
+
+Re-verified through CapyCTL 0.2.3 on vLLM 0.34.0 with pinned `model.draft` (no hardcoded local drafter path), verified `gemma4` tool and reasoning parsers, prefix caching (**98.24%** cached prompt hit rate), and Google MTP depth 3.
 
 | | |
 |---|---|
-| Hardware | 1x NVIDIA GB10, compute capability 12.1, 128 GB unified memory, aarch64 |
-| System | Kernel 6.17.0-1031-nvidia, NVIDIA driver 580.173.02, CUDA 13.0 |
-| Engine | vLLM 0.32.0 in a venv (torch 2.13.0+cu130, flashinfer-python 0.7.0.post1, transformers 5.19.0); installed source commit unknown |
-| Model | [`capyctl/Gemma-4-26B-A4B-NVFP4`](https://huggingface.co/capyctl/Gemma-4-26B-A4B-NVFP4) at `241dbe07`, r3: searched NVFP4 routed experts, FP8 dense MLP/attention/output head; 17,875,114,764-byte tensor payload |
-| Drafter | [`google/gemma-4-26B-A4B-it-assistant`](https://huggingface.co/google/gemma-4-26B-A4B-it-assistant) at `6e5aaaf4c42b98394530b8fda2e95cadd65c151c`, 0.84 GB safetensors; MTP depth 3 |
-| CapyCTL | 0.1.12 release; `capyctl start standalone`; LMCache explicitly off |
-| Measured | 2026-11-16–17; `vl-r3-shipped-full-001`, with separate speed and native-quality runs in the comparison |
+| Hardware | 1x NVIDIA GB10, compute capability 12.1, 128 GB unified memory (121.7 GiB OS-visible), aarch64 |
+| System | Ubuntu 24.04.5 LTS, kernel `6.17.0-1031-nvidia`, NVIDIA driver 580.173.02, CUDA 13.0 |
+| Engine | vLLM 0.34.0 in a venv (torch 2.14.0+cu130, transformers 5.22.2), Python 3.12 |
+| Model | [`capyctl/Gemma-4-26B-A4B-NVFP4`](https://huggingface.co/capyctl/Gemma-4-26B-A4B-NVFP4) at `241dbe0757d0fca815530e9216de6affb43565ff`, r3: searched NVFP4 routed experts, FP8 dense MLP/attention/output head; 17,875,114,764-byte tensor payload |
+| Drafter | [`google/gemma-4-26B-A4B-it-assistant`](https://huggingface.co/google/gemma-4-26B-A4B-it-assistant) at `6e5aaaf4c42b98394530b8fda2e95cadd65c151c`, 0.78 GiB safetensors (`model.draft`, MTP depth 3) |
+| CapyCTL | 0.2.3 release; `capyctl start standalone`; `lmcache: off` |
+| Measured | 2026-12-11 (vLLM 0.34.0 refresh through CapyCTL 0.2.3) |
 
-**Use vLLM MTP depth 3 across context lengths.** The final shipped sweep measures
-**76.36 tokens/s on one stream and 297.10 tokens/s aggregate at 8 streams**.
-The separate three-round selection sweep measured 79.56 / 302.29.
-Native task quality is **244/250 GSM8K and 30/30 tool calls**.
-NVIDIA's NVFP4 build on SGLang 0.5.22 with its 131k-context serving settings, no drafter measured
-29.47 / 167.67 tokens/s, 243/250 GSM8K and 30/30 tools. This changes checkpoint,
-engine and drafter; it is not a checkpoint-only speedup or an accuracy advantage.
+**Use vLLM MTP depth 3 across context lengths.** On vLLM 0.34.0 through CapyCTL 0.2.3, this recipe measures **72.7 tokens/s aggregate (73.4 per stream) at C1 and 298 tokens/s aggregate (43.3 per stream) at C8**, holding **70.3–62.9 tokens/s** from 0.5k to 32k context. Native task quality is **244/250 (97.6%) GSM8K** (0 truncated, 0 errors) and **30/30 (100%) tool calls**.
 
-The [comparison](../../comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/) includes
-no-draft controls. The [SGLang DFlash8 recipe](../../sglang/gemma-4-26b-a4b-capyctl-nvfp4-gb10/)
-is an alternative for short/medium prompts. For long prompts, use vLLM or SGLang
-without a drafter: SGLang r3 no-draft measured **38.74 / 37.24 tokens/s at 96k / 111k**,
-versus DFlash8's **20.67 / 15.56** on the retrieval fixtures. These are router-reported
-decode medians, not an all-document retrieval qualification.
+The [comparison](../../comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/) includes no-draft controls and the [family ablation](../../comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/tensors/ablation/results/summary.md). The [SGLang DFlash8 recipe](../../sglang/gemma-4-26b-a4b-capyctl-nvfp4-gb10/) is an alternative for short/medium prompts.
 
 ### The checkpoint
 
-r3 is made from [`google/gemma-4-26B-A4B-it`](https://huggingface.co/google/gemma-4-26B-A4B-it)
-at `4d7ae4984b7db7de8f8457170b3f1a419ee76d52` by [`convert/`](convert/):
+r3 is made from [`google/gemma-4-26B-A4B-it`](https://huggingface.co/google/gemma-4-26B-A4B-it) at `4d7ae4984b7db7de8f8457170b3f1a419ee76d52` by [`convert/`](convert/):
 
 | Tensors | Stored format |
 |---|---|
 | Routed experts: 11,520 gate/up/down matrices | NVFP4 W4A4, group 16, searched block scales |
 | Dense MLP: 90 projections; attention: 115 projections | FP8 E4M3 W8A8, scalar FP32 weight and calibrated static input scales |
-| Separate, untied output head | The same per-tensor FP8 format |
+| Separate, untied output head | Per-tensor FP8 E4M3 |
 | Input embedding, router, norms, learned layer scalars, vision | Unchanged BF16 |
-| KV cache | FP8 declared in metadata; no calibrated K/V scale tensors are added |
+| KV cache | FP8 E4M3 declared by serving flags (`kv_cache_dtype: fp8_e4m3`) |
 
-The [family ablation](../../comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/tensors/ablation/results/summary.md)
-explains the FP8 body. Keeping the searched NVFP4 experts and BF16 dense MLP/attention
-agrees with BF16 on 97.397% of reference next tokens. Quantizing only the dense MLP to
-NVFP4 lowers that to 96.455%; quantizing only attention lowers it to 95.512%.
-Per-tensor FP8 for both reaches 97.151%. The exported r3, including its untied FP8 head,
-agrees on **97.177%**, against NVIDIA's 97.132%, Unsloth's 96.018% and RedHat's 94.476%.
-These are weights reconstructed into BF16, not native quantized-kernel accuracy scores.
-
-r3e keeps the same FP8 body and a tied BF16 head. On SGLang without drafts, r3 decodes
-56.99 tokens/s against r3e's 43.67; their offline agreement is 97.177% and 97.191%.
-The head/tie change has a measured decode effect, while its agreement difference is small.
-
-[INFERENCE] Counting one weight read, eight selected experts per layer and the output
-head gives 3.208 GB/token for r3 against NVIDIA's 5.592 GB/token. This is payload
-arithmetic, not measured bandwidth; it excludes activations, KV traffic and cache reuse.
-The checkpoint contains 17,875,114,764 bytes of tensor payload and 17,924,353,176 bytes
-of regular files in the completed local build. [`convert/NOTES.md`](convert/NOTES.md)
-records the sizes, shard SHA-256s, calibration audit and build commands;
-[`convert/MODEL_CARD.md`](convert/MODEL_CARD.md) is its Hugging Face card.
+See [`convert/NOTES.md`](convert/NOTES.md) for shard SHA-256s, calibration audit, and build commands, and [`convert/MODEL_CARD.md`](convert/MODEL_CARD.md) for its Hugging Face card.
 
 ### The settings
 
-- **Google assistant MTP depth 3.** vLLM repeats the assistant step; these are not three
-  separate prediction heads. Depths 1–4 were measured. Depth 3 led one-stream decode and
-  nominal 8-stream throughput; its 302.29 at 8 is close to depth 2's 299.78 from three rounds.
-  The selected depth has its own native task-quality approval.
-- **131,072 context, 4,096 batched tokens, FP8 E4M3 KV.** These match the controlled
-  comparison. The 40 GiB KV allocation is a measured comparison budget, not a minimum
-  memory requirement. The engine reports 2,460,946 cache tokens; that is capacity, not a
-  measured request limit. No scheduler or CUDA-graph override was added.
-- **`lmcache: off`.** LMCache 0.5.6 rejects `@` in CapyCTL's pinned Hub model paths,
-  causing failed stores/lookups and 300-second lookup timeouts in the measured vLLM
-  environment ([issue #259](https://github.com/edurdias/capyctl/issues/259)).
-  Automatic policy enables it when installed; omission is not equivalent to off.
-- **Gemma4 tool and reasoning parsers.** Tool accuracy goes through the real automatic
-  tool parser, not forced-call grammar. Benchmarks use the source chat template's default
-  thinking policy; they do not force thinking off.
-- The native r3 log names **`FlashInferFP8ScaledMMLinearKernel`** for the output head,
-  attention and dense projections, **FLASHINFER_CUTLASS** for NVFP4 MoE and **TRITON_ATTN**.
-  Missing KV-scale warnings remain in the evidence: the fallback scale is 1.0, not calibrated.
-- **`residency: restart_only`.** These runs measure serving after a new process starts,
-  not parking or wake behavior.
+- **Google assistant MTP depth 3 via `model.draft`:** CapyCTL pins and resolves `google/gemma-4-26B-A4B-it-assistant@6e5aaaf4c42b98394530b8fda2e95cadd65c151c` directly without requiring a manual drafter path in `deployment.yaml`. Mean accepted length across the vLLM 0.34.0 sweep is **2.82 tokens/step** (including bonus).
+- **131,072 context, 4,096 batched tokens, 40 GiB FP8 E4M3 KV pool, `lmcache: "off"`, `residency: restart_only`.**
+- **Gemma 4 tool and reasoning parsers (`tool_call_parser: gemma4`, `reasoning_parser: gemma4`):** Gemma 4's source template defaults to thinking off; send `chat_template_kwargs: {"enable_thinking": true}` per request to enable separated `reasoning_content`.
 
 ## Run it
 
-[Install CapyCTL](https://edurdias.github.io/capyctl/docs/install/) and the engine version
-above. Download the drafter yourself; CapyCTL does not download drafters:
+Register vLLM 0.34.0 and start CapyCTL 0.2.3 standalone:
 
 ```bash
-hf download google/gemma-4-26B-A4B-it-assistant \
-  --revision 6e5aaaf4c42b98394530b8fda2e95cadd65c151c \
-  --local-dir ~/drafters/gemma-4-26B-A4B-it-assistant
-
-capyctl engine add ~/vllm-0.32.0-venv \
-  --approve-option=--speculative-config --approve-path ~/drafters
-```
-
-Set the drafter path in [`deployment.yaml`](deployment.yaml) to your absolute path. Run
-CapyCTL in one terminal; the memory grant below is the comparison's, not a general default:
-
-```bash
+CUDA_HOME=/usr/local/cuda-13.0 capyctl engine add /path/to/vllm-0.34.0-venv \
+  --name vllm --approve-option=--speculative-config
 capyctl start standalone \
-  --set host.resource_policy.memory.system.managed_limit=100GiB \
+  --set host.resource_policy.memory.system.managed_limit=104GiB \
   --set host.resource_policy.memory.system.free_reserve=10GiB
 ```
 
-In another terminal, from this recipe directory:
+In another terminal, from this directory:
 
 ```bash
 capyctl deploy model --file deployment.yaml
 capyctl start deployment gemma4-26b-a4b-capyctl-nvfp4-vllm --wait
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"gemma4-26b-a4b-capyctl-nvfp4-vllm","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"temperature":0,"max_tokens":512}' <<< "Authorization: Bearer $KEY"
 ```
 
-The file pins the weights commit `241dbe0757d0fca815530e9216de6affb43565ff`; later commits
-to the repository change only the model card. The measured run used the same shards from a
-hash-verified local copy, with only the local model and drafter paths substituted.
+The shipped [`deployment.yaml`](deployment.yaml) pins both `model.source` (explicit runtime files) and `model.draft` on Hugging Face and validated offline on both CapyCTL `0.2.0-rc.2` and `0.2.3`. The qualification run materialized `model.draft` from Hugging Face through CapyCTL and used a hash-verified local copy of the pinned target commit (`241dbe0757d0fca815530e9216de6affb43565ff`), changing no engine settings.
 
-## Measured through CapyCTL
+## Measured through CapyCTL 0.2.3 (vLLM 0.34.0)
 
-| | |
-|---|---|
-| Ready, process-cold | 261.79 s; compiled kernels and OS page caches were not cleared |
-| Ready, warm stop/start | 184.99 s |
-| Time to first token, exactly 24k input tokens | 7.277 s at 1 stream; 18.857 s at 4 (selection sweep) |
-| Decode, one stream | 76.36 tokens/s median (final shipped sweep) |
-| Peak system-used memory | 79.14 GB absolute; 75.19 GB above prelaunch baseline |
-| Peak GPU compute allocation | 67.71 GB sampled across startup, serving and warm restart |
-| Context | 131,072 tokens declared; shipped sweep targets 500–32,000 input tokens; separate retrieval probes reach 111,000 |
+| Measurement | vLLM 0.34.0 (CapyCTL 0.2.3) | Prior vLLM 0.32.0 (CapyCTL 0.1.12) |
+|---|---:|---:|
+| Ready, cold (first start + compile; recorded outside `bench/`) | 1,155.67 s | — |
+| Ready, warm restart *(recorded outside `bench/`)* | **63.53 s** | — |
+| Aggregate tokens/s, 1 / 2 / 4 / **8** streams | **72.7 / 132 / 196 / 298** | 76.36 (c1) / 297.10 (c8) |
+| Per-stream decode, 1 / 2 / 4 / 8 streams (tok/s) | **73.4 / 67.6 / 53.0 / 43.3** | — |
+| Short TTFT p50, 1 / 2 / 4 / 8 streams (s) | **0.080 / 0.100 / 0.154 / 0.181** | — |
+| Context decode, 0.5k / 2k / 8k / 16k / 32k (tok/s) | **70.3 / 67.7 / 67.7 / 62.9 / 62.9** | — |
+| Context prompt processing, 0.5k / 2k / 8k / 16k / 32k (tok/s) | **4,270 / 8,860 / 8,657 / 7,522 / 5,850** | — |
+| Context TTFT, 0.5k / 2k / 8k / 16k / 32k (s) | **0.115 / 0.229 / 0.932 / 2.14 / 5.52** | — |
+| Mean accepted length across sweep (incl. bonus) | **2.82** (20,946 accepted / 11,483 drafts) | — |
+| Engine GPU memory (`VLLM::EngineCore`, ready / post-bench; recorded outside `bench/`) | 61,586 / 62,154 MiB (60.1–60.7 GiB) | — |
+| Peak sampled unified memory in use (`MemTotal - MemAvailable`, `bench/results.json`) | **75.9 GiB** | — |
+| GSM8K-250 / Tools-30 | **244/250 (97.6%, 0 trunc)** / **30/30** | 244/250 / 30/30 |
 
-System-used memory is `MemTotal - MemAvailable`, sampled every 0.5 s. It is not a
-model allocation or CapyCTL `startup.measured` peak. GPU compute allocation is a
-separate sampled measurement. The 40 GiB KV cache is not the whole footprint.
-GB is decimal; GiB is binary.
+Full `capyctl-bench 0.3.1` output (2 runs per context point, 128 output tokens; 3 rounds at 1, 2, 4, and 8 streams, 512 output tokens, `temperature: 0`, source-template default thinking off): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 
-### Accuracy
+![Single-stream decode speed by prompt length](bench/charts/context-decode_tps.png)
 
-| | This recipe | r3, vLLM, no drafts | NVIDIA NVFP4, SGLang, no drafts |
+![Aggregate throughput across 1 to 8 concurrent streams](bench/charts/concurrency-aggregate_tps.png)
+
+## Serving contract
+
+Checked 2026-12-11 through CapyCTL 0.2.3 on vLLM 0.34.0 with [verify_chat_contract.py](../../tools/chat-contract/) and vLLM's `/metrics` prefix-cache counters:
+
+| Check | Result | Detail | Raw |
 |---|---|---|---|
-| GSM8K | 244/250 (97.6%) | 244/250 (97.6%) | 243/250 (97.2%) |
-| Answers cut at 2,048 tokens | 0 | 0 | 0 |
-| Tool calls | 30/30 | 30/30 | 30/30 |
+| Thinking on (`enable_thinking: true`) | **pass** | `content: "391"`, `reasoning_len: 225`, zero tag leaks | [contract.json](bench/contract/contract.json) |
+| Thinking off (default / `enable_thinking: false`) | **pass** | `content: "399"`, `reasoning_len: 0`, zero tag leaks | [contract.json](bench/contract/contract.json) |
+| Tool call (`gemma4` parser) | **pass** | `get_weather({"city":"Lisbon","unit":"celsius"})`, `finish_reason: tool_calls` (`0.301 s`) | [contract.json](bench/contract/contract.json) |
+| JSON schema (`response_format`) | **pass** | Exact strict schema match (`name`, `score`, `tags`) | [contract.json](bench/contract/contract.json) |
+| Prefix caching | **pass via `/metrics`** *(standard probe `pass: false`)* | `/metrics` confirmed **98.24%** cached hit rate (`5,760 / 5,863` tokens on turn 2, latency `0.764 → 0.209 s`); standard verifier recorded `pass: false` because vLLM returned `cached_tokens: null` and streaming TTFT speedup `0.266 → 0.106 s` (`2.53×`) fell below its `3.0×` fallback threshold | [contract.json](bench/contract/contract.json) · [contract-extra.json](bench/contract/contract-extra.json) |
+| Long-context retrieval (32k) | **pass** | Exact needle `ORBIT-9481-COBALT` at 30,391 tokens (TTFT `5.193 s`) | [contract.json](bench/contract/contract.json) |
 
-One GSM8K answer is 0.4 percentage points; this sample does not establish an accuracy
-advantage. The no-draft reference's 95% Wilson interval is 94.864%–98.896%. Drafter
-qualification also requires coherent reviewed outputs, matching method/data, zero HTTP
-errors and unchanged tool score. It is not proof of exact speculative equivalence.
-Fresh-process vLLM no-draft replies differed on all eight diagnostic prompts; exact greedy
-wording is therefore not used as the decisive quality gate.
+## Accuracy
 
-## Benchmark
+Run through CapyCTL 0.2.3 on vLLM 0.34.0 (`temperature: 0`, 8 concurrent streams, source-template default thinking off) using the repo's [scorer](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/b18.py) and [pinned inputs](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/accuracy/):
 
-The [matrix](../../comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/final-matrix.json)
-and [final shipped run](../../comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10/bench/runs/vl-r3-shipped-full-001/)
-retain the numeric sources, requests, deployment and native evidence.
+- **GSM8K-250 (`max_tokens: 2048`):** **244/250 (97.6%)**, **0 truncated**, **0 HTTP errors** ([bench/gsm8k.json](bench/gsm8k.json)).
+- **Tools-30 (`max_tokens: 2048`):** **30/30 (100%)**, 30/30 valid JSON, 30/30 right function, 30/30 required args present, **0 HTTP errors** ([bench/tools.json](bench/tools.json)).
 
-| Streams | Together, tokens/s | Each, decode tokens/s |
-|---|---:|---:|
-| 1 | 75.30 | 76.36 |
-| 2 | 129.88 | 68.25 |
-| 3 | 146.54 | 53.15 |
-| 4 | 184.42 | 50.21 |
-| 5 | 199.54 | 48.19 |
-| 6 | 246.11 | 47.37 |
-| 7 | 263.77 | 43.95 |
-| 8 | 297.10 | 44.54 |
+## Limits and operator notes
 
-Five recorded rounds follow one warm-up per concurrency, with a 512-token output cap.
-Together is completion tokens / round wall time; each is per-request decode after the
-first token. Context targets use three requests per point, one warm-up and a 128-token
-output cap; actual token counts are recorded rather than assumed exact.
-
-| Input target | TTFT s | Decode tokens/s |
-|---|---:|---:|
-| 500 | 0.129 | 70.00 |
-| 1,000 | 0.166 | 67.01 |
-| 2,000 | 0.267 | 61.97 |
-| 4,000 | 0.507 | 53.87 |
-| 8,000 | 1.215 | 52.94 |
-| 16,000 | 3.518 | 41.64 |
-| 32,000 | 13.118 | 29.45 |
-
-Native FP8 KV and LMCache off were confirmed; the shipped sweep had zero benchmark errors.
-The separate selection sweep's native acceptance medians were 2.68 / 2.76 at 1 / 8
-streams from one / three periodic observations, not token-weighted means.
-
-### Functional gates and context limits
-
-Tool-result round trip, vision, and reasoning with an 8,192-token budget pass.
-The earlier 2,048-token reasoning cap produced no final answer; the larger-budget
-rerun supersedes it. Short exact-copy testing passes 100/100 at 2,000 input tokens.
-Neither that result nor the 131,072 runtime limit qualifies long-context retrieval.
-Across six documents and two prompt variants, MTP3 retrieves all three codes on
-4/6 / 3/6 at 111k (original / one-line). Both NVIDIA and r3 fail the all-document
-111k gate on both engines. Ordering and exact-copy errors are scored separately.
-No tested context length passes every document with both prompts for this shipped
-drafter recipe; choose context limits for the application's own retrieval checks.
-
-## License
-
-Apache-2.0, as the Google source. CapyCTL quantized the weights, searched expert block
-scales, untied and quantized the output head, and added serving metadata. This is an
-independent conversion; Google and NVIDIA do not endorse it. See the
-[model card](convert/MODEL_CARD.md#attribution-and-license) for attribution and limitations.
+Only GB10 was measured. Vision/multimodal quality and other hardware are unqualified. No parking/waking qualification is claimed (`residency: restart_only`).
