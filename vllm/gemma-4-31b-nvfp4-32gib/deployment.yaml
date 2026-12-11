@@ -1,0 +1,21 @@
+# Gemma 4 31B NVFP4 (RedHatAI) on vLLM 0.34.0, sized for 32 GiB (64k ctx, C8)
+# capyctl deploy model --file vllm/gemma-4-31b-nvfp4-32gib/deployment.yaml
+schema_version: 1
+kind: deployment
+name: gemma4-31b-nvfp4-32gib
+engine: vllm
+# Downloaded into <models>/sources on first deploy, pinned to this commit.
+model: {hf: RedHatAI/gemma-4-31B-it-NVFP4@254f13461ffbfd296c7bcf1e4d8e46abbde7ec80}
+# Deep parking needs vLLM's sleep mode and eager weight loading, which raises
+# ready and loading memory above 32 GiB; restart instead.
+residency: restart_only
+devices: [{id: gpu0}]
+engine_config:
+  kv_cache_dtype: fp8
+  # Text only: skips the vision tower (18.69 GiB weights in VRAM).
+  language_model_only: true
+  context_length: 65536
+  max_concurrent_requests: 8
+  # 8 GiB FP8 KV cache: 117,064 tokens (1.79x at 65,536 ctx; 8 concurrent streams).
+  memory: {kv_cache: 8GiB}
+  vllm: {tool_call_parser: gemma4, reasoning_parser: gemma4}

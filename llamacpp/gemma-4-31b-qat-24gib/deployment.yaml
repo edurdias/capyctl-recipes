@@ -1,0 +1,42 @@
+# Gemma 4 31B QAT Q4_0 on llama.cpp 1.1.0, sized for 24 GiB (2x32k C2)
+# Prerequisites:
+#   1. Register llama-server (v1.1.0 or newer):
+#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#   2. Deploy. The manifest pins the official Google QAT GGUF on Hugging Face;
+#      the host downloads and verifies it into its model store (~/models/sources)
+#      on the first start:
+#        capyctl deploy model --file llamacpp/gemma-4-31b-qat-24gib/deployment.yaml
+schema_version: 1
+kind: deployment
+name: gemma4-31b-24gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: google/gemma-4-31B-it-qat-q4_0-gguf
+    revision: 59dde24573e7e61570dba08b18a2e1fe246955ed
+    files:
+      - gemma-4-31B_q4_0-it.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+# 16.44 GiB weights + 2x32k q8_0 KV cache + compute buffers (~21.19 GiB GPU VRAM).
+resources: {gpu: 22.5GiB, ram: 8GiB}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 2
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: gemma-4-31B_q4_0-it.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
+    - --reasoning
+    - "off"

@@ -1,0 +1,19 @@
+# Gemma 4 31B FP8-dynamic (RedHatAI) on vLLM 0.34.0, sized for 48 GiB (131k ctx, C8)
+# capyctl deploy model --file vllm/gemma-4-31b-fp8-48gib/deployment.yaml
+schema_version: 1
+kind: deployment
+name: gemma4-31b-fp8-48gib
+engine: vllm
+# Downloaded into <models>/sources on first deploy, pinned to this commit.
+model: {hf: RedHatAI/gemma-4-31B-it-FP8-dynamic@260f2143947c491ee6c2885706df5564d80473b7}
+residency: restart_only
+devices: [{id: gpu0}]
+engine_config:
+  kv_cache_dtype: fp8
+  # Text only: skips the vision tower (30.63 GiB weights in VRAM).
+  language_model_only: true
+  context_length: 131072
+  max_concurrent_requests: 8
+  # 12 GiB FP8 KV cache: 225,363 tokens (1.72x at 131,072 ctx; 8 concurrent streams).
+  memory: {kv_cache: 12GiB}
+  vllm: {tool_call_parser: gemma4, reasoning_parser: gemma4}
