@@ -1,0 +1,123 @@
+{
+  "model": "glm-5.3-flash-vllm-mtp-tp2",
+  "checks": {
+    "thinking_on": {
+      "pass": true,
+      "content": "391",
+      "reasoning_len": 73,
+      "reasoning_preview": "17 * 23 = 391\n\nLet me verify: 17 * 23 = 17 * 20 + 17 * 3 = 340 + 51 = 391",
+      "tag_leak": null,
+      "elapsed_s": 1.434,
+      "usage": {
+        "prompt_tokens": 26,
+        "total_tokens": 70,
+        "completion_tokens": 44,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 40
+        }
+      }
+    },
+    "thinking_off": {
+      "mode": "always_on",
+      "pass": true,
+      "answer_correct": true,
+      "content": "399",
+      "reasoning_len": 39,
+      "reasoning_preview": "19 * 21 = 19 * 20 + 19 = 380 + 19 = 399",
+      "tag_leak": null,
+      "elapsed_s": 1.204,
+      "usage": {
+        "prompt_tokens": 26,
+        "total_tokens": 53,
+        "completion_tokens": 27,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 23
+        }
+      }
+    },
+    "tool_call": {
+      "pass": true,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"city\": \"Lisbon\", \"unit\": \"celsius\"}",
+            "name": "get_weather"
+          },
+          "id": "call_redacted",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "city": "Lisbon",
+        "unit": "celsius"
+      },
+      "elapsed_s": 2.511
+    },
+    "json_schema": {
+      "pass": true,
+      "content": "{\n  \"name\": \"Capybara\",\n  \"score\": 95,\n  \"tags\": [\"fast\", \"calm\"]\n}",
+      "parsed": {
+        "name": "Capybara",
+        "score": 95,
+        "tags": [
+          "fast",
+          "calm"
+        ]
+      },
+      "elapsed_s": 7.629
+    },
+    "prefix_cache": {
+      "pass": false,
+      "turn1_cold": {
+        "prompt_tokens": 2263,
+        "cached_tokens": 0,
+        "hit_rate": 0.0,
+        "ttft_s": 1.7528
+      },
+      "turn2_cached": {
+        "prompt_tokens": 2280,
+        "cached_tokens": 0,
+        "hit_rate": 0.0,
+        "ttft_s": 1.6894
+      },
+      "turn3_cached": {
+        "prompt_tokens": 2301,
+        "cached_tokens": 0,
+        "hit_rate": 0.0,
+        "ttft_s": 1.7062
+      },
+      "best_hit_rate": 0.0,
+      "ttft_speedup_t1_to_t2": 1.04,
+      "turn2_answer_has_needle": false
+    },
+    "long_context_retrieval": {
+      "target_tokens": 48000,
+      "pass": true,
+      "content": "ORBIT-9481-COBALT",
+      "ttft_s": 26.477,
+      "total_s": 27.975,
+      "usage": {
+        "prompt_tokens": 46509,
+        "total_tokens": 46563,
+        "completion_tokens": 54,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": 46080
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 43
+        }
+      },
+      "error": null
+    }
+  }
+}
