@@ -1,0 +1,44 @@
+# GPT-OSS-20B MXFP4 on vLLM 0.34.0, projected for 24 GiB discrete Ampere (SM80/SM86) GPUs.
+# Uses BF16/auto KV cache (FP8 KV cache is unsupported on SM80/SM86 Ampere).
+# Register vLLM with the tokenizer vocabulary and prefix-caching approval first (README):
+#   capyctl engine add ~/vllm-0.34.0-venv --name vllm \
+#     --env TIKTOKEN_ENCODINGS_BASE=$HOME/tiktoken-encodings \
+#     --approve-option=--enable-prefix-caching
+# capyctl deploy model --file deployment.yaml
+schema_version: 1
+kind: deployment
+name: gpt-oss-20b-24gib
+engine: vllm
+model:
+  source:
+    type: huggingface
+    repo: openai/gpt-oss-20b
+    revision: 6cee5e81ee83917806bbde320786a8fb61efebee
+    # Root index shards only; exclude the unused metal/ and original/ copies.
+    files:
+      - LICENSE
+      - USAGE_POLICY
+      - chat_template.jinja
+      - config.json
+      - generation_config.json
+      - model-00000-of-00002.safetensors
+      - model-00001-of-00002.safetensors
+      - model-00002-of-00002.safetensors
+      - model.safetensors.index.json
+      - special_tokens_map.json
+      - tokenizer.json
+      - tokenizer_config.json
+# Deep park restore fails on gpt-oss attention weights in vLLM, so restart instead.
+residency: restart_only
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 8
+  # 4 GiB BF16/auto KV cache (154,501 tokens observed in engine logs; 4.71x full 32k context).
+  memory: {kv_cache: 4GiB}
+  vllm:
+    tool_call_parser: openai
+    reasoning_parser: openai_gptoss
+  accept_extra_args: true
+  extra_args:
+    - --enable-prefix-caching

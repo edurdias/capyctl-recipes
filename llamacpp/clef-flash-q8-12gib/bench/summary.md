@@ -14,7 +14,7 @@ The summary's scoreboard. Typed is Typed Decisions; ↓ marks columns where lowe
 | Series | Typed accuracy % | GPQA score % | Home score % | AG News accuracy % | BoolQ accuracy % | Typed ECE ↓ | Latency 1q 2k ms ↓ | Questions/s 1 stream 3q 2k | Memory host peak GiB ↓ |
 |---|---|---|---|---|---|---|---|---|---|
 | Clef-Flash Q8_0 12 GiB (4k, full GPU) | 70.6 | 52.0 | 95.5 | 89.6 | 89.6 | 0.012 | 437 | 6.46 | 9.83 |
-| Clef-Flash Q8_0 12 GiB (8k) | – | – | – | – | – | – | 621 | 4.60 | 11.5 |
+| Clef-Flash Q8_0 12 GiB (8k) | – | – | – | – | – | – | 709 | 3.98 | 10.8 |
 
 ## Latency
 
@@ -24,86 +24,86 @@ One request at a time, client side: request sent to the whole answer read. Per q
 
 | Point | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|
-| 1 question, 200-token state | 84.7 | 265 |
-| 1 question, 2k-token state | 437 | 621 |
+| 1 question, 200-token state | 84.7 | 361 |
+| 1 question, 2k-token state | 437 | 709 |
 | 1 question, 3.2k-token state | 735 | – |
-| 1 question, 7.5k-token state | – | 2,387 |
-| 3 questions, 200-token state | 115 | 306 |
-| 3 questions, 2k-token state | 464 | 665 |
+| 1 question, 7.2k-token state | – | 2,344 |
+| 3 questions, 200-token state | 115 | 392 |
+| 3 questions, 2k-token state | 464 | 734 |
 | 3 questions, 3.2k-token state | 804 | – |
-| 3 questions, 7.5k-token state | – | 2,473 |
-| 5 questions, 200-token state | 144 | 335 |
-| 5 questions, 2k-token state | 506 | 694 |
+| 3 questions, 7.2k-token state | – | 2,420 |
+| 5 questions, 200-token state | 144 | 422 |
+| 5 questions, 2k-token state | 506 | 783 |
 | 5 questions, 3.2k-token state | 845 | – |
-| 5 questions, 7.5k-token state | – | 2,540 |
+| 5 questions, 7.2k-token state | – | 2,447 |
 
 ### Latency p95 (ms, lower is better)
 
 | Point | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|
-| 1 question, 200-token state | 87.6 | 276 |
-| 1 question, 2k-token state | 450 | 631 |
+| 1 question, 200-token state | 87.6 | 379 |
+| 1 question, 2k-token state | 450 | 721 |
 | 1 question, 3.2k-token state | 786 | – |
-| 1 question, 7.5k-token state | – | 2,439 |
-| 3 questions, 200-token state | 120 | 330 |
-| 3 questions, 2k-token state | 519 | 801 |
+| 1 question, 7.2k-token state | – | 2,400 |
+| 3 questions, 200-token state | 120 | 399 |
+| 3 questions, 2k-token state | 519 | 754 |
 | 3 questions, 3.2k-token state | 828 | – |
-| 3 questions, 7.5k-token state | – | 2,833 |
-| 5 questions, 200-token state | 149 | 444 |
-| 5 questions, 2k-token state | 525 | 724 |
+| 3 questions, 7.2k-token state | – | 2,462 |
+| 5 questions, 200-token state | 149 | 682 |
+| 5 questions, 2k-token state | 525 | 806 |
 | 5 questions, 3.2k-token state | 856 | – |
-| 5 questions, 7.5k-token state | – | 3,589 |
+| 5 questions, 7.2k-token state | – | 2,567 |
 
 ### Per answered question, p50 (ms, lower is better)
 
 | Point | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|
-| 1 question, 200-token state | 84.7 | 265 |
-| 1 question, 2k-token state | 437 | 621 |
+| 1 question, 200-token state | 84.7 | 361 |
+| 1 question, 2k-token state | 437 | 709 |
 | 1 question, 3.2k-token state | 735 | – |
-| 1 question, 7.5k-token state | – | 2,387 |
-| 3 questions, 200-token state | 38.3 | 102 |
-| 3 questions, 2k-token state | 155 | 222 |
+| 1 question, 7.2k-token state | – | 2,344 |
+| 3 questions, 200-token state | 38.3 | 131 |
+| 3 questions, 2k-token state | 155 | 245 |
 | 3 questions, 3.2k-token state | 268 | – |
-| 3 questions, 7.5k-token state | – | 824 |
-| 5 questions, 200-token state | 28.9 | 67.0 |
-| 5 questions, 2k-token state | 101 | 139 |
+| 3 questions, 7.2k-token state | – | 807 |
+| 5 questions, 200-token state | 28.9 | 84.4 |
+| 5 questions, 2k-token state | 101 | 157 |
 | 5 questions, 3.2k-token state | 169 | – |
-| 5 questions, 7.5k-token state | – | 508 |
+| 5 questions, 7.2k-token state | – | 489 |
 
 ### Input tokens (tok)
 
 | Point | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|
-| 1 question, 200-token state | 388 | 384 |
-| 1 question, 2k-token state | 2,210 | 2,208 |
+| 1 question, 200-token state | 388 | 388 |
+| 1 question, 2k-token state | 2,210 | 2,210 |
 | 1 question, 3.2k-token state | 3,415 | – |
-| 1 question, 7.5k-token state | – | 7,764 |
-| 3 questions, 200-token state | 562 | 564 |
-| 3 questions, 2k-token state | 2,362 | 2,379 |
+| 1 question, 7.2k-token state | – | 7,454 |
+| 3 questions, 200-token state | 562 | 562 |
+| 3 questions, 2k-token state | 2,362 | 2,362 |
 | 3 questions, 3.2k-token state | 3,586 | – |
-| 3 questions, 7.5k-token state | – | 7,956 |
-| 5 questions, 200-token state | 734 | 733 |
-| 5 questions, 2k-token state | 2,554 | 2,538 |
+| 3 questions, 7.2k-token state | – | 7,632 |
+| 5 questions, 200-token state | 734 | 734 |
+| 5 questions, 2k-token state | 2,554 | 2,554 |
 | 5 questions, 3.2k-token state | 3,764 | – |
-| 5 questions, 7.5k-token state | – | 8,116 |
+| 5 questions, 7.2k-token state | – | 7,796 |
 
 ### Peak memory (GiB, lower is better)
 
 | Point | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|
-| 1 question, 200-token state | 9.82 | 11.5 |
-| 1 question, 2k-token state | 9.82 | 11.5 |
+| 1 question, 200-token state | 9.82 | 10.6 |
+| 1 question, 2k-token state | 9.82 | 10.6 |
 | 1 question, 3.2k-token state | 9.83 | – |
-| 1 question, 7.5k-token state | – | 11.5 |
-| 3 questions, 200-token state | 9.83 | 11.5 |
-| 3 questions, 2k-token state | 9.83 | 11.5 |
+| 1 question, 7.2k-token state | – | 10.7 |
+| 3 questions, 200-token state | 9.83 | 10.7 |
+| 3 questions, 2k-token state | 9.83 | 10.7 |
 | 3 questions, 3.2k-token state | 9.83 | – |
-| 3 questions, 7.5k-token state | – | 11.5 |
-| 5 questions, 200-token state | 9.83 | 11.5 |
-| 5 questions, 2k-token state | 9.83 | 11.5 |
+| 3 questions, 7.2k-token state | – | 10.7 |
+| 5 questions, 200-token state | 9.83 | 10.7 |
+| 5 questions, 2k-token state | 9.83 | 10.7 |
 | 5 questions, 3.2k-token state | 9.83 | – |
-| 5 questions, 7.5k-token state | – | 11.5 |
+| 5 questions, 7.2k-token state | – | 10.8 |
 
 ## Cache
 
@@ -111,11 +111,11 @@ One request at a time, client side: request sent to the whole answer read. Per q
 
 | ms, lower is better | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|
-| Cold p50 | 463 | 656 |
-| Cold p95 | 476 | 679 |
-| Repeated p50 | 466 | 682 |
-| Repeated p95 | 474 | 696 |
-| Repeated p50 / cold p50 | 1.01 | 1.04 |
+| Cold p50 | 463 | 741 |
+| Cold p95 | 476 | 765 |
+| Repeated p50 | 466 | 745 |
+| Repeated p95 | 474 | 761 |
+| Repeated p50 / cold p50 | 1.01 | 1.00 |
 
 ## Throughput
 
@@ -125,37 +125,37 @@ Closed loop: N streams, each sending its next request when its last one returns,
 
 | Streams | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|
-| 1 | 2.15 | 1.53 |
-| 2 | 2.16 | 1.53 |
-| 4 | 2.14 | 1.52 |
-| 8 | 2.14 | 1.53 |
+| 1 | 2.15 | 1.33 |
+| 2 | 2.16 | 1.34 |
+| 4 | 2.14 | 1.34 |
+| 8 | 2.14 | 1.35 |
 
 ### Answered questions per second (questions/s, higher is better)
 
 | Streams | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|
-| 1 | 6.46 | 4.60 |
-| 2 | 6.47 | 4.59 |
-| 4 | 6.41 | 4.57 |
-| 8 | 6.41 | 4.59 |
+| 1 | 6.46 | 3.98 |
+| 2 | 6.47 | 4.02 |
+| 4 | 6.41 | 4.01 |
+| 8 | 6.41 | 4.05 |
 
 ### Latency p50 (ms, lower is better)
 
 | Streams | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|
-| 1 | 463 | 650 |
-| 2 | 926 | 1,304 |
-| 4 | 1,864 | 2,630 |
-| 8 | 3,708 | 5,208 |
+| 1 | 463 | 747 |
+| 2 | 926 | 1,486 |
+| 4 | 1,864 | 2,961 |
+| 8 | 3,708 | 5,902 |
 
 ### Latency p95 (ms, lower is better)
 
 | Streams | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|
-| 1 | 489 | 672 |
-| 2 | 952 | 1,328 |
-| 4 | 1,931 | 2,672 |
-| 8 | 3,968 | 5,308 |
+| 1 | 489 | 789 |
+| 2 | 952 | 1,536 |
+| 4 | 1,931 | 3,171 |
+| 8 | 3,968 | 6,274 |
 
 ### Error rate (%, lower is better)
 
@@ -170,10 +170,10 @@ Closed loop: N streams, each sending its next request when its last one returns,
 
 | Streams | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|
-| 1 | 9.83 | 11.5 |
-| 2 | 9.83 | 11.5 |
-| 4 | 9.83 | 11.5 |
-| 8 | 9.83 | 11.5 |
+| 1 | 9.83 | 10.8 |
+| 2 | 9.83 | 10.8 |
+| 4 | 9.83 | 10.8 |
+| 8 | 9.83 | 10.8 |
 
 ## Typed Decisions
 

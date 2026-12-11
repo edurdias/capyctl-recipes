@@ -1,13 +1,18 @@
 # Clef-Flash (Q4_K_M GGUF, 6.27 GiB) on llama.cpp, sized for an 8 GiB discrete GPU:
-# a decision model (POST /v1/systemone), 100% GPU-resident (all 33/33 layers on GPU).
+# a decision model (POST /v1/systemone), sized under CapyCTL standalone's 7.0 GiB managed limit.
 #
-# Measured through CapyCTL 0.2.1 on an RTX 4090 Laptop 16 GB: 7.59 GiB peak VRAM,
-# 87.4 / 90.3 ms p50/p95 (1 question, 200-token text), 2.08 requests/s (6.23 questions/s) at C8.
+# Offloads 5 of 32 backbone blocks to host RAM (--override-tensor "blk\.[0-4]\..*=CPU") so
+# the model weights and 1.52 GiB --ubatch-size 4096 decision-head compute buffer fit strictly
+# inside a 7.0 GiB standalone managed limit (6.79 GiB / 6,948 MiB measured peak VRAM).
+#
+# Measured through CapyCTL 0.2.1 on an RTX 4090 Laptop 16 GB: 6.79 GiB peak VRAM,
+# 171 / 176 ms p50/p95 (1 question, 200-token state), 1.76-1.78 requests/s (5.28-5.33 questions/s)
+# across C1-C8 with zero errors.
 #
 # Note on --ubatch-size 4096: llama.cpp evaluates a decision request in one physical batch and
-# reserves an O(ubatch^2) F32 attention buffer in the Clef decision head (~20.0 GiB at 16384,
-# ~5.17 GiB at 8192, ~1.52 GiB at 4096). Setting --ubatch-size 4096 caps accepted input length
-# at 4,096 tokens so the full model and compute buffer stay under 8 GiB discrete VRAM.
+# reserves an O(ubatch^2) F32 attention buffer in the Clef decision head (19.55 GiB at 16384,
+# 5.17 GiB at 8192, 1.52 GiB at 4096, 0.89 GiB at 3072). Setting --ubatch-size 4096 caps
+# accepted input length at 4,096 tokens.
 #
 # Prerequisites:
 #   1. Register llama-server (commit 8b8662c or newer, or any llama.cpp v0.7.0+ CUDA build):
@@ -31,7 +36,7 @@ api: decisions
 # Decision models start and stop; they do not park.
 residency: restart_only
 devices: [{id: gpu0}]
-resources: {gpu: 8GiB, ram: 2GiB}
+resources: {gpu: 7GiB, ram: 4GiB}
 engine_config:
   context_length: 16384
   max_concurrent_requests: 1
@@ -45,3 +50,5 @@ engine_config:
     - "4096"
     - --flash-attn
     - "on"
+    - --override-tensor
+    - "blk\\.[0-4]\\..*=CPU"

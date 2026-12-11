@@ -4,7 +4,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Latency cells are the p50 or 
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | `clef-flash-q4km-8gib` | 2026-12-11 | capyctl=0.2.1, engine=llamacpp-1.1.1-dev+8b8662c, gpu=RTX-4090-Laptop-16GB, model_revision=c3d925454595d792d5333da8b35f3c09911f7568, gguf_sha256=eef2968c238a80d49d340430f22410ea3db9934ad1c6fdb233a503cbf9a9b54e |
+| Clef-Flash Q4_K_M 8 GiB (4k) | `clef-flash-q4km-8gib` | 2026-12-11 | capyctl=0.2.1, engine=llamacpp-1.1.1-dev+8b8662c, gpu=RTX-4090-Laptop-16GB, model_revision=c3d925454595d792d5333da8b35f3c09911f7568, gguf_sha256=eef2968c238a80d49d340430f22410ea3db9934ad1c6fdb233a503cbf9a9b54e |
 | Clef-Flash Q8_0 12 GiB (4k, full GPU) | `clef-flash-q8-12gib` | 2026-12-11 | capyctl=0.2.1, engine=llamacpp-1.1.1-dev+8b8662c, gpu=RTX-4090-Laptop-16GB, model_revision=c3d925454595d792d5333da8b35f3c09911f7568, gguf_sha256=25f801e2a27610b0ccc0cb1558d7eda3d7a304e34e2c4a04e3079357ff7d906e |
 | Clef-Flash Q8_0 12 GiB (8k) | `clef-flash-q8-12gib-8k` | 2026-12-11 | capyctl=0.2.1, engine=llamacpp-1.1.1-dev+8b8662c, gpu=RTX-4090-Laptop-16GB, model_revision=c3d925454595d792d5333da8b35f3c09911f7568, gguf_sha256=25f801e2a27610b0ccc0cb1558d7eda3d7a304e34e2c4a04e3079357ff7d906e |
 
@@ -14,9 +14,9 @@ The summary's scoreboard. Typed is Typed Decisions; ↓ marks columns where lowe
 
 | Series | Typed accuracy % | GPQA score % | Home score % | AG News accuracy % | BoolQ accuracy % | Typed ECE ↓ | Latency 1q 2k ms ↓ | Questions/s 1 stream 3q 2k | Memory host peak GiB ↓ |
 |---|---|---|---|---|---|---|---|---|---|
-| Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | 70.8 | 47.4 | 97.7 | 89.6 | 90.0 | 0.010 | 455 | 5.70 | 7.59 |
+| Clef-Flash Q4_K_M 8 GiB (4k) | 70.7 | 46.9 | 97.7 | 89.4 | 90.2 | 0.013 | 537 | 5.28 | 6.79 |
 | Clef-Flash Q8_0 12 GiB (4k, full GPU) | 70.6 | 52.0 | 95.5 | 89.6 | 89.6 | 0.012 | 437 | 6.46 | 9.83 |
-| Clef-Flash Q8_0 12 GiB (8k) | – | – | – | – | – | – | 621 | 4.60 | 11.5 |
+| Clef-Flash Q8_0 12 GiB (8k) | – | – | – | – | – | – | 709 | 3.98 | 10.8 |
 
 ## Latency
 
@@ -24,100 +24,100 @@ One request at a time, client side: request sent to the whole answer read. Per q
 
 ### Latency p50 (ms, lower is better)
 
-| Point | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Point | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| 1 question, 200-token state | 87.4 | 84.7 | 265 |
-| 1 question, 2k-token state | 455 | 437 | 621 |
-| 1 question, 3.2k-token state | 760 | 735 | – |
-| 1 question, 7.5k-token state | – | – | 2,387 |
-| 3 questions, 200-token state | 119 | 115 | 306 |
-| 3 questions, 2k-token state | 482 | 464 | 665 |
-| 3 questions, 3.2k-token state | 831 | 804 | – |
-| 3 questions, 7.5k-token state | – | – | 2,473 |
-| 5 questions, 200-token state | 147 | 144 | 335 |
-| 5 questions, 2k-token state | 524 | 506 | 694 |
-| 5 questions, 3.2k-token state | 876 | 845 | – |
-| 5 questions, 7.5k-token state | – | – | 2,540 |
+| 1 question, 200-token state | 171 | 84.7 | 361 |
+| 1 question, 2k-token state | 537 | 437 | 709 |
+| 1 question, 3.2k-token state | 840 | 735 | – |
+| 1 question, 7.2k-token state | – | – | 2,344 |
+| 3 questions, 200-token state | 204 | 115 | 392 |
+| 3 questions, 2k-token state | 565 | 464 | 734 |
+| 3 questions, 3.2k-token state | 911 | 804 | – |
+| 3 questions, 7.2k-token state | – | – | 2,420 |
+| 5 questions, 200-token state | 233 | 144 | 422 |
+| 5 questions, 2k-token state | 609 | 506 | 783 |
+| 5 questions, 3.2k-token state | 963 | 845 | – |
+| 5 questions, 7.2k-token state | – | – | 2,447 |
 
 ### Latency p95 (ms, lower is better)
 
-| Point | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Point | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| 1 question, 200-token state | 90.3 | 87.6 | 276 |
-| 1 question, 2k-token state | 461 | 450 | 631 |
-| 1 question, 3.2k-token state | 815 | 786 | – |
-| 1 question, 7.5k-token state | – | – | 2,439 |
-| 3 questions, 200-token state | 125 | 120 | 330 |
-| 3 questions, 2k-token state | 490 | 519 | 801 |
-| 3 questions, 3.2k-token state | 860 | 828 | – |
-| 3 questions, 7.5k-token state | – | – | 2,833 |
-| 5 questions, 200-token state | 150 | 149 | 444 |
-| 5 questions, 2k-token state | 542 | 525 | 724 |
-| 5 questions, 3.2k-token state | 887 | 856 | – |
-| 5 questions, 7.5k-token state | – | – | 3,589 |
+| 1 question, 200-token state | 176 | 87.6 | 379 |
+| 1 question, 2k-token state | 546 | 450 | 721 |
+| 1 question, 3.2k-token state | 860 | 786 | – |
+| 1 question, 7.2k-token state | – | – | 2,400 |
+| 3 questions, 200-token state | 216 | 120 | 399 |
+| 3 questions, 2k-token state | 586 | 519 | 754 |
+| 3 questions, 3.2k-token state | 938 | 828 | – |
+| 3 questions, 7.2k-token state | – | – | 2,462 |
+| 5 questions, 200-token state | 243 | 149 | 682 |
+| 5 questions, 2k-token state | 630 | 525 | 806 |
+| 5 questions, 3.2k-token state | 977 | 856 | – |
+| 5 questions, 7.2k-token state | – | – | 2,567 |
 
 ### Per answered question, p50 (ms, lower is better)
 
-| Point | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Point | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| 1 question, 200-token state | 87.4 | 84.7 | 265 |
-| 1 question, 2k-token state | 455 | 437 | 621 |
-| 1 question, 3.2k-token state | 760 | 735 | – |
-| 1 question, 7.5k-token state | – | – | 2,387 |
-| 3 questions, 200-token state | 39.7 | 38.3 | 102 |
-| 3 questions, 2k-token state | 161 | 155 | 222 |
-| 3 questions, 3.2k-token state | 277 | 268 | – |
-| 3 questions, 7.5k-token state | – | – | 824 |
-| 5 questions, 200-token state | 29.4 | 28.9 | 67.0 |
-| 5 questions, 2k-token state | 105 | 101 | 139 |
-| 5 questions, 3.2k-token state | 175 | 169 | – |
-| 5 questions, 7.5k-token state | – | – | 508 |
+| 1 question, 200-token state | 171 | 84.7 | 361 |
+| 1 question, 2k-token state | 537 | 437 | 709 |
+| 1 question, 3.2k-token state | 840 | 735 | – |
+| 1 question, 7.2k-token state | – | – | 2,344 |
+| 3 questions, 200-token state | 67.9 | 38.3 | 131 |
+| 3 questions, 2k-token state | 188 | 155 | 245 |
+| 3 questions, 3.2k-token state | 304 | 268 | – |
+| 3 questions, 7.2k-token state | – | – | 807 |
+| 5 questions, 200-token state | 46.6 | 28.9 | 84.4 |
+| 5 questions, 2k-token state | 122 | 101 | 157 |
+| 5 questions, 3.2k-token state | 193 | 169 | – |
+| 5 questions, 7.2k-token state | – | – | 489 |
 
 ### Input tokens (tok)
 
-| Point | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Point | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| 1 question, 200-token state | 388 | 388 | 384 |
-| 1 question, 2k-token state | 2,210 | 2,210 | 2,208 |
+| 1 question, 200-token state | 388 | 388 | 388 |
+| 1 question, 2k-token state | 2,210 | 2,210 | 2,210 |
 | 1 question, 3.2k-token state | 3,415 | 3,415 | – |
-| 1 question, 7.5k-token state | – | – | 7,764 |
-| 3 questions, 200-token state | 562 | 562 | 564 |
-| 3 questions, 2k-token state | 2,362 | 2,362 | 2,379 |
+| 1 question, 7.2k-token state | – | – | 7,454 |
+| 3 questions, 200-token state | 562 | 562 | 562 |
+| 3 questions, 2k-token state | 2,362 | 2,362 | 2,362 |
 | 3 questions, 3.2k-token state | 3,586 | 3,586 | – |
-| 3 questions, 7.5k-token state | – | – | 7,956 |
-| 5 questions, 200-token state | 734 | 734 | 733 |
-| 5 questions, 2k-token state | 2,554 | 2,554 | 2,538 |
+| 3 questions, 7.2k-token state | – | – | 7,632 |
+| 5 questions, 200-token state | 734 | 734 | 734 |
+| 5 questions, 2k-token state | 2,554 | 2,554 | 2,554 |
 | 5 questions, 3.2k-token state | 3,764 | 3,764 | – |
-| 5 questions, 7.5k-token state | – | – | 8,116 |
+| 5 questions, 7.2k-token state | – | – | 7,796 |
 
 ### Peak memory (GiB, lower is better)
 
-| Point | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Point | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| 1 question, 200-token state | 7.57 | 9.82 | 11.5 |
-| 1 question, 2k-token state | 7.57 | 9.82 | 11.5 |
-| 1 question, 3.2k-token state | 7.58 | 9.83 | – |
-| 1 question, 7.5k-token state | – | – | 11.5 |
-| 3 questions, 200-token state | 7.58 | 9.83 | 11.5 |
-| 3 questions, 2k-token state | 7.58 | 9.83 | 11.5 |
-| 3 questions, 3.2k-token state | 7.58 | 9.83 | – |
-| 3 questions, 7.5k-token state | – | – | 11.5 |
-| 5 questions, 200-token state | 7.58 | 9.83 | 11.5 |
-| 5 questions, 2k-token state | 7.58 | 9.83 | 11.5 |
-| 5 questions, 3.2k-token state | 7.58 | 9.83 | – |
-| 5 questions, 7.5k-token state | – | – | 11.5 |
+| 1 question, 200-token state | 6.77 | 9.82 | 10.6 |
+| 1 question, 2k-token state | 6.77 | 9.82 | 10.6 |
+| 1 question, 3.2k-token state | 6.78 | 9.83 | – |
+| 1 question, 7.2k-token state | – | – | 10.7 |
+| 3 questions, 200-token state | 6.78 | 9.83 | 10.7 |
+| 3 questions, 2k-token state | 6.78 | 9.83 | 10.7 |
+| 3 questions, 3.2k-token state | 6.78 | 9.83 | – |
+| 3 questions, 7.2k-token state | – | – | 10.7 |
+| 5 questions, 200-token state | 6.78 | 9.83 | 10.7 |
+| 5 questions, 2k-token state | 6.78 | 9.83 | 10.7 |
+| 5 questions, 3.2k-token state | 6.78 | 9.83 | – |
+| 5 questions, 7.2k-token state | – | – | 10.8 |
 
 ## Cache
 
 50 requests with a new state each (cold prefix), then 50 repeats of one state after its first sight; 3 questions, 2k-token state.
 
-| ms, lower is better | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| ms, lower is better | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| Cold p50 | 485 | 463 | 656 |
-| Cold p95 | 541 | 476 | 679 |
-| Repeated p50 | 484 | 466 | 682 |
-| Repeated p95 | 489 | 474 | 696 |
-| Repeated p50 / cold p50 | 0.997 | 1.01 | 1.04 |
+| Cold p50 | 565 | 463 | 741 |
+| Cold p95 | 577 | 476 | 765 |
+| Repeated p50 | 568 | 466 | 745 |
+| Repeated p95 | 572 | 474 | 761 |
+| Repeated p50 / cold p50 | 1.01 | 1.01 | 1.00 |
 
 ## Throughput
 
@@ -125,43 +125,43 @@ Closed loop: N streams, each sending its next request when its last one returns,
 
 ### Requests per second (requests/s, higher is better)
 
-| Streams | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Streams | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| 1 | 1.90 | 2.15 | 1.53 |
-| 2 | 2.06 | 2.16 | 1.53 |
-| 4 | 2.07 | 2.14 | 1.52 |
-| 8 | 2.08 | 2.14 | 1.53 |
+| 1 | 1.76 | 2.15 | 1.33 |
+| 2 | 1.76 | 2.16 | 1.34 |
+| 4 | 1.78 | 2.14 | 1.34 |
+| 8 | 1.77 | 2.14 | 1.35 |
 
 ### Answered questions per second (questions/s, higher is better)
 
-| Streams | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Streams | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| 1 | 5.70 | 6.46 | 4.60 |
-| 2 | 6.17 | 6.47 | 4.59 |
-| 4 | 6.22 | 6.41 | 4.57 |
-| 8 | 6.23 | 6.41 | 4.59 |
+| 1 | 5.28 | 6.46 | 3.98 |
+| 2 | 5.29 | 6.47 | 4.02 |
+| 4 | 5.33 | 6.41 | 4.01 |
+| 8 | 5.32 | 6.41 | 4.05 |
 
 ### Latency p50 (ms, lower is better)
 
-| Streams | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Streams | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| 1 | 503 | 463 | 650 |
-| 2 | 969 | 926 | 1,304 |
-| 4 | 1,925 | 1,864 | 2,630 |
-| 8 | 3,851 | 3,708 | 5,208 |
+| 1 | 565 | 463 | 747 |
+| 2 | 1,131 | 926 | 1,486 |
+| 4 | 2,249 | 1,864 | 2,961 |
+| 8 | 4,504 | 3,708 | 5,902 |
 
 ### Latency p95 (ms, lower is better)
 
-| Streams | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Streams | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| 1 | 625 | 489 | 672 |
-| 2 | 1,004 | 952 | 1,328 |
-| 4 | 1,964 | 1,931 | 2,672 |
-| 8 | 3,892 | 3,968 | 5,308 |
+| 1 | 597 | 489 | 789 |
+| 2 | 1,164 | 952 | 1,536 |
+| 4 | 2,285 | 1,931 | 3,171 |
+| 8 | 4,542 | 3,968 | 6,274 |
 
 ### Error rate (%, lower is better)
 
-| Streams | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Streams | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
 | 1 | 0.0% | 0.0% | 0.0% |
 | 2 | 0.0% | 0.0% | 0.0% |
@@ -170,57 +170,57 @@ Closed loop: N streams, each sending its next request when its last one returns,
 
 ### Peak memory (GiB, lower is better)
 
-| Streams | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Streams | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| 1 | 7.58 | 9.83 | 11.5 |
-| 2 | 7.58 | 9.83 | 11.5 |
-| 4 | 7.58 | 9.83 | 11.5 |
-| 8 | 7.58 | 9.83 | 11.5 |
+| 1 | 6.78 | 9.83 | 10.8 |
+| 2 | 6.78 | 9.83 | 10.8 |
+| 4 | 6.78 | 9.83 | 10.8 |
+| 8 | 6.78 | 9.83 | 10.8 |
 
 ## Typed Decisions
 
 Every test case in one request (state and its five questions). Accuracy: the argmax of the answer's distribution against the gold's hard label; gold ties: right when tied for the gold's top. KL from gold and Brier against the soft gold distribution, Brier also against the one-hot hard label; Brier sums over the options. ECE: top label, 10 equal-width bins. Score MAE: |expected score − gold expected score| in rubric levels.
 
-| Metric | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Metric | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| Accuracy (%, higher is better) | 70.8% | 70.6% | – |
-| Accuracy, gold ties (%, higher is better) | 71.5% | 71.2% | – |
-| Accuracy, noul (%, higher is better) | 81.2% | 81.5% | – |
+| Accuracy (%, higher is better) | 70.7% | 70.6% | – |
+| Accuracy, gold ties (%, higher is better) | 71.2% | 71.2% | – |
+| Accuracy, noul (%, higher is better) | 80.8% | 81.5% | – |
 | Accuracy, choice (%, higher is better) | 70.7% | 71.2% | – |
-| Accuracy, score (%, higher is better) | 63.1% | 62.0% | – |
+| Accuracy, score (%, higher is better) | 63.0% | 62.0% | – |
 | KL from gold (lower is better) | 0.208 | 0.209 | – |
 | Brier, soft gold (lower is better) | 0.109 | 0.110 | – |
 | Brier, hard label (lower is better) | 0.391 | 0.391 | – |
-| ECE (lower is better) | 0.010 | 0.012 | – |
+| ECE (lower is better) | 0.013 | 0.012 | – |
 | ECE, gold ties (lower is better) | 0.015 | 0.013 | – |
 | Score MAE (levels, lower is better) | 0.291 | 0.296 | – |
 | Coverage (%, higher is better) | 100.0% | 100.0% | – |
 
 ### Typed Decisions accuracy by workflow (%, higher is better)
 
-| Workflow | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Workflow | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| agent_trace_observability | 64.4% | 61.8% | – |
-| customer_service | 74.8% | 76.2% | – |
-| invoice_processing | 74.4% | 75.2% | – |
-| security_incidents | 69.6% | 69.2% | – |
+| agent_trace_observability | 63.8% | 61.8% | – |
+| customer_service | 74.6% | 76.2% | – |
+| invoice_processing | 74.8% | 75.2% | – |
+| security_incidents | 69.4% | 69.2% | – |
 
 #### Reliability, Typed Decisions
 
 Per confidence bin: accuracy at the bin's mean confidence, and the bin's count.
 
-| Confidence | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Confidence | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
 | 0.0–0.1 | – | – | – |
 | 0.1–0.2 | – | – | – |
 | 0.2–0.3 | 0.0% at 29.5% (n 1) | – | – |
-| 0.3–0.4 | 36.9% at 37.0% (n 65) | 37.1% at 36.8% (n 70) | – |
-| 0.4–0.5 | 48.0% at 45.6% (n 269) | 48.5% at 45.9% (n 262) | – |
-| 0.5–0.6 | 55.6% at 54.8% (n 356) | 52.9% at 54.9% (n 348) | – |
-| 0.6–0.7 | 65.2% at 64.8% (n 322) | 64.3% at 64.8% (n 314) | – |
-| 0.7–0.8 | 76.7% at 75.3% (n 266) | 76.5% at 75.0% (n 272) | – |
-| 0.8–0.9 | 85.1% at 85.4% (n 368) | 86.0% at 85.1% (n 364) | – |
-| 0.9–1.0 | 95.8% at 94.7% (n 353) | 95.1% at 94.8% (n 370) | – |
+| 0.3–0.4 | 35.5% at 36.9% (n 62) | 37.1% at 36.8% (n 70) | – |
+| 0.4–0.5 | 48.9% at 45.5% (n 266) | 48.5% at 45.9% (n 262) | – |
+| 0.5–0.6 | 53.9% at 54.7% (n 360) | 52.9% at 54.9% (n 348) | – |
+| 0.6–0.7 | 65.2% at 64.7% (n 319) | 64.3% at 64.8% (n 314) | – |
+| 0.7–0.8 | 76.8% at 75.2% (n 271) | 76.5% at 75.0% (n 272) | – |
+| 0.8–0.9 | 84.7% at 85.4% (n 365) | 86.0% at 85.1% (n 364) | – |
+| 0.9–1.0 | 96.1% at 94.7% (n 356) | 95.1% at 94.8% (n 370) | – |
 
 ## Decision Index components
 
@@ -228,23 +228,23 @@ Each component scored as the decision-index kit scores it: accuracy of the answe
 
 ### Score (%, higher is better)
 
-| Component | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Component | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| GPQA Diamond | 47.4% | 52.0% | – |
+| GPQA Diamond | 46.9% | 52.0% | – |
 | Home appliances | 97.7% | 95.5% | – |
 
 ### Coverage (%, higher is better)
 
-| Component | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Component | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
 | GPQA Diamond | 100.0% | 100.0% | – |
 | Home appliances | 100.0% | 100.0% | – |
 
 ### Skill, chance-corrected (%, higher is better)
 
-| Component | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Component | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| GPQA Diamond | 29.9% | 36.1% | – |
+| GPQA Diamond | 29.3% | 36.1% | – |
 | Home appliances | 97.7% | 95.5% | – |
 
 ## AG News and BoolQ
@@ -253,58 +253,58 @@ One question per request on a fixed sample. Brier, vector: mean over rows of the
 
 ### AG News
 
-| Metric | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Metric | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| Accuracy (%, higher is better) | 89.6% | 89.6% | – |
-| Macro-F1 (%, higher is better) | 89.7% | 89.7% | – |
+| Accuracy (%, higher is better) | 89.4% | 89.6% | – |
+| Macro-F1 (%, higher is better) | 89.5% | 89.7% | – |
 | Brier, vector (lower is better) | 0.164 | 0.166 | – |
 | NLL (lower is better) | 0.339 | 0.344 | – |
-| ECE (lower is better) | 0.034 | 0.039 | – |
+| ECE (lower is better) | 0.036 | 0.039 | – |
 
 #### Reliability, AG News
 
 Per confidence bin: accuracy at the bin's mean confidence, and the bin's count.
 
-| Confidence | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Confidence | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
 | 0.0–0.1 | – | – | – |
 | 0.1–0.2 | – | – | – |
 | 0.2–0.3 | – | – | – |
 | 0.3–0.4 | – | – | – |
-| 0.4–0.5 | 16.7% at 47.6% (n 6) | 42.9% at 47.0% (n 7) | – |
-| 0.5–0.6 | 42.9% at 53.9% (n 7) | 14.3% at 54.5% (n 7) | – |
-| 0.6–0.7 | 40.0% at 64.1% (n 10) | 20.0% at 62.2% (n 5) | – |
-| 0.7–0.8 | 72.7% at 75.3% (n 11) | 81.2% at 75.3% (n 16) | – |
-| 0.8–0.9 | 79.2% at 86.3% (n 48) | 78.7% at 86.5% (n 47) | – |
+| 0.4–0.5 | 0.0% at 46.8% (n 4) | 42.9% at 47.0% (n 7) | – |
+| 0.5–0.6 | 30.0% at 53.9% (n 10) | 14.3% at 54.5% (n 7) | – |
+| 0.6–0.7 | 37.5% at 64.0% (n 8) | 20.0% at 62.2% (n 5) | – |
+| 0.7–0.8 | 75.0% at 75.0% (n 12) | 81.2% at 75.3% (n 16) | – |
+| 0.8–0.9 | 79.2% at 86.4% (n 48) | 78.7% at 86.5% (n 47) | – |
 | 0.9–1.0 | 94.3% at 96.3% (n 418) | 94.0% at 96.4% (n 418) | – |
 
 ### BoolQ
 
-| Metric | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Metric | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
-| Accuracy (%, higher is better) | 90.0% | 89.6% | – |
-| Macro-F1 (%, higher is better) | 89.6% | 89.2% | – |
-| Brier, vector (lower is better) | 0.152 | 0.151 | – |
-| Brier, binary (lower is better) | 0.076 | 0.075 | – |
-| NLL (lower is better) | 0.269 | 0.266 | – |
-| ECE (lower is better) | 0.027 | 0.032 | – |
+| Accuracy (%, higher is better) | 90.2% | 89.6% | – |
+| Macro-F1 (%, higher is better) | 89.8% | 89.2% | – |
+| Brier, vector (lower is better) | 0.151 | 0.151 | – |
+| Brier, binary (lower is better) | 0.075 | 0.075 | – |
+| NLL (lower is better) | 0.268 | 0.266 | – |
+| ECE (lower is better) | 0.025 | 0.032 | – |
 
 #### Reliability, BoolQ
 
 Per confidence bin: accuracy at the bin's mean confidence, and the bin's count.
 
-| Confidence | Clef-Flash Q4_K_M 8 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
+| Confidence | Clef-Flash Q4_K_M 8 GiB (4k) | Clef-Flash Q8_0 12 GiB (4k, full GPU) | Clef-Flash Q8_0 12 GiB (8k) |
 |---|---|---|---|
 | 0.0–0.1 | – | – | – |
 | 0.1–0.2 | – | – | – |
 | 0.2–0.3 | – | – | – |
 | 0.3–0.4 | – | – | – |
 | 0.4–0.5 | – | – | – |
-| 0.5–0.6 | 44.4% at 54.9% (n 9) | 22.2% at 56.5% (n 9) | – |
-| 0.6–0.7 | 53.8% at 65.2% (n 13) | 41.7% at 64.9% (n 12) | – |
-| 0.7–0.8 | 35.7% at 74.2% (n 14) | 45.0% at 75.1% (n 20) | – |
-| 0.8–0.9 | 83.3% at 85.7% (n 54) | 82.2% at 85.8% (n 45) | – |
-| 0.9–1.0 | 94.9% at 96.0% (n 410) | 95.4% at 96.0% (n 414) | – |
+| 0.5–0.6 | 44.4% at 54.8% (n 9) | 22.2% at 56.5% (n 9) | – |
+| 0.6–0.7 | 53.3% at 66.3% (n 15) | 41.7% at 64.9% (n 12) | – |
+| 0.7–0.8 | 46.2% at 75.0% (n 13) | 45.0% at 75.1% (n 20) | – |
+| 0.8–0.9 | 84.3% at 85.6% (n 51) | 82.2% at 85.8% (n 45) | – |
+| 0.9–1.0 | 94.7% at 96.0% (n 412) | 95.4% at 96.0% (n 414) | – |
 
 Pinned sets:
 

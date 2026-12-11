@@ -1,0 +1,41 @@
+# Flint 1.1 UD-Q3_K_XL on llama.cpp v1.1.0, sized for 24 GiB on one GB10: 4 streams x 32k context,
+# all layers on the GPU, Q8_0 KV.
+# Measured through CapyCTL 0.2.3 on 2026-12-10: 77.3 / 65.0 / 48.8 tokens/s per stream at 1 / 2 / 4
+# streams (189 tokens/s aggregate at 4), 20.0 GiB peak, GSM8K 237/250, tools 27/30.
+# Prerequisites:
+#   1. Register llama-server built from llama.cpp v1.1.0 (commit 1715275) with CUDA:
+#        capyctl engine add <llama.cpp v1.1.0>/build/bin/llama-server
+#   2. Deploy. The host downloads and verifies the pinned GGUF (17.27 GiB) into its model store on
+#      the first start:
+#        capyctl deploy model --file llamacpp/flint-1.1-q3kxl-24gib-gb10/deployment.yaml
+schema_version: 1
+kind: deployment
+name: flint-1.1-24gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/flint-v1.1-GGUF
+    revision: 3a53d35c54c9cc25c24d535df4d262e10ab04b33
+    files:
+      - flint-v1.1-UD-Q3_K_XL.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 23GiB, ram: 1GiB}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 4
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: flint-v1.1-UD-Q3_K_XL.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "4096"
+    - --ubatch-size
+    - "2048"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
