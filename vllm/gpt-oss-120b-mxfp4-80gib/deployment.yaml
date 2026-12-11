@@ -46,8 +46,9 @@ timeouts: {initialize: 1800s}
 engine_config:
   context_length: 131072
   max_concurrent_requests: 8
-  # 6 GiB BF16/auto KV cache (169,185 tokens; 1.29x full 131k context) inside
-  # CapyCTL's 73.6 GiB derived card budget on an 80 GB discrete GPU.
+  # 6 GiB BF16/auto KV cache (169,185 tokens observed in engine logs; 1.29x full 131k context).
+  # Explicit request: 72GiB keeps CapyCTL 0.2.3 total device charge (73.25 GiB incl. 1.25 GiB
+  # device allowance) within the 73.6 GiB standalone managed limit on an 80 GB GPU.
   memory: {kv_cache: 6GiB, request: 72GiB, startup: 72GiB}
   vllm:
     tool_call_parser: openai
