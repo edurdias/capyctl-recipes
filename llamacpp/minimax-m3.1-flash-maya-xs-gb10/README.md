@@ -4,7 +4,7 @@ Single-node deployment of **MiniMax-M3.1-Flash** (`428B` total / `23B` active sp
 
 Two manifests are shipped in this directory:
 - **[`deployment.yaml`](deployment.yaml) (`4×32k` plain, primary 1-command recipe):** Self-contained `model.source.type: huggingface` manifest requiring no local drafter path; scales to **`35.0 tok/s` aggregate** at `C4` (`+53%` faster than `4×32k` DSpark) and passes all quality gates (**Tools 30/30**, **GSM8K 243/250 = 97.2%**, **HumanEval 152/164 = 92.7%**).
-- **[`deployment-dspark-1x32k.yaml`](deployment-dspark-1x32k.yaml) (`1×32k` + DSpark `k=7` companion):** Pairs `Maya-XS` with the `1.95 GiB` `dspark-MiniMax-M3.1-Flash-Q8_0.gguf` speculative drafter for single-user interactive serving (**`18.7 tok/s` median / `26.1 tok/s` peak** at `C1`, **`+57%` median** over plain, **`4.11` median acceptance length**), while keeping single-slot memory at **`114.44 GiB`** max sampled (avoiding the `4×32k` DSpark swap cliff).
+- **[`deployment-dspark-1x32k.yaml`](deployment-dspark-1x32k.yaml) (`1×32k` + DSpark `k=7` companion):** Pairs `Maya-XS` with the `1.95 GiB` `dspark-MiniMax-M3.1-Flash-Q8_0.gguf` speculative drafter for single-user interactive serving (**`18.7 tok/s` median / `26.1 tok/s` peak** at `C1`, **`+57%` median** over plain; `23.9%` C1 acceptance in `bench/data.csv`, and **`4.11` median acceptance length** in a separate 60-task operator log), while keeping single-slot memory at **`114.44 GiB`** max sampled (avoiding the `4×32k` DSpark swap cliff).
 
 > [!NOTE]
 > See [comparisons/minimax-m3.1-flash-engines-gb10](../../comparisons/minimax-m3.1-flash-engines-gb10/README.md) for the full All-Engines & Candidate Matrix (`llama.cpp` plain `4×32k` vs DSpark `1×32k` vs DSpark `4×32k`, why `LyJonathan` 13-shard `IQ1_M` / `IQ1_M-GPTQ-v2` fail stock `llama.cpp v1.1.0` with `1188 vs 1176` tensors, and why `vLLM`, `SGLang`, and `TensorFold` MLX 3-bit/4-bit require `2× GB10`).
@@ -64,17 +64,17 @@ EOF
 
 ### Companion (`1×32k` + DSpark `k=7` single-user interactive mode)
 
-CapyCTL `0.2.3` requires an approved local directory for `--spec-draft-model` (native `model.draft` for `llama.cpp` landed post-`0.2.3`):
+CapyCTL `0.2.3` requires an approved local directory for `--spec-draft-model` (native `model.draft` for `llama.cpp` landed post-`0.2.3`). Register a dedicated `llamacpp-dspark` profile so it does not collide with the default `llamacpp` profile registered above:
 
 ```bash
 hf download unsloth/MiniMax-M3.1-Flash-GGUF dspark-MiniMax-M3.1-Flash-Q8_0.gguf \
-  --revision b17b7f5459c0b8f127ea12ee774409b282521d6a --local-dir ~/drafters
+  --revision b17b7f5459c0b8f127ea12ee774409b282521d6a --local-dir "$HOME/drafters"
 
-capyctl engine add /path/to/llama.cpp-v1.1.0/build/bin/llama-server --name llamacpp \
-  --approve-option=--spec-draft-model --approve-path /home/me/drafters
+capyctl engine add /path/to/llama.cpp-v1.1.0/build/bin/llama-server --name llamacpp-dspark \
+  --approve-option=--spec-draft-model --approve-path "$HOME/drafters"
 ```
 
-Update `/home/me/drafters/dspark-MiniMax-M3.1-Flash-Q8_0.gguf` in [`deployment-dspark-1x32k.yaml`](deployment-dspark-1x32k.yaml) to your approved path, then run:
+Update `/home/me/drafters/dspark-MiniMax-M3.1-Flash-Q8_0.gguf` in [`deployment-dspark-1x32k.yaml`](deployment-dspark-1x32k.yaml) to your `"$HOME/drafters"` path, then run:
 
 ```bash
 capyctl deploy model --file llamacpp/minimax-m3.1-flash-maya-xs-gb10/deployment-dspark-1x32k.yaml --activate --wait
@@ -85,7 +85,7 @@ capyctl deploy model --file llamacpp/minimax-m3.1-flash-maya-xs-gb10/deployment-
 Measured through CapyCTL `0.2.3` on `2026-12-12`:
 
 - **Max sampled unified memory (`bench/data.csv`, `max(max)` of `MemTotal - MemAvailable` at `0.5 s` interval):**
-  - Primary `4×32k` plain: **`119.45 GiB`** (peak during `30k` context / `C4` concurrency in [bench/data.csv](bench/data.csv)).
+  - Primary `4×32k` plain: **`119.45 GiB`** (peak during the `C4` concurrency sweep; the separate `30k` context sweep peaked at `119.32 GiB` in [bench/data.csv](bench/data.csv)).
   - Companion `1×32k` + DSpark `k=7`: **`114.44 GiB`** (from [comparisons/minimax-m3.1-flash-engines-gb10/bench/report/data.csv](../../comparisons/minimax-m3.1-flash-engines-gb10/bench/report/data.csv), zero swap growth).
 - **CapyCTL admission bounds:**
   - Primary `4×32k` plain: `memory: {request: 100GiB, kv_cache: 8GiB, startup: 101GiB}` (`102.2 GiB` startup charge).
@@ -104,14 +104,14 @@ Measured through CapyCTL `0.2.3` on `2026-12-12`:
 
 | Prompt context | Plain `4×32k` decode (tok/s) | Plain prefill (tok/s) | Plain TTFT (s) | Companion `1×32k` + DSpark `k=7` decode (tok/s) | Companion TTFT (s) |
 |---:|---:|---:|---:|---:|---:|
-| 0.5k | 12.3 | 428 | 1.14 | **21.2** (`+72%`) | 1.03 |
-| 1k | 12.3 | 436 | 2.27 | **20.2** (`+64%`) | 1.87 |
-| 2k | 12.7 | 500 | 4.09 | **20.4** (`+61%`) | 3.66 |
-| 4k | 13.1 | 535 | 7.57 | **16.6** (`+27%`) | 7.68 |
-| 8k | 12.9 | 480 | 16.8 | **17.4** (`+35%`) | 16.7 |
-| 16k | 12.4 | 404 | 40.0 | **16.1** (`+30%`) | 38.7 |
-| 24k | 12.0 | 346 | 70.0 | **15.8** (`+32%`) | 65.9 |
-| 30k | 11.7 | 300 | 101 | **13.1** (`+12%`) | **90.7** |
+| 0.5k | 12.3 | 428 | 1.14 | **21.2** (`+72.8%`) | 1.03 |
+| 1k | 12.3 | 436 | 2.27 | **20.2** (`+63.5%`) | 1.87 |
+| 2k | 12.7 | 500 | 4.09 | **20.4** (`+60.4%`) | 3.66 |
+| 4k | 13.1 | 535 | 7.57 | **16.6** (`+27.5%`) | 7.68 |
+| 8k | 12.9 | 480 | 16.8 | **17.4** (`+34.8%`) | 16.7 |
+| 16k | 12.4 | 404 | 40.0 | **16.1** (`+30.0%`) | 38.7 |
+| 24k | 12.0 | 346 | 70.0 | **15.8** (`+32.4%`) | 65.9 |
+| 30k | 11.7 | 300 | 101 | **13.1** (`+11.2%`) | **90.7** |
 
 ### Concurrency Sweep (`capyctl-bench 0.3.1`, 3 rounds/level, `512` output tokens, `temperature: 0`)
 
@@ -127,7 +127,7 @@ From [bench/summary.md](bench/summary.md) (primary `4×32k` plain) and [comparis
 ## Serving Contract & Quality Gates
 
 ### Thinking Contract
-- **Can thinking be disabled?** **Yes (`off: true`).** Default requests populate `reasoning_content` and `content` cleanly via `--reasoning-format auto` with zero tag leakage; passing `chat_template_kwargs: {"enable_thinking": false}` (or `reasoning_effort: "none"`) disables reasoning (`reasoning_len = 0`) cleanly with zero tag leakage.
+- **Can thinking be disabled?** **Yes (`off: true`).** Default requests populate `reasoning_content` and `content` cleanly via `--reasoning-format auto` with zero tag leakage; passing `chat_template_kwargs: {"enable_thinking": false}` disables reasoning (`reasoning_len = 0`) cleanly with zero tag leakage.
 
 ### Gate Results
 
