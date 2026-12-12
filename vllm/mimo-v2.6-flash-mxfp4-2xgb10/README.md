@@ -3,7 +3,7 @@
 Two-node `TP=2, PP=1` deployment of **MiMo-V2.6-Flash-RL** (309B total / 15B active hybrid SWA + global-attention MoE, MIT) using Xiaomi's native **MXFP4/FP8** weights (`quant_method: "fp8"`, `store_dtype: "mxfp4"`) with the **Marlin MXFP4 MoE backend (`--moe-backend marlin`)** and **native single-step MTP (`{"method":"mtp","num_speculative_tokens":1}`)** across two 128 GiB GB10 unified-memory hosts linked over 200GbE dual-rail RoCE RDMA.
 
 > [!NOTE]
-> See [comparisons/mimo-v2.6-flash-engines-gb10](../../comparisons/mimo-v2.6-flash-engines-gb10/README.md) for the full engine × MoE backend × drafter × quant matrix across 2× GB10 and 1× GB10 (including why `--moe-backend marlin` + native `mtp` `k=1` beats vLLM's default `DEEPGEMM_MXFP4` by `+47%` C1 / `+68%` C8 aggregate, beats `SGLang` Marlin across all concurrency levels with `3.2×` faster startup and `4.5×` larger KV pool, and why `k=2`/`k=3` MTP, SGLang multi-layer EAGLE, and bundled DFlash are pruned).
+> See [comparisons/mimo-v2.6-flash-engines-gb10](../../comparisons/mimo-v2.6-flash-engines-gb10/README.md) for the full engine × MoE backend × drafter × quant matrix across 2× GB10 and 1× GB10 (including why `--moe-backend marlin` + native `mtp` `k=1` beats vLLM's default `DEEPGEMM_MXFP4` by `+47%` C1 stream decode / `+68%` C8 aggregate, beats `SGLang` Marlin on decode throughput across all concurrency levels with `2.57×` faster startup and `4.5×` larger KV pool, and why Marlin `k=2`, DeepGEMM `k=3`, SGLang multi-layer EAGLE, and bundled DFlash are not selected).
 
 ## Exact Pins & Hardware
 
@@ -62,7 +62,7 @@ Operator observations recorded outside `bench/` during the 2026-12-12 CapyCTL `0
 - **Max observed resident memory (post-qualification after 30k ladder + `capyctl-bench` + Tools-30 + GSM8K-250):** `94,004 MiB` (`91.8 GiB`) on both `Worker_TP0` and `Worker_TP1` (`+284 MiB` over startup; `19–20 GiB` host RAM available on each GB10).
 - **KV cache pool:** `702,233` tokens (`5.36×` 131,072-token context; shared KV pool across up to 8 active streams, from vLLM engine startup log).
 - **Dual-rail RoCE RDMA verification:** Both active ConnectX-7 RoCE interfaces carried symmetric collective traffic throughout the qualification run (`+229.3 GB` xmit on rail 1 and `+228.3 GB` xmit on rail 2 on rank 0, matching rcv bytes on rank 1).
-- **Cumulative MTP `k=1` acceptance (from `/metrics` post-qualification):** `44,685 / 49,516` draft tokens accepted (**`90.24%`**, mean `1.902` tokens/step across the entire qualification suite; `72.8%` on the 10.6k prose ladder).
+- **Cumulative MTP `k=1` acceptance (from `/metrics` post-qualification):** `44,685 / 49,516` draft tokens accepted (**`90.24%`**, mean `1.902` tokens/step across the entire qualification suite; `72.8%` on the 10.5k prose ladder).
 
 ## Performance
 
