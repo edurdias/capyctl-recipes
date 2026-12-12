@@ -1,4 +1,4 @@
-# Clef Q4_K_M on llama.cpp 1.1.0 (24 GiB)
+# Clef Q4_K_M (measured on 1× NVIDIA GB10 at ubatch=8192; projected 24 GiB discrete fit at ubatch=4096) · llama.cpp 1.1.0
 
 Measured through CapyCTL with capyctl-bench 0.3.1. Latency cells are the p50 or p95 of the runs at a point; percentages compare with Clef Q4_K_M 24 GiB (llama.cpp 1.1.0, GB10), differences of shares are percentage points.
 
