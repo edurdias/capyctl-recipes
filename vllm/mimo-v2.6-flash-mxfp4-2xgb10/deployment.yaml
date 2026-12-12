@@ -1,0 +1,144 @@
+# MiMo-V2.6-Flash-RL MXFP4/FP8 on vLLM 0.34.0 across two GB10 unified-memory hosts
+# (TP=2, PP=1 over 200GbE dual-rail RoCE): Marlin MXFP4 MoE + native mtp (k=1),
+# 128k context, up to 8 concurrent streams, 702k shared KV tokens (5.36x 128k).
+# Measured through CapyCTL 0.2.3 on 2026-12-12:
+#   - 10.6k shared-prompt ladder (slowest stream / aggregate): C1 35.6 (22.5), C2 27.5 (53.8),
+#     C4 20.7 (78.0), C8 15.6 (120.0) tok/s (+47% C1 / +68% C8 agg over default DEEPGEMM_MXFP4).
+#   - 30.1k shared-prompt ladder (99.5% cached): C1 33.9 (32.2), C2 26.4 (50.8),
+#     C4 20.1 (78.0), C8 15.1 (115.0) tok/s.
+#   - Context sweep medians (1k / 8k / 24k / 48k): 36.6 / 37.2 / 36.9 / 35.1 tok/s.
+#   - Max observed resident memory: 91.8 GiB per host (94,004 MiB); GSM8K 246/250 (98.4%);
+#     tools 29/30; cumulative MTP k=1 acceptance 90.24% (44,685 / 49,516).
+#
+# Note on trust_remote_code: config.json declares model_type 'mimo_v2' with auto_map.AutoConfig
+# pointing to configuration_mimo_v2.py, which transformers / vLLM 0.34.0 do not yet register
+# natively (only mimo_v2_flash is in transformers CONFIG_MAPPING). Only the 10 KB config file
+# configuration_mimo_v2.py is pinned below; modeling_mimo_v2.py and dflash/dflash.py are excluded
+# because vLLM executes its native MiMoV2OmniForCausalLM and MiMoV2MTPModel implementations.
+#
+# Prerequisites:
+#   1. Enroll two GB10 hosts (each with unified managed_limit >= 112GiB and peer_address on the
+#      private RoCE link) with a CapyCTL 0.2.3+ server.
+#   2. Register vLLM 0.34.0 on both hosts allowing remote config code and approving --speculative-config:
+#        capyctl engine add <vllm-0.34.0-venv> --allow-remote-code --approve-option=--speculative-config
+#   3. Copy this manifest and replace placement.hosts with your two enrolled host names
+#      (CapyCTL 0.2.3 requires explicit placement.hosts for multi-host TP=2; omitting it
+#      requests two GPUs on one host).
+#   4. Deploy (both hosts download and verify the pinned 161.08 GiB manifest / 161.06 GiB weights):
+#        capyctl deploy model --file <your-copy>/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: mimo-v2.6-flash-mxfp4-2xgb10
+engine: vllm
+model:
+  source:
+    type: huggingface
+    repo: XiaomiMiMo/MiMo-V2.6-Flash-RL
+    revision: 9ab15d2b55a7c40b0886b26ca22ef3b52f1d9f92
+    files:
+      - chat_template.jinja
+      - config.json
+      - configuration_mimo_v2.py
+      - generation_config.json
+      - merges.txt
+      - model.safetensors.index.json
+      - model_mtp.safetensors
+      - model_pp0_ep0_shard0.safetensors
+      - model_pp0_ep10_shard0.safetensors
+      - model_pp0_ep11_shard0.safetensors
+      - model_pp0_ep12_shard0.safetensors
+      - model_pp0_ep13_shard0.safetensors
+      - model_pp0_ep14_shard0.safetensors
+      - model_pp0_ep15_shard0.safetensors
+      - model_pp0_ep16_shard0.safetensors
+      - model_pp0_ep17_shard0.safetensors
+      - model_pp0_ep18_shard0.safetensors
+      - model_pp0_ep19_shard0.safetensors
+      - model_pp0_ep1_shard0.safetensors
+      - model_pp0_ep20_shard0.safetensors
+      - model_pp0_ep21_shard0.safetensors
+      - model_pp0_ep22_shard0.safetensors
+      - model_pp0_ep23_shard0.safetensors
+      - model_pp0_ep24_shard0.safetensors
+      - model_pp0_ep25_shard0.safetensors
+      - model_pp0_ep26_shard0.safetensors
+      - model_pp0_ep27_shard0.safetensors
+      - model_pp0_ep28_shard0.safetensors
+      - model_pp0_ep29_shard0.safetensors
+      - model_pp0_ep2_shard0.safetensors
+      - model_pp0_ep30_shard0.safetensors
+      - model_pp0_ep31_shard0.safetensors
+      - model_pp0_ep32_shard0.safetensors
+      - model_pp0_ep33_shard0.safetensors
+      - model_pp0_ep34_shard0.safetensors
+      - model_pp0_ep35_shard0.safetensors
+      - model_pp0_ep36_shard0.safetensors
+      - model_pp0_ep37_shard0.safetensors
+      - model_pp0_ep38_shard0.safetensors
+      - model_pp0_ep39_shard0.safetensors
+      - model_pp0_ep3_shard0.safetensors
+      - model_pp0_ep40_shard0.safetensors
+      - model_pp0_ep41_shard0.safetensors
+      - model_pp0_ep42_shard0.safetensors
+      - model_pp0_ep43_shard0.safetensors
+      - model_pp0_ep44_shard0.safetensors
+      - model_pp0_ep45_shard0.safetensors
+      - model_pp0_ep46_shard0.safetensors
+      - model_pp0_ep47_shard0.safetensors
+      - model_pp0_ep48_shard0.safetensors
+      - model_pp0_ep49_shard0.safetensors
+      - model_pp0_ep4_shard0.safetensors
+      - model_pp0_ep50_shard0.safetensors
+      - model_pp0_ep51_shard0.safetensors
+      - model_pp0_ep52_shard0.safetensors
+      - model_pp0_ep53_shard0.safetensors
+      - model_pp0_ep54_shard0.safetensors
+      - model_pp0_ep55_shard0.safetensors
+      - model_pp0_ep56_shard0.safetensors
+      - model_pp0_ep57_shard0.safetensors
+      - model_pp0_ep58_shard0.safetensors
+      - model_pp0_ep59_shard0.safetensors
+      - model_pp0_ep5_shard0.safetensors
+      - model_pp0_ep60_shard0.safetensors
+      - model_pp0_ep61_shard0.safetensors
+      - model_pp0_ep62_shard0.safetensors
+      - model_pp0_ep63_shard0.safetensors
+      - model_pp0_ep6_shard0.safetensors
+      - model_pp0_ep7_shard0.safetensors
+      - model_pp0_ep8_shard0.safetensors
+      - model_pp0_ep9_shard0.safetensors
+      - preprocessor_config.json
+      - tokenizer.json
+      - tokenizer_config.json
+      - vocab.json
+topology:
+  tensor_parallel: 2
+  pipeline_parallel: 1
+# Replace with your two enrolled GB10 host names before deploying.
+placement:
+  hosts:
+    - host-a
+    - host-b
+residency: restart_only
+lmcache: "off"
+timeouts: {initialize: 1800s}
+engine_config:
+  trust_remote_code: true
+  context_length: 131072
+  max_concurrent_requests: 8
+  language_model_only: true
+  memory:
+    request: 104GiB
+    kv_cache: 10GiB
+    startup: 108GiB
+  vllm:
+    tool_call_parser: mimo
+    reasoning_parser: mimo
+  accept_extra_args: true
+  extra_args:
+    - --enable-prefix-caching
+    - --enable-prompt-tokens-details
+    - --moe-backend
+    - marlin
+    - --speculative-config
+    - '{"method":"mtp","num_speculative_tokens":1}'
