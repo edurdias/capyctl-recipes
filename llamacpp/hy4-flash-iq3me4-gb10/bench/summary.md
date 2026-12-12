@@ -1,4 +1,4 @@
-# Hy4-Flash IQ3_M-E4 on llama.cpp v1.1.0 (1x GB10)
+# Hy4-Flash IQ3_M-E4 (1×64k) · llama.cpp v1.1.0 · 1× NVIDIA GB10
 
 Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Hy4-Flash IQ3_M-E4 (llama.cpp v1.1.0).
 
