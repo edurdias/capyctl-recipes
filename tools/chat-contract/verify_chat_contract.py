@@ -120,7 +120,7 @@ def main():
     ap.add_argument("--base-url", default="http://127.0.0.1:8443")
     ap.add_argument("--api-key", required=True)
     ap.add_argument("--model", required=True)
-    ap.add_argument("--thinking-off-mode", choices=["enable_thinking", "thinking", "reasoning_effort_low", "reasoning_effort_none", "always_on", "skip"], default="enable_thinking")
+    ap.add_argument("--thinking-off-mode", choices=["enable_thinking", "thinking", "reasoning_effort_low", "reasoning_effort_none", "reasoning_effort_no_think", "always_on", "skip"], default="enable_thinking")
     ap.add_argument("--thinking-on-extra", default="", help="Optional JSON dict merged into thinking-on request")
     ap.add_argument("--retrieval-tokens", type=int, default=12000)
     ap.add_argument("--out", required=True)
@@ -167,6 +167,8 @@ def main():
             payload_off["reasoning_effort"] = "low"
         elif args.thinking_off_mode == "reasoning_effort_none":
             payload_off["reasoning_effort"] = "none"
+        elif args.thinking_off_mode == "reasoning_effort_no_think":
+            payload_off["reasoning_effort"] = "no_think"
         body_off, dt_off = post_chat(args.base_url, args.api_key, payload_off)
         msg_off = body_off["choices"][0]["message"]
         c_off = (msg_off.get("content") or "").strip()

@@ -1,0 +1,65 @@
+# Hy4-Flash IQ3_M-E4 (220B: 156B MoE IQ3_M + 64B Engram IQ4_NL) on llama.cpp v1.1.0,
+# sized for one 128 GiB GB10 unified-memory host:
+# 1 stream x 64k context, MoE/attention layers on GPU, Engram table in unified CPU RAM,
+# Q8_0 KV cache.
+#
+# Why max_concurrent_requests: 1 on CapyCTL 0.2.3:
+#   llama.cpp v1.1.0 forces kv_unified=true for hy_v4_flash whenever n_seq_max > 1
+#   (src/llama-context.cpp), causing /v1/models meta.n_ctx to report the full pool
+#   (N * context_length) rather than context_length per slot, which CapyCTL 0.2.3
+#   rejects with effective_args_mismatch. Single-stream 1x64k passes CapyCTL 0.2.3
+#   validation cleanly and leaves ~11.6 GiB OS headroom.
+#
+# Measured through CapyCTL 0.2.3 on 2026-12-12:
+#   - Context sweep medians (0.5k / 1k / 4k / 8k / 16k / 30k):
+#     17.9 / 17.6 / 16.5 / 15.3 / 13.5 / 10.9 tok/s (prefill 475-659 tok/s).
+#   - C1 512-tok: 17.9 tok/s aggregate / 18.1 tok/s per stream, 0.397 s TTFT p50.
+#   - Max sampled unified memory (data.csv): 110.074 GiB. Separate operator observations
+#     recorded outside bench/: 69.42 GiB GPU process memory (nvidia-smi) and 33.19 GiB
+#     Engram table in host unified RAM.
+#   - Quality: GSM8K 242/250 (96.8%), Tools 28/30 (93.3%), HumanEval 159/164
+#     (97.0%; 159/160 non-truncated), 6/6 serving contract (prefix cache 98.93%,
+#     30.5k needle retrieval PASS).
+#
+# Prerequisites:
+#   1. Register llama-server built from llama.cpp v1.1.0 (commit 1715275) with CUDA:
+#        capyctl engine add <llama.cpp v1.1.0>/build/bin/llama-server
+#   2. Ensure unified managed_limit >= 112GiB (free_reserve: 4GiB) on the host.
+#   3. Deploy (downloads and verifies the two pinned IQ3_M-E4 shards, 100.70 GiB):
+#        capyctl deploy model --file llamacpp/hy4-flash-iq3me4-gb10/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: hy4-flash-iq3me4-gb10
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: Xylolabs/Hy4-flash-GGUF
+    revision: aafd218c42fb32aa8c47089b9c67b5c09bf90e60
+    files:
+      - Hy4-flash-IQ3_M-E4-00001-of-00002.gguf
+      - Hy4-flash-IQ3_M-E4-00002-of-00002.gguf
+residency: restart_only
+lmcache: "off"
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 65536
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  memory:
+    request: 108GiB
+    kv_cache: 4GiB
+    startup: 109GiB
+  llamacpp:
+    gguf_file: Hy4-flash-IQ3_M-E4-00001-of-00002.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "4096"
+    - --ubatch-size
+    - "2048"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
