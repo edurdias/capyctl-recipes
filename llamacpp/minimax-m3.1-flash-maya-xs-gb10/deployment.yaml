@@ -1,0 +1,57 @@
+# MiniMax-M3.1-Flash Maya-XS (IQ1_S / IQ2_XXS GPTQ) on llama.cpp v1.1.0, sized for one
+# 128 GiB GB10 unified-memory host: 4 streams x 32k context, all layers resident on GPU,
+# Q8_0 KV cache.
+# Measured through CapyCTL 0.2.3 on 2026-12-12:
+#   - Context sweep medians (0.5k / 1k / 4k / 8k / 16k / 24k / 30k):
+#     12.3 / 12.3 / 13.1 / 12.9 / 12.4 / 12.0 / 11.7 tok/s.
+#   - Short-prompt concurrency medians (per stream / aggregate, 512 out):
+#     C1 12.1 (11.9), C2 9.14 (18.0), C4 8.96 (35.0) tok/s.
+#   - Max sampled unified memory (bench/data.csv): 119.45 GiB.
+#   - Quality gates: 6/6 contract (thinking ON & OFF, tools, JSON schema, 99.22% prefix
+#     cache, 24.9k retrieval); Tools 30/30; GSM8K 243/250 (97.2%, 0 truncations);
+#     HumanEval 152/164 (92.7%; 152/156 completed).
+#   - For single-user interactive speed (+57% median / +119% peak C1 decode via DSpark
+#     k=7 with 114.44 GiB max sampled memory), see deployment-dspark-1x32k.yaml.
+#
+# Prerequisites:
+#   1. Register llama-server built from llama.cpp v1.1.0 (commit 1715275) with CUDA:
+#        capyctl engine add <llama.cpp v1.1.0>/build/bin/llama-server
+#   2. Ensure unified managed_limit >= 112GiB (free_reserve: 8GiB) on the host.
+#   3. Deploy (downloads and verifies the two pinned Maya-XS GGUF shards, 86.60 GiB):
+#        capyctl deploy model --file llamacpp/minimax-m3.1-flash-maya-xs-gb10/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: minimax-m3.1-flash-maya-xs-gb10
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: peasantsmith/MiniMax-M3.1-Flash-Maya-GGUF
+    revision: 0ac574071c3322f02b540f3547f9ef1bc48eb494
+    files:
+      - Maya-XS/MiniMax-M3.1-Flash-Maya-XS-IQ1_S-00001-of-00002.gguf
+      - Maya-XS/MiniMax-M3.1-Flash-Maya-XS-IQ1_S-00002-of-00002.gguf
+residency: restart_only
+lmcache: "off"
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 4
+  kv_cache_dtype: q8_0
+  memory:
+    request: 100GiB
+    kv_cache: 8GiB
+    startup: 101GiB
+  llamacpp:
+    gguf_file: Maya-XS/MiniMax-M3.1-Flash-Maya-XS-IQ1_S-00001-of-00002.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "4096"
+    - --ubatch-size
+    - "2048"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
