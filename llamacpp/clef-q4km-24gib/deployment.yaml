@@ -1,0 +1,52 @@
+# Clef (Q4_K_M GGUF, 18.20 GiB) on llama.cpp 1.1.0, sized for 24 GiB (projected discrete fit):
+# a decision model (POST /v1/systemone), 100% GPU-resident (single GPU, tp=1, pp=1).
+#
+# Measured through CapyCTL 0.2.3 on one NVIDIA GB10: 19.38 GiB (19,841 MiB) observed GPU memory
+# at --ubatch-size 4096 (default here so resources.gpu=20GiB clears CapyCTL 0.2.3's default 8%
+# standalone reserve of ~22,600 MiB on a 24 GiB discrete GPU, for inputs <= 4,096 tokens).
+# Raising --ubatch-size to 8192 uses 23.45 GiB (24,009 MiB) to cover inputs up to 8,192 tokens
+# (including API-Bank 6,428-7,389 tok), which exceeds the default 24 GiB standalone managed limit.
+#
+# Prerequisites:
+#   1. Register llama-server (v1.1.0 or newer):
+#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#   2. Deploy. The manifest pins the GGUF on Hugging Face; the host downloads and verifies
+#      it into its model store (~/models/sources) on the first start:
+#        capyctl deploy model --file llamacpp/clef-q4km-24gib/deployment.yaml
+schema_version: 1
+kind: deployment
+name: clef-q4km-24gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: ggml-org/Clef-GGUF
+    revision: 415c1d23f2355fb087cfd4cdb2c04ff6422f4970
+    files:
+      - Clef-Q4_K_M.gguf
+# Answers POST /v1/systemone; chat completions are refused with api_mismatch.
+api: decisions
+# Decision models start and stop; they do not park.
+residency: restart_only
+devices: [{id: gpu0}]
+# 20GiB (20,480 MiB) stays above the 19,841 MiB (19.38 GiB) observed allocation at ubatch=4096
+# and clears CapyCTL 0.2.3's default 8% standalone reserve (~22,600 MiB managed on a 24 GiB GPU).
+resources: {gpu: 20GiB, ram: 4GiB}
+engine_config:
+  context_length: 16384
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: Clef-Q4_K_M.gguf
+  accept_extra_args: true
+  # llama.cpp evaluates a decision request in one physical batch and allocates an
+  # O(ubatch^2) F32 compute buffer in the Clef decision head (~1.52 GiB at 4096,
+  # ~5.17 GiB at 8192). --ubatch-size 4096 fits a 24 GiB discrete card under default
+  # standalone admission (19.38 GiB observed on GB10) for inputs <= 4,096 tokens.
+  extra_args:
+    - --batch-size
+    - "4096"
+    - --ubatch-size
+    - "4096"
+    - --flash-attn
+    - "on"
