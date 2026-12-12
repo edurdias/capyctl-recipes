@@ -1,0 +1,61 @@
+# MiMo-V2.6-Flash-RL IQ2_XS_M-v2.1 on llama.cpp v1.1.0, sized for one 128 GiB GB10 unified-memory host:
+# 4 streams x 32k context, all layers resident on GPU, default F16 KV cache (only 9 of 48 layers are global attention).
+# Measured through CapyCTL 0.2.3 on 2026-12-12:
+#   - Context sweep medians (1k / 8k / 24k): 30.5 / 28.9 / 27.5 tok/s.
+#   - Short-prompt concurrency medians (aggregate): C1 28.8, C2 28.1, C4 47.9 tok/s.
+#   - 10.5k shared-prompt C1: 28.5 tok/s, 0.41 s cached TTFT (99.7% cached); 758 tok/s cold prefill.
+#   - Max observed resident memory: 96.2 GiB (98,544 MiB; 96.1 GiB at startup, 18 GiB host RAM available);
+#     GSM8K 245/250 (98.0%); tools 28/30 (93.3%); HumanEval 150/164 (91.5%, 150/162 non-truncated); prefix cache 99.25%.
+#
+# Note: default F16 KV cache is used intentionally; kv_cache_dtype: q8_0 triggers a ggml_backend_sched_split_graph
+# hash-table overflow on mimo2's uneven K/V head dimensions (d_k=192, d_v=128) in llama.cpp v1.1.0 (1715275).
+#
+# Prerequisites:
+#   1. Register llama-server built from llama.cpp v1.1.0 (commit 1715275) with CUDA:
+#        capyctl engine add <llama.cpp v1.1.0>/build/bin/llama-server
+#   2. Ensure unified managed_limit >= 112GiB on the host.
+#   3. Deploy (downloads and verifies the ten pinned IQ2_XS_M-v2.1 shards, 91.91 GiB):
+#        capyctl deploy model --file llamacpp/mimo-v2.6-flash-iq2xsm-gb10/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: mimo-v2.6-flash-iq2xsm-gb10
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: TrevorJS/MiMo-V2.6-Flash-RL-GGUF
+    revision: dce9d8c8e576159b1e21c849b494fd1e4e550da2
+    files:
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00001-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00002-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00003-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00004-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00005-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00006-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00007-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00008-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00009-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00010-of-00010.gguf
+residency: restart_only
+lmcache: "off"
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 4
+  memory:
+    request: 102GiB
+    kv_cache: 4GiB
+    startup: 106GiB
+  llamacpp:
+    gguf_file: MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00001-of-00010.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "2048"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
