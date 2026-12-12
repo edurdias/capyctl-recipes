@@ -1,0 +1,48 @@
+# Clef (Q6_K GGUF, 21.74 GiB) on llama.cpp 1.1.0, sized for 32 GiB:
+# a decision model (POST /v1/systemone), 100% GPU-resident (single GPU, tp=1, pp=1).
+#
+# Measured through CapyCTL 0.2.3 on one NVIDIA GB10: 29.30 GiB (30,008 MiB) peak GPU memory
+# at --ubatch-size 10240 (leaving 2.70 GiB headroom on a 32 GiB GPU while covering full 8k-state
+# 5-question requests up to 10,240 tokens and all six decision accuracy benchmarks).
+#
+# Prerequisites:
+#   1. Register llama-server (v1.1.0 or newer):
+#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#   2. Deploy. The manifest pins the GGUF on Hugging Face; the host downloads and verifies
+#      it into its model store (~/models/sources) on the first start:
+#        capyctl deploy model --file llamacpp/clef-q6k-32gib/deployment.yaml
+schema_version: 1
+kind: deployment
+name: clef-q6k-32gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: bartowski/Cloudflare_clef-GGUF
+    revision: 9d3b28af7cfe8b3575e9f06ea42f12ed4ccf3f3c
+    files:
+      - Cloudflare_clef-Q6_K.gguf
+# Answers POST /v1/systemone; chat completions are refused with api_mismatch.
+api: decisions
+# Decision models start and stop; they do not park.
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 30GiB, ram: 4GiB}
+engine_config:
+  context_length: 16384
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: Cloudflare_clef-Q6_K.gguf
+  accept_extra_args: true
+  # llama.cpp evaluates a decision request in one physical batch and allocates an
+  # O(ubatch^2) F32 compute buffer in the Clef decision head. --ubatch-size 10240 fits
+  # cleanly in 32 GiB (29.30 GiB peak GPU memory) while covering 8k-state 5-question
+  # requests (up to 8,793 tokens) and all six accuracy benchmarks.
+  extra_args:
+    - --batch-size
+    - "10240"
+    - --ubatch-size
+    - "10240"
+    - --flash-attn
+    - "on"
