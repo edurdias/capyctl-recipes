@@ -1,0 +1,62 @@
+# DeepSeek-V4.1-Flash-1017 GSQ-RCO IQ1_M (763.2B full model; ~748.5B parameters in the
+# 6 selected shards: 551.9B MoE backbone at 1.75 bpw + 196.6B Engram at IQ4_NL) on
+# llama.cpp v1.1.0 (commit 1715275, CUDA 13.0), run as a CapyCTL custom engine on one
+# 128 GB NVIDIA GB10 unified-memory host: 4 streams x 32k context (131,072 total KV tokens,
+# Q8_0 KV), all 40 transformer blocks + output layer (41/41 offloaded in llama.cpp) on GPU
+# (112.43 GiB), and the 103.00 GiB Engram table streamed on demand from NVMe (--lazy-mode on).
+#
+# Why a custom engine manifest on CapyCTL 0.2.3:
+#   1. Built-in `engine: llamacpp` sums all GGUF files in the checkpoint (112.43 GiB backbone +
+#      103.00 GiB lazy disk Engram = 215.43 GiB) as RAM-resident weights and rejects admission
+#      on a 121.7 GiB GB10 host.
+#   2. CapyCTL 0.2.3 reserves `--ple` / `--shard` on built-in `llamacpp` profiles, preventing
+#      loading the shared Engram shard (`DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf`).
+#   Using `kind: custom_engine` runs `llama-server` directly with zero wrapper scripts, pins all
+#   6 Hugging Face files in one manifest, adds per-launch loopback API-key auth (`LLAMA_API_KEY`),
+#   and lets CapyCTL manage download, digest verification, admission, supervision, and routing.
+#
+# Measured through CapyCTL 0.2.3 on 2026-12-13:
+#   - Context sweep medians (0.5k / 1k / 2k / 4k / 8k / 16k / 24k / 30k):
+#     22.3 / 22.3 / 22.2 / 22.1 / 22.1 / 22.1 / 21.9 / 21.9 tok/s (prefill 329-382 tok/s).
+#   - Concurrency sweep medians (C1 / C2 / C4, 512 output tokens):
+#     22.3 / 36.5 / 52.1 tok/s aggregate (22.6 / 18.7 / 13.5 tok/s per stream;
+#     0.401 / 0.732 / 1.34 s TTFT p50).
+#   - Max sampled unified memory (bench/data.csv): 121.095 GiB. Separate operator observations
+#     recorded outside bench/: 116,648 MiB (113.91 GiB) startup / 116,832 MiB (114.09 GiB)
+#     post-qualification GPU process memory (nvidia-smi), 16.79 s warm start-to-ready.
+#   - Quality: Tools 30/30 (100.0%), GSM8K 242/250 (96.8%), HumanEval 160/164 (97.6%;
+#     160/161 non-truncated, 0 errors), 6/6 serving contract (99.48% prefix cache, 29.1k needle).
+#
+# Prerequisites:
+#   1. Register llama-server (llama.cpp v1.1.0, commit 1715275, CUDA) with manifest.yaml:
+#        capyctl engine add --custom /path/to/llama.cpp-v1.1.0/build/bin/llama-server \
+#          --name llamacpp-dsv41 \
+#          --manifest custom/deepseek-v4.1-flash-iq1m-gb10/manifest.yaml --yes
+#   2. Start CapyCTL with managed_limit >= 116GiB and free_reserve: 2GiB:
+#        capyctl start standalone \
+#          --set host.resource_policy.memory.system.managed_limit=116GiB \
+#          --set host.resource_policy.memory.system.free_reserve=2GiB
+#   3. Deploy (downloads and verifies all 6 pinned GGUF shards, 215.43 GiB on NVMe):
+#        capyctl deploy model --file custom/deepseek-v4.1-flash-iq1m-gb10/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: deepseek-v41-flash-iq1m-gb10
+engine: llamacpp-dsv41
+model:
+  source:
+    type: huggingface
+    repo: ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF
+    revision: 65d53bc8be65123e255ff02f3ded958b6dbf54fd
+    files:
+      - DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00001-of-00006.gguf
+      - DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00002-of-00006.gguf
+      - DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00003-of-00006.gguf
+      - DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00004-of-00006.gguf
+      - DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00005-of-00006.gguf
+      - DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 114GiB, ram: 1GiB}
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 32768
