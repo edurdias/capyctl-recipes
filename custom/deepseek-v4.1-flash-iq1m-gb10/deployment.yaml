@@ -1,7 +1,8 @@
-# DeepSeek-V4.1-Flash-1017 GSQ-RCO IQ1_M (763B total: 552B MoE backbone at 1.75 bpw +
-# 197B Engram at IQ4_NL) on llama.cpp v1.1.0 (commit 1715275, CUDA 13.0), run as a CapyCTL
-# custom engine on one 128 GB NVIDIA GB10 unified-memory host:
-# 4 streams x 32k context (131,072 total KV tokens, Q8_0 KV), all 41 backbone layers on GPU
+# DeepSeek-V4.1-Flash-1017 GSQ-RCO IQ1_M (763.2B full model; ~748.5B parameters in the
+# 6 selected shards: 551.9B MoE backbone at 1.75 bpw + 196.6B Engram at IQ4_NL) on
+# llama.cpp v1.1.0 (commit 1715275, CUDA 13.0), run as a CapyCTL custom engine on one
+# 128 GB NVIDIA GB10 unified-memory host: 4 streams x 32k context (131,072 total KV tokens,
+# Q8_0 KV), all 40 transformer blocks + output layer (41/41 offloaded in llama.cpp) on GPU
 # (112.43 GiB), and the 103.00 GiB Engram table streamed on demand from NVMe (--lazy-mode on).
 #
 # Why a custom engine manifest on CapyCTL 0.2.3:
@@ -22,7 +23,7 @@
 #     0.401 / 0.732 / 1.34 s TTFT p50).
 #   - Max sampled unified memory (bench/data.csv): 121.095 GiB. Separate operator observations
 #     recorded outside bench/: 116,648 MiB (113.91 GiB) startup / 116,832 MiB (114.09 GiB)
-#     post-qualification GPU process memory (nvidia-smi), 16.79 s warm restart.
+#     post-qualification GPU process memory (nvidia-smi), 16.79 s warm start-to-ready.
 #   - Quality: Tools 30/30 (100.0%), GSM8K 242/250 (96.8%), HumanEval 160/164 (97.6%;
 #     160/161 non-truncated, 0 errors), 6/6 serving contract (99.48% prefix cache, 29.1k needle).
 #
