@@ -1,0 +1,54 @@
+# CapyCTL 0.2.3 custom engine manifest for DeepSeek-V4.1-Flash-1017 GSQ-RCO IQ1_M on llama.cpp v1.1.0.
+# Runs stock llama-server directly with DirectIO (--load-mode dio) and on-demand NVMe Engram
+# streaming (--lazy-mode on, --ple) so the 103.00 GiB Engram table stays on SSD while the
+# 112.43 GiB backbone fits on one 128 GB NVIDIA GB10 host (4 slots x 32,768 tokens, Q8_0 KV).
+#
+# Register with:
+#   capyctl engine add --custom /path/to/llama.cpp-v1.1.0/build/bin/llama-server \
+#     --name llamacpp-dsv41 --manifest custom/deepseek-v4.1-flash-iq1m-gb10/manifest.yaml --yes
+kind: custom_engine
+schema_version: 1
+api: chat
+version: "1.1.0+1715275"
+args:
+  - -m
+  - "{model_dir}/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00001-of-00006.gguf"
+  - --ple
+  - "{model_dir}/DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf"
+  - --alias
+  - "{served_name}"
+  - --host
+  - "{host}"
+  - --port
+  - "{port}"
+  - --load-mode
+  - dio
+  - --lazy-mode
+  - "on"
+  - --fit
+  - "off"
+  - -ngl
+  - "999"
+  - -c
+  - "131072"
+  - -np
+  - "4"
+  - --no-kv-unified
+  - --cache-type-k
+  - q8_0
+  - --cache-type-v
+  - q8_0
+  - --cache-ram
+  - "0"
+  - --batch-size
+  - "2048"
+  - --ubatch-size
+  - "1024"
+  - --flash-attn
+  - "on"
+  - --jinja
+  - --reasoning-format
+  - auto
+health: /health
+env:
+  LLAMA_API_KEY: "{api_key}"
