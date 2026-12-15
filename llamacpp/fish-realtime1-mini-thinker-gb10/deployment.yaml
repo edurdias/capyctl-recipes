@@ -1,0 +1,61 @@
+# Fish Audio Realtime1-Mini-Thinker Q4_K_M (36.2B total / 3B active hybrid GDN+GQA MoE +
+# 32-layer causal streaming audio encoder) on llama.cpp 1.1.1-dev (commit 557d166, CUDA 13.0),
+# sized for one 128 GB NVIDIA GB10 unified-memory host (or 32–48 GiB discrete GPUs):
+# 4 streams x 32k context (131,072 total KV tokens), Q8_0 KV cache, BF16 causal audio mmproj.
+#
+# Primary 1-command self-contained Hugging Face recipe (zero local drafter path required).
+# For +31% C1 / +18% C4 decode speedup via 1-layer MTP speculative decoding (k=1), see
+# deployment-mtp-q4-k1.yaml (95.0-98.3 tok/s C1, 186.8 tok/s C4 aggregate).
+#
+# Measured through CapyCTL 0.3.2 on 2026-12-15 (1x NVIDIA GB10, 121.7 GiB usable unified):
+#   - Context sweep medians (0.5k / 1k / 2k / 4k / 8k / 16k / 24k / 30k):
+#     71.0 / 70.4 / 70.5 / 69.1 / 67.5 / 64.4 / 62.2 / 60.1 tok/s (prefill 2,163-3,496 tok/s).
+#   - Concurrency aggregate medians (C1 / C2 / C3 / C4): 70.1 / 65.0 / 85.6 / 158.5 tok/s.
+#   - Startup: 29.2 GiB (61 s cold ready; 30.6-32.7 GiB sampled system memory).
+#   - Quality & audio: 6/6 serving contract PASS (thinking ON & OFF via enable_thinking,
+#     tools, JSON schema, 98.86% prefix cache with 5.42x TTFT speedup, 27.8k needle retrieval);
+#     direct audio input over /v1/chat/completions (0.235-0.354 s TTFT) and /v1/realtime WS
+#     (0.502 s TTFT after commit).
+#
+# Prerequisites:
+#   1. Build llama-server from llama.cpp master including PR #34738 (commit 557d166 or newer)
+#      with CUDA enabled (-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=121) and register it:
+#        capyctl engine add <llama.cpp>/build/bin/llama-server
+#   2. Deploy (downloads and verifies the pinned Q4_K_M + mmproj-BF16 files, 20.35 GiB):
+#        capyctl deploy model --file llamacpp/fish-realtime1-mini-thinker-gb10/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: fish-realtime1-mini-thinker-q4km-gb10
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: ggml-org/Realtime1-Mini-Thinker-GGUF
+    revision: 06902aba731361f593257b4497de1952aa096f28
+    files:
+      - Realtime1-Mini-Thinker-Q4_K_M.gguf
+      - mmproj-Realtime1-Mini-Thinker-BF16.gguf
+residency: restart_only
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 4
+  kv_cache_dtype: q8_0
+  memory:
+    request: 26GiB
+    kv_cache: 4GiB
+    startup: 28GiB
+  llamacpp:
+    gguf_file: Realtime1-Mini-Thinker-Q4_K_M.gguf
+    mmproj_file: mmproj-Realtime1-Mini-Thinker-BF16.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "4096"
+    - --ubatch-size
+    - "2048"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
