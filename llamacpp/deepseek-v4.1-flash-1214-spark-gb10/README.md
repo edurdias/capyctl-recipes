@@ -1,0 +1,163 @@
+# DeepSeek-V4.1-Flash-1214 Spark-110G on llama.cpp 1.1.1-dev (1× NVIDIA GB10 + 16–80 GiB Tiers)
+
+Single-node deployment of **DeepSeek-V4.1-Flash-1214** (`763.2B` full model: `551.9B` sparse MoE backbone with `40` transformer blocks, `384` routed experts / `6` active + `1` shared expert, and `196.6B` Engram n-gram lookup tables at layers 1 and 14; `1M` native context, parallel tool calling, MIT License) using built-in **`engine: llamacpp`** (`llama.cpp 1.1.1-dev`, commit `0da2b84`) on **CapyCTL `0.4.0+`** — no `custom_engine` manifest and no wrapper scripts.
+
+Serves **`capyctl/DeepSeek-V4.1-Flash-1214-GGUF`** (`110.54 GiB` / `118,692,505,920` bytes backbone across 8 shards: `Q8_0` for all 430 dense/attention/shared-expert/`token_embd`/`output`/Engram-KV tensors, `F32` for all 491 norms/routers/gates, and Lagrangian imatrix-optimized `IQ1_S`/`IQ1_M`/`IQ2_XXS`/`IQ2_XS` across all 120 routed-expert tensors preserving all 384 experts + `103.00 GiB` / `110,595,290,592` bytes standalone `IQ4_NL` Engram table = `213.54 GiB` across 9 pinned GGUF files):
+
+- **Primary `128 GiB` GB10 profile ([`deployment.yaml`](deployment.yaml)):** All `40` transformer blocks + output layer resident on GPU (`110.54 GiB`), **`4` streams × `32k`** (`131,072` total KV tokens, `Q8_0` KV), `103.00 GiB` Engram attached natively via `engine_config.llamacpp.ple_file` (`--ple`) and streamed on demand from NVMe (`--lazy-mode on`). **`18.0–17.7 tok/s`** across `0.5k–30k`, **`47.0 tok/s` C4 aggregate**, **`119.370 GiB`** max sampled unified memory (`111.79 GiB` GPU process memory).
+- **Interactive `128 GiB` + DSpark profile ([`deployment-128gib-dspark.yaml`](deployment-128gib-dspark.yaml)):** Adds the official `7.43 GiB` `dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf` drafter (`k=3`) via native `model.draft` + bounded `--moe-cache-mib 86000` (`2×32k Q8_0`), delivering **`23.87 tok/s` warm C1** (**`+32.6%`**, peak **`28.46 tok/s`** on code, `76.0%` code acceptance) in `103.52 GiB` GPU / `109.44 GiB` unified memory (`12.5 GiB` RAM free).
+- **Smaller-node & co-resident profiles (`24–80 GiB`):** Bounded GPU MoE LRU caching (`--cpu-moe --moe-cache-mib <N> --moe-cache-cpu-share 0 --no-host --load-mode mmap --lazy-mode on` + `LLAMA_MOE_CACHE_DIRECT_IO=1`) scales the exact same checkpoint down to **`64 GiB`** (`15.96 tok/s` with DSpark / `12.78 tok/s` plain), **`48 GiB`** (`13.05 tok/s` with DSpark), **`32 GiB`** (`8.65 tok/s` plain), **`24 GiB`** (`7.22 tok/s` plain), and a **`16 GiB`** floor (`6.15 tok/s` plain, `1×16k Q4_0`).
+
+## Exact Pins & Hardware
+
+| Field | Value |
+|---|---|
+| CapyCTL | `0.4.0+` (built-in `engine: llamacpp` with native `llamacpp.ple_file`, `--lazy-mode on` disk-table sizing, bounded `--cpu-moe --moe-cache-mib --no-host` sizing, and `model.draft`) |
+| Engine | `llama.cpp 1.1.1-dev` (commit `0da2b84`, CUDA `13.0`, SM121a) |
+| Checkpoint | `capyctl/DeepSeek-V4.1-Flash-1214-GGUF` @ `74d78cf7f12c135fc323bbf94360bf5ae1657b5a` (`Spark-110G` 8 backbone shards `110.54 GiB` + `DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf` `103.00 GiB`, quantized from `deepseek-ai/DeepSeek-V4.1-Flash-1214` @ `1589ebaad349c28fa53ee02584ff0b48c1728522`, MIT License) |
+| Optional DSpark drafter | `unsloth/DeepSeek-V4.1-Flash-1214-GGUF` @ `d84dcdef7b153330554f89c54070152486b12b8f`, file `dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf` (`7.43 GiB` / `7,976,914,912` bytes, MIT License) |
+| Hardware | One NVIDIA GB10 unified-memory host (`121.7 GiB` usable unified memory, driver `580.173.02`, CUDA `13.0`) |
+| Context & concurrency | Primary: `32,768` tokens/slot × `4` slots (`131,072` total tokens, `--no-kv-unified`, `Q8_0` KV cache, `--flash-attn on`, prefix caching enabled) |
+| Loading & Engram | Primary: `--load-mode dio --lazy-mode on --fit off --cache-ram 0 --ple <checkpoint>/DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf` (rendered by CapyCTL from `llamacpp.ple_file`) |
+| Tool & reasoning flags | `--jinja --reasoning-format auto` |
+| Measured | `2026-12-15` (full qualification on CapyCTL `0.3.2` + native `engine: llamacpp` live verification on CapyCTL `0.4.0`) |
+
+Recommended client-side sampling defaults (omitted from `extra_args` so callers can override per request): `temperature: 1.0`, `top_p: 1.0` per the upstream model card for general chat/agentic reasoning; `temperature: 0` for deterministic tool calling, math, and coding verification.
+
+## Prerequisites & Quickstart
+
+1. Build stock `llama-server` from `llama.cpp` (commit `0da2b84` or newer) with CUDA enabled (`-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=121`) and register it as the built-in `llamacpp` engine (include `--approve-env LLAMA_MOE_CACHE_DIRECT_IO` if using any MoE-cache / DSpark companion profile):
+
+```bash
+capyctl engine add /path/to/llama.cpp/build/bin/llama-server \
+  --approve-env LLAMA_MOE_CACHE_DIRECT_IO
+```
+
+2. Start CapyCTL `0.4.0+` standalone (for the primary `128 GiB` GPU-resident profile, allow at least `116GiB` managed unified memory and `free_reserve: 2GiB`):
+
+```bash
+capyctl start standalone \
+  --set host.resource_policy.memory.system.managed_limit=116GiB \
+  --set host.resource_policy.memory.system.free_reserve=2GiB
+```
+
+3. Deploy (downloads and SHA-256 verifies all 9 pinned GGUF shards, `213.54 GiB` total on NVMe, on first start):
+
+```bash
+# Primary 128 GiB 100% GPU-resident (4x32k, 47.0 tok/s C4 agg)
+capyctl deploy model --file llamacpp/deepseek-v4.1-flash-1214-spark-gb10/deployment.yaml --activate --wait
+
+# Or 128 GiB interactive + DSpark (2x32k, 23.9 tok/s warm C1 / 28.5 peak)
+capyctl deploy model --file llamacpp/deepseek-v4.1-flash-1214-spark-gb10/deployment-128gib-dspark.yaml --activate --wait
+
+# Or 64 GiB + DSpark (2x32k, 16.0 tok/s warm C1 / 17.6 peak, 54.7 GiB GPU)
+capyctl deploy model --file llamacpp/deepseek-v4.1-flash-1214-spark-gb10/deployment-64gib-dspark.yaml --activate --wait
+```
+
+4. Query through the CapyCTL inference listener (API key passed on stdin via `-H @-` so it never appears in process arguments):
+
+```bash
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+curl -sS http://127.0.0.1:8443/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H @- <<EOF -d '{
+    "model": "deepseek-v41-flash-1214-spark-gb10",
+    "messages": [{"role": "user", "content": "What is 17 * 23? Reply with the number only."}],
+    "temperature": 0
+  }'
+Authorization: Bearer $KEY
+EOF
+```
+
+## Memory & Startup
+
+- **Native CapyCTL `0.4.0` admission (live-verified on 1× GB10):**
+  - Primary [`deployment.yaml`](deployment.yaml) (`resources: {gpu: 112GiB, ram: 1GiB}`): measured, admitted (`Startup 113.0 GiB`), rendered `--ple <checkpoint>/DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf`, served `/v1/chat/completions`, and stopped cleanly.
+  - Companion [`deployment-64gib-dspark.yaml`](deployment-64gib-dspark.yaml) (`resources: {gpu: 58GiB, ram: 1GiB}`): admitted inside `58 GiB` (`Startup 59.0 GiB`), rendered both `--ple` and `--model-draft`, served `/v1/chat/completions`, and stopped cleanly.
+- **Max sampled unified system memory (`bench/data.csv`, primary `4×32k` profile, `max(max)` of `MemTotal - MemAvailable` at `0.5 s` interval across all sweep points):** **`119.370 GiB`** (point medians `118.29–119.25 GiB`, raw samples `118.290–119.370 GiB` across `0.5k–30k` context and `C1–C4` concurrency; `103.00 GiB` Engram stays NVMe-resident via `--lazy-mode on`).
+- **Operator observations recorded outside `bench/`** (`nvidia-smi`, `free -m`, wall-clock deploy/start timers):
+  - **First start from warm local checkpoint store** (including SHA-256 verification of all 9 shards totaling `213.54 GiB`): **`347.99 s`** (`5m48s`).
+  - **Warm start-to-ready wall time** (`capyctl start deployment --wait` after clean stop): **`17.84 s`**.
+  - **`nvidia-smi` GPU process memory:** **`114,288 MiB`** (`111.61 GiB`) at startup, **`114,464 MiB`** (`111.78 GiB`) after the 6-point serving contract, **`114,468 MiB`** (`111.79 GiB`, `+180 MiB` total over startup) after the full `capyctl-bench` sweep, Tools-30, GSM8K-250, and HumanEval-164 (>2 hours continuous `C4` serving).
+  - **`free -m` system memory:** `121,481 MiB` used / `3,128 MiB` (`3.05 GiB`) available at warm startup (`Swap: 545 MiB`), `121,536 MiB` used / `3,073 MiB` available post-bench (`Swap: 1,204 MiB`), `121,108 MiB` used / `3,501 MiB` (`3.42 GiB`) available post-accuracy (`Swap: 1,202 MiB`). DirectIO (`--load-mode dio`) prevents page-cache double-buffering of the `110.54 GiB` backbone during `load_tensors`, and `--fit off` prevents `llama.cpp`'s dry-run memory fitter from over-committing unified RAM at startup.
+
+## Performance (Primary `128 GiB` GPU-Resident Profile)
+
+[Full HTML report](bench/report.html) · [Summary tables](bench/summary.md) · [CSV data](bench/data.csv) · [Full archive (report + contract + accuracy)](bench/report.zip)
+
+### Context Sweep (`capyctl-bench 0.3.1`, `C1`, 3 runs/point, `128` output tokens, `temperature: 0`)
+
+From [bench/results.json](bench/results.json), [bench/summary.md](bench/summary.md), and [bench/data.csv](bench/data.csv):
+
+| Prompt context | Median decode (tok/s) | Prefill (tok/s) | TTFT (s) | TPOT (ms) | Sampled unified memory med / max (GiB) |
+|---:|---:|---:|---:|---:|---:|
+| 0.5k | 18.0 | 479 | 1.03 | 55.5 | 119.18 / 119.37 |
+| 1k | 17.8 | 648 | 1.53 | 56.1 | 119.25 / 119.35 |
+| 2k | 17.7 | 415 | 4.84 | 56.5 | 118.86 / 119.17 |
+| 4k | 17.6 | 544 | 7.46 | 56.7 | 118.78 / 118.78 |
+| 8k | 17.7 | 500 | 16.2 | 56.6 | 118.79 / 118.80 |
+| 16k | 17.6 | 491 | 33.0 | 56.7 | 118.80 / 118.83 |
+| 24k | 17.7 | 495 | 48.6 | 56.6 | 118.85 / 118.85 |
+| 30k | 17.7 | 489 | 61.4 | 56.6 | 118.88 / 118.92 |
+
+![Context decode speed](bench/charts/context-decode_tps.png)
+
+### Concurrency Sweep (`capyctl-bench 0.3.1`, 3 rounds/level, `512` output tokens, `temperature: 0`)
+
+From [bench/results.json](bench/results.json), [bench/summary.md](bench/summary.md), and [bench/data.csv](bench/data.csv):
+
+| Streams | Per-stream decode (tok/s) | Aggregate (tok/s) | TTFT p50 / p95 (s) | TPOT (ms) | Sampled unified memory med / max (GiB) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 18.2 | 17.9 | 0.383 / 0.578 | 55.0 | 118.29 / 118.89 |
+| 2 | 15.7 | 30.7 | 0.730 / 0.810 | 63.7 | 118.76 / 118.85 |
+| **4** | **12.0** | **47.0** | **1.21 / 1.34** | **83.1** | **118.59 / 118.84** |
+
+![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
+
+## Serving Contract & Quality Gates
+
+### Thinking Contract
+- **Can thinking be disabled?** **Yes (`off: true`).** Default requests populate `reasoning_content` and `content` cleanly via `--reasoning-format auto` with zero tag leakage. Passing `chat_template_kwargs: {"enable_thinking": false}` (verified in [bench/contract/deployment.json](bench/contract/deployment.json)) or `"reasoning_effort": "none"` (verified in direct probe: `content: "399"`, `reasoning_len: 0`) disables thinking cleanly. Numeric `"reasoning_effort"` (`1`–`100`) and named levels (`"low"`, `"high"` [default], `"max"`) are also supported by the embedded `1214` template.
+
+### Gate & Benchmark Results
+
+| Check | Result | Source |
+|---|---|---|
+| Thinking ON (`--reasoning-format auto`) | **PASS** (`391`, `reasoning_len=53`, zero tag leak, `1.294 s`) | [bench/contract/deployment.json](bench/contract/deployment.json) |
+| Thinking OFF (`enable_thinking: false`) | **PASS** (`399`, `reasoning_len=0`, zero tag leak, `0.359 s`) | [bench/contract/deployment.json](bench/contract/deployment.json) |
+| Tool calling (`--jinja`) | **PASS** (`finish_reason: "tool_calls"`, `get_weather({"city":"Lisbon","unit":"celsius"})`, `5.097 s`; parallel two-city tool calling also verified in direct probe) | [bench/contract/deployment.json](bench/contract/deployment.json) |
+| JSON Schema `response_format` | **PASS** (valid schema-conforming JSON, `2.165 s`) | [bench/contract/deployment.json](bench/contract/deployment.json) |
+| Prefix cache (2.3k multi-turn) | **PASS** (**`99.48%`** cached, `2,317 / 2,329`, **`10.11×`** TTFT speedup: `3.602 s → 0.356 s`, Turn 3 `0.328 s`) | [bench/contract/deployment.json](bench/contract/deployment.json) |
+| Long-context needle retrieval (`27,207` tok) | **PASS** (`ORBIT-9481-COBALT`, `41.486 s` TTFT) | [bench/contract/deployment.json](bench/contract/deployment.json) |
+| **Tools-30** (`C4`, `max_tokens: 4096`, `temperature: 0`) | **30 / 30 (100.0%)** (`valid_json: 30, right_function: 30, required_present: 30, truncated: 0, errors: 0`) | [bench/accuracy-tools.json](bench/accuracy-tools.json) |
+| **GSM8K-250** (`C4`, `max_tokens: 8192`, `temperature: 0`) | **243 / 250 (97.2%)** (`243 / 249 = 97.6%` non-truncated; `1` truncated, `0` errors) | [bench/accuracy-gsm8k.json](bench/accuracy-gsm8k.json) |
+| **HumanEval-164** (`C4`, `max_tokens: 8192`, `temperature: 0`) | **154 / 164 (93.9%)** (`154 / 156 = 98.7%` non-truncated; `8` hit the `8,192`-token cap, `0` errors) | [bench/accuracy-humaneval.json](bench/accuracy-humaneval.json) |
+| **WikiText-2 Perplexity** (`wiki.test.raw`, 64 × 512 tok, `llama-perplexity`) | **`5.0153 ± 0.0915`** (`1m57s`) | Direct screen (`2026-12-15`) |
+| **AIME 2025** (`MathArena/aime_2025`, all 30 items, `reasoning_effort: 50`, `max_tokens: 32768`, `temp=1.0`, `top_p=1.0`) | **29 / 30 (96.67%)** (`0` truncations, `0` errors, mean `5,503.0` completion tokens) | Direct screen (`2026-12-15`) |
+| **HMMT Feb 2026** (`MathArena/hmmt_feb_2026`, all 33 items, `reasoning_effort: 50`, `max_tokens: 32768`, `temp=1.0`, `top_p=1.0`) | **28 / 33 (84.85%)** strict `math_verify` (`0` truncations, `0` errors, mean `7,924.8` completion tokens) | Direct screen (`2026-12-15`) |
+
+## Smaller-Node VRAM Ladder & DSpark Speculative Decoding (`16 GiB → 128 GiB`)
+
+Every tier below runs the exact same **`Spark-110G`** checkpoint on NVMe using `LLAMA_MOE_CACHE_DIRECT_IO=1 --cpu-moe --moe-cache-mib <N> --moe-cache-cpu-share 0 --load-mode mmap --no-host --lazy-mode on` (direct screen on 1× GB10, 4 × 256-token non-thinking probes; warm C1 mean across probes 2–4; DSpark runs attach `dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf`, `7.43 GiB`, with `--spec-type draft-dspark --spec-draft-n-max 3 --spec-draft-ngl 99`).
+
+> [!IMPORTANT]
+> **Unified-memory safety rule:** Never combine `--cpu-moe --moe-cache-mib` with `--load-mode dio` on unified memory — `--load-mode dio` pins the full host expert buffer alongside the GPU cache. Always pair `--cpu-moe --moe-cache-mib` with `--load-mode mmap --no-host --lazy-mode on --moe-cache-cpu-share 0` and `LLAMA_MOE_CACHE_DIRECT_IO=1` (enforced by CapyCTL `0.4.0+` sizing).
+
+| Target GPU / Unified Tier | Mode & Companion File | `--moe-cache-mib` | Slots × Ctx (KV) | Startup | GPU Peak | Unified Peak | Warm C1 (tok/s) | Peak C1 (tok/s) | DSpark Gain |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|
+| **16 GiB** (floor) | Plain (screened; no YAML) | `4000` | `1×16k` (`Q4_0`) | `109.0 s` | `14.52 GiB` | `19.28 GiB` | `6.15` | `6.32` | — |
+| **24 GiB** | **Plain** ([`deployment-24gib.yaml`](deployment-24gib.yaml)) | `10000` | `1×32k` (`Q8_0`) | `32.0 s` | `20.25 GiB` | `25.41 GiB` | **`7.22`** | `7.75` | Plain wins (`5.82` w/ DSpark) |
+| **32 GiB** | **Plain** ([`deployment-32gib.yaml`](deployment-32gib.yaml)) | `18000` | `2×32k` (`Q8_0`) | `56.8 s` | `28.17 GiB` | `33.19 GiB` | **`8.65`** | `8.96` | Break-even (`8.74` w/ DSpark) |
+| **48 GiB** | Plain (screened) | `32000` | `2×32k` (`Q8_0`) | `85.4 s` | `41.85 GiB` | `46.94 GiB` | `10.80` | `11.42` | — |
+| **48 GiB** | **+ DSpark** ([`deployment-48gib-dspark.yaml`](deployment-48gib-dspark.yaml)) | `24000` | `2×32k` (`Q8_0`) | `132.9 s` | `42.98 GiB` | `47.99 GiB` | **`13.05`** | **`14.43`** | **`+20.8%`** |
+| **64 GiB** | Plain ([`deployment-64gib.yaml`](deployment-64gib.yaml)) | `44000` | `2×32k` (`Q8_0`) | `126.4 s` | `53.56 GiB` | `58.78 GiB` | `12.78` | `13.38` | — |
+| **64 GiB** | **+ DSpark** ([`deployment-64gib-dspark.yaml`](deployment-64gib-dspark.yaml)) | `36000` | `2×32k` (`Q8_0`) | `133.8 s` | `54.69 GiB` | `60.11 GiB` | **`15.96`** | **`17.60`** | **`+24.9%`** |
+| **80 GiB** | Plain (screened) | `66000` | `2×32k` (`Q8_0`) | `157.8 s` | `75.04 GiB` | `80.64 GiB` | `14.14` | `14.78` | — |
+| **80 GiB** | **+ DSpark** ([`deployment-80gib-dspark.yaml`](deployment-80gib-dspark.yaml)) | `58000` | `2×32k` (`Q8_0`) | `179.2 s` | `76.19 GiB` | `82.04 GiB` | **`21.00`** | **`24.16`** | **`+48.5%`** |
+| **128 GiB (1× GB10)** | **Plain 100% GPU** ([`deployment.yaml`](deployment.yaml), qualified) | full GPU | `4×32k` (`Q8_0`) | **`17.8 s`** | `111.79 GiB` | `119.37 GiB` | `18.0` (**`47.0` C4**) | `18.2` | Best C4 throughput & startup |
+| **128 GiB (1× GB10)** | **+ DSpark** ([`deployment-128gib-dspark.yaml`](deployment-128gib-dspark.yaml)) | `86000` | `2×32k` (`Q8_0`) | `186.9 s` | `103.52 GiB` | `109.44 GiB` | **`23.87`** | **`28.46`** | **`+32.6%`** (`76.0%` code acc) |
+
+Key takeaways:
+- **DSpark crossover:** Below `32 GiB`, dedicating `7.43 GiB` to DSpark starves the MoE GPU cache (`5.82` vs `7.22 tok/s` at `24 GiB`). At `32 GiB` it breaks even (`8.74` vs `8.65`). From **`48 GiB` upward**, DSpark wins decisively (`+20.8%` at `48 GiB`, `+24.9%` at `64 GiB`, `+48.5%` at `80 GiB`, and `+32.6%` at `128 GiB` over 100% GPU-resident plain).
+- **Primary vs interactive on 1× GB10:** Use [`deployment.yaml`](deployment.yaml) when you want **`47.0 tok/s` C4 aggregate throughput** and **`17.8 s`** warm restarts; use [`deployment-128gib-dspark.yaml`](deployment-128gib-dspark.yaml) when you want **`23.9–28.5 tok/s` single-stream interactive speed** with `12.5 GiB` free host memory headroom.
+- Only the primary 100% GPU-resident profile ([`deployment.yaml`](deployment.yaml)) has full `capyctl-bench`, 6-point contract, Tools-30, GSM8K-250, and HumanEval-164 qualification artifacts in `bench/`.

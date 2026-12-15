@@ -1,0 +1,68 @@
+# Companion 24 GiB plain profile for DeepSeek-V4.1-Flash-1214 Spark-110G on built-in
+# `engine: llamacpp` (llama.cpp 1.1.1-dev, commit 0da2b84) with CapyCTL 0.4.0+.
+#
+# Direct screen on 1x NVIDIA GB10 (projected 24 GiB GPU tier, 2026-12-15):
+#   - Startup: 32.0 s; GPU peak: 20,737 MiB (20.25 GiB); unified peak: 25.41 GiB
+#   - Warm C1 decode (256-tok non-thinking probes): 7.22 tok/s mean
+#   - Below 32 GiB, do not attach DSpark (7.43 GiB starves the MoE LRU cache and drops
+#     decode speed to 5.82 tok/s).
+#
+# Prerequisites (CapyCTL 0.4.0+):
+#   capyctl engine add /path/to/llama.cpp/build/bin/llama-server \
+#     --approve-env LLAMA_MOE_CACHE_DIRECT_IO
+#   capyctl deploy model --file llamacpp/deepseek-v4.1-flash-1214-spark-gb10/deployment-24gib.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: deepseek-v41-flash-1214-spark-24gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: capyctl/DeepSeek-V4.1-Flash-1214-GGUF
+    revision: 74d78cf7f12c135fc323bbf94360bf5ae1657b5a
+    files:
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00001-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00002-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00003-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00004-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00005-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00006-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00007-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00009-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 22GiB, ram: 1GiB}
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: DeepSeek-V4.1-Flash-1214-Spark-110G-00001-of-00009.gguf
+    ple_file: DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf
+  accept_extra_args: true
+  extra_args:
+    - --load-mode
+    - mmap
+    - --no-host
+    - --lazy-mode
+    - "on"
+    - --cpu-moe
+    - --moe-cache-mib
+    - "10000"
+    - --moe-cache-cpu-share
+    - "0"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "1024"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
+  env:
+    LLAMA_MOE_CACHE_DIRECT_IO: "1"

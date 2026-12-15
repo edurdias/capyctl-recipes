@@ -1,0 +1,88 @@
+# Companion 128 GiB interactive profile with DSpark Q8_0 speculative decoding (k=3) for
+# DeepSeek-V4.1-Flash-1214 Spark-110G on built-in `engine: llamacpp` (llama.cpp 1.1.1-dev,
+# commit 0da2b84) with CapyCTL 0.4.0+.
+#
+# Trades a small MoE LRU cache margin (--moe-cache-mib 86000) to host the 7.43 GiB DSpark
+# Q8_0 drafter entirely on GPU alongside 2 x 32k Q8_0 KV cache, leaving ~12.5 GiB free RAM
+# on a 128 GB GB10 host while boosting single-stream interactive speed by +32.6% over
+# 100% GPU-resident plain decode.
+#
+# Direct screen on 1x NVIDIA GB10 (2026-12-15):
+#   - Startup: 186.9 s; GPU peak: 106,003 MiB (103.52 GiB); unified peak: 109.44 GiB (12.5 GiB free)
+#   - Warm C1 decode (256-tok non-thinking probes): 23.87 tok/s mean (21.48-28.46 tok/s;
+#     76.0% acceptance on code, 46.5% overall across prose/code/reasoning)
+#
+# Prerequisites (CapyCTL 0.4.0+):
+#   1. Register llama-server approving LLAMA_MOE_CACHE_DIRECT_IO:
+#        capyctl engine add /path/to/llama.cpp/build/bin/llama-server \
+#          --approve-env LLAMA_MOE_CACHE_DIRECT_IO
+#   2. Deploy:
+#        capyctl deploy model --file llamacpp/deepseek-v4.1-flash-1214-spark-gb10/deployment-128gib-dspark.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: deepseek-v41-flash-1214-spark-128gib-dspark
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: capyctl/DeepSeek-V4.1-Flash-1214-GGUF
+    revision: 74d78cf7f12c135fc323bbf94360bf5ae1657b5a
+    files:
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00001-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00002-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00003-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00004-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00005-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00006-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00007-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-00009-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf
+  draft:
+    type: huggingface
+    repo: unsloth/DeepSeek-V4.1-Flash-1214-GGUF
+    revision: d84dcdef7b153330554f89c54070152486b12b8f
+    files:
+      - dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 106GiB, ram: 1GiB}
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 2
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: DeepSeek-V4.1-Flash-1214-Spark-110G-00001-of-00009.gguf
+    ple_file: DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf
+    draft_gguf_file: dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf
+  accept_extra_args: true
+  extra_args:
+    - --load-mode
+    - mmap
+    - --no-host
+    - --lazy-mode
+    - "on"
+    - --cpu-moe
+    - --moe-cache-mib
+    - "86000"
+    - --moe-cache-cpu-share
+    - "0"
+    - --spec-type
+    - draft-dspark
+    - --spec-draft-n-max
+    - "3"
+    - --spec-draft-ngl
+    - "99"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "1024"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
+  env:
+    LLAMA_MOE_CACHE_DIRECT_IO: "1"
