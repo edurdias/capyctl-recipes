@@ -1,0 +1,38 @@
+# CapyCTL 0.3.2 custom engine manifest for Fish Audio Realtime1-Mini-Thinker (Online FP8 + MTP k=1)
+# on vLLM 0.35.0 + vLLM-Omni (main @ 8575b0158). Runs `vllm serve --omni` directly with zero
+# wrapper scripts.
+#
+# Replace /path/to/capyctl-recipes and /path/to/flashinfer-cache with local absolute paths, then:
+#   capyctl engine add --custom /path/to/vllm-omni-venv/bin/vllm \
+#     --name vllm-omni-thinker-fp8 \
+#     --manifest custom/fish-realtime1-mini-thinker-vllm-omni-gb10/manifest.yaml --yes
+kind: custom_engine
+schema_version: 1
+api: chat
+version: "0.35.0+omni-8575b01"
+args:
+  - serve
+  - "{model_dir}"
+  - --omni
+  - --deploy-config
+  - /path/to/capyctl-recipes/custom/fish-realtime1-mini-thinker-vllm-omni-gb10/deploy-fp8.yaml
+  - --served-model-name
+  - "{served_name}"
+  - --host
+  - "{host}"
+  - --port
+  - "{port}"
+  - --api-key
+  - "{api_key}"
+  - --stage-init-timeout
+  - "900"
+  - --init-timeout
+  - "1200"
+  - --reasoning-parser
+  - qwen3
+  - --enable-auto-tool-choice
+  - --tool-call-parser
+  - qwen3_coder
+health: /health
+env:
+  FLASHINFER_WORKSPACE_BASE: /path/to/flashinfer-cache

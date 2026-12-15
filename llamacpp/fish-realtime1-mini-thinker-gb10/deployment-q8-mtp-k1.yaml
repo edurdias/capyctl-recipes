@@ -1,0 +1,65 @@
+# Fish Audio Realtime1-Mini-Thinker Q8_0 + MTP Q8_0 drafter (k=1) on llama.cpp 1.1.1-dev
+# (commit 557d166, CUDA 13.0), near-lossless 8-bit GGUF variant for 1x NVIDIA GB10 (or 64+ GiB):
+# 4 streams x 32k context (131,072 total KV tokens), Q8_0 KV cache, BF16 causal audio mmproj.
+#
+# Measured through CapyCTL 0.3.2 on 2026-12-15 (1x NVIDIA GB10, 121.7 GiB usable unified):
+#   - Context sweep medians (0.5k / 1k / 2k / 4k / 8k / 16k / 24k / 30k):
+#     74.8 / 73.1 / 72.7 / 70.5 / 68.9 / 66.8 / 61.8 / 61.7 tok/s (prefill 1,496-2,859 tok/s).
+#   - Concurrency aggregate medians (C1 / C2 / C3 / C4): 69.7 / 66.5 / 112.1 / 130.0 tok/s.
+#   - Startup: 49.2 GiB (157 s cold ready; 46.7-47.0 GiB sampled system memory).
+#   - Draft acceptance: 79.31% (15,053 / 18,979 verified draft tokens).
+#   - Quality & audio: 6/6 serving contract PASS (98.86% prefix cache, 5.14x TTFT speedup,
+#     27.8k needle retrieval); audio chat verified (0.476 s TTFT on agent_16k.wav).
+#
+# Prerequisites:
+#   1. Download the pinned MTP Q8_0 drafter (1.87 GiB / 2,008,033,952 bytes) into "$HOME/drafters":
+#        hf download ggml-org/Realtime1-Mini-Thinker-GGUF mtp-Realtime1-Mini-Thinker-Q8_0.gguf \
+#          --revision 06902aba731361f593257b4497de1952aa096f28 --local-dir "$HOME/drafters"
+#   2. Register llama-server with --spec-draft-model approved for "$HOME/drafters":
+#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp-mtp \
+#          --approve-option=--spec-draft-model --approve-path "$HOME/drafters"
+#   3. Replace /home/me/drafters below with your "$HOME/drafters" path, then deploy.
+schema_version: 1
+kind: deployment
+name: fish-realtime1-mini-thinker-q8-mtp-gb10
+engine: llamacpp-mtp
+model:
+  source:
+    type: huggingface
+    repo: ggml-org/Realtime1-Mini-Thinker-GGUF
+    revision: 06902aba731361f593257b4497de1952aa096f28
+    files:
+      - Realtime1-Mini-Thinker-Q8_0.gguf
+      - mmproj-Realtime1-Mini-Thinker-BF16.gguf
+residency: restart_only
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 4
+  kv_cache_dtype: q8_0
+  memory:
+    request: 46GiB
+    kv_cache: 4GiB
+    startup: 48GiB
+  llamacpp:
+    gguf_file: Realtime1-Mini-Thinker-Q8_0.gguf
+    mmproj_file: mmproj-Realtime1-Mini-Thinker-BF16.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "4096"
+    - --ubatch-size
+    - "2048"
+    - --spec-type
+    - draft-mtp
+    - --spec-draft-model
+    - /home/me/drafters/mtp-Realtime1-Mini-Thinker-Q8_0.gguf
+    - --spec-draft-n-max
+    - "1"
+    - --spec-draft-ngl
+    - "999"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

@@ -1,0 +1,152 @@
+# Unified single-command vLLM-Omni 0.35.0 full-duplex deploy config for all 3 models of
+# Fish Audio Realtime1-Mini on ONE 128 GB NVIDIA GB10 host (GPU 0 only, 101 GiB resident /
+# 19 GiB free, exposes ws://127.0.0.1:8095/v1/realtime?duplex=1):
+#   - Stage 0: fishaudio/realtime1-mini-thinker (Online FP8 + MTP k=1, pure Triton, 32k ctx)
+#   - Stage 1: fishaudio/realtime1-mini-atd (4.86B BF16, 320 ms turn-controller sidecar)
+#   - Stage 2: fishaudio/s2-pro (4B Dual-AR SlowAR+FastAR, TRITON_ATTN)
+#   - Stage 3: fishaudio/s2-pro (44.1 kHz stateful streaming DAC vocoder)
+#
+# Replace /path/to/models/fishaudio/* with your local checkpoint paths (or HF repo IDs), then:
+#   vllm serve /path/to/models/fishaudio/realtime1-mini-thinker --omni \
+#     --served-model-name fishaudio/realtime1-mini-thinker \
+#     --deploy-config custom/fish-realtime1-mini-duplex-gb10/fish-realtime-duplex-s2pro-fp8-1xgb10.yaml \
+#     --host 127.0.0.1 --port 8095 --stage-init-timeout 900 --init-timeout 1200
+pipeline: fish_realtime_duplex
+session_mode: duplex
+async_chunk: true
+trust_remote_code: false
+dtype: bfloat16
+enable_prefix_caching: false
+enable_chunked_prefill: true
+
+duplex_session:
+  max_sessions: 4
+  max_pending_output_bytes_per_session: 33554432
+
+connectors:
+  connector_of_shared_memory:
+    name: SharedMemoryConnector
+    extra:
+      codec_streaming: true
+      connector_get_sleep_s: 0.002
+      connector_get_max_wait_first_chunk: 3000
+      connector_get_max_wait: 300
+      codec_chunk_frames: 25
+      codec_left_context_frames: 25
+      initial_codec_chunk_frames: 4
+      fish_speech_tensor_codes: true
+      fish_speech_dac_dtype: fp16
+      fish_speech_dac_cuda_graphs: true
+      fish_speech_dac_stateful: true
+
+stages:
+  - stage_id: 0
+    model: fishaudio/realtime1-mini-thinker
+    devices: "0"
+    tensor_parallel_size: 1
+    quantization: fp8
+    limit_mm_per_prompt:
+      audio: 256
+    max_num_seqs: 4
+    max_model_len: 32768
+    max_num_batched_tokens: 4096
+    gpu_memory_utilization: 0.45
+    enforce_eager: false
+    async_scheduling: true
+    enable_prefix_caching: false
+    enable_chunked_prefill: true
+    mm_processor_cache_gb: 0
+    mamba_ssm_cache_dtype: bfloat16
+    moe_backend: triton
+    attention_config:
+      backend: TRITON_ATTN
+    additional_config:
+      gdn_prefill_backend: triton
+    speculative_config:
+      method: mtp
+      num_speculative_tokens: 1
+    compilation_config:
+      cudagraph_mode: FULL_AND_PIECEWISE
+    default_sampling_params:
+      temperature: 0.6
+      top_p: 0.9
+      top_k: 30
+      max_tokens: 2048
+      detokenize: true
+      skip_special_tokens: false
+      ignore_eos: false
+
+  - stage_id: 1
+    model: fishaudio/realtime1-mini-atd
+    devices: "0"
+    tensor_parallel_size: 1
+    limit_mm_per_prompt:
+      audio: 32
+    max_num_seqs: 8
+    max_model_len: 16384
+    max_num_batched_tokens: 1024
+    gpu_memory_utilization: 0.14
+    enforce_eager: false
+    async_scheduling: true
+    enable_prefix_caching: false
+    enable_chunked_prefill: true
+    mm_processor_cache_gb: 0
+    mamba_ssm_cache_dtype: bfloat16
+    attention_config:
+      backend: TRITON_ATTN
+    additional_config:
+      gdn_prefill_backend: triton
+    compilation_config:
+      cudagraph_mode: PIECEWISE
+    default_sampling_params:
+      temperature: 0.0
+      max_tokens: 1
+      detokenize: false
+      logprobs: 8
+
+  - stage_id: 2
+    model: fishaudio/s2-pro
+    devices: "0"
+    tensor_parallel_size: 1
+    max_num_seqs: 4
+    max_model_len: 16384
+    max_num_batched_tokens: 16384
+    gpu_memory_utilization: 0.20
+    enforce_eager: false
+    trust_remote_code: true
+    enable_prefix_caching: false
+    enable_chunked_prefill: false
+    async_scheduling: false
+    attention_config:
+      backend: TRITON_ATTN
+    output_connectors:
+      to_stage_3: connector_of_shared_memory
+    default_sampling_params:
+      temperature: 0.8
+      top_k: 30
+      top_p: 0.9
+      max_tokens: 2048
+      repetition_penalty: 1.0
+
+  - stage_id: 3
+    model: fishaudio/s2-pro
+    devices: "0"
+    tensor_parallel_size: 1
+    max_num_seqs: 4
+    max_model_len: 16384
+    max_num_batched_tokens: 16384
+    gpu_memory_utilization: 0.05
+    enforce_eager: true
+    trust_remote_code: true
+    enable_prefix_caching: false
+    enable_chunked_prefill: false
+    async_scheduling: true
+    input_connectors:
+      from_stage_2: connector_of_shared_memory
+    default_sampling_params:
+      temperature: 0.0
+      top_p: 1.0
+      top_k: -1
+      max_tokens: 65536
+
+platforms: {}

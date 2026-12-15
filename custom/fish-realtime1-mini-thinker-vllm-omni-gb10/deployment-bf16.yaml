@@ -1,0 +1,23 @@
+# Unquantized BF16 reference deployment for Fish Audio Realtime1-Mini-Thinker on 1x NVIDIA GB10
+# (vLLM 0.35.0 + vLLM-Omni @ 8575b0158, MTP k=1, 64k context, up to 16 concurrent sequences).
+#
+# Measured through CapyCTL 0.3.2 on 2026-12-15 (1x NVIDIA GB10):
+#   - Context sweep medians (0.5k / 1k / 4k / 8k / 16k / 30k):
+#     45.2 / 46.0 / 44.1 / 43.0 / 40.5 / 39.1 tok/s (30k prefill 3,975 tok/s, 7.59 s TTFT).
+#   - Concurrency aggregate medians (C1 / C2 / C4 / C8): 44.5 / 68.0 / 92.6 / 120.6 tok/s.
+#   - Startup: 102.0 GiB (215 s ready; 112-115 GiB sampled system memory).
+schema_version: 1
+kind: deployment
+name: fish-realtime1-mini-thinker-vllm-bf16-gb10
+engine: vllm-omni-thinker-bf16
+model:
+  source:
+    type: huggingface
+    repo: fishaudio/realtime1-mini-thinker
+    revision: ef956067ef3ec89fc59d9391719b5472854d8a59
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 98GiB, ram: 4GiB}
+timeouts: {initialize: 1200s}
+engine_config:
+  context_length: 65536
