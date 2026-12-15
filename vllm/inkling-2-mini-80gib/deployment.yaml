@@ -1,0 +1,42 @@
+schema_version: 1
+kind: deployment
+name: inkling-2-mini-80gib
+engine: vllm
+model:
+  source:
+    type: huggingface
+    repo: thinkingmachines/Inkling-2-Mini
+    revision: ed40e7da625f594fc9c4990f5f66be24873c22d7
+    files:
+      - chat_template.jinja
+      - config.json
+      - generation_config.json
+      - hf_quant_config.json
+      - model-00001-of-00001.safetensors
+      - model.safetensors.index.json
+      - mtp.safetensors
+      - processor_config.json
+      - special_tokens_map.json
+      - tiktoken/tokenizer.model
+      - tokenizer.json
+      - tokenizer_config.json
+residency: restart_only
+lmcache: "off"
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 262144
+  max_concurrent_requests: 8
+  kv_cache_dtype: auto
+  memory:
+    request: 70GiB
+    kv_cache: 42GiB
+    startup: 70GiB
+  vllm:
+    reasoning_parser: inkling
+    tool_call_parser: inkling
+  accept_extra_args: true
+  extra_args:
+    - --enable-prefix-caching
+    - --enable-prompt-tokens-details
+    - --speculative-config
+    - "{\"method\":\"dspark\",\"num_speculative_tokens\":7}"
