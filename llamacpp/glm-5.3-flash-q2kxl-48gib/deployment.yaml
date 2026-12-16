@@ -1,0 +1,48 @@
+schema_version: 1
+kind: deployment
+name: glm-5.3-flash-48gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/GLM-5.3-Flash-GGUF
+    revision: a38483c8cd5df544f53d70fb281afe97369d5ab6
+    files:
+      - UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00001-of-00004.gguf
+      - UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00002-of-00004.gguf
+      - UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00003-of-00004.gguf
+      - UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00004-of-00004.gguf
+residency: restart_only
+lmcache: "off"
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 2
+  kv_cache_dtype: q8_0
+  memory:
+    request: 43GiB
+    kv_cache: 2GiB
+    startup: 43GiB
+  llamacpp:
+    gguf_file: UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00001-of-00004.gguf
+  env:
+    LLAMA_MOE_CACHE_DIRECT_IO: "1"
+  accept_extra_args: true
+  extra_args:
+    - --load-mode
+    - mmap
+    - --no-host
+    - --cpu-moe
+    - --moe-cache-mib
+    - "28000"
+    - --moe-cache-cpu-share
+    - "0"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "1024"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
