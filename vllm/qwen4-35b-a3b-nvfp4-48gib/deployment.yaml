@@ -1,0 +1,50 @@
+schema_version: 1
+kind: deployment
+name: qwen4-35b-a3b-nvfp4-48gib
+engine: vllm
+model:
+  source:
+    type: huggingface
+    repo: capyctl/Qwen4-35B-A3B-NVFP4
+    revision: beb441a3238ca0d713e3d51c920ff40e904ce6c9
+    files:
+      - chat_template.jinja
+      - config.json
+      - generation_config.json
+      - hf_quant_config.json
+      - merges.txt
+      - model-00001-of-00011.safetensors
+      - model-00002-of-00011.safetensors
+      - model-00003-of-00011.safetensors
+      - model-00004-of-00011.safetensors
+      - model-00005-of-00011.safetensors
+      - model-00006-of-00011.safetensors
+      - model-00007-of-00011.safetensors
+      - model-00008-of-00011.safetensors
+      - model-00009-of-00011.safetensors
+      - model-00010-of-00011.safetensors
+      - model-00011-of-00011.safetensors
+      - model.safetensors.index.json
+      - tokenizer.json
+      - tokenizer_config.json
+      - vocab.json
+residency: restart_only
+lmcache: "off"
+timeouts: {initialize: 1800s}
+engine_config:
+  kv_cache_dtype: fp8
+  language_model_only: true
+  context_length: 131072
+  max_concurrent_requests: 8
+  memory:
+    request: 42GiB
+    kv_cache: 12GiB
+    startup: 42GiB
+  vllm:
+    tool_call_parser: qwen3_coder
+    reasoning_parser: qwen3
+  accept_extra_args: true
+  extra_args:
+    - --enable-prefix-caching
+    - --enable-prompt-tokens-details
+    - --disable-flashinfer-autotune
