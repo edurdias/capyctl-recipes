@@ -2,6 +2,8 @@
 
 Head-to-head comparison of three 1.5–1.8 bpw GGUF quantizations of **DeepSeek-V4.1-Flash-1214** (`763.2B` total = `551.9B` 384-expert MoE backbone + `196.6B` Engram n-gram tables, MIT License) evaluated on the **same `1× NVIDIA GB10` host (`121.7 GiB` usable unified memory)**, the **same `llama.cpp 1.1.1-dev` (`0da2b84`, CUDA `13.0`, SM121a)** binary, the **same `103.00 GiB` `IQ4_NL` Engram** (verified bit-for-bit identical in tensor payload between `capyctl` and `unsloth` at sampled offsets across `1 MiB`–`100 GiB`), and the **same prompt sets** (`Tools-30`, `GSM8K-250`, `HumanEval-164`, `MathArena/aime_2025`, `MathArena/hmmt_feb_2026`, and `WikiText-2` perplexity).
 
+![DeepSeek-V4.1-Flash-1214 Spark-110G-v2 summary card](card.png)
+
 ## Headline Takeaways
 
 1. **Quantizing the dense/attention/shared layers (`8.42 GiB` `Q8_0` → `6.03 GiB` `Q6_K`/`Q5_K`/`Q4_K`) and reinvesting the saved `+2.30 GiB` into routed MoE experts (`ffn_down_exps` L19..39 `IQ2_XXS`, calibrated on the 792-chunk MIT `imatrix_unsloth.gguf_file`) made `Spark-110G v2` (`110.45 GiB`) win on speed, memory fit, and practical task accuracy across the board.**
