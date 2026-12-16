@@ -1,0 +1,53 @@
+schema_version: 1
+kind: deployment
+name: mimo-v2.6-flash-64gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: TrevorJS/MiMo-V2.6-Flash-RL-GGUF
+    revision: dce9d8c8e576159b1e21c849b494fd1e4e550da2
+    files:
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00001-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00002-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00003-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00004-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00005-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00006-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00007-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00008-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00009-of-00010.gguf
+      - MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00010-of-00010.gguf
+residency: restart_only
+lmcache: "off"
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 2
+  memory:
+    request: 58GiB
+    kv_cache: 2GiB
+    startup: 58GiB
+  llamacpp:
+    gguf_file: MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1-00001-of-00010.gguf
+  env:
+    LLAMA_MOE_CACHE_DIRECT_IO: "1"
+  accept_extra_args: true
+  extra_args:
+    - --load-mode
+    - mmap
+    - --no-host
+    - --cpu-moe
+    - --moe-cache-mib
+    - "44000"
+    - --moe-cache-cpu-share
+    - "0"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "2048"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
