@@ -1,11 +1,11 @@
 # Companion 32 GiB plain profile for DeepSeek-V4.1-Flash-1214 Spark-110G on built-in
 # `engine: llamacpp` (llama.cpp 1.1.1-dev, commit 0da2b84) with CapyCTL 0.4.0+.
 #
-# Direct screen on 1x NVIDIA GB10 (projected 32 GiB GPU tier, 2026-12-15):
-#   - Startup: 56.8 s; GPU peak: 28,848 MiB (28.17 GiB); unified peak: 33.19 GiB
-#   - Warm C1 decode (256-tok non-thinking probes): 8.65 tok/s mean
-#   - At 32 GiB, DSpark (7.43 GiB) is break-even (8.74 tok/s at --moe-cache-mib 10000);
-#     plain mode is simpler and uses less memory.
+# Direct screen on 1x NVIDIA GB10 (projected 32 GiB GPU tier, 2026-12-16):
+#   - Startup: 50.4 s; GPU peak: 28,605 MiB (27.93 GiB) at --moe-cache-mib 20000
+#   - Warm C1 decode (256-tok non-thinking probes): 9.95 tok/s mean (peak 10.25 tok/s;
+#     up from 9.58 tok/s at --moe-cache-mib 18000)
+#   - At 32 GiB, DSpark (7.43 GiB) is break-even; plain mode is simpler and uses less memory.
 #
 # Prerequisites (CapyCTL 0.4.0+):
 #   capyctl engine add /path/to/llama.cpp/build/bin/llama-server \
@@ -52,7 +52,7 @@ engine_config:
     - "on"
     - --cpu-moe
     - --moe-cache-mib
-    - "18000"
+    - "20000"
     - --moe-cache-cpu-share
     - "0"
     - --batch-size

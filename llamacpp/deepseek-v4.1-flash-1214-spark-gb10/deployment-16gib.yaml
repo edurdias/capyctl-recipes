@@ -1,14 +1,19 @@
 # Companion 16 GiB disk-offload profile for DeepSeek-V4.1-Flash-1214 Spark-110G on
 # built-in `engine: llamacpp` (llama.cpp 1.1.1-dev, commit 0da2b84) with CapyCTL 0.4.0+.
 #
-# Direct screen on 1x NVIDIA GB10 (projected 16 GiB GPU tier, 2026-12-16):
-#   - Disk-only (LLAMA_MOE_CACHE_DIRECT_IO=1, --moe-cache-cpu-share 0):
-#     GPU peak: 14,379 MiB (14.04 GiB); Startup: 132.6 s; 1x32k Q8_0 context
-#     Warm C1 decode (256-tok non-thinking probes): 7.67 tok/s (peak 7.94 tok/s, prefill 14.36 tok/s)
+# Direct screens (2026-12-16, --batch-size 2048 --ubatch-size 1024, 1x32k Q8_0, O_DIRECT=1):
+#   - Physical 16 GiB RTX 4090 Laptop (16,376 MiB VRAM, 61 GiB RAM, local NVMe):
+#     GPU peak: 14,614 MiB proc / 14,727 MiB total (1.65 GiB free with display); Startup: 79.8-101 s
+#     Warm C1 decode: 5.51 tok/s (peak 5.78 tok/s, 256-tok probes); 4K code: 41.5 s cold / 10.4 s reused (cache=4079)
+#     Long context: 16K 146.9 s (111.9 tok/s), ~30K 260.8 s (115.0 tok/s, 14,638 MiB proc / 14,751 MiB total)
+#     Optional 6512 MiB tune: 5.14-5.34 tok/s (15,130 MiB proc / 15,243 MiB total, 1.13 GiB free); 7024 MiB hits 15,751 MiB.
+#     Optional --spec-draft-cpu-moe + DSpark (5000 MiB cache): slower (4.75 vs 5.51 tok/s), 15,913 MiB total VRAM,
+#     and CapyCTL 0.4.0 counts full 7.43 GiB draft on GPU — keep plain as default.
+#   - 1x NVIDIA GB10 simulated 16 GiB tier:
+#     GPU peak: 14,379-14,561 MiB (14.04-14.22 GiB); Warm C1 decode: 7.67 tok/s (peak 7.94 tok/s)
+#     4K code: 22.6 s cold / 4.94 s reused; ~30K: 145.2 s (206.4 tok/s prefill)
 #   - RAM page-cache + Disk (LLAMA_MOE_CACHE_DIRECT_IO=0, ~49 GiB free host RAM < 104 GiB MoE pool):
-#     Thrashes Linux page cache: 1.98 tok/s (cpu-share 0), 2.94 tok/s (cpu-share 0.5),
-#     4.33 tok/s (cpu-share 1.0). Keep LLAMA_MOE_CACHE_DIRECT_IO=1 unless host has >=128 GiB free RAM.
-#   - Below 32 GiB, do not attach DSpark (7.43 GiB starves the MoE LRU cache).
+#     Thrashes Linux page cache (1.98-4.33 tok/s). Keep LLAMA_MOE_CACHE_DIRECT_IO=1 unless host has >=128 GiB free RAM.
 #
 # Prerequisites (CapyCTL 0.4.0+):
 #   capyctl engine add /path/to/llama.cpp/build/bin/llama-server \

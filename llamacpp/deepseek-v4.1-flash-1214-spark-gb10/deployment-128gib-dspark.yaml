@@ -3,14 +3,18 @@
 # commit 0da2b84) with CapyCTL 0.4.0+.
 #
 # Trades a small MoE LRU cache margin (--moe-cache-mib 86000) to host the 7.43 GiB DSpark
-# Q8_0 drafter entirely on GPU alongside 2 x 32k Q8_0 KV cache, leaving ~12.5 GiB free RAM
-# on a 128 GB GB10 host while boosting single-stream interactive speed by +32.6% over
-# 100% GPU-resident plain decode.
+# Q8_0 drafter (k=3, default --spec-draft-p-min 0.0) entirely on GPU alongside 2 x 32k Q8_0
+# KV cache, leaving ~13.8-14.6 GiB free RAM on a 128 GB GB10 host while sustaining 2
+# simultaneous agents above 20 output tok/s per stream.
 #
-# Direct screen on 1x NVIDIA GB10 (2026-12-15):
-#   - Startup: 186.9 s; GPU peak: 106,003 MiB (103.52 GiB); unified peak: 109.44 GiB (12.5 GiB free)
-#   - Warm C1 decode (256-tok non-thinking probes): 23.87 tok/s mean (21.48-28.46 tok/s;
-#     76.0% acceptance on code, 46.5% overall across prose/code/reasoning)
+# Verified on 1x NVIDIA GB10 (2026-12-16):
+#   - Startup: 168.9 s; GPU peak: 103,787 MiB (101.35 GiB); min available RAM: 14,088 MiB (13.76 GiB)
+#   - Single-agent (C1, Code/Tools/Reasoning): 35.55 tok/s mean (up to 40.36-42.61 tok/s peak;
+#     92.6% code / 94.0% tool / 79.3% reasoning acceptance; -43.4% wall vs const-86G plain)
+#   - 30-min sustained C2 (2 simultaneous agents, 218 stream samples, 0 failures):
+#     P25 = 23.72 tok/s, P50 = 24.46 tok/s per stream; 47.26 tok/s aggregate; TTFT P95 = 0.235 s
+#   - Tested --spec-draft-p-min 0.3 & 0.5 (slightly slower: 33.86 / 33.95 vs 35.55 tok/s at 0.0)
+#     and --moe-cache-mib 92000 (33.93 tok/s, less headroom); 86,000 MiB + p_min=0.0 won.
 #
 # Prerequisites (CapyCTL 0.4.0+):
 #   1. Register llama-server approving LLAMA_MOE_CACHE_DIRECT_IO:
