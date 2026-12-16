@@ -1,11 +1,11 @@
 # Companion 32 GiB plain profile for DeepSeek-V4.1-Flash-1214 Spark-110G on built-in
 # `engine: llamacpp` (llama.cpp 1.1.1-dev, commit 0da2b84) with CapyCTL 0.4.0+.
 #
-# Direct screen on 1x NVIDIA GB10 (projected 32 GiB GPU tier, 2026-12-15):
-#   - Startup: 56.8 s; GPU peak: 28,848 MiB (28.17 GiB); unified peak: 33.19 GiB
-#   - Warm C1 decode (256-tok non-thinking probes): 8.65 tok/s mean
-#   - At 32 GiB, DSpark (7.43 GiB) is break-even (8.74 tok/s at --moe-cache-mib 10000);
-#     plain mode is simpler and uses less memory.
+# Direct screen on 1x NVIDIA GB10 (projected 32 GiB GPU tier, 2026-12-16):
+#   - Startup: 50.4 s; GPU peak: 28,605 MiB (27.93 GiB) at --moe-cache-mib 20000
+#   - Warm C1 decode (256-tok non-thinking probes): 9.95 tok/s mean (peak 10.25 tok/s;
+#     up from 9.58 tok/s at --moe-cache-mib 18000)
+#   - At 32 GiB, DSpark (7.43 GiB) is break-even; plain mode is simpler and uses less memory.
 #
 # Prerequisites (CapyCTL 0.4.0+):
 #   capyctl engine add /path/to/llama.cpp/build/bin/llama-server \
@@ -19,16 +19,16 @@ model:
   source:
     type: huggingface
     repo: capyctl/DeepSeek-V4.1-Flash-1214-GGUF
-    revision: 74d78cf7f12c135fc323bbf94360bf5ae1657b5a
+    revision: b200ff4cdd20ddc6fd1772c8b61d3b027dfacc5f
     files:
-      - DeepSeek-V4.1-Flash-1214-Spark-110G-00001-of-00009.gguf
-      - DeepSeek-V4.1-Flash-1214-Spark-110G-00002-of-00009.gguf
-      - DeepSeek-V4.1-Flash-1214-Spark-110G-00003-of-00009.gguf
-      - DeepSeek-V4.1-Flash-1214-Spark-110G-00004-of-00009.gguf
-      - DeepSeek-V4.1-Flash-1214-Spark-110G-00005-of-00009.gguf
-      - DeepSeek-V4.1-Flash-1214-Spark-110G-00006-of-00009.gguf
-      - DeepSeek-V4.1-Flash-1214-Spark-110G-00007-of-00009.gguf
-      - DeepSeek-V4.1-Flash-1214-Spark-110G-00009-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00001-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00002-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00003-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00004-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00005-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00006-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00007-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00009-of-00009.gguf
       - DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf
 residency: restart_only
 lmcache: "off"
@@ -41,7 +41,7 @@ engine_config:
   kv_cache_dtype: q8_0
   llamacpp:
     n_gpu_layers: all
-    gguf_file: DeepSeek-V4.1-Flash-1214-Spark-110G-00001-of-00009.gguf
+    gguf_file: DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00001-of-00009.gguf
     ple_file: DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf
   accept_extra_args: true
   extra_args:
@@ -52,7 +52,7 @@ engine_config:
     - "on"
     - --cpu-moe
     - --moe-cache-mib
-    - "18000"
+    - "20000"
     - --moe-cache-cpu-share
     - "0"
     - --batch-size

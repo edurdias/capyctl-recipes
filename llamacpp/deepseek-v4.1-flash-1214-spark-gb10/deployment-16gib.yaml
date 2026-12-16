@@ -1,0 +1,76 @@
+# Companion 16 GiB disk-offload profile for DeepSeek-V4.1-Flash-1214 Spark-110G on
+# built-in `engine: llamacpp` (llama.cpp 1.1.1-dev, commit 0da2b84) with CapyCTL 0.4.0+.
+#
+# Direct screens (2026-12-16, --batch-size 2048 --ubatch-size 1024, 1x32k Q8_0, O_DIRECT=1):
+#   - Physical 16 GiB RTX 4090 Laptop (16,376 MiB VRAM, 61 GiB RAM, local NVMe):
+#     GPU peak: 14,614 MiB proc / 14,727 MiB total (1.65 GiB free with display); Startup: 79.8-101 s
+#     Warm C1 decode: 5.51 tok/s (peak 5.78 tok/s, 256-tok probes); 4K code: 41.5 s cold / 10.4 s reused (cache=4079)
+#     Long context: 16K 146.9 s (111.9 tok/s), ~30K 260.8 s (115.0 tok/s, 14,638 MiB proc / 14,751 MiB total)
+#     Optional 6512 MiB tune: 5.14-5.34 tok/s (15,130 MiB proc / 15,243 MiB total, 1.13 GiB free); 7024 MiB hits 15,751 MiB.
+#     Optional --spec-draft-cpu-moe + DSpark (5000 MiB cache): slower (4.75 vs 5.51 tok/s), 15,913 MiB total VRAM,
+#     and CapyCTL 0.4.0 counts full 7.43 GiB draft on GPU — keep plain as default.
+#   - 1x NVIDIA GB10 simulated 16 GiB tier:
+#     GPU peak: 14,379-14,561 MiB (14.04-14.22 GiB); Warm C1 decode: 7.67 tok/s (peak 7.94 tok/s)
+#     4K code: 22.6 s cold / 4.94 s reused; ~30K: 145.2 s (206.4 tok/s prefill)
+#   - RAM page-cache + Disk (LLAMA_MOE_CACHE_DIRECT_IO=0, ~49 GiB free host RAM < 104 GiB MoE pool):
+#     Thrashes Linux page cache (1.98-4.33 tok/s). Keep LLAMA_MOE_CACHE_DIRECT_IO=1 unless host has >=128 GiB free RAM.
+#
+# Prerequisites (CapyCTL 0.4.0+):
+#   capyctl engine add /path/to/llama.cpp/build/bin/llama-server \
+#     --approve-env LLAMA_MOE_CACHE_DIRECT_IO
+#   capyctl deploy model --file llamacpp/deepseek-v4.1-flash-1214-spark-gb10/deployment-16gib.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: deepseek-v41-flash-1214-spark-16gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: capyctl/DeepSeek-V4.1-Flash-1214-GGUF
+    revision: b200ff4cdd20ddc6fd1772c8b61d3b027dfacc5f
+    files:
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00001-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00002-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00003-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00004-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00005-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00006-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00007-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00009-of-00009.gguf
+      - DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 15GiB, ram: 1GiB}
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: DeepSeek-V4.1-Flash-1214-Spark-110G-v2-00001-of-00009.gguf
+    ple_file: DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf
+  accept_extra_args: true
+  extra_args:
+    - --load-mode
+    - mmap
+    - --no-host
+    - --lazy-mode
+    - "on"
+    - --cpu-moe
+    - --moe-cache-mib
+    - "6000"
+    - --moe-cache-cpu-share
+    - "0"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "1024"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
+  env:
+    LLAMA_MOE_CACHE_DIRECT_IO: "1"
