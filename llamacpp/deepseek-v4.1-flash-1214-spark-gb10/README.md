@@ -8,7 +8,7 @@ Serves **`capyctl/DeepSeek-V4.1-Flash-1214-GGUF`** **`Spark-110G-v2`** (`110.45 
 
 - **Primary `128 GiB` GB10 profile ([`deployment.yaml`](deployment.yaml)):** All `40` transformer blocks + output layer resident on GPU (`110.45 GiB`), **`4` streams × `32k`** (`131,072` total KV tokens, `Q8_0` KV), `103.00 GiB` Engram attached natively via `engine_config.llamacpp.ple_file` (`--ple`) and streamed on demand from NVMe (`--lazy-mode on`). **`Spark-110G-v2`** measured **`22.74 tok/s`** warm C1 (`256`-tok probes) / **`19.34` C1 / `35.33` C2 / `53.56 tok/s` C4 aggregate** (`512`-tok probes, `+14.0%` C4 over v1), **`15.0 s`** warm start, **`111.65 GiB`** GPU process memory (`3.49–4.14 GiB` RAM free). Full `capyctl-bench 0.3.1` `0.5k–30k` sweep (`18.0–17.7 tok/s`, `47.0 tok/s` C4, `119.370 GiB` max unified) and 6-point serving contract in `bench/` were recorded on `Spark-110G` v1 (`74d78cf7`).
 - **Interactive `128 GiB` + DSpark profile ([`deployment-128gib-dspark.yaml`](deployment-128gib-dspark.yaml)):** Adds the official `7.43 GiB` `dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf` drafter (`k=3`) via native `model.draft` + bounded `--moe-cache-mib 86000` (`2×32k Q8_0`), delivering **`26.50 tok/s` warm C1** (peak **`31.07 tok/s`** on code) in `101.34 GiB` GPU / `107.42 GiB` unified memory (`14.65 GiB` RAM free).
-- **Smaller-node & co-resident profiles (`24–80 GiB`):** Bounded GPU MoE LRU caching (`--cpu-moe --moe-cache-mib <N> --moe-cache-cpu-share 0 --no-host --load-mode mmap --lazy-mode on` + `LLAMA_MOE_CACHE_DIRECT_IO=1`) scales the exact same checkpoint down to **`64 GiB`** (`17.57 tok/s` with DSpark / `14.42 tok/s` plain, `51.4–52.5 GiB` GPU), **`48 GiB`** (`13.05 tok/s` v1 w/ DSpark), **`32 GiB`** (`8.65 tok/s` v1 plain), **`24 GiB`** (`7.22 tok/s` v1 plain), and a **`16 GiB`** floor (`6.15 tok/s` v1 plain, `1×16k Q4_0`).
+- **Smaller-node & co-resident profiles (`16–80 GiB`):** Bounded GPU MoE LRU caching (`--cpu-moe --moe-cache-mib <N> --moe-cache-cpu-share 0 --no-host --load-mode mmap --lazy-mode on` + `LLAMA_MOE_CACHE_DIRECT_IO=1`) scales the exact same checkpoint down to **`64 GiB`** (`17.57 tok/s` with DSpark / `14.42 tok/s` plain, `51.4–52.5 GiB` GPU), **`48 GiB`** (`13.05 tok/s` v1 w/ DSpark), **`32 GiB`** (`8.65 tok/s` v1 plain), **`24 GiB`** (`7.22 tok/s` v1 plain), and **`16 GiB`** ([`deployment-16gib.yaml`](deployment-16gib.yaml), **`7.67 tok/s` warm / `7.94 tok/s` peak**, `1×32k Q8_0`, `14.04 GiB` GPU).
 
 ## Exact Pins & Hardware
 
@@ -147,7 +147,7 @@ Every tier below runs the exact same **`Spark-110G`** checkpoint on NVMe using `
 
 | Target GPU / Unified Tier | Mode & Companion File | `--moe-cache-mib` | Slots × Ctx (KV) | Startup | GPU Peak | Unified Peak | Warm C1 (tok/s) | Peak C1 (tok/s) | DSpark Gain |
 |---|---|---:|---|---:|---:|---:|---:|---:|---:|
-| **16 GiB** (floor) | Plain (screened; no YAML) | `4000` | `1×16k` (`Q4_0`) | `109.0 s` | `14.52 GiB` | `19.28 GiB` | `6.15` | `6.32` | — |
+| **16 GiB** (floor) | **Plain Disk** ([`deployment-16gib.yaml`](deployment-16gib.yaml)) | `6000` | `1×32k` (`Q8_0`) | `132.6 s` | `14.04 GiB` | `~16 GiB` anon | **`7.67`** (`6.15` v1) | **`7.94`** | Direct I/O beats RAM+Disk `1.8×–3.9×` |
 | **24 GiB** | **Plain** ([`deployment-24gib.yaml`](deployment-24gib.yaml)) | `10000` | `1×32k` (`Q8_0`) | `32.0 s` | `20.25 GiB` | `25.41 GiB` | **`7.22`** | `7.75` | Plain wins (`5.82` w/ DSpark) |
 | **32 GiB** | **Plain** ([`deployment-32gib.yaml`](deployment-32gib.yaml)) | `18000` | `2×32k` (`Q8_0`) | `56.8 s` | `28.17 GiB` | `33.19 GiB` | **`8.65`** | `8.96` | Break-even (`8.74` w/ DSpark) |
 | **48 GiB** | Plain (screened) | `32000` | `2×32k` (`Q8_0`) | `85.4 s` | `41.85 GiB` | `46.94 GiB` | `10.80` | `11.42` | — |
@@ -161,5 +161,18 @@ Every tier below runs the exact same **`Spark-110G`** checkpoint on NVMe using `
 
 Key takeaways:
 - **DSpark crossover:** Below `32 GiB`, dedicating `7.43 GiB` to DSpark starves the MoE GPU cache (`5.82` vs `7.22 tok/s` at `24 GiB`). At `32 GiB` it breaks even (`8.74` vs `8.65`). From **`48 GiB` upward**, DSpark wins decisively (`+20.8%` at `48 GiB`, `+24.9%` at `64 GiB`, `+48.5%` at `80 GiB`, and `+32.6%` at `128 GiB` over 100% GPU-resident plain).
+
+### `16 GiB` Offloading Study: Disk-Only (`O_DIRECT`) vs Host RAM Page-Cache + Disk (`mmap`)
+
+Tested on `1× NVIDIA GB10` (`~49 GiB` free host RAM available alongside other resident workloads, `6000 MiB` GPU MoE cache, `1×32k Q8_0`, `14.04 GiB` GPU peak across all 4 modes, 4 × 256-token non-thinking probes):
+
+| Mode | `LLAMA_MOE_CACHE_DIRECT_IO` | `--moe-cache-cpu-share` | GPU Peak | Startup | Warm Prefill | Warm Decode | Peak Decode |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Disk-only (`O_DIRECT`)** | **`1`** | **`0`** | **`14.04 GiB`** | `132.6 s` | **`14.36 tok/s`** | **`7.67 tok/s`** | **`7.94 tok/s`** |
+| RAM page-cache + Disk (100% CPU miss) | `0` | `1.0` | `14.04 GiB` | `93.2 s` | `4.20 tok/s` | `4.33 tok/s` | `4.51 tok/s` |
+| RAM page-cache + Disk (50% CPU miss) | `0` | `0.5` | `14.04 GiB` | `88.2 s` | `2.23 tok/s` | `2.94 tok/s` | `3.13 tok/s` |
+| RAM page-cache + Disk (GPU upload) | `0` | `0` | `14.03 GiB` | `100.8 s` | `1.27 tok/s` | `1.98 tok/s` | `2.29 tok/s` |
+
+When free host RAM (`~49 GiB`) is smaller than the `104.41 GiB` routed MoE pool, `mmap` page-cache (`LLAMA_MOE_CACHE_DIRECT_IO=0`) thrashes on random 384-expert page faults and eviction (`1.98–4.33 tok/s`), whereas `LLAMA_MOE_CACHE_DIRECT_IO=1` streams exact expert spans asynchronously over Direct I/O at **`7.67 tok/s`** (`1.8×–3.9×` faster). Only disable `LLAMA_MOE_CACHE_DIRECT_IO` on hosts with **`>= 128 GiB` of free host RAM** that can keep the entire `104.41 GiB` MoE pool resident in RAM without disk thrashing.
 - **Primary vs interactive on 1× GB10:** Use [`deployment.yaml`](deployment.yaml) when you want **`47.0 tok/s` C4 aggregate throughput** and **`17.8 s`** warm restarts; use [`deployment-128gib-dspark.yaml`](deployment-128gib-dspark.yaml) when you want **`23.9–28.5 tok/s` single-stream interactive speed** with `12.5 GiB` free host memory headroom.
 - Only the primary 100% GPU-resident profile ([`deployment.yaml`](deployment.yaml)) has full `capyctl-bench`, 6-point contract, Tools-30, GSM8K-250, and HumanEval-164 qualification artifacts in `bench/`.
