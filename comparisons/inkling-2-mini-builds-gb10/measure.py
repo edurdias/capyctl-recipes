@@ -29,13 +29,13 @@ def main():
     p.add_argument('--phase', choices=('speed', 'long', 'published8k', 'shipped', 'tune'), default='speed')
     p.add_argument('--native-metrics-endpoint', default='http://127.0.0.1:8300')
     a = p.parse_args()
-    cb = load('capyctl_bench', ROOT/'tools/capyctl-bench/capyctl_bench.py')
+    cb = load('shardiolabs_bench', ROOT/'tools/shardiolabs-bench/shardiolabs_bench.py')
     metrics = load('spec_metrics', HERE.parent/'gpt-oss-20b-builds-gb10/spec_metrics.py')
     key = cb.read_api_key(str(a.api_key_file) if a.api_key_file else None)
     runner = cb.Runner(argparse.Namespace(model=a.model, temperature=0.0, extra_body=None, record_chunks=False),
                        cb.Endpoint(a.endpoint, key, timeout=1800), None)
     contexts = json.loads(a.context_prompts.read_text())
-    result = {'method': 'canonical capyctl-bench streaming timings; native usage tokens including thinking; default thinking',
+    result = {'method': 'canonical shardiolabs-bench streaming timings; native usage tokens including thinking; default thinking',
               'phase': a.phase, 'temperature': 0, 'output_tokens': 256 if a.phase == 'published8k' else 512, 'levels': [],
               'aggregate_definition': 'sum(completion_tokens)/(latest completion - earliest send), median of three rounds',
               'decode_definition': '(completion_tokens-1)/(last text chunk-first text chunk)'}
@@ -66,7 +66,7 @@ def main():
         if not valid:
             raise RuntimeError('request failed or exact prompt length/usage missing; saved evidence')
     if a.phase in ('speed', 'shipped', 'tune'):
-        prompt_file = ROOT/'tools/capyctl-bench/prompts.json'
+        prompt_file = ROOT/'tools/shardiolabs-bench/prompts.json'
         prompts = cb.load_prompts(prompt_file)
         result['short_prompts_sha256'] = hashlib.sha256(prompt_file.read_bytes()).hexdigest()
         offset = 0

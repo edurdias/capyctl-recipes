@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Host side of run.sh: the DFlash2 and MTP/EAGLE recipes of Qwen3.8-27B on SGLang
-# 0.5.21, one GB10 host, through one CapyCTL standalone role with its own state
+# 0.5.21, one GB10 host, through one Keystone standalone role with its own state
 # and config directories, ports and kernel caches.
 #
 #   remote.sh run     every phase, in $WORK, from the settings in $WORK/b18.env
@@ -9,10 +9,10 @@
 #   remote.sh down    delete what `run` created and stop its role (also run on exit)
 #   remote.sh purge   remove $WORK (after run.sh copied the results back)
 #
-# An existing CapyCTL install on the host is not touched, and only the role this
+# An existing Keystone install on the host is not touched, and only the role this
 # script started is ever signalled. Engine keys are never read; the inference
 # key and admin token are read from the role's credentials file by b18.py and
-# capyctl-bench only, never printed.
+# shardiolabs-bench only, never printed.
 set -uo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -22,7 +22,7 @@ WORK=${WORK:-$HERE}
 . "$WORK/b18.env"
 : "${PORT:?b18.env sets PORT}" "${MPORT:?}" "${ENGINE_PORTS:?}" "${ROUNDS:?}" "${PASSES:?}" "${RUNS:?}"
 : "${CONC:?}" "${SWEEP:?}" "${STALL_TOKENS:?}" "${STALL_STREAMS:?}" "${STALL_TRIALS:?}" "${STALL_MAX_TOKENS:?}"
-: "${B_SOURCE:?}" "${B_COMMIT:?}" "${MANAGED_LIMIT:?}" "${FREE_RESERVE:?}" "${PARKED_LIMIT:?}" "${PHASES:?}" "${CAPYCTL_COMMIT:?}"
+: "${B_SOURCE:?}" "${B_COMMIT:?}" "${MANAGED_LIMIT:?}" "${FREE_RESERVE:?}" "${PARKED_LIMIT:?}" "${PHASES:?}" "${KEYSTONE_COMMIT:?}"
 MODE=${MODE:-full}
 # The experiment's accuracy and sweep settings (run.sh --experiment).
 GSM_N=${GSM_N:-250} GSM_MAX_TOKENS=${GSM_MAX_TOKENS:-2048} SWEEP_ROUNDS=${SWEEP_ROUNDS:-3}
@@ -36,9 +36,9 @@ PLAN=0
 SD=$WORK/s
 RES=$WORK/res
 CRED=$SD/identity/credentials
-CAPYCTL=${CAPYCTL_BIN:-capyctl}
+KEYSTONE=${KEYSTONE_BIN:-keystone}
 export XDG_CONFIG_HOME=$WORK/config
-export CAPYCTL_BENCH_DIR=$WORK/capyctl-bench
+export KEYSTONE_BENCH_DIR=$WORK/shardiolabs-bench
 VENV=$HOME/sglang-0.5.21-venv
 DRAFTERS=$HOME/drafters
 DRAFTER=$DRAFTERS/Qwen3.8-27B-DFlash2
@@ -49,7 +49,7 @@ B_WEIGHT_BYTES=23749332688
 PIDFILE=$WORK/role.pid
 EP=http://127.0.0.1:$PORT
 HELPER=(python3 "$WORK/b18.py")
-# Memory in use on the machine (unified memory), GiB, for capyctl-bench.
+# Memory in use on the machine (unified memory), GiB, for shardiolabs-bench.
 MEMUSED="awk '/^MemTotal:/ {t=\$2} /^MemAvailable:/ {a=\$2} END {print (t-a)/1048576}' /proc/meminfo"
 # Engine processes of this run: argv names the SGLang venv.
 ENGINE_RE="$VENV/bin/"
@@ -164,7 +164,7 @@ run() { # run CMD...: execute it, or print it
   if [ "$PLAN" = 1 ]; then show "\$ $(printf '%q ' "$@")"; return 0; fi
   "$@"
 }
-c() { run "$CAPYCTL" --state-dir "$SD" "$@"; }
+c() { run "$KEYSTONE" --state-dir "$SD" "$@"; }
 helper() { run "${HELPER[@]}" "$@"; }
 rec() { # step result detail
   printf '%s\t%s\t%s\n' "$1" "$2" "$3" >>"$RES/lifecycle.tsv"
@@ -214,7 +214,7 @@ preflight() {
     if [ "$got" = "3 $B_WEIGHT_BYTES" ]; then rec "MTP/EAGLE weights" pass "HF cache snapshot $B_COMMIT complete"
     else rec "MTP/EAGLE weights" fail "HF cache snapshot: files and bytes '$got', expected '3 $B_WEIGHT_BYTES' (run.sh --b-source hf downloads them)"; return 1; fi
     bad=$(find "$(dirname "$B_HUB")" "$B_HUB" -maxdepth 0 -perm /022 2>/dev/null)
-    if [ -n "$bad" ]; then rec "MTP/EAGLE weights" fail "the hub directory is group/other-writable; CapyCTL refuses it (invalid_root)"; return 1; fi
+    if [ -n "$bad" ]; then rec "MTP/EAGLE weights" fail "the hub directory is group/other-writable; Keystone refuses it (invalid_root)"; return 1; fi
   fi
   if [ "$MODE" = sweetspot ]; then nv_checkpoint || return 1; fi
   if pgrep -af -- "$ANY_ENGINE" >/dev/null; then
@@ -228,10 +228,10 @@ preflight() {
 
 record_versions() {
   say "record versions"
-  if [ "$PLAN" = 1 ]; then show "write versions.txt: capyctl, sglang, torch, flashinfer, sglang-kernel, transformers, torch-memory-saver, driver, CUDA, kernel"; return 0; fi
+  if [ "$PLAN" = 1 ]; then show "write versions.txt: keystone, sglang, torch, flashinfer, sglang-kernel, transformers, torch-memory-saver, driver, CUDA, kernel"; return 0; fi
   {
-    echo "capyctl_version=$("$CAPYCTL" --version 2>/dev/null | head -1)"
-    echo "capyctl_commit=$CAPYCTL_COMMIT"
+    echo "keystone_version=$("$KEYSTONE" --version 2>/dev/null | head -1)"
+    echo "keystone_commit=$KEYSTONE_COMMIT"
     "$VENV/bin/python" - <<'PY' 2>/dev/null
 import importlib.metadata as m, platform
 for key, dist in (("sglang", "sglang"), ("torch", "torch"), ("flashinfer", "flashinfer-python"),
@@ -270,7 +270,7 @@ render() { # key: the committed deployment file with this host's profile, drafte
   if [ "$(side_of "$1")" = b ] && [ "$B_SOURCE" = cache ]; then s+=(-e "s#^model: .*#model: $B_SNAPSHOT#"); fi
   case $1 in vrestart|vautokv) s+=(-e '/^engine: /a residency: restart_only') ;; esac
   [ "$1" = vautokv ] && s+=(-e '/^  kv_cache_dtype: /d')
-  # CapyCTL now refuses 79 GiB for this recipe and names 84 GiB; v79 keeps the
+  # Keystone now refuses 79 GiB for this recipe and names 84 GiB; v79 keeps the
   # committed request to record that refusal.
   case $1 in vdeep|vrestart|vautokv) s+=(-e 's/request: 79GiB/request: 84GiB/') ;; esac
   sed "${s[@]}" "$WORK/cmp/$(yaml_of "$1")"
@@ -278,7 +278,7 @@ render() { # key: the committed deployment file with this host's profile, drafte
 variant_note() {
   case $1 in
     v79) echo "; as committed, 79 GiB, expected to be refused at start" ;;
-    vdeep) echo "; request 84GiB, residency deep (CapyCTL's default)" ;;
+    vdeep) echo "; request 84GiB, residency deep (Keystone's default)" ;;
     vrestart) echo "; request 84GiB, residency: restart_only" ;;
     vautokv) echo "; request 84GiB, residency: restart_only, without kv_cache_dtype" ;;
   esac
@@ -286,7 +286,7 @@ variant_note() {
 
 # The experiment's deployments, from the committed files. The memory request
 # starts at 84 GiB (a sweep at its base's) unless start_retry recorded the one
-# CapyCTL named.
+# Keystone named.
 req_of() { # key
   local r
   # run.sh --request <variant>=<size>: the request as given, no probe.
@@ -298,7 +298,7 @@ req_of() { # key
     case $1 in
       es*) [ -f "$WORK/req-$SWEEP_BASE" ] && cat "$WORK/req-$SWEEP_BASE" || echo 84GiB ;;
       ws*) [ -f "$WORK/req-we22" ] && cat "$WORK/req-we22" || echo 84GiB ;;
-      # The catalog DFlash2 request; for the variants whose request CapyCTL
+      # The catalog DFlash2 request; for the variants whose request Keystone
       # names, a probe it refuses, naming the request that holds them.
       wd8|wdm22|wdm12|we12) echo 65GiB ;;
       *) echo 84GiB ;;
@@ -341,7 +341,7 @@ render_e() { # key
 req_note() { # key: how its request is chosen
   case ",$REQUESTS," in
     *",$(var_name "$1")="*) echo "request $(req_of "$1") (given with --request, no probe)" ;;
-    *) echo "probe request $(req_of "$1"), then the one CapyCTL names" ;;
+    *) echo "probe request $(req_of "$1"), then the one Keystone names" ;;
   esac
 }
 exp_note() {
@@ -374,7 +374,7 @@ deploy_one() { # key: render and deploy (create or update)
 # The catalog checkpoint for the sweet spot: the host's local copy in
 # ~/models/qwen3.8-27b-nvfp4 when it is the pinned commit (the small files by
 # sha256 and the shards by size, against the Hugging Face tree at 482ca0f3),
-# else the `hf:` source, which CapyCTL downloads into its sources store
+# else the `hf:` source, which Keystone downloads into its sources store
 # (21.9 GB) unless it is already there. CKPT=local or hf forces one.
 NV_LOCAL=$HOME/models/qwen3.8-27b-nvfp4
 NV_SHA="config.json:71fa01bb64de20971045cd82a82c0ebb25a54e1b0a3f09ef23cf5479e9c54df8
@@ -409,7 +409,7 @@ nv_checkpoint() {
     rec "checkpoint" fail "local ~/models/qwen3.8-27b-nvfp4 differs from the pinned commit:$bad"; return 1
   else
     CKPT_MODEL="{hf: $NV_REF}"
-    rec "checkpoint" info "hf: source ($([ "$mode" = hf ] && echo forced || echo "the local copy differs:$bad")); CapyCTL fetches it unless its sources store has it"
+    rec "checkpoint" info "hf: source ($([ "$mode" = hf ] && echo forced || echo "the local copy differs:$bad")); Keystone fetches it unless its sources store has it"
   fi
   printf 'host=%s\nsource=%s\n' "${HOST_CODE:-?}" "${CKPT_MODEL/#$HOME/\~}" >"$RES/ckpt.txt"
 }
@@ -454,10 +454,10 @@ setup() {
     else rec "engine add $(prof "$side")" fail "see cli.log"; return 1; fi
   done
   if [ "$PLAN" = 1 ]; then
-    show "\$ setsid nohup capyctl --state-dir $SD start standalone --listen 127.0.0.1:$PORT --management-listen 127.0.0.1:$MPORT --engine-ports $ENGINE_PORTS --set host.resource_policy.memory.system.managed_limit=$MANAGED_LIMIT --set host.resource_policy.memory.system.free_reserve=$FREE_RESERVE --set host.resource_policy.memory.system.parked_limit=$PARKED_LIMIT --json >res/role.log &"
+    show "\$ setsid nohup keystone --state-dir $SD start standalone --listen 127.0.0.1:$PORT --management-listen 127.0.0.1:$MPORT --engine-ports $ENGINE_PORTS --set host.resource_policy.memory.system.managed_limit=$MANAGED_LIMIT --set host.resource_policy.memory.system.free_reserve=$FREE_RESERVE --set host.resource_policy.memory.system.parked_limit=$PARKED_LIMIT --json >res/role.log &"
     show "wait for '\"ready\":true' in role.log (180 s)"
   else
-    setsid nohup "$CAPYCTL" --state-dir "$SD" start standalone --listen "127.0.0.1:$PORT" \
+    setsid nohup "$KEYSTONE" --state-dir "$SD" start standalone --listen "127.0.0.1:$PORT" \
       --management-listen "127.0.0.1:$MPORT" --engine-ports "$ENGINE_PORTS" \
       --set "host.resource_policy.memory.system.managed_limit=$MANAGED_LIMIT" \
       --set "host.resource_policy.memory.system.free_reserve=$FREE_RESERVE" \
@@ -478,7 +478,7 @@ setup() {
     else show "render $(yaml_of "$k") -> deployments/$n.yaml (engine $(prof "$k"), model $([ "$B_SOURCE" = cache ] && echo "$B_SNAPSHOT" || echo "hf: $B_REPO@$B_COMMIT")$(variant_note "$k"))"; fi
     if [ "$k" = v79 ] && [ "$PLAN" = 0 ]; then
       # Refused already at deploy is also the expected outcome: record it there.
-      "$CAPYCTL" --state-dir "$SD" deploy model --file "$WORK/deployments/$n.yaml" >"$RES/refusal-79-deploy.txt" 2>&1
+      "$KEYSTONE" --state-dir "$SD" deploy model --file "$WORK/deployments/$n.yaml" >"$RES/refusal-79-deploy.txt" 2>&1
       V79_DEPLOY_RC=$?
       if [ "$V79_DEPLOY_RC" != 0 ]; then
         rec "deploy $n" info "refused at deploy (exit $V79_DEPLOY_RC); see refusal-79-deploy.txt"
@@ -535,7 +535,7 @@ start_retry() { # key label
   fi
   startd "$k" "$2" && return 0
   case $MODE in experiment|sweetspot) ;; *) return 1 ;; esac
-  # CapyCTL names the request in GiB, or in MiB (rounded up here to whole GiB),
+  # Keystone names the request in GiB, or in MiB (rounded up here to whole GiB),
   # anywhere in the reason: after the figures ("...; raise
   # engine_config.memory.request to \"84GiB\" (...)") or first ("raise
   # engine_config.memory.request to \"75GiB\": ..."), quoted or not.
@@ -547,7 +547,7 @@ start_retry() { # key label
   if [ -z "$named" ]; then rec "start $n" fail "refused without naming a request; see start-$2.txt"; return 1; fi
   limit=${MANAGED_LIMIT%GiB}
   if [[ $limit =~ ^[0-9]+$ ]] && [ "$named" -gt "$limit" ]; then
-    rec "start $n" skip "CapyCTL names ${named}GiB, above the ${MANAGED_LIMIT} managed limit"; return 1
+    rec "start $n" skip "Keystone names ${named}GiB, above the ${MANAGED_LIMIT} managed limit"; return 1
   fi
   echo "${named}GiB" >"$WORK/req-$k"
   # The refused deployment stays queued and owns its name: delete it first.
@@ -556,7 +556,7 @@ start_retry() { # key label
   if ! c deploy model --file "$WORK/deployments/$n.yaml" >>"$RES/cli.log" 2>&1; then
     rec "start $n" fail "redeploy at ${named}GiB refused; see cli.log"; return 1
   fi
-  rec "start $n" info "refused at the first request; CapyCTL named ${named}GiB, redeployed"
+  rec "start $n" info "refused at the first request; Keystone named ${named}GiB, redeployed"
   startd "$k" "$2-retry" && return 0
   rec "start $n" skip "refused again at ${named}GiB; see start-$2-retry.txt"
   return 1
@@ -579,15 +579,15 @@ facts() { # label
 
 bench() { # side out; rest: run options
   local side=$1 out=$2; shift 2
-  run python3 "$CAPYCTL_BENCH_DIR/capyctl_bench.py" run --endpoint "$EP/v1" --api-key-file "$CRED" \
+  run python3 "$KEYSTONE_BENCH_DIR/shardiolabs_bench.py" run --endpoint "$EP/v1" --api-key-file "$CRED" \
     --label "$(label "$side")" --memory-cmd "$MEMUSED" --meta gpu="${GPU:-GB10}" --meta engine=sglang \
-    --meta engine_version=0.5.21 --meta capyctl="$CAPYCTL_COMMIT" --meta model="$(model_ref "$side")" \
+    --meta engine_version=0.5.21 --meta keystone="$KEYSTONE_COMMIT" --meta model="$(model_ref "$side")" \
     --meta drafter="$(drafter_ref "$side")" --out "$out" "$@" >>"$RES/bench.log" 2>&1
 }
 
 cold() { # side: the first start with empty kernel caches
   local k=$1 jobs
-  say "cold start $(label "$k"): empty kernel caches, CapyCTL's MAX_JOBS"
+  say "cold start $(label "$k"): empty kernel caches, Keystone's MAX_JOBS"
   if startd "$k" "cold-$k"; then
     rec "cold start $k" pass "$START_S s"
     fig "$k" cold_s "$START_S"
@@ -643,7 +643,7 @@ life() { # side: warm start, engine figures, load read, checks, one park and wak
     r=$("${HELPER[@]}" get "$RES/$check-$k.json" summary.pass)
     rec "$check $k" "$([ "$r" = True ] && echo pass || echo fail)" "$("${HELPER[@]}" get "$RES/$check-$k.json" summary.detail)"
   done
-  # One park and wake; the parked charge is CapyCTL's, the footprint MemAvailable's.
+  # One park and wake; the parked charge is Keystone's, the footprint MemAvailable's.
   s=$(now)
   if c park deployment "$n" >>"$RES/cli.log" 2>&1; then
     if [ "$PLAN" = 1 ]; then show "poll status until observed_state is parked (300 s)"
@@ -766,7 +766,7 @@ phases() {
   say "phases done"
 }
 
-# One variant of the MTP/EAGLE recipe: what CapyCTL rendered (its public launch
+# One variant of the MTP/EAGLE recipe: what Keystone rendered (its public launch
 # settings, the engine processes' environment names, SGLang's resolved server
 # arguments) and the short-prompt figures, on one warm start.
 variant() { # key [function to run on the warm deployment after the bench...]
@@ -780,7 +780,7 @@ variant() { # key [function to run on the warm deployment after the bench...]
   fig "$v" request "$(req_of "$k")"
   helper public --name "$n" --out "$RES/public-var-$v.json" >>"$RES/cli.log" 2>&1
   c inspect deployment "$n" --json >"$RES/inspect-var-$v.json" 2>>"$RES/cli.log"
-  # CapyCTL's charge: the effective configuration's resources (management API).
+  # Keystone's charge: the effective configuration's resources (management API).
   if [ "$PLAN" = 1 ]; then
     helper effective --cred "$CRED" --mport "$MPORT" --id "<id from inspect-var-$v.json>" --out "$RES/effective-var-$v.json"
   else
@@ -800,8 +800,8 @@ variant() { # key [function to run on the warm deployment after the bench...]
 }
 
 # The control: the same venv, checkpoint and SGLang options launched directly,
-# without CapyCTL, before the role starts so nothing else holds memory. It
-# fills the b profile's kernel caches, which the CapyCTL variants then reuse.
+# without Keystone, before the role starts so nothing else holds memory. It
+# fills the b profile's kernel caches, which the Keystone variants then reuse.
 RAW_PGID=$WORK/raw.pgid
 raw_stop() { # TERM the raw engine's own process group; KILL it after 120 s
   local pg _
@@ -818,7 +818,7 @@ raw_stop() { # TERM the raw engine's own process group; KILL it after 120 s
 
 raw_variant() {
   local port="" p before after code s _ args st
-  say "variant raw: SGLang 0.5.21 launched directly, no CapyCTL; C $CONC, $ROUNDS rounds"
+  say "variant raw: SGLang 0.5.21 launched directly, no Keystone; C $CONC, $ROUNDS rounds"
   args=(-m sglang.launch_server --model-path "$B_SNAPSHOT" --served-model-name qwen3.8-27b
     --context-length 262144 --tool-call-parser qwen3_coder --reasoning-parser qwen3
     --speculative-algorithm EAGLE --speculative-num-steps 3 --speculative-eagle-topk 1
@@ -832,9 +832,9 @@ raw_variant() {
   if [ "$PLAN" = 1 ]; then
     show "pick the first free port in $ENGINE_PORTS (ss)"
     show "\$ mkdir -p $WORK/jit-b"
-    show "\$ setsid env -u CAPYCTL_API_KEY ${envs[*]} $VENV/bin/python3 ${args[*]} --port <port> >res/raw-engine.log 2>&1 &   (record the process group in raw.pgid)"
+    show "\$ setsid env -u KEYSTONE_API_KEY ${envs[*]} $VENV/bin/python3 ${args[*]} --port <port> >res/raw-engine.log 2>&1 &   (record the process group in raw.pgid)"
     show "poll http://127.0.0.1:<port>/health every 5 s until 200 (1800 s; stop early if the process exits)"
-    show "\$ python3 capyctl-bench/capyctl_bench.py run --endpoint http://127.0.0.1:<port>/v1 --model qwen3.8-27b (no key) --label 'MTP/EAGLE raw SGLang (SGLang 0.5.21)' --concurrency $CONC --rounds $ROUNDS --concurrency-max-tokens 512 --record-chunks --out res/var-raw.json"
+    show "\$ python3 shardiolabs-bench/shardiolabs_bench.py run --endpoint http://127.0.0.1:<port>/v1 --model qwen3.8-27b (no key) --label 'MTP/EAGLE raw SGLang (SGLang 0.5.21)' --concurrency $CONC --rounds $ROUNDS --concurrency-max-tokens 512 --record-chunks --out res/var-raw.json"
     helper serverargs "$RES/raw-engine.log" --out "$RES/serverargs-var-raw.json"
     helper facts "$RES/raw-engine.log" --out "$RES/facts-var-raw.json"
     show "kill -TERM -- -<pgid>; wait 120 s (KILL after); check no process runs from ~/sglang-0.5.21-venv/bin/ and MemAvailable is back within 2 GiB of before"
@@ -847,7 +847,7 @@ raw_variant() {
   [ -f "$B_SNAPSHOT/config.json" ] || { rec "variant raw" fail "no HF cache snapshot to launch from"; return; }
   mkdir -p "$WORK/jit-b"
   before=$(memavail); s=$(now)
-  setsid env -u CAPYCTL_API_KEY "${envs[@]}" "$VENV/bin/python3" "${args[@]}" --port "$port" \
+  setsid env -u KEYSTONE_API_KEY "${envs[@]}" "$VENV/bin/python3" "${args[@]}" --port "$port" \
     >"$RES/raw-engine.log" 2>&1 </dev/null &
   echo $! >"$RAW_PGID"
   code=none
@@ -867,9 +867,9 @@ raw_variant() {
   fig raw ready_gib "$(sub "$before" "$(memavail)")"
   say "raw SGLang ready on port $port in $(elapsed "$s") s"
   helper serverargs "$RES/raw-engine.log" --out "$RES/serverargs-var-raw.json" >>"$RES/cli.log" 2>&1
-  if env -u CAPYCTL_API_KEY python3 "$CAPYCTL_BENCH_DIR/capyctl_bench.py" run --endpoint "http://127.0.0.1:$port/v1" \
+  if env -u KEYSTONE_API_KEY python3 "$KEYSTONE_BENCH_DIR/shardiolabs_bench.py" run --endpoint "http://127.0.0.1:$port/v1" \
     --model qwen3.8-27b --label "MTP/EAGLE raw SGLang (SGLang 0.5.21)" --memory-cmd "$MEMUSED" \
-    --meta gpu="${GPU:-GB10}" --meta engine=sglang --meta engine_version=0.5.21 --meta capyctl=none \
+    --meta gpu="${GPU:-GB10}" --meta engine=sglang --meta engine_version=0.5.21 --meta keystone=none \
     --meta model="$(model_ref b)" --meta drafter="$(drafter_ref b)" --concurrency "$CONC" --rounds "$ROUNDS" \
     --concurrency-max-tokens 512 --record-chunks --out "$RES/var-raw.json" >>"$RES/bench.log" 2>&1
   then rec "variant raw" pass "done"
@@ -884,7 +884,7 @@ raw_variant() {
   else rec "raw stop" pass "${st:+$st; }no SGLang process left, MemAvailable $after GiB ($before before)"; fi
 }
 
-# The committed MTP/EAGLE file asks for 79 GiB, which CapyCTL now refuses
+# The committed MTP/EAGLE file asks for 79 GiB, which Keystone now refuses
 # before anything starts, naming the request that holds the MTP draft's
 # copies, its KV and the state. Recorded: the exit code and message of
 # `start --wait`, and the status; then the deployment is deleted.
@@ -893,7 +893,7 @@ refusal_check() {
   say "check: the committed 79 GiB MTP/EAGLE file is refused before start, naming 84 GiB"
   if [ "$PLAN" = 1 ]; then
     show "(if deploy already refused it: take exit code and message from refusal-79-deploy.txt, skip start)"
-    show "\$ timeout 900 capyctl --state-dir $SD start deployment $n --wait >res/refusal-79.txt 2>&1   (expect a non-zero exit naming 84 GiB)"
+    show "\$ timeout 900 keystone --state-dir $SD start deployment $n --wait >res/refusal-79.txt 2>&1   (expect a non-zero exit naming 84 GiB)"
     c status deployment "$n"
     show "record exit code and the request it names ('raise engine_config.memory.request to \"<N>GiB\"'): figures refusal79 rc, named, message"
     c delete deployment "$n" --stop
@@ -902,7 +902,7 @@ refusal_check() {
   if [ -n "${V79_DEPLOY_RC:-}" ] && [ "$V79_DEPLOY_RC" != 0 ]; then
     out=$RES/refusal-79-deploy.txt rc=$V79_DEPLOY_RC
   else
-    timeout 900 "$CAPYCTL" --state-dir "$SD" start deployment "$n" --wait >"$out" 2>&1
+    timeout 900 "$KEYSTONE" --state-dir "$SD" start deployment "$n" --wait >"$out" 2>&1
     rc=$?
     { echo "--- status"; c status deployment "$n"; } >>"$out" 2>&1
   fi
@@ -983,7 +983,7 @@ experiment_phases() {
 }
 
 # The sweet spot (run.sh --sweetspot): the catalog checkpoint, FP8 KV, 262144
-# context, typed parsers, residency left to CapyCTL (deep), one variant at a
+# context, typed parsers, residency left to Keystone (deep), one variant at a
 # time, each retired before the next.
 ctx_w() { # key: the context sweep on the running deployment
   local v; v=$(var_name "$1")

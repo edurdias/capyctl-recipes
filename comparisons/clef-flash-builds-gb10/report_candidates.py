@@ -61,16 +61,16 @@ def main():
             cells.append(f"{result['agreement']*100:.3f}% / {result['mean_kl']:.8g}" if result else 'Not run: FP8-sensitive')
         sensitivity['units'][unit]=row
         text.append('| '+unit+' | '+' | '.join(cells)+' |')
-    (output/'capyctl-sensitivity.json').write_text(json.dumps(sensitivity,indent=2)+'\n')
+    (output/'keystone-sensitivity.json').write_text(json.dumps(sensitivity,indent=2)+'\n')
     sensitive_fp8 = [u for u,r in sensitivity['units'].items() if r['fp8_dynamic']['flips']]
     sensitive_nvfp4 = [u for u,r in sensitivity['units'].items() if r['nvfp4'] and r['nvfp4']['flips']]
     text += ['', f"FP8 dynamic sensitive units by top flips: {sensitive_fp8}. Individual zero-flip results do not rule out cumulative interactions.", f"NVFP4 sensitive units by top flips: {sensitive_nvfp4}.", 'The published NVFP4 checkpoint already shares both global scales in every one of its 11 quantized DeltaNet qkv/z pairs. This audit does not identify a published fused-scale bug. New fused NVFP4 exports independently assert shared input and weight global scales.', '']
     for filename in ('calibration-manifest.json','roundtrip.json','fp8-tuning.json','layout-selection.json','candidate-spec.json','published-fused-scale-audit.json'):
-        shutil_copy(ROOT/filename,output/('capyctl-'+filename))
-    assert json.loads((output/'capyctl-gpu-release.json').read_text())['compute_inventory_empty']
+        shutil_copy(ROOT/filename,output/('keystone-'+filename))
+    assert json.loads((output/'keystone-gpu-release.json').read_text())['compute_inventory_empty']
     text += ['', 'Owned engines stopped after measurements.', '']
-    (output/'capyctl-build-report.txt').write_text('\n'.join(text))
-    (output/'capyctl-build-summary.json').write_text(json.dumps(summaries,indent=2)+'\n')
+    (output/'keystone-build-report.txt').write_text('\n'.join(text))
+    (output/'keystone-build-summary.json').write_text(json.dumps(summaries,indent=2)+'\n')
     print('\n'.join(text[:18]),flush=True)
 
 

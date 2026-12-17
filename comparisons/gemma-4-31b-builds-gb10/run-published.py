@@ -21,7 +21,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--work', type=Path, required=True)
     parser.add_argument('--models', type=Path, required=True)
-    parser.add_argument('--capyctl', type=Path, required=True)
+    parser.add_argument('--keystone', type=Path, required=True)
     parser.add_argument('--quality-only', action='store_true')
     args = parser.parse_args()
     if common.gpu_pids() or common.available() < 100 * common.GIB:
@@ -37,8 +37,8 @@ def main():
     state = args.work / 'state'
     env = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1', 'MAX_JOBS': '2',
            'XDG_CONFIG_HOME': str(args.work / 'config'), 'XDG_STATE_HOME': str(args.work / 'xdg-state'),
-           'CAPYCTL_MANAGEMENT_ADDR': '127.0.0.1:18632'}
-    cli = [str(args.capyctl), '--state-dir', str(state)]
+           'KEYSTONE_MANAGEMENT_ADDR': '127.0.0.1:18632'}
+    cli = [str(args.keystone), '--state-dir', str(state)]
     unit = 'gemma31-published-' + str(os.getpid())
     result = {'row': 'published-vl030', 'status': 'starting', 'recipe_source_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
               'only_recipe_substitution': {'original': original, 'local': '/home/me/gemma31-work/models/google'},
@@ -66,7 +66,7 @@ def main():
         def command(parts, timeout=1800):
             subprocess.run(list(map(str, parts)), env=env, stdout=log, stderr=log, check=True, timeout=timeout)
         try:
-            result['capyctl_version'] = subprocess.check_output([str(args.capyctl), '--version'], text=True).strip()
+            result['keystone_version'] = subprocess.check_output([str(args.keystone), '--version'], text=True).strip()
             command(cli + ['engine', 'add', home / 'vllm-0.30.0-venv', '--name', 'vllm', '--approve-path', args.models])
             command(cli + ['validate', 'config', '--file', deployment])
             role = subprocess.Popen(['systemd-run', '--user', '--scope', '--unit', unit, '-p', 'MemoryMax=95G',

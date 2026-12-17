@@ -1,12 +1,12 @@
 # OpenAI GPT-OSS-20B on SGLang 0.5.22 + DFlash8, one GB10.
-# capyctl deploy model --file deployment.yaml
+# keystone deploy model --file deployment.yaml
 # Start standalone with a managed limit of 108GiB and free reserve of 10GiB
 # to reproduce the measured comparison budget; 80GiB exceeds its default limit.
 # DFlash helps at tested 1k-4k inputs; disable it for long-input decode.
 # The measured crossover is between 4k and 8k, not an exact universal cutoff.
 schema_version: 1
 kind: deployment
-name: gpt-oss-20b-capyctl-sglang
+name: gpt-oss-20b-keystone-sglang
 # Register SGLang 0.5.22 with --approve-option=--speculative-draft-model-path
 # --approve-path /home/me/drafters.
 engine: sglang
@@ -41,7 +41,7 @@ engine_config:
     tool_call_parser: gpt-oss
   # The drafter is z-lab/gpt-oss-20b-DFlash at
   # d53f6551543204c859e8bbaaddbd15d11b447af9,
-  # downloaded by hand (CapyCTL does not download drafters). Change the path to where yours is.
+  # downloaded by hand (Keystone does not download drafters). Change the path to where yours is.
   accept_extra_args: true
   extra_args:
     - --cuda-graph-max-bs-decode

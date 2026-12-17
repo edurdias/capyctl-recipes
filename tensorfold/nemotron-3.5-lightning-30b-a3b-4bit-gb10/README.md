@@ -7,20 +7,20 @@
 | Engine | TensorFold 0.6.5 in a venv (tag `v0.6.5`, torch 2.13.0+cu130) |
 | Model | [`Vontra/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-MLX-4bit`](https://huggingface.co/Vontra/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-MLX-4bit) at `d9d758fb83953437f7263256b0d96157e2a348b8`, MLX affine 4-bit, 18.5 GB |
 | Drafter | none external; the checkpoint's built-in MTP heads draft (`"drafts":true`) |
-| CapyCTL | `main` at `1f2cfc7` (prints `capyctl 0.1.1`), release build; `capyctl start standalone` |
+| Keystone | `main` at `1f2cfc7` (prints `keystone 0.1.1`), release build; `keystone start standalone` |
 | Measured | 2026-10-04 |
 
-This recipe needs CapyCTL newer than the 0.1.1 release (`main` at `1f2cfc7`
+This recipe needs Keystone newer than the 0.1.1 release (`main` at `1f2cfc7`
 or later, until the next release), the first commit that verifies TensorFold
 0.6.5. The deployment file itself validates with 0.1.1, which is what this
 repository's check runs.
 
 TensorFold 0.6.5 decodes this model family (`nemotron_h`) one request at a
-time on CUDA. CapyCTL starts it with `--parallel 8` for other models; for this
-one, `capyctl status deployment` says so:
+time on CUDA. Keystone starts it with `--parallel 8` for other models; for this
+one, `keystone status deployment` says so:
 
 ```text
-Streams 1 request at a time (CapyCTL default): TensorFold serves this model family (nemotron_h) one request at a time on CUDA
+Streams 1 request at a time (Keystone default): TensorFold serves this model family (nemotron_h) one request at a time on CUDA
 ```
 
 Requests sent together wait their turn; see the concurrency table below.
@@ -30,11 +30,11 @@ Requests sent together wait their turn; see the concurrency table below.
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 ```bash
-capyctl engine add ~/tensorfold-0.6.5-venv
+keystone engine add ~/tensorfold-0.6.5-venv
 ```
 
 ```text
@@ -43,7 +43,7 @@ Registered tensorfold (tensorfold 0.6.5)
   Executable     /home/me/tensorfold-0.6.5-venv/bin/tensorfold
   Deep park      disabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 5)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 5)
   Published      yes
 ```
 
@@ -51,7 +51,7 @@ The revision is 5 because this ran after the vLLM recipes' profiles were added
 and removed.
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -61,11 +61,11 @@ Deployment nemotron-30b created (revision 1)
   Deployment ID       01M4405FDCEBF64VGH46NRAZ7Z
   Operation           01M4405FDC9TV8D6ZWEGWWFK20
   Checkpoint digest   being measured
-the checkpoint digest of nemotron-30b is being measured; `capyctl start deployment nemotron-30b --wait` waits for it and starts the deployment
+the checkpoint digest of nemotron-30b is being measured; `keystone start deployment nemotron-30b --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment nemotron-30b --wait
+keystone start deployment nemotron-30b --wait
 ```
 
 ```text
@@ -98,7 +98,7 @@ The response's `tensorfold` record counts the drafts:
 {"accepted": 213, "cached": 0, "decode_s": 1.7636, "decode_tps": 168.97, "drafted": 323, "drafts": true, "min_rows": 2, "prefill_s": 0.0461, "rounds": 85, "token_sha": "a2fc7cd0b0b7"}
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -106,14 +106,14 @@ The response's `tensorfold` record counts the drafts:
 | Ready, warm | 12 s (`start` after `stop` finished) |
 | Time to first token | 0.072 s median (0.072 to 0.074) |
 | Decode, one stream | 135 tokens/s median (124 to 149), MTP drafts on |
-| Peak memory | 24.0 GiB measured by CapyCTL, against the declared 32 GiB `cold` and 30 GiB `ready` reservations; CapyCTL caps TensorFold at the 30 GiB `ready` allocation |
+| Peak memory | 24.0 GiB measured by Keystone, against the declared 32 GiB `cold` and 30 GiB `ready` reservations; Keystone caps TensorFold at the 30 GiB `ready` allocation |
 | Concurrency | one request at a time (see above) |
 | Context | 32,768 tokens, declared |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0.6`, thinking on (the model's default; the
 first token counted is the first `reasoning_content` token). The three prompts
-are the first three of capyctl-bench's prompt set (`explain-tcp`,
+are the first three of shardiolabs-bench's prompt set (`explain-tcp`,
 `python-lru`, `history-printing`); every request generated all 512 tokens. The
 same three requests after the warm start gave 0.075 s and 137 tokens/s (124 to
 149). Decode varies with the prompt because the number of accepted drafts
@@ -121,12 +121,12 @@ does.
 
 On TensorFold 0.6.1 (2026-10-02, other prompts) this recipe measured 132
 tokens/s. In the [0.6.3 vs 0.6.5 comparison](../../comparisons/tensorfold-0.6.3-vs-0.6.5-qwen3.8-27b-nvfp4-gb10/)
-on this machine (greedy, capyctl-bench prompts), one stream went from 147.5 to
+on this machine (greedy, shardiolabs-bench prompts), one stream went from 147.5 to
 152.5 tokens/s; the one-stream aggregate in the benchmark below is 152.8.
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 8 streams, five rounds each,

@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B: measured recipes from 8 GiB to 100 GiB
 
-Seven verified [CapyCTL](https://github.com/edurdias/capyctl) `0.2.3` recipes covering every GPU memory tier from **8 GiB to 100 GiB**, plus three deep-dive comparisons ([Atomic Engine r5 vs. llama.cpp (+MTP)](../qwen4-35b-a3b-atomic-vs-llamacpp/) · [llama.cpp 8–16 GiB](../qwen4-35b-a3b-llamacpp/) · [SGLang NVFP4 + DFlash2](../qwen4-35b-a3b-sglang/)).
+Seven verified [Keystone](https://github.com/shardiolabs/keystone) `0.2.3` recipes covering every GPU memory tier from **8 GiB to 100 GiB**, plus three deep-dive comparisons ([Atomic Engine r5 vs. llama.cpp (+MTP)](../qwen4-35b-a3b-atomic-vs-llamacpp/) · [llama.cpp 8–16 GiB](../qwen4-35b-a3b-llamacpp/) · [SGLang NVFP4 + DFlash2](../qwen4-35b-a3b-sglang/)).
 
 Because Qwen4-35B-A3B's per-layer embedding (PLE) table (`10.73 GiB` GGUF / `19.1 GiB` FP8) can live in host RAM (or file-backed offload), **every VRAM tier from 8 GiB upward sustains 8 concurrent streams**, while a single-stream 8 GiB profile keeps more MoE layers on GPU for interactive speed.
 

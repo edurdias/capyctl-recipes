@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Render CapyCTL JSON-as-YAML deployments; no engine starts here.
+"""Render Keystone JSON-as-YAML deployments; no engine starts here.
 
-Keys: sg|vl - nvidia|redhat|unsloth|r1|r2|r3|r3e|capyctl - none|mtp|dspark|eagle3|dflash - depth.
+Keys: sg|vl - nvidia|redhat|unsloth|r1|r2|r3|r3e|keystone - none|mtp|dspark|eagle3|dflash - depth.
 Examples: sg-nvidia-none, vl-redhat-mtp-2, sg-r2-dflash-8 --checkpoint PATH.
 Use identical --setting options on a drafter and its no-draft reference.
 """
@@ -15,7 +15,7 @@ def deployment(key, checkpoint=None, settings=(), drafter_path=None):
     pieces = key.split('-')
     engine, build, drafter = pieces[:3]
     depth = int(pieces[3]) if len(pieces) == 4 else None
-    if engine not in ('sg', 'vl') or build not in ('nvidia', 'redhat', 'unsloth', 'r1', 'r2', 'r3', 'r3e', 'capyctl'):
+    if engine not in ('sg', 'vl') or build not in ('nvidia', 'redhat', 'unsloth', 'r1', 'r2', 'r3', 'r3e', 'keystone'):
         raise ValueError('unknown engine/build')
     if drafter not in ('none', 'mtp', 'dspark', 'eagle3', 'dflash'):
         raise ValueError('unknown drafter')
@@ -23,7 +23,7 @@ def deployment(key, checkpoint=None, settings=(), drafter_path=None):
         raise ValueError('drafter needs positive depth')
     if engine == 'vl' and drafter == 'dflash':
         raise ValueError('stock vLLM Gemma DFlash is not qualified; needs Gemma-specific patch')
-    if build in ('r1', 'r2', 'r3', 'r3e', 'capyctl') and not checkpoint:
+    if build in ('r1', 'r2', 'r3', 'r3e', 'keystone') and not checkpoint:
         raise ValueError('--checkpoint required for a converted build')
     config = {'context_length': 131072, 'kv_cache_dtype': 'fp8_e4m3',
               'memory': {'request': '80GiB'} if engine == 'sg' else {'kv_cache': '40GiB'}}

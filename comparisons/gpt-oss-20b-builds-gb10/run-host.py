@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One owned CapyCTL session on host A; reuse the Gemma measurement method."""
+"""One owned Keystone session on host A; reuse the Gemma measurement method."""
 import argparse
 import json
 import os
@@ -65,7 +65,7 @@ def llama_kv_evidence(model_file):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('key', choices=ROWS)
-    p.add_argument('--capyctl', type=Path, default=Path.home()/'hostA-v020-assets/bin/capyctl-0.1.12')
+    p.add_argument('--keystone', type=Path, default=Path.home()/'hostA-v020-assets/bin/keystone-0.1.12')
     p.add_argument('--checkpoint')
     p.add_argument('--work', type=Path, required=True)
     p.add_argument('--rounds', type=int, default=3)
@@ -89,7 +89,7 @@ def main():
         if proc.name.isdigit():
             try:
                 name = (proc/'comm').read_text().strip()
-                if name == 'llama-server' or name.startswith(('capyctl', 'VLLM::', 'sglang::')):
+                if name == 'llama-server' or name.startswith(('keystone', 'VLLM::', 'sglang::')):
                     engines.append((proc.name, name))
             except OSError:
                 pass
@@ -98,7 +98,7 @@ def main():
     a.work.mkdir(parents=True, exist_ok=False)
     state = a.work/'state'
     env = {**os.environ, 'XDG_CONFIG_HOME': str(a.work/'config'), 'XDG_STATE_HOME': str(a.work/'xdg-state')}
-    c = [str(a.capyctl), '--state-dir', str(state)]
+    c = [str(a.keystone), '--state-dir', str(state)]
     profile, engine, backend = ROWS[a.key]
     executable = Path.home()/({'sg522': 'sglang-0.5.22-venv', 'vl032': 'vllm-0.32.0-venv', 'vl033': 'vllm-0.33.0-venv', 'llama12242': 'llamacpp-b12242/build/bin/llama-server'}[profile])
     python = executable/'bin/python' if engine == 'vllm' else Path.home()/'sglang-0.5.22-venv/bin/python'
@@ -167,10 +167,10 @@ def main():
             log.write((json.dumps(list(map(str, argv)))+'\n').encode()); log.flush()
             subprocess.run(list(map(str, argv)), stdout=log, stderr=log, check=True, timeout=timeout, env=run_env)
         try:
-            version = subprocess.check_output([str(a.capyctl), '--version'], text=True).strip()
-            result['capyctl_version'] = version
-            if version != 'capyctl 0.1.12':
-                raise RuntimeError('requires CapyCTL 0.1.12')
+            version = subprocess.check_output([str(a.keystone), '--version'], text=True).strip()
+            result['keystone_version'] = version
+            if version != 'keystone 0.1.12':
+                raise RuntimeError('requires Keystone 0.1.12')
             if not a.final_phase:
                 command([python, Path(__file__).with_name('make-context.py'), '--checkpoint', Path.home()/'models/gpt-oss-20b', '--out', a.work/'context-prompts.json', '--rounds', a.rounds, '--reasoning-effort', a.reasoning_effort], run_env={**env, 'CUDA_VISIBLE_DEVICES': ''})
             profile_args = [arg for key, value in profile_env.items() if key not in ('CUDA_HOME', 'PATH')

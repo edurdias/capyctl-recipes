@@ -79,4 +79,4 @@ MAX_JOBS=4 SGLANG_OPT_INKLING2_VERIFY_REL_BIAS_KERNEL=1 SGLANG_OPT_DSV41_DSPARK_
 
 For a **pinned local** run, first source `~/sglang-inkling-pr51926-venv/bin/inkling-env`, substitute `--model-path "$HOME/models/Inkling-2-Mini-6e7c8248f75265bdd4fbab5273304243b5d8c2cb"`, and change the command's `MAX_JOBS=4` to **2** for the first cold start. Those are deliberate deviations from the printed cookbook. The draft is bundled in that same directory; do not download another draft model or force `--quantization modelopt` based on the stub in config.json.
 
-The cookbook does not cap Spark's context or max-running-requests in these two cells. Its memory fraction is an engine recipe, not yet a validated CapyCTL memory policy. No throughput, image correctness, parking, or end-to-end compatibility is claimed by this plan.
+The cookbook does not cap Spark's context or max-running-requests in these two cells. Its memory fraction is an engine recipe, not yet a validated Keystone memory policy. No throughput, image correctness, parking, or end-to-end compatibility is claimed by this plan.

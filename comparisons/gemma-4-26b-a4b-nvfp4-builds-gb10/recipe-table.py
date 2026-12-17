@@ -27,14 +27,14 @@ RECIPES = (
     ("RedHat", "vLLM 0.32.0", "MTP 3", "RedHat NVFP4, vLLM, MTP 3"),
     ("Unsloth", "vLLM 0.32.0", "none", "Unsloth NVFP4, vLLM, no drafter"),
     ("Unsloth", "vLLM 0.32.0", "MTP 3", "Unsloth NVFP4, vLLM, MTP 3"),
-    ("r2", "SGLang 0.5.22", "none", "CapyCTL r2, SGLang, no drafter"),
-    ("r2", "vLLM 0.32.0", "MTP 3", "CapyCTL r2, vLLM, MTP 3"),
-    ("r3", "SGLang 0.5.22", "none", "CapyCTL r3, SGLang, no drafter"),
-    ("r3", "vLLM 0.32.0", "none", "CapyCTL r3, vLLM, no drafter"),
-    ("r3", "SGLang 0.5.22", "MTP 2", "CapyCTL r3, SGLang, MTP 2"),
-    ("r3", "SGLang 0.5.22", "MTP 3", "CapyCTL r3, SGLang, MTP 3"),
-    ("r3", "SGLang 0.5.22", "DFlash 8", "**CapyCTL r3, SGLang, DFlash 8 (shipped)**"),
-    ("r3", "vLLM 0.32.0", "MTP 3", "**CapyCTL r3, vLLM, MTP 3 (shipped)**"),
+    ("r2", "SGLang 0.5.22", "none", "Keystone r2, SGLang, no drafter"),
+    ("r2", "vLLM 0.32.0", "MTP 3", "Keystone r2, vLLM, MTP 3"),
+    ("r3", "SGLang 0.5.22", "none", "Keystone r3, SGLang, no drafter"),
+    ("r3", "vLLM 0.32.0", "none", "Keystone r3, vLLM, no drafter"),
+    ("r3", "SGLang 0.5.22", "MTP 2", "Keystone r3, SGLang, MTP 2"),
+    ("r3", "SGLang 0.5.22", "MTP 3", "Keystone r3, SGLang, MTP 3"),
+    ("r3", "SGLang 0.5.22", "DFlash 8", "**Keystone r3, SGLang, DFlash 8 (shipped)**"),
+    ("r3", "vLLM 0.32.0", "MTP 3", "**Keystone r3, vLLM, MTP 3 (shipped)**"),
 )
 
 

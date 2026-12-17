@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Reuse capyctl-bench streaming/timing, plus greedy and tool-call guards.
+"""Reuse shardiolabs-bench streaming/timing, plus greedy and tool-call guards.
 
-Run inside an existing environment. The endpoint may be CapyCTL or a direct engine.
+Run inside an existing environment. The endpoint may be Keystone or a direct engine.
 No engine credentials or authorization headers are written to result files.
 """
 import argparse
@@ -75,15 +75,15 @@ def main():
     args = parser.parse_args()
     if not args.guard_only and not args.context_prompts:
         parser.error("--context-prompts is required for exact 24k measurement")
-    benchmark = args.recipes / "tools/capyctl-bench/capyctl_bench.py"
-    spec = importlib.util.spec_from_file_location("capyctl_bench", benchmark)
+    benchmark = args.recipes / "tools/shardiolabs-bench/shardiolabs_bench.py"
+    spec = importlib.util.spec_from_file_location("shardiolabs_bench", benchmark)
     cb = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = cb
     spec.loader.exec_module(cb)
     key = cb.read_api_key(str(args.api_key_file) if args.api_key_file else None)
-    prompt_file = args.recipes / "tools/capyctl-bench/prompts.json"
+    prompt_file = args.recipes / "tools/shardiolabs-bench/prompts.json"
     prompts = cb.load_prompts(prompt_file)
-    result = {"method": "capyctl-bench timings; Qwen comparison aggregate=sum(tokens)/round wall time",
+    result = {"method": "shardiolabs-bench timings; Qwen comparison aggregate=sum(tokens)/round wall time",
               "prompt_sha256": hashlib.sha256(prompt_file.read_bytes()).hexdigest(),
               "temperature": 0, "guard_max_tokens": 256}
     guard = capture_guard(args.endpoint, args.model, key, prompts)

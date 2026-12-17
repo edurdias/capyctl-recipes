@@ -38,7 +38,7 @@ def main():
         p.error("unprivileged execution required")
     occupied = gpu_pids()
     processes = subprocess.check_output(["ps", "-eo", "args"], text=True)
-    if occupied or any("capyctl-extract-train" in row for row in processes.splitlines() if not row.startswith("ps ")):
+    if occupied or any("keystone-extract-train" in row for row in processes.splitlines() if not row.startswith("ps ")):
         raise SystemExit("GPU or extraction-training workload occupied; refusing launch")
     if available() < 68 * (1 << 30):
         raise SystemExit("less than 68 GiB available; refusing planned 48 GiB launch with 20 GiB reserve")

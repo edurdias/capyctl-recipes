@@ -1,15 +1,15 @@
 # Fish Audio Realtime1-Mini-Thinker Engine & Quant Matrix (1x GB10)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with llama.cpp 1.1.1-dev Q4_K_M + MTP Q4_0 (k=1, 4x32k).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with llama.cpp 1.1.1-dev Q4_K_M + MTP Q4_0 (k=1, 4x32k).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| llama.cpp 1.1.1-dev Q4_K_M + MTP Q4_0 (k=1, 4x32k) | `fish-rt-thinker-q4km-mtpq4-k1` | 2026-12-15 | capyctl=0.3.2, engine=llamacpp-1.1.1-dev+557d166, gpu=GB10, drafter=mtp-Q4_0-k1, model_repo=ggml-org/Realtime1-Mini-Thinker-GGUF, model_revision=06902aba731361f593257b4497de1952aa096f28 |
-| llama.cpp 1.1.1-dev Q4_K_M (plain, 4x32k) | `fish-rt-thinker-q4km-plain` | 2026-12-15 | capyctl=0.3.2, engine=llamacpp-1.1.1-dev+557d166, gpu=GB10, model_repo=ggml-org/Realtime1-Mini-Thinker-GGUF, model_revision=06902aba731361f593257b4497de1952aa096f28 |
-| llama.cpp 1.1.1-dev Q4_K_M + MTP Q8_0 (k=3, 4x32k) | `fish-rt-thinker-q4km-mtp` | 2026-12-15 | capyctl=0.3.2, engine=llamacpp-1.1.1-dev+557d166, gpu=GB10, drafter=mtp-Q8_0-k3, model_repo=ggml-org/Realtime1-Mini-Thinker-GGUF, model_revision=06902aba731361f593257b4497de1952aa096f28 |
-| llama.cpp 1.1.1-dev Q8_0 + MTP Q8_0 (k=1, 4x32k) | `fish-rt-thinker-q8-mtp-k1` | 2026-12-15 | capyctl=0.3.2, engine=llamacpp-1.1.1-dev+557d166, gpu=GB10, drafter=mtp-Q8_0-k1, model_repo=ggml-org/Realtime1-Mini-Thinker-GGUF, model_revision=06902aba731361f593257b4497de1952aa096f28 |
-| vLLM-Omni 0.35.0 Online FP8 + MTP (k=1, 64k, Triton) | `fish-rt-thinker-vllm-fp8` | 2026-12-15 | capyctl=0.3.2, engine=vllm-omni-0.35.0+8575b01, gpu=GB10, quantization=fp8-online, drafter=mtp-k1, model_repo=fishaudio/realtime1-mini-thinker, model_revision=ef956067ef3ec89fc59d9391719b5472854d8a59 |
-| vLLM-Omni 0.35.0 BF16 + MTP (k=1, 64k, Triton) | `fish-rt-thinker-vllm-bf16` | 2026-12-15 | capyctl=0.3.2, engine=vllm-omni-0.35.0+8575b01, gpu=GB10, drafter=mtp-k1, model_repo=fishaudio/realtime1-mini-thinker, model_revision=ef956067ef3ec89fc59d9391719b5472854d8a59 |
+| llama.cpp 1.1.1-dev Q4_K_M + MTP Q4_0 (k=1, 4x32k) | `fish-rt-thinker-q4km-mtpq4-k1` | 2026-12-15 | keystone=0.3.2, engine=llamacpp-1.1.1-dev+557d166, gpu=GB10, drafter=mtp-Q4_0-k1, model_repo=ggml-org/Realtime1-Mini-Thinker-GGUF, model_revision=06902aba731361f593257b4497de1952aa096f28 |
+| llama.cpp 1.1.1-dev Q4_K_M (plain, 4x32k) | `fish-rt-thinker-q4km-plain` | 2026-12-15 | keystone=0.3.2, engine=llamacpp-1.1.1-dev+557d166, gpu=GB10, model_repo=ggml-org/Realtime1-Mini-Thinker-GGUF, model_revision=06902aba731361f593257b4497de1952aa096f28 |
+| llama.cpp 1.1.1-dev Q4_K_M + MTP Q8_0 (k=3, 4x32k) | `fish-rt-thinker-q4km-mtp` | 2026-12-15 | keystone=0.3.2, engine=llamacpp-1.1.1-dev+557d166, gpu=GB10, drafter=mtp-Q8_0-k3, model_repo=ggml-org/Realtime1-Mini-Thinker-GGUF, model_revision=06902aba731361f593257b4497de1952aa096f28 |
+| llama.cpp 1.1.1-dev Q8_0 + MTP Q8_0 (k=1, 4x32k) | `fish-rt-thinker-q8-mtp-k1` | 2026-12-15 | keystone=0.3.2, engine=llamacpp-1.1.1-dev+557d166, gpu=GB10, drafter=mtp-Q8_0-k1, model_repo=ggml-org/Realtime1-Mini-Thinker-GGUF, model_revision=06902aba731361f593257b4497de1952aa096f28 |
+| vLLM-Omni 0.35.0 Online FP8 + MTP (k=1, 64k, Triton) | `fish-rt-thinker-vllm-fp8` | 2026-12-15 | keystone=0.3.2, engine=vllm-omni-0.35.0+8575b01, gpu=GB10, quantization=fp8-online, drafter=mtp-k1, model_repo=fishaudio/realtime1-mini-thinker, model_revision=ef956067ef3ec89fc59d9391719b5472854d8a59 |
+| vLLM-Omni 0.35.0 BF16 + MTP (k=1, 64k, Triton) | `fish-rt-thinker-vllm-bf16` | 2026-12-15 | keystone=0.3.2, engine=vllm-omni-0.35.0+8575b01, gpu=GB10, drafter=mtp-k1, model_repo=fishaudio/realtime1-mini-thinker, model_revision=ef956067ef3ec89fc59d9391719b5472854d8a59 |
 
 ## Context sweep
 
@@ -176,4 +176,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 33.1 | 29.6 (-10.6%) | 34.7 (+4.7%) | 46.7 (+40.8%) | 88.6 (+167.5%) | 114 (+244.6%) |
 | 8 | – | – | – | – | 89.5 | 113 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

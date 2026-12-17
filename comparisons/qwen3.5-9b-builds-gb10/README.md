@@ -1,6 +1,6 @@
 # Qwen3.5-9B: faster INT4 builds, but no replacement
 
-I keep **cyankiwi/Qwen3.5-9B-AWQ-4bit @ e4d2d39c on SGLang 0.5.22 with the measured settings below**. My CapyCTL builds are faster and candidate C leaves more memory headroom on the 16 GB laptop, but it fails the full coding-truncation gate. Neither build is uploaded or published. This is a comparison, not a new recipe or checkpoint release.
+I keep **cyankiwi/Qwen3.5-9B-AWQ-4bit @ e4d2d39c on SGLang 0.5.22 with the measured settings below**. My Shardio Labs builds are faster and candidate C leaves more memory headroom on the 16 GB laptop, but it fails the full coding-truncation gate. Neither build is uploaded or published. This is a comparison, not a new recipe or checkpoint release.
 
 ![Measured speed, quality and memory summary](summary.svg)
 
@@ -12,8 +12,8 @@ I built independently from `Qwen/Qwen3.5-9B @ c202236235762e1c871ad0ccb60c8ee5ba
 
 | Build | Decoder / output head | Outcome |
 |---|---|---|
-| CapyCTL G32 | Symmetric INT4, group 32 / INT4, group 32 | Built and executed on GB10; failed the coding screen |
-| CapyCTL C | Symmetric INT4, group 32 / INT8 per-channel | Built and executed on GB10 and the 16 GB laptop; failed the full coding-truncation gate |
+| Keystone G32 | Symmetric INT4, group 32 / INT4, group 32 | Built and executed on GB10; failed the coding screen |
+| Keystone C | Symmetric INT4, group 32 / INT8 per-channel | Built and executed on GB10 and the 16 GB laptop; failed the full coding-truncation gate |
 | Planned G128 | Symmetric INT4, group 128 / INT4 | Not built; no measurements |
 
 The 200 decoder targets cover MLP, full-attention and large DeltaNet QKV/Z/output matrices; the head is an explicit additional target. Activations remain BF16, with no activation ordering. Embeddings, vision, norms, small DeltaNet/state parameters and source MTP tensors remain unchanged. Candidate C's [tensor audit](bench/c-int8head-tensor-audit.json) records 574 byte-identical retained tensors, including all 15 BF16 MTP tensors; checkpoint shards total 8,353,438,208 bytes. Its architecture-based target weight-read estimate is 4,920,443,536 bytes/token, not a measured memory-bandwidth result: it excludes state/cache, activations, workspaces and speculation.
@@ -91,7 +91,7 @@ Using AWQ's 29 packed/retained MTP tensors as the draft loads the weights, then 
 
 ## Decision and possible next experiments
 
-I keep **cyankiwi/Qwen3.5-9B-AWQ-4bit @ e4d2d39c on SGLang 0.5.22 with the measured settings**. The finding is the deliverable: smaller weight reads, more sampled laptop headroom and higher throughput did not recover the required stopping behavior. Both CapyCTL builds stay unpublished; there is no recipe folder, upload plan or new default.
+I keep **cyankiwi/Qwen3.5-9B-AWQ-4bit @ e4d2d39c on SGLang 0.5.22 with the measured settings**. The finding is the deliverable: smaller weight reads, more sampled laptop headroom and higher throughput did not recover the required stopping behavior. Both Shardio Labs builds stay unpublished; there is no recipe folder, upload plan or new default.
 
 [INFERENCE] A BF16 head with INT4 decoder weights could isolate the head contribution, and a higher-precision or selectively retained head might trade some speed for fewer code truncations. The unbuilt G128 could test another accuracy/size tradeoff, but has no result. More representative calibration might help; this experiment does not establish that it will. Any next candidate needs the full matched coding and truncation gates again, not only a small screen. NEXTN would separately need a compatible MTP quantization configuration and an explicitly tested memory policy before any speed claim.
 
@@ -99,5 +99,5 @@ I keep **cyankiwi/Qwen3.5-9B-AWQ-4bit @ e4d2d39c on SGLang 0.5.22 with the measu
 
 - [recipe-table.py](recipe-table.py) prints tables from retained evidence and renders `summary.svg`; run `python3 -B recipe-table.py --chart`. No model inference or network is needed.
 - [publication-audit.json](publication-audit.json) records original/published hashes, numeric JSON equality, sanitization and compact input provenance. Runtime addresses and user paths are scrubbed; examples use `/home/me
-- The chronological working notes and the original comparison evidence were archived outside the repository under `/var/tmp/capyctl-webui/qwen35/comparison-archive/`. `NOTES.md` is not part of the publication.
+- The chronological working notes and the original comparison evidence were archived outside the repository under `/var/tmp/keystone-webui/qwen35/comparison-archive/`. `NOTES.md` is not part of the publication.
 - All owned engines were stopped. [Final laptop release](bench/laptop-release.json) records no GPU compute processes and 113 MiB device usage out of 16,376 MiB. No checkpoint was uploaded.

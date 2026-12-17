@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SERIES = (("capyctl-vl032", "CapyCTL · vLLM 0.32"),
+SERIES = (("keystone-vl032", "Keystone · vLLM 0.32"),
           ("openai-vl032", "OpenAI · vLLM 0.32"),
           ("published-vl030", "Published OpenAI · vLLM 0.30"))
 

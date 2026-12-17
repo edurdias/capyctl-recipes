@@ -1,6 +1,6 @@
 # Gemma 4 26B-A4B QAT Q4_0 on llama.cpp, 24 GiB (8×32k C8, all-GPU)
 
-Measured through published CapyCTL 0.2.3 on one NVIDIA GB10 (128 GB unified memory); **24 GiB discrete-card fit is projected** from the GB10 measurement. Decode speed reflects the GB10's unified memory bandwidth, while the projected 24 GiB fit comes from `llama-server`'s observed per-process GPU allocation of **18.69 GiB (`19,134 MiB`)** with all 30 MoE layers and **8 concurrent 32,768-token `q8_0` KV slots** kept **100% GPU-resident** (zero CPU MoE offload; projected >5.3 GiB free on a nominal 24 GiB GPU; `resources.gpu: 22GiB` = `22,528 MiB` clears CapyCTL 0.2.3's default 8% discrete standalone reserve of ~`22,598 MiB` managed).
+Measured through published Keystone 0.2.3 on one NVIDIA GB10 (128 GB unified memory); **24 GiB discrete-card fit is projected** from the GB10 measurement. Decode speed reflects the GB10's unified memory bandwidth, while the projected 24 GiB fit comes from `llama-server`'s observed per-process GPU allocation of **18.69 GiB (`19,134 MiB`)** with all 30 MoE layers and **8 concurrent 32,768-token `q8_0` KV slots** kept **100% GPU-resident** (zero CPU MoE offload; projected >5.3 GiB free on a nominal 24 GiB GPU; `resources.gpu: 22GiB` = `22,528 MiB` clears Keystone 0.2.3's default 8% discrete standalone reserve of ~`22,598 MiB` managed).
 
 Other Gemma 4 26B-A4B llama.cpp tiers using the same pinned QAT checkpoint: [16 GiB 1×32k](../gemma-4-26b-a4b-qat-16gib/) · [16 GiB 8×16k](../gemma-4-26b-a4b-qat-16gib-8x16k/) · [12 GiB 1×32k](../gemma-4-26b-a4b-qat-12gib/) · [12 GiB 8×16k](../gemma-4-26b-a4b-qat-12gib-8x16k/) · [8 GiB 1×32k](../gemma-4-26b-a4b-qat-8gib/) · [8 GiB 8×16k](../gemma-4-26b-a4b-qat-8gib-8x16k/) · [small-card comparison](../../comparisons/gemma-4-26b-a4b-llamacpp-small-cards/).
 
@@ -10,29 +10,29 @@ Other Gemma 4 26B-A4B llama.cpp tiers using the same pinned QAT checkpoint: [16 
 | System | Ubuntu 24.04.5 LTS, NVIDIA driver 580.173.02, CUDA 13.0, kernel `6.17.0-1031-nvidia` |
 | Engine | llama.cpp `llama-server` `1.1.0`, commit `1715275`, `-DGGML_CUDA=ON` |
 | Model | [`google/gemma-4-26B-A4B-it-qat-q4_0-gguf`](https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf) at `d1c082be9cf3c8a514acf63b8761f4b41935842e`, `gemma-4-26B_q4_0-it.gguf` (13.45 GiB: official Google QAT Q4_0, 30 MoE blocks + non-MoE, all GPU-resident) |
-| CapyCTL | `0.2.3` (official `capyctl-0.2.3-linux-aarch64.tar.gz`), `capyctl start standalone` |
+| Keystone | `0.2.3` (official `keystone-0.2.3-linux-aarch64.tar.gz`), `keystone start standalone` |
 | Measured | 2026-12-11 |
 
 ## Run it
 
-The manifest pins the GGUF at the commit above, so no manual download is needed: the host downloads and verifies it into its model store (`~/models/sources`) on the first start. `capyctl start deployment --wait` waits at most 900 s for that download; if it takes longer, the command exits with `model_source_pending` while the download continues, and running it again resumes the wait.
+The manifest pins the GGUF at the commit above, so no manual download is needed: the host downloads and verifies it into its model store (`~/models/sources`) on the first start. `keystone start deployment --wait` waits at most 900 s for that download; if it takes longer, the command exits with `model_source_pending` while the download continues, and running it again resumes the wait.
 
 ```bash
-capyctl engine add /path/to/llama.cpp/build/bin/llama-server --name llamacpp
-capyctl deploy model --file deployment.yaml
-capyctl start deployment gemma4-26b-24gib --wait
+keystone engine add /path/to/llama.cpp/build/bin/llama-server --name llamacpp
+keystone deploy model --file deployment.yaml
+keystone start deployment gemma4-26b-24gib --wait
 ```
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
   -H 'content-type: application/json' \
   -d '{"model":"gemma4-26b-24gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":256,"temperature":0}' <<< "Authorization: Bearer $KEY"
 ```
 
-The shipped [`deployment.yaml`](deployment.yaml) validated offline on both CapyCTL `0.2.0-rc.2` and `0.2.3`. The qualification run used a hash-verified local copy of the pinned GGUF commit with no engine setting changes.
+The shipped [`deployment.yaml`](deployment.yaml) validated offline on both Keystone `0.2.0-rc.2` and `0.2.3`. The qualification run used a hash-verified local copy of the pinned GGUF commit with no engine setting changes.
 
-## Measured through CapyCTL 0.2.3
+## Measured through Keystone 0.2.3
 
 All benchmarks use `temperature: 0` with `--reasoning off` (matching Gemma 4's source template default in vLLM/SGLang).
 
@@ -50,7 +50,7 @@ All benchmarks use `temperature: 0` with `--reasoning off` (matching Gemma 4's s
 | Max sampled unified memory in use (`MemTotal - MemAvailable`) | 28.9 GiB max (`28.7 GiB` highest point median) |
 | Concurrency | 8 concurrent 32k slots (`max_concurrent_requests: 8`, `kv_cache_dtype: q8_0`, 100% GPU-resident) |
 
-Full `capyctl-bench 0.3.1` output (2 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
+Full `shardiolabs-bench 0.3.1` output (2 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 
 ![Context decode speed](bench/charts/context-decode_tps.png)
 
@@ -58,7 +58,7 @@ Full `capyctl-bench 0.3.1` output (2 runs/context point, 128 output tokens; 3 ro
 
 ## Serving contract
 
-Checked 2026-12-11 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on one NVIDIA GB10 (`llama-server` `1.1.0`, commit `1715275`).
+Checked 2026-12-11 through Keystone 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on one NVIDIA GB10 (`llama-server` `1.1.0`, commit `1715275`).
 
 | Manifest | Thinking on | Thinking off | Tool call | JSON schema | Cached prompt tokens, turn 2 / 3 | TTFT, cold → cached | Retrieval | `llama-server` GPU memory | Raw |
 |---|---|---|---|---|---|---|---|---|---|
@@ -76,7 +76,7 @@ The manifest sets no sampler flags, so llama.cpp defaults apply unless the reque
 
 ## Accuracy
 
-Run through published CapyCTL 0.2.3 at **8 concurrent streams** (`temperature: 0`, `--reasoning off`, `max_tokens: 2048`) using the repo's [scorer](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/b18.py) and [pinned inputs](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/accuracy/):
+Run through published Keystone 0.2.3 at **8 concurrent streams** (`temperature: 0`, `--reasoning off`, `max_tokens: 2048`) using the repo's [scorer](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/b18.py) and [pinned inputs](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/accuracy/):
 
 - **GSM8K-250:** **242/250 (96.8%)**, **0 truncated**, **0 HTTP errors** ([bench/gsm8k.json](bench/gsm8k.json)).
 - **Tools-30:** **30/30 (100%)**, 30/30 valid JSON, 30/30 right function, 30/30 required args present, **0 HTTP errors** ([bench/tools.json](bench/tools.json)).

@@ -8,18 +8,18 @@ import sys
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / 'tools/capyctl-bench'))
-import capyctl_bench as cb
+sys.path.insert(0, str(HERE.parents[1] / 'tools/shardiolabs-bench'))
+import shardiolabs_bench as cb
 
 spec = importlib.util.spec_from_file_location('recipe_table', HERE / 'recipe-table.py')
 table = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(table)
 SERIES = [
-    ('sg-fp8-dspark-host-a', 'CapyCTL FP8 attention · SGLang DSpark', '#ed782f'),
+    ('sg-fp8-dspark-host-a', 'Shardio Labs FP8 attention · SGLang DSpark', '#ed782f'),
     ('tv-std', 'Community recipe · vLLM BF16 KV', '#89939e'),
     ('tv-fp8', 'Community recipe · vLLM FP8 KV', '#4c91d5'),
     ('sg-dspark-host-a', 'Original weights · SGLang DSpark', '#59aa8a'),
-    ('sg-fp8-plain-host-a', 'CapyCTL FP8 attention · no drafter', '#aa7ec7'),
+    ('sg-fp8-plain-host-a', 'Shardio Labs FP8 attention · no drafter', '#aa7ec7'),
     ('sg-plain-warm', 'Original weights · no drafter', '#c4a04e'),
 ]
 
@@ -38,7 +38,7 @@ def render(plt, matrix, path, dark=False):
     logo_ax.imshow(logo)
     logo_ax.axis('off')
     fig.subplots_adjust(left=.075, right=.97, top=.66, bottom=.25, wspace=.24)
-    fig.text(.055, .87, "CapyCTL's Inkling 2 Mini recipe", fontsize=27, weight='bold', color=fg)
+    fig.text(.055, .87, "Keystone's Inkling 2 Mini recipe", fontsize=27, weight='bold', color=fg)
     fig.text(.055, .81, 'A balanced-workload gain, not a win at every point', fontsize=21, color=fg)
     fig.text(.055, .755, 'GB10 · SGLang PR #51926 + loader patch · FP8 attention · DSpark gamma 7 / block 8', fontsize=13, color=muted)
     data = {row['run']: row for row in table.rows(matrix)}

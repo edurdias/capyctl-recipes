@@ -7,7 +7,7 @@
 | Engine | vLLM 0.30.0 in a venv (torch 2.13.0+cu130, FlashInfer 0.6.18.post1) |
 | Model | [`nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4) at `bee7596271d1495f6992ae224aefde4410e816b8`, ModelOpt mixed precision (NVFP4 weight-only experts, FP8 mixer projections), 21.6 GB |
 | Drafter | none |
-| CapyCTL | `main` at `7e50aa9` (prints `capyctl 0.1.2`), release build; `capyctl start standalone` with its default limits |
+| Keystone | `main` at `7e50aa9` (prints `keystone 0.1.2`), release build; `keystone start standalone` with its default limits |
 | Measured | 2026-10-07 |
 
 Nemotron 3.5 Lightning for a GPU with 32 GB: the deployment is sized so the
@@ -28,7 +28,7 @@ The weights take 17.8 GiB.
 | | |
 |---|---|
 | Ready footprint | 25.6 to 26.1 GiB after a cold start, 25.4 to 26.0 GiB after a warm one and after the benchmark, 28.1 to 28.8 GiB after a wake from a deep park: machine memory in use once ready, less what was in use before the start. vLLM's own GPU allocations are 21.3 to 21.7 GiB at rest, 21.5 GiB at most during the benchmark, and 23.8 to 24.4 GiB after a wake |
-| Loading peak | 28.8 GiB during the cold start, 27.7 GiB during a warm one (`MemAvailable` drop); CapyCTL measured 26.7 GiB, then 27.9 GiB |
+| Loading peak | 28.8 GiB during the cold start, 27.7 GiB during a warm one (`MemAvailable` drop); Keystone measured 26.7 GiB, then 27.9 GiB |
 | Fits | 32 GiB: yes, with 3.2 GiB to spare after a wake. 24 GiB: no |
 
 On the GB10's unified memory the loading peak and the engine's CPU-side
@@ -38,11 +38,11 @@ with a card's VRAM.
 
 ### Deep parking
 
-CapyCTL parks this model deep (its default): vLLM sleeps, drops the weights
+Keystone parks this model deep (its default): vLLM sleeps, drops the weights
 and the KV cache, and reloads the weights from disk on wake. Three park and
 wake cycles on the same deployment:
 
-| Cycle | GPU memory parked | Machine memory parked (above the base) | CapyCTL's parked charge | Wake and first answer |
+| Cycle | GPU memory parked | Machine memory parked (above the base) | Keystone's parked charge | Wake and first answer |
 |---|---|---|---|---|
 | 1 | 1.4 GiB | 4.9 GiB | 3.6 GiB | 26.2 s |
 | 2 | 3.9 GiB | 7.3 GiB | 6.2 GiB | 23.9 s |
@@ -56,7 +56,7 @@ footprint after a wake rose from 28.1 to 28.8 GiB, then held at the third
 cycle.
 
 The status of a deployment that parks deep warns that vLLM runs with its
-development endpoints on (sleep mode); CapyCTL keeps them on the loopback
+development endpoints on (sleep mode); Keystone keeps them on the loopback
 listener behind a per-launch key. Use it on a machine you control.
 
 ## Run it
@@ -64,11 +64,11 @@ listener behind a per-launch key. Use it on a machine you control.
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 ```bash
-capyctl engine add ~/vllm-0.30.0-venv
+keystone engine add ~/vllm-0.30.0-venv
 ```
 
 ```text
@@ -77,12 +77,12 @@ Registered vllm (vllm 0.30.0)
   Executable     /home/me/vllm-0.30.0-venv/bin/vllm
   Deep park      enabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 1)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 1)
   Published      yes
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -92,11 +92,11 @@ Deployment nemotron35-30b-vllm created (revision 1)
   Deployment ID       01M4BVBERX4Q62AKT8XEED57K5
   Operation           01M4BVBERX304626KVQFWGB09T
   Checkpoint digest   being measured
-the checkpoint digest of nemotron35-30b-vllm is being measured; `capyctl start deployment nemotron35-30b-vllm --wait` waits for it and starts the deployment
+the checkpoint digest of nemotron35-30b-vllm is being measured; `keystone start deployment nemotron35-30b-vllm --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment nemotron35-30b-vllm --wait
+keystone start deployment nemotron35-30b-vllm --wait
 ```
 
 ```text
@@ -109,7 +109,7 @@ Started nemotron35-30b-vllm: ready
   Operation   initialize succeeded
 ```
 
-`capyctl status deployment nemotron35-30b-vllm`:
+`keystone status deployment nemotron35-30b-vllm`:
 
 ```text
 NAME                  STATE   READY   REVISION   STARTUP    INITIALIZE   LAST OPERATION
@@ -137,10 +137,10 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 Jupiter is the largest planet in the solar system.
 ```
 
-Park it, then send a request; CapyCTL wakes the model first:
+Park it, then send a request; Keystone wakes the model first:
 
 ```bash
-capyctl park deployment nemotron35-30b-vllm
+keystone park deployment nemotron35-30b-vllm
 ```
 
 ```text
@@ -149,7 +149,7 @@ Park requested for nemotron35-30b-vllm
   Operation   01M4BWGD98GYJS5FJF7P8DQWA2
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -157,21 +157,21 @@ Park requested for nemotron35-30b-vllm
 | Ready, warm | 53 s (`start` after `stop` finished, page cache dropped again) |
 | Time to first token | 0.083 s median (0.081 to 0.084) |
 | Decode, one stream | 69.9 tokens/s median (69.9 to 70.0) |
-| Peak memory | 26.7 GiB measured by CapyCTL on the cold start, 27.9 GiB on the warm one; ready footprint in [Memory](#memory) |
+| Peak memory | 26.7 GiB measured by Keystone on the cold start, 27.9 GiB on the warm one; ready footprint in [Memory](#memory) |
 | Park | deep; wake and first answer 23.9 to 29.1 s ([Deep parking](#deep-parking)) |
 | Concurrency | up to 4 requests together (`max_concurrent_requests: 4`) |
 | Context | 32,768 tokens, declared |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0.6`, reasoning on (the model's default; the
 first token counted is the first `reasoning` token). The three prompts are the
-first three of capyctl-bench's prompt set (`explain-tcp`, `python-lru`,
+first three of shardiolabs-bench's prompt set (`explain-tcp`, `python-lru`,
 `history-printing`); every request generated all 512 tokens. The same three
 requests after the warm start gave 0.084 s and 70.0 tokens/s.
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 8 streams, five rounds each,

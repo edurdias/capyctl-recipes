@@ -1,10 +1,10 @@
 # GPT-OSS-120B MXFP4 on vLLM 0.34.0, sized for one 80 GiB discrete Ampere (SM80) GPU.
 # Uses BF16/auto KV cache (FP8 KV cache is unsupported on SM80 Ampere).
 # Register vLLM with the tokenizer vocabulary and prefix-caching approval first (README):
-#   capyctl engine add ~/vllm-0.34.0-venv --name vllm \
+#   keystone engine add ~/vllm-0.34.0-venv --name vllm \
 #     --env TIKTOKEN_ENCODINGS_BASE=$HOME/tiktoken-encodings \
 #     --approve-option=--enable-prefix-caching
-# capyctl deploy model --file deployment.yaml
+# keystone deploy model --file deployment.yaml
 schema_version: 1
 kind: deployment
 name: gpt-oss-120b-80gib
@@ -47,7 +47,7 @@ engine_config:
   context_length: 131072
   max_concurrent_requests: 8
   # 6 GiB BF16/auto KV cache (169,185 tokens observed in engine logs; 1.29x full 131k context).
-  # Default CapyCTL 0.2.3 charge (~74.09 GiB) exceeds the 73.6 GiB standalone managed limit on an
+  # Default Keystone 0.2.3 charge (~74.09 GiB) exceeds the 73.6 GiB standalone managed limit on an
   # 80 GB GPU; explicit request: 72GiB lowers total charge (incl. 1.25 GiB device allowance) to 73.25 GiB.
   memory: {kv_cache: 6GiB, request: 72GiB, startup: 72GiB}
   vllm:

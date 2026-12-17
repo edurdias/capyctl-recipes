@@ -13,10 +13,10 @@ def gpu():
 def post(route,body):
     with urllib.request.urlopen(urllib.request.Request(BASE+route,json.dumps(body).encode(),{'Content-Type':'application/json'}),timeout=3600) as r:return json.load(r)
 def speed(label, long_only=False):
-    spec=importlib.util.spec_from_file_location('cb',ROOT/'tools/capyctl-bench/capyctl_bench.py'); cb=importlib.util.module_from_spec(spec);sys.modules['cb']=cb;spec.loader.exec_module(cb)
+    spec=importlib.util.spec_from_file_location('cb',ROOT/'tools/shardiolabs-bench/shardiolabs_bench.py'); cb=importlib.util.module_from_spec(spec);sys.modules['cb']=cb;spec.loader.exec_module(cb)
     runner=cb.Runner(SimpleNamespace(model='qwen3.5-9b',temperature=0,extra_body='{"ignore_eos":true}',record_chunks=False),cb.Endpoint(BASE+'/v1',None,3600),None)
     result={'output_tokens':128,'rounds':3,'thinking':'default','levels':[],'contexts':[]}
-    prompts=cb.load_prompts(ROOT/'tools/capyctl-bench/prompts.json')
+    prompts=cb.load_prompts(ROOT/'tools/shardiolabs-bench/prompts.json')
     for c in (() if long_only else (1,2,4,8)):
         runner.round_(c,prompts,0,128)
         rounds=[runner.round_(c,prompts,0,128) for _ in range(3)]

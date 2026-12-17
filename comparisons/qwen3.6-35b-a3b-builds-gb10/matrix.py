@@ -12,7 +12,7 @@ def model_path(name):
 def deployment(key, checkpoint=None, settings=(), drafter_path=None):
     engine, build, draft, *tail = key.split('-')
     depth = int(tail[0]) if tail else None
-    if engine not in ('sg', 'vl') or build not in ('nvidia', 'delta', 'combined', 'capyctl', 'redhat', 'unsloth', 'unslothfast', 'qwenfp8', 'intelmixed') or draft not in ('none', 'mtp', 'dflash2', 'dspark'):
+    if engine not in ('sg', 'vl') or build not in ('nvidia', 'delta', 'combined', 'keystone', 'redhat', 'unsloth', 'unslothfast', 'qwenfp8', 'intelmixed') or draft not in ('none', 'mtp', 'dflash2', 'dspark'):
         raise ValueError('unknown recipe')
     if settings:
         raise ValueError('no undeclared tuning settings')

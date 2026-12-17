@@ -1,12 +1,12 @@
 # Bolt 24GB for several users on llama.cpp v0.7.0, one GB10
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with Bolt 24GB, 8 slots x 32k, no drafter.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with Bolt 24GB, 8 slots x 32k, no drafter.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Bolt 24GB, 8 slots x 32k, no drafter | `bolt-8x32k-nodraft` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Bolt 24GB, 4 slots x 64k, no drafter | `nemotron-bolt-4x64k-nodraft` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Bolt 24GB, 4 slots x 64k, LiLiCorr 7 | `nemotron-bolt-4x64k` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Bolt 24GB, 8 slots x 32k, no drafter | `bolt-8x32k-nodraft` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Bolt 24GB, 4 slots x 64k, no drafter | `nemotron-bolt-4x64k-nodraft` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Bolt 24GB, 4 slots x 64k, LiLiCorr 7 | `nemotron-bolt-4x64k` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
 
 ## Context sweep
 
@@ -152,4 +152,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 7 | 35.9 | – | – |
 | 8 | 36.4 | – | – |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

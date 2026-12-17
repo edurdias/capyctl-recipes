@@ -2,7 +2,7 @@
 
 [Benchmark report](bench/report.html) · [Tables](bench/summary.md) · [CSV](bench/data.csv) · [16 GiB 1×32k](../../llamacpp/gemma-4-26b-a4b-qat-16gib/) · [16 GiB 8×16k](../../llamacpp/gemma-4-26b-a4b-qat-16gib-8x16k/) · [12 GiB 1×32k](../../llamacpp/gemma-4-26b-a4b-qat-12gib/) · [12 GiB 8×16k](../../llamacpp/gemma-4-26b-a4b-qat-12gib-8x16k/) · [8 GiB 1×32k](../../llamacpp/gemma-4-26b-a4b-qat-8gib/) · [8 GiB 8×16k](../../llamacpp/gemma-4-26b-a4b-qat-8gib-8x16k/)
 
-Measured through published **CapyCTL 0.2.3** and **llama.cpp `8b8662c`** on an RTX 4090 Laptop 16 GB (with external CUDA pins enforcing hard `11.28 GiB` and `7.28 GiB` free-VRAM ceilings for the 12 GiB and 8 GiB targets).
+Measured through published **Keystone 0.2.3** and **llama.cpp `8b8662c`** on an RTX 4090 Laptop 16 GB (with external CUDA pins enforcing hard `11.28 GiB` and `7.28 GiB` free-VRAM ceilings for the 12 GiB and 8 GiB targets).
 
 ## Key finding: `--reasoning off` + official QAT Q4_0 resolves the Wave 1 truncation loop
 

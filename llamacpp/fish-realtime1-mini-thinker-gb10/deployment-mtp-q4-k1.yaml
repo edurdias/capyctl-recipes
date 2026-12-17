@@ -9,7 +9,7 @@
 #     tokens/step) at half the draft memory bandwidth of mtp-Q8_0, winning every single point
 #     from C1 to C4 (+30.8% C1, +39.6% at 1k, +30.8% at 30k, +17.9% C4 aggregate over plain).
 #
-# Measured through CapyCTL 0.3.2 on 2026-12-15 (1x NVIDIA GB10, 121.7 GiB usable unified):
+# Measured through Keystone 0.3.2 on 2026-12-15 (1x NVIDIA GB10, 121.7 GiB usable unified):
 #   - Context sweep medians (0.5k / 1k / 2k / 4k / 8k / 16k / 24k / 30k):
 #     95.0 / 98.3 / 93.1 / 91.0 / 87.0 / 84.8 / 81.6 / 78.6 tok/s (peak 98.6 tok/s).
 #   - Concurrency aggregate medians (C1 / C2 / C3 / C4): 91.7 / 136.5 / 163.9 / 186.8 tok/s.
@@ -22,10 +22,10 @@
 #        hf download ggml-org/Realtime1-Mini-Thinker-GGUF mtp-Realtime1-Mini-Thinker-Q4_0.gguf \
 #          --revision 06902aba731361f593257b4497de1952aa096f28 --local-dir "$HOME/drafters"
 #   2. Register llama-server with --spec-draft-model approved for "$HOME/drafters":
-#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp-mtp \
+#        keystone engine add <llama.cpp>/build/bin/llama-server --name llamacpp-mtp \
 #          --approve-option=--spec-draft-model --approve-path "$HOME/drafters"
 #   3. Replace /home/me/drafters below with your "$HOME/drafters" path, then deploy:
-#        capyctl deploy model --file llamacpp/fish-realtime1-mini-thinker-gb10/deployment-mtp-q4-k1.yaml --activate --wait
+#        keystone deploy model --file llamacpp/fish-realtime1-mini-thinker-gb10/deployment-mtp-q4-k1.yaml --activate --wait
 schema_version: 1
 kind: deployment
 name: fish-realtime1-mini-thinker-q4km-mtp-gb10

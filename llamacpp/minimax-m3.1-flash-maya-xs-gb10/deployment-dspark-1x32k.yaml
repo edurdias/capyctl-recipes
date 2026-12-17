@@ -1,7 +1,7 @@
 # MiniMax-M3.1-Flash Maya-XS + DSpark Q8_0 drafter (k=7) on llama.cpp v1.1.0, sized for
 # single-user interactive serving on one 128 GiB GB10 unified-memory host: 1 stream x 32k
 # context, all layers resident on GPU, Q8_0 KV cache.
-# Measured through CapyCTL 0.2.3 on 2026-12-12:
+# Measured through Keystone 0.2.3 on 2026-12-12:
 #   - Context sweep medians (0.5k / 1k / 2k / 8k / 24k / 30k):
 #     21.2 / 20.2 / 20.4 / 17.4 / 15.8 / 13.1 tok/s (90.7 s TTFT at 30k).
 #   - C1 512-token concurrency: 18.7 tok/s median aggregate (26.1 tok/s peak; +57% median
@@ -11,7 +11,7 @@
 #   - Quality gates: 6/6 contract (thinking ON & OFF, tools, JSON schema, 99.22% prefix
 #     cache, 24.9k retrieval); Tools 30/30.
 #
-# Prerequisites (CapyCTL 0.2.3 requires an approved local path for --spec-draft-model;
+# Prerequisites (Keystone 0.2.3 requires an approved local path for --spec-draft-model;
 # native model.draft for llama.cpp landed post-0.2.3):
 #   1. Download the pinned DSpark Q8_0 drafter (1.95 GiB / 2,089,384,768 bytes) into an
 #      approved directory:
@@ -19,10 +19,10 @@
 #          --revision b17b7f5459c0b8f127ea12ee774409b282521d6a --local-dir "$HOME/drafters"
 #   2. Register a dedicated drafter-approved profile (distinct from the default `llamacpp`
 #      profile used by deployment.yaml):
-#        capyctl engine add <llama.cpp v1.1.0>/build/bin/llama-server --name llamacpp-dspark \
+#        keystone engine add <llama.cpp v1.1.0>/build/bin/llama-server --name llamacpp-dspark \
 #          --approve-option=--spec-draft-model --approve-path "$HOME/drafters"
 #   3. Replace /home/me/drafters below with your "$HOME/drafters" path, then deploy:
-#        capyctl deploy model --file llamacpp/minimax-m3.1-flash-maya-xs-gb10/deployment-dspark-1x32k.yaml --activate --wait
+#        keystone deploy model --file llamacpp/minimax-m3.1-flash-maya-xs-gb10/deployment-dspark-1x32k.yaml --activate --wait
 schema_version: 1
 kind: deployment
 name: minimax-m3.1-flash-maya-xs-dspark-gb10

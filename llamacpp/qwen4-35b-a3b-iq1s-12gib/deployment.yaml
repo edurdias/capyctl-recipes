@@ -1,14 +1,14 @@
 # Qwen4-35B-A3B UD-IQ1_S (9.08 GiB GPU weights + 10.73 GiB Q4 PLE shard in host RAM/mmap)
 # on llama.cpp (Qwen4 day-0 build, 8b8662c), sized for 12 GiB GPU (verified under a hard
 # 11.28 GiB free-VRAM ceiling on an RTX 4090 Laptop 16 GB), 32k context, 1 stream.
-# Requires CapyCTL 0.2.3 or later (earlier 0.2.1 refuses split PLE manifests).
+# Requires Keystone 0.2.3 or later (earlier 0.2.1 refuses split PLE manifests).
 #
 # Prerequisites:
 #   1. Build llama.cpp with Qwen4 (qwen4_moe + split PLE shard) support and register:
-#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#        keystone engine add <llama.cpp>/build/bin/llama-server --name llamacpp
 #   2. Deploy. The manifest pins both shards on Hugging Face; the host downloads and
 #      verifies them into its model store (~/models/sources) on the first start:
-#        capyctl deploy model --file llamacpp/qwen4-35b-a3b-iq1s-12gib/deployment.yaml
+#        keystone deploy model --file llamacpp/qwen4-35b-a3b-iq1s-12gib/deployment.yaml
 schema_version: 1
 kind: deployment
 name: qwen4-35b-a3b-12gib
@@ -34,7 +34,7 @@ engine_config:
   accept_extra_args: true
   extra_args:
     # The PLE table (shard 00002) stays in host RAM; llama.cpp does this by itself for a
-    # shard holding only this tensor. Stating it lets CapyCTL bound the weights by GPU + RAM.
+    # shard holding only this tensor. Stating it lets Keystone bound the weights by GPU + RAM.
     - --override-tensor
     - per_layer_token_embd.weight=CPU
     - --batch-size

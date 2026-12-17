@@ -1,10 +1,10 @@
 # Qwen3.8-27B NVFP4, EAGLE MTP, SGLang 0.5.21, GB10
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with MTP/EAGLE nvfp4-restart (SGLang 0.5.21).
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with MTP/EAGLE nvfp4-restart (SGLang 0.5.21).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| MTP/EAGLE nvfp4-restart (SGLang 0.5.21) | `qwen38-e-nvfp4` | 2026-10-15 | gpu=GB10, engine=sglang, engine_version=0.5.21, capyctl=e6e5c92ae6b18fd4fdbe353709cc0c2795f93305, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=none (the checkpoint's MTP layer) |
+| MTP/EAGLE nvfp4-restart (SGLang 0.5.21) | `qwen38-e-nvfp4` | 2026-10-15 | gpu=GB10, engine=sglang, engine_version=0.5.21, keystone=e6e5c92ae6b18fd4fdbe353709cc0c2795f93305, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=none (the checkpoint's MTP layer) |
 
 ## Concurrency
 
@@ -56,4 +56,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 8 | 83.9 |
 | 22 | 87.3 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

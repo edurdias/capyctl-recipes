@@ -13,7 +13,7 @@ Two manifests are shipped in this directory:
 
 | Field | Value |
 |---|---|
-| CapyCTL | `0.2.3` |
+| Keystone | `0.2.3` |
 | Engine | `llama.cpp v1.1.0` (commit `1715275`, CUDA 13.0) |
 | Checkpoint | `peasantsmith/MiniMax-M3.1-Flash-Maya-GGUF` @ `0ac574071c3322f02b540f3547f9ef1bc48eb494` (`Maya-XS`, 2 GGUF shards, `86.60 GiB` / `92,984,538,656` bytes, zero `.py` files, MiniMax Community License) |
 | Optional drafter (companion) | `unsloth/MiniMax-M3.1-Flash-GGUF` @ `b17b7f5459c0b8f127ea12ee774409b282521d6a` (`dspark-MiniMax-M3.1-Flash-Q8_0.gguf`, `1.95 GiB` / `2,089,384,768` bytes, `block_size=7`, `--spec-type draft-dspark --spec-draft-n-max 7`) |
@@ -26,18 +26,18 @@ Recommended client-side sampling defaults (intentionally omitted from `extra_arg
 
 ## Prerequisites & Quickstart
 
-### Primary (`4×32k` plain — 1-command CapyCTL 0.2.3 deploy)
+### Primary (`4×32k` plain — 1-command Keystone 0.2.3 deploy)
 
 1. Build `llama-server` from `llama.cpp v1.1.0` (commit `1715275`) with CUDA enabled and register it:
 
 ```bash
-capyctl engine add /path/to/llama.cpp-v1.1.0/build/bin/llama-server
+keystone engine add /path/to/llama.cpp-v1.1.0/build/bin/llama-server
 ```
 
-2. Start CapyCTL with at least `112GiB` managed unified memory (`free_reserve: 8GiB`):
+2. Start Keystone with at least `112GiB` managed unified memory (`free_reserve: 8GiB`):
 
 ```bash
-capyctl start standalone \
+keystone start standalone \
   --set host.resource_policy.memory.system.managed_limit=112GiB \
   --set host.resource_policy.memory.system.free_reserve=8GiB
 ```
@@ -45,10 +45,10 @@ capyctl start standalone \
 3. Deploy (downloads and verifies the two pinned `Maya-XS` shards on first start):
 
 ```bash
-capyctl deploy model --file llamacpp/minimax-m3.1-flash-maya-xs-gb10/deployment.yaml --activate --wait
+keystone deploy model --file llamacpp/minimax-m3.1-flash-maya-xs-gb10/deployment.yaml --activate --wait
 ```
 
-4. Query through the CapyCTL inference listener (API key passed on stdin):
+4. Query through the Keystone inference listener (API key passed on stdin):
 
 ```bash
 curl -sS http://127.0.0.1:8443/v1/chat/completions \
@@ -58,36 +58,36 @@ curl -sS http://127.0.0.1:8443/v1/chat/completions \
     "messages": [{"role": "user", "content": "What is 17 * 23? Reply with just the number."}],
     "temperature": 0
   }'
-Authorization: Bearer $CAPYCTL_API_KEY
+Authorization: Bearer $KEYSTONE_API_KEY
 EOF
 ```
 
 ### Companion (`1×32k` + DSpark `k=7` single-user interactive mode)
 
-CapyCTL `0.2.3` requires an approved local directory for `--spec-draft-model` (native `model.draft` for `llama.cpp` landed post-`0.2.3`). Register a dedicated `llamacpp-dspark` profile so it does not collide with the default `llamacpp` profile registered above:
+Keystone `0.2.3` requires an approved local directory for `--spec-draft-model` (native `model.draft` for `llama.cpp` landed post-`0.2.3`). Register a dedicated `llamacpp-dspark` profile so it does not collide with the default `llamacpp` profile registered above:
 
 ```bash
 hf download unsloth/MiniMax-M3.1-Flash-GGUF dspark-MiniMax-M3.1-Flash-Q8_0.gguf \
   --revision b17b7f5459c0b8f127ea12ee774409b282521d6a --local-dir "$HOME/drafters"
 
-capyctl engine add /path/to/llama.cpp-v1.1.0/build/bin/llama-server --name llamacpp-dspark \
+keystone engine add /path/to/llama.cpp-v1.1.0/build/bin/llama-server --name llamacpp-dspark \
   --approve-option=--spec-draft-model --approve-path "$HOME/drafters"
 ```
 
 Update `/home/me/drafters/dspark-MiniMax-M3.1-Flash-Q8_0.gguf` in [`deployment-dspark-1x32k.yaml`](deployment-dspark-1x32k.yaml) to your `"$HOME/drafters"` path, then run:
 
 ```bash
-capyctl deploy model --file llamacpp/minimax-m3.1-flash-maya-xs-gb10/deployment-dspark-1x32k.yaml --activate --wait
+keystone deploy model --file llamacpp/minimax-m3.1-flash-maya-xs-gb10/deployment-dspark-1x32k.yaml --activate --wait
 ```
 
 ## Memory & Startup
 
-Measured through CapyCTL `0.2.3` on `2026-12-12`:
+Measured through Keystone `0.2.3` on `2026-12-12`:
 
 - **Max sampled unified memory (`bench/data.csv`, `max(max)` of `MemTotal - MemAvailable` at `0.5 s` interval):**
   - Primary `4×32k` plain: **`119.45 GiB`** (peak during the `C4` concurrency sweep; the separate `30k` context sweep peaked at `119.32 GiB` in [bench/data.csv](bench/data.csv)).
   - Companion `1×32k` + DSpark `k=7`: **`114.44 GiB`** (from [comparisons/minimax-m3.1-flash-engines-gb10/bench/report/data.csv](../../comparisons/minimax-m3.1-flash-engines-gb10/bench/report/data.csv), zero swap growth).
-- **CapyCTL admission bounds:**
+- **Keystone admission bounds:**
   - Primary `4×32k` plain: `memory: {request: 100GiB, kv_cache: 8GiB, startup: 101GiB}` (`102.2 GiB` startup charge).
   - Companion `1×32k` + DSpark: `memory: {request: 96GiB, kv_cache: 2GiB, startup: 97GiB}`.
 - **Operator observations recorded outside `bench/` (`nvidia-smi`, `free -h`, wall-clock ready timers):**
@@ -100,7 +100,7 @@ Measured through CapyCTL `0.2.3` on `2026-12-12`:
 
 ![Summary](bench/summary/summary-wide.png)
 
-### Context Sweep (`capyctl-bench 0.3.1`, `C1`, 2 runs/point, `128` output tokens, `temperature: 0`)
+### Context Sweep (`shardiolabs-bench 0.3.1`, `C1`, 2 runs/point, `128` output tokens, `temperature: 0`)
 
 | Prompt context | Plain `4×32k` decode (tok/s) | Plain prefill (tok/s) | Plain TTFT (s) | Companion `1×32k` + DSpark `k=7` decode (tok/s) | Companion TTFT (s) |
 |---:|---:|---:|---:|---:|---:|
@@ -113,7 +113,7 @@ Measured through CapyCTL `0.2.3` on `2026-12-12`:
 | 24k | 12.0 | 346 | 70.0 | **15.8** (`+32.4%`) | 65.9 |
 | 30k | 11.7 | 300 | 101 | **13.1** (`+11.2%`) | **90.7** |
 
-### Concurrency Sweep (`capyctl-bench 0.3.1`, 3 rounds/level, `512` output tokens, `temperature: 0`)
+### Concurrency Sweep (`shardiolabs-bench 0.3.1`, 3 rounds/level, `512` output tokens, `temperature: 0`)
 
 From [bench/summary.md](bench/summary.md) (primary `4×32k` plain) and [comparisons/minimax-m3.1-flash-engines-gb10/bench/report/summary.md](../../comparisons/minimax-m3.1-flash-engines-gb10/bench/report/summary.md) (companion `1×32k` + DSpark):
 

@@ -20,7 +20,7 @@ from safetensors import safe_open
 from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig, Mxfp4Config
 
 HERE = Path(__file__).resolve().parent
-GUARD_ROOT = HERE.parents[2] / 'vllm/gemma-4-26b-a4b-capyctl-nvfp4-gb10/convert'
+GUARD_ROOT = HERE.parents[2] / 'vllm/gemma-4-26b-a4b-shardiolabs-nvfp4-gb10/convert'
 sys.path.insert(0, str(GUARD_ROOT if GUARD_ROOT.exists() else HERE))
 from memory_guard import MemoryGuard
 

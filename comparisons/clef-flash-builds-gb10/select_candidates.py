@@ -32,7 +32,7 @@ def main():
             costs[unit] += shape[0]*shape[1]
     control(mode='bf16', calibrate=False)
     measured = []
-    with engine('capyctl-layout-selection', H/'models/clef-flash', hooks=True) as ep:
+    with engine('keystone-layout-selection', H/'models/clef-flash', hooks=True) as ep:
         def measure(label, layout, activation, tuned):
             runtime = {p:('fp8t' if m == 'fp8' and tuned else m) for u,m in layout.items() for p in units[u]}
             control(layout=runtime, activation=activation, calibrate=False)
@@ -73,7 +73,7 @@ def main():
             if extra + costs[unit] <= 256*1024**2:
                 restored[unit] = 'bf16'; extra += costs[unit]
         hybrid = measure('fp8-bf16-restored', restored, best_fp8['activation'], best_fp8['tuned'])
-    candidates = [dict(tag='clef-flash-capyctl-fp8-r1', layout=best_fp8['layout'], activation=best_fp8['activation'], tuned=best_fp8['tuned']), dict(tag='clef-flash-capyctl-mixed-r1', layout=mixed['layout'], activation=mixed['activation'], tuned=mixed['tuned'])]
+    candidates = [dict(tag='clef-flash-keystone-fp8-r1', layout=best_fp8['layout'], activation=best_fp8['activation'], tuned=best_fp8['tuned']), dict(tag='clef-flash-keystone-mixed-r1', layout=mixed['layout'], activation=mixed['activation'], tuned=mixed['tuned'])]
     # Do not export the optional BF16 checkpoint without measured Ada residency.
     # Its diagnostic simulation remains useful evidence, but is not a fit claim.
     (ROOT/'candidate-spec.json').write_text(json.dumps({'selection':'diagnostic BF16-arithmetic simulations; heldout excluded; optional BF16 restoration size-screened only, Ada residency unmeasured', 'candidates':candidates}, indent=2))

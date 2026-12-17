@@ -1,10 +1,10 @@
 # Nemotron 3.5 Lightning 30B-A3B 4-bit on TensorFold 0.6.5
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.5.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.5.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| TensorFold 0.6.5 | `nemotron-30b` | 2026-10-04 | gpu=GB10, capyctl=1f2cfc7, engine=tensorfold, engine_version=0.6.5, model=Vontra/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-MLX-4bit@d9d758fb83953437f7263256b0d96157e2a348b8, drafter=none (built-in MTP) |
+| TensorFold 0.6.5 | `nemotron-30b` | 2026-10-04 | gpu=GB10, keystone=1f2cfc7, engine=tensorfold, engine_version=0.6.5, model=Vontra/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-MLX-4bit@d9d758fb83953437f7263256b0d96157e2a348b8, drafter=none (built-in MTP) |
 
 ## Context sweep
 
@@ -185,4 +185,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 7 | 24.6 |
 | 8 | 24.5 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

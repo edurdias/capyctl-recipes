@@ -1,13 +1,13 @@
 # MiMo-V2.6-Flash on NVIDIA GB10: vLLM 0.34.0 vs SGLang (2× GB10) vs llama.cpp v1.1.0 (1× GB10)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with vLLM 0.34.0 MXFP4 + native MTP k=1 (Marlin MoE, 2× NVIDIA GB10).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with vLLM 0.34.0 MXFP4 + native MTP k=1 (Marlin MoE, 2× NVIDIA GB10).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| vLLM 0.34.0 MXFP4 + native MTP k=1 (Marlin MoE, 2× NVIDIA GB10) | `mimo-v2.6-flash-mxfp4-2xgb10` | 2026-12-12 | capyctl=0.2.3, gpu=2xGB10 |
-| vLLM 0.34.0 MXFP4 plain (Marlin MoE, 2× NVIDIA GB10) | `mimo-v2.6-flash-vllm-marlin-2xgb10` | 2026-12-12 | capyctl=0.2.3, gpu=2xGB10 |
-| SGLang 0.0.0.dev1+g37bc771d2 MXFP4 (Marlin MoE, 2× NVIDIA GB10) | `mimo-v2.6-flash-sglang-marlin-2xgb10` | 2026-12-12 | capyctl=0.2.3, gpu=2xGB10 |
-| llama.cpp v1.1.0 IQ2_XS_M-v2.1 (1× NVIDIA GB10) | `mimo-v2.6-flash-iq2xsm-gb10` | 2026-12-12 | capyctl=0.2.3, gpu=1xGB10 |
+| vLLM 0.34.0 MXFP4 + native MTP k=1 (Marlin MoE, 2× NVIDIA GB10) | `mimo-v2.6-flash-mxfp4-2xgb10` | 2026-12-12 | keystone=0.2.3, gpu=2xGB10 |
+| vLLM 0.34.0 MXFP4 plain (Marlin MoE, 2× NVIDIA GB10) | `mimo-v2.6-flash-vllm-marlin-2xgb10` | 2026-12-12 | keystone=0.2.3, gpu=2xGB10 |
+| SGLang 0.0.0.dev1+g37bc771d2 MXFP4 (Marlin MoE, 2× NVIDIA GB10) | `mimo-v2.6-flash-sglang-marlin-2xgb10` | 2026-12-12 | keystone=0.2.3, gpu=2xGB10 |
+| llama.cpp v1.1.0 IQ2_XS_M-v2.1 (1× NVIDIA GB10) | `mimo-v2.6-flash-iq2xsm-gb10` | 2026-12-12 | keystone=0.2.3, gpu=1xGB10 |
 
 ## Context sweep
 
@@ -112,4 +112,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 48.6 | 61.2 (+26.1%) | 63.6 (+30.9%) | 74.1 (+52.5%) |
 | 8 | 70.7 | 90.9 (+28.6%) | 93.3 (+32.0%) | – |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

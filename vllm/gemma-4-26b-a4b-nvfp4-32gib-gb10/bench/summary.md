@@ -1,10 +1,10 @@
 # Gemma 4 26B-A4B NVFP4 on vLLM 0.30.0, sized for 32 GiB
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with vLLM 0.30.0.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with vLLM 0.30.0.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| vLLM 0.30.0 | `gemma4-26b-a4b-vllm` | 2026-10-07 | gpu=GB10, engine=vllm, engine_version=0.30.0, capyctl=7e50aa9, model=nvidia/Gemma-4-26B-A4B-NVFP4@a19cfe00be84568a6867111c9a68c9c44fdcffe6, drafter=none, managed_limit=auto |
+| vLLM 0.30.0 | `gemma4-26b-a4b-vllm` | 2026-10-07 | gpu=GB10, engine=vllm, engine_version=0.30.0, keystone=7e50aa9, model=nvidia/Gemma-4-26B-A4B-NVFP4@a19cfe00be84568a6867111c9a68c9c44fdcffe6, drafter=none, managed_limit=auto |
 
 ## Context sweep
 
@@ -172,4 +172,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 7 | 28.6 |
 | 8 | 28.6 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

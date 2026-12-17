@@ -24,7 +24,7 @@ def main():
     p.add_argument('--bench', type=Path, default=Path(__file__).resolve().parent/'bench')
     a = p.parse_args()
     matrix = load(a.bench/'final-matrix.json') or {'schema_version': 1, 'rows': {}}
-    for row in ('openai-vl032-default-allocator', 'openai-vl032', 'capyctl-vl032', 'published-vl030'):
+    for row in ('openai-vl032-default-allocator', 'openai-vl032', 'keystone-vl032', 'published-vl030'):
         base = a.bench/matrix['rows'].get(row, {}).get('run', row)
         performance_run = matrix['rows'].get(row, {}).get('performance_run')
         performance_base = a.bench/performance_run if performance_run else base
@@ -72,7 +72,7 @@ def main():
                 quality[name] = {**data['summary'], 'success_field': field,
                                  'wilson95': wilson(data['summary'][field], data['summary']['n'])}
         entry['quality_screen' if row == 'published-vl030' else 'quality'] = quality or None
-        if row in ('capyctl-vl032', 'openai-vl032'):
+        if row in ('keystone-vl032', 'openai-vl032'):
             entry['retrieval'] = None
             entry['copy'] = None
             retrieval = load(performance_base/'retrieval.json') or load(base/'retrieval.json')
@@ -91,7 +91,7 @@ def main():
                 entry['copy'] = {'completed': copying['completed'], 'summary': copying.get('summary')}
         matrix['rows'][row] = entry
     baseline = matrix['rows'].get('openai-vl032', {}).get('quality')
-    candidate = matrix['rows'].get('capyctl-vl032', {}).get('quality')
+    candidate = matrix['rows'].get('keystone-vl032', {}).get('quality')
     if baseline and candidate:
         gates = {}
         for name, n, field in (('gsm8k', 250, 'correct'), ('humaneval', 164, 'passed'), ('tools', 30, 'pass')):

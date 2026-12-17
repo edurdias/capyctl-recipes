@@ -22,7 +22,7 @@ from accelerate.utils import set_module_tensor_to_device
 from transformers import AutoTokenizer, GenerationConfig, Gemma4Config, Gemma4ForConditionalGeneration
 
 HERE = Path(__file__).resolve().parent
-LOCAL_CONVERT = HERE.parents[2] / "vllm/gemma-4-26b-a4b-capyctl-nvfp4-gb10/convert"
+LOCAL_CONVERT = HERE.parents[2] / "vllm/gemma-4-26b-a4b-shardiolabs-nvfp4-gb10/convert"
 CONVERT = LOCAL_CONVERT if LOCAL_CONVERT.exists() else Path.home() / "gemma4-work/convert"
 sys.path.insert(0, str(CONVERT))
 from memory_guard import MemoryGuard
@@ -30,10 +30,10 @@ from read_tensors import Reader
 
 BUILDS = {
     "bf16": ("gemma-4-26b-a4b-it", "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"),
-    "r1": ("Gemma-4-26B-A4B-NVFP4-capyctl-r1", None),
-    "r2": ("Gemma-4-26B-A4B-NVFP4-capyctl-r2", None),
-    "r3": ("Gemma-4-26B-A4B-NVFP4-capyctl-r3", None),
-    "r3e": ("Gemma-4-26B-A4B-NVFP4-capyctl-r3e", None),
+    "r1": ("Gemma-4-26B-A4B-NVFP4-keystone-r1", None),
+    "r2": ("Gemma-4-26B-A4B-NVFP4-keystone-r2", None),
+    "r3": ("Gemma-4-26B-A4B-NVFP4-keystone-r3", None),
+    "r3e": ("Gemma-4-26B-A4B-NVFP4-keystone-r3e", None),
     "nvidia": ("gemma-4-26b-a4b-nvidia-nvfp4", "a19cfe00be84568a6867111c9a68c9c44fdcffe6"),
     "redhat": ("gemma-4-26b-a4b-redhat-nvfp4", "5557756b8dce33ac72f2bd702b11729fdba3b839"),
     "unsloth": ("unsloth--gemma-4-26B-A4B-it-NVFP4@20df0542b1a86ce19f495ac2eca2c7c12bce82f9", "20df0542b1a86ce19f495ac2eca2c7c12bce82f9"),

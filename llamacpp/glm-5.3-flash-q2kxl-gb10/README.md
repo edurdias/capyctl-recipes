@@ -9,7 +9,7 @@ Single-node deployment of **GLM-5.3-Flash** (320B total / 18B active hybrid line
 
 | Field | Value |
 |---|---|
-| CapyCTL | `0.2.3` |
+| Keystone | `0.2.3` |
 | Engine | `llama.cpp v1.1.0` (commit `1715275`, CUDA 13.0) |
 | Checkpoint | `unsloth/GLM-5.3-Flash-GGUF` @ `a38483c8cd5df544f53d70fb281afe97369d5ab6` (`UD-Q2_K_XL`, 4 shards, `101.25 GiB` / `108,720,071,552` bytes, MIT) |
 | Hardware | One GB10 unified-memory host (`121.7 GiB` usable unified memory) |
@@ -23,17 +23,17 @@ Recommended client-side sampling defaults (kept out of `extra_args` so callers c
 1. Build `llama-server` from `llama.cpp v1.1.0` (commit `1715275`) with CUDA enabled and register it:
 
 ```bash
-capyctl engine add /path/to/llama.cpp-v1.1.0/build/bin/llama-server
+keystone engine add /path/to/llama.cpp-v1.1.0/build/bin/llama-server
 ```
 
 2. Ensure the host's unified `managed_limit` is at least `112GiB` (`free_reserve: 4GiB`).
 3. Deploy (downloads and verifies the four pinned `UD-Q2_K_XL` shards on first start):
 
 ```bash
-capyctl deploy model --file llamacpp/glm-5.3-flash-q2kxl-gb10/deployment.yaml --activate --wait
+keystone deploy model --file llamacpp/glm-5.3-flash-q2kxl-gb10/deployment.yaml --activate --wait
 ```
 
-4. Query through the CapyCTL inference listener (API key passed on stdin):
+4. Query through the Keystone inference listener (API key passed on stdin):
 
 ```bash
 curl -sS http://127.0.0.1:8443/v1/chat/completions \
@@ -43,22 +43,22 @@ curl -sS http://127.0.0.1:8443/v1/chat/completions \
     "messages": [{"role": "user", "content": "What is 17 * 23? Reply with just the number."}],
     "temperature": 0
   }'
-Authorization: Bearer $CAPYCTL_API_KEY
+Authorization: Bearer $KEYSTONE_API_KEY
 EOF
 ```
 
 ## Memory & Startup
 
-Measured through CapyCTL `0.2.3` on 2026-12-11 (`nvidia-smi` and `free -h` snapshots recorded outside `bench/`):
+Measured through Keystone `0.2.3` on 2026-12-11 (`nvidia-smi` and `free -h` snapshots recorded outside `bench/`):
 
-- **CapyCTL admission bounds:** `memory: {request: 109GiB, kv_cache: 4GiB, startup: 110GiB}` (`110.2 GiB` ready charge, `111.2 GiB` startup charge).
-- **Warm ready wall time:** `150 s` from warm local model store including CapyCTL checkpoint digest verification (off-record wall-clock timing; cold-download ready time was not measured).
+- **Keystone admission bounds:** `memory: {request: 109GiB, kv_cache: 4GiB, startup: 110GiB}` (`110.2 GiB` ready charge, `111.2 GiB` startup charge).
+- **Warm ready wall time:** `150 s` from warm local model store including Shardio Labs checkpoint digest verification (off-record wall-clock timing; cold-download ready time was not measured).
 - **Startup observed resident memory:** `103,878 MiB` (`101.4 GiB` GPU/unified), leaving `13 GiB` available system memory (`108 GiB` total used of `121 GiB`).
 - **Max observed resident memory (post-qualification snapshot after GSM8K-250 + HumanEval-164):** `103,930 MiB` (`101.5 GiB` GPU/unified, `+52 MiB` over startup), leaving `12 GiB` available system memory.
 
 ## Performance
 
-### Context Sweep (`capyctl-bench 0.3.1`, C1)
+### Context Sweep (`shardiolabs-bench 0.3.1`, C1)
 
 From [bench/results.json](bench/results.json) and [bench/summary.md](bench/summary.md) (3 runs per context point, `128` output tokens, median reported; charts in [bench/report.html](bench/report.html)):
 
@@ -68,7 +68,7 @@ From [bench/results.json](bench/results.json) and [bench/summary.md](bench/summa
 | 8k | 18.4 | 491 | 16.2 | 54.3 |
 | 24k | 17.7 | 436 | 55.5 | 56.4 |
 
-### Short-Prompt Concurrency (`capyctl-bench 0.3.1`)
+### Short-Prompt Concurrency (`shardiolabs-bench 0.3.1`)
 
 From [bench/results.json](bench/results.json) (3 rounds per level, `128` output tokens, median reported):
 

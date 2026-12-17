@@ -1,7 +1,7 @@
-# Qwen3.8-27B on SGLang 0.5.21 through CapyCTL: the sweet spot between DFlash2 and MTP/EAGLE
+# Qwen3.8-27B on SGLang 0.5.21 through Keystone: the sweet spot between DFlash2 and MTP/EAGLE
 
 Every variant runs the catalog checkpoint `nvidia/Qwen3.8-27B-NVFP4@482ca0f3` (NVFP4 head), FP8 KV,
-a 262144-token context, typed parsers and CapyCTL's default residency (`deep`), one at a time,
+a 262144-token context, typed parsers and Keystone's default residency (`deep`), one at a time,
 each deleted before the next. Short prompts: C1 to C22, 3 rounds, `max_tokens` 512; context:
 2k, 32k, 128k, 2 runs, `max_tokens` 128; one stall trial; one park and wake by request.
 
@@ -34,7 +34,7 @@ The hosts differ by up to 12.5%: comparisons between variants run on different h
 | eagle-12 | a | 75GiB | 12 | 894373 | 24.1 | 88.6 | 163.0 | 173.1 | 209.9 | 24.7 / 20.8 | 0.30 / 0.32 s | 2.67 |
 | run 1: DFlash2 catalog, 8 running | a | n/a | n/a | n/a | 32.4 | 81.4 | 123.4 | 124.1 | 122.0 | 33.1 / 17.4 | 0.21 / 29.29 s | 3.29 |
 | run 1: MTP/EAGLE, BF16-head checkpoint, 79 GiB | a | n/a | n/a | n/a | 17.7 | 66.9 | 119.4 | 214.7 | 280.7 | 17.9 / 14.4 | 0.27 / 0.51 s | 2.60 |
-| run 2: raw SGLang, BF16-head checkpoint, no CapyCTL | a | n/a | 22 | 884688 | 17.5 | n/a | 122.5 | n/a | 278.6 | 17.8 / 14.0 | 0.36 / 0.52 s | 2.65 |
+| run 2: raw SGLang, BF16-head checkpoint, no Keystone | a | n/a | 22 | 884688 | 17.5 | n/a | 122.5 | n/a | 278.6 | 17.8 / 14.0 | 0.36 / 0.52 s | 2.65 |
 | run 2: MTP/EAGLE, NVFP4 head, restart_only, 84 GiB | a | n/a | 22 | 894373 | 24.7 | n/a | 156.5 | n/a | 336.6 | 24.9 / 17.2 | 0.21 / 0.57 s | 2.60 |
 
 ## Context
@@ -51,7 +51,7 @@ The hosts differ by up to 12.5%: comparisons between variants run on different h
 
 ## Memory, park and wake, stall
 
-| Variant | Host | Ready footprint (MemAvailable drop) | CapyCTL Ready charge | Start | Park | Parked charge | MemAvailable while parked (drop) | Wake, first token | Wake answer | Stall: longest gap, cold prompt TTFT |
+| Variant | Host | Ready footprint (MemAvailable drop) | Keystone Ready charge | Start | Park | Parked charge | MemAvailable while parked (drop) | Wake, first token | Wake answer | Stall: longest gap, cold prompt TTFT |
 |---|---|---|---|---|---|---|---|---|---|---|
 | dflash-8 | b | 69.1 GiB | 66.2 GiB | 479 s | 1.2 s | 34.4 GiB (measured) | 81.2 GiB (36.2) | 2.57 s | correct | 55.7 s, 60.2 s |
 | dflash-mix-22 | b | 95.7 GiB | 95.2 GiB | 288 s | 1.2 s | 34.9 GiB (measured) | 81.4 GiB (36.0) | 3.58 s | correct | 8.8 s, 67.7 s |
@@ -60,7 +60,7 @@ The hosts differ by up to 12.5%: comparisons between variants run on different h
 | eagle-12 | a | 75.1 GiB | 76.2 GiB | 610 s | 1.1 s | 34.2 GiB (measured) | 82.2 GiB (35.9) | 2.85 s | correct | 8.5 s, 63.5 s |
 | run 1: DFlash2 catalog, 8 running | a | 70.0 GiB | n/a | n/a s | n/a s | n/a | n/a GiB (n/a) | n/a s | n/a | 57.1 s, 61.1 s |
 | run 1: MTP/EAGLE, BF16-head checkpoint, 79 GiB | a | 78.7 GiB | n/a | n/a s | n/a s | n/a | n/a GiB (n/a) | n/a s | n/a | 9.0 s, 67.7 s |
-| run 2: raw SGLang, BF16-head checkpoint, no CapyCTL | a | 83.9 GiB | n/a | n/a s | n/a s | n/a | n/a GiB (n/a) | n/a s | n/a | n/a s, n/a s |
+| run 2: raw SGLang, BF16-head checkpoint, no Keystone | a | 83.9 GiB | n/a | n/a s | n/a s | n/a | n/a GiB (n/a) | n/a s | n/a | n/a s, n/a s |
 | run 2: MTP/EAGLE, NVFP4 head, restart_only, 84 GiB | a | 78.9 GiB | n/a | n/a s | n/a s | n/a | n/a GiB (n/a) | n/a s | n/a | 8.5 s, 64.6 s |
 
 ## Draft depth on eagle-22
@@ -82,14 +82,14 @@ The hosts are not within 3%: a pick that beats a variant from the other host by 
 - Interactive under load (C22 TTFT p50): **eagle-12** (0.32 s, host a)
 - Long context (128k decode): **dflash-mix-12** (25.2 tok/s, host b)
 - Long prompts beside running streams (stall gap): **eagle-22** (8.5 s, host a)
-- Least memory (CapyCTL Ready charge): **dflash-8** (66.2 GiB, host b)
+- Least memory (Keystone Ready charge): **dflash-8** (66.2 GiB, host b)
 - Fastest wake from park (first token): **dflash-8** (2.57 s, host b)
 
 ## Notes
 
-- The first CapyCTL start on each host built the kernels (shared cache per host), so its start time
+- The first Keystone start on each host built the kernels (shared cache per host), so its start time
   includes the build; later starts are warm.
-- DFlash2 runs at most its running count (8, 12 or 22); at more streams the rest wait in CapyCTL.
+- DFlash2 runs at most its running count (8, 12 or 22); at more streams the rest wait in Keystone.
 - Reference rows: run 1 (2026-10-14) ran 2 interleaved passes of 5 rounds at 32768 context for short
   prompts; run 2 (2026-10-15) ran C1, C8 and C22 only, 3 rounds, `restart_only`.
 - One machine per variant, one pass; medians of 3 rounds (short prompts) and 2 runs (context).

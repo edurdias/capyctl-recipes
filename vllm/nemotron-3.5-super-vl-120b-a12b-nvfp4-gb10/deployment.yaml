@@ -1,16 +1,16 @@
 # Nemotron 3.5 Super VL 120B-A12B NVFP4 on vLLM 0.31.0, LiLiCorr drafter (5 tokens),
 # 4 running requests, 114688-token context, one GB10 machine: NVIDIA's DGX Spark recipe
-# through CapyCTL, with 4 running requests instead of 1 and 5 draft tokens instead of 7.
-# capyctl deploy model --file deployment.yaml
+# through Keystone, with 4 running requests instead of 1 and 5 draft tokens instead of 7.
+# keystone deploy model --file deployment.yaml
 # Needs, before deploying:
 # - vLLM 0.31.0 registered with the drafter's approval and the V2 model runner LiLiCorr
 #   runs on:
-#     capyctl engine add <vllm 0.31.0 venv> --approve-option=--speculative-config \
+#     keystone engine add <vllm 0.31.0 venv> --approve-option=--speculative-config \
 #       --approve-path /home/me/drafters --env VLLM_USE_V2_MODEL_RUNNER=1
 #   then, in engines.yaml, "trust_remote_code": true under that profile's "security"
-#   (the checkpoint ships its configuration code), and a restart of CapyCTL.
+#   (the checkpoint ships its configuration code), and a restart of Keystone.
 # - a managed limit above the 96 GiB this holds (the standalone default is 50 %):
-#     capyctl start standalone \
+#     keystone start standalone \
 #       --set host.resource_policy.memory.system.managed_limit=108GiB \
 #       --set host.resource_policy.memory.system.free_reserve=8GiB
 schema_version: 1
@@ -23,7 +23,7 @@ engine: vllm
 #     --local-dir ~/models/Nemotron-3.5-Super-VL-120B-A12B-NVFP4
 model: Nemotron-3.5-Super-VL-120B-A12B-NVFP4
 # vLLM 0.31.0 answers wrongly after it sleeps this model and reloads its weights (every
-# deep park's wake failed CapyCTL's wake canary, and vLLM alone does the same): the model
+# deep park's wake failed Keystone's wake canary, and vLLM alone does the same): the model
 # restarts instead of parking.
 residency: restart_only
 # The first start on a machine builds vLLM's and FlashInfer's kernels for the GB10 and

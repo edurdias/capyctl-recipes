@@ -1,10 +1,10 @@
 # Gemma 4 31B FP8 BF16-KV on vLLM 0.34.0 (96-128 GiB, 131k C16)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Gemma 4 31B FP8 BF16-KV 131k C16 (vLLM 0.34.0, 96-128 GiB, GB10).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Gemma 4 31B FP8 BF16-KV 131k C16 (vLLM 0.34.0, 96-128 GiB, GB10).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Gemma 4 31B FP8 BF16-KV 131k C16 (vLLM 0.34.0, 96-128 GiB, GB10) | `gemma4-31b-fp8-96gib` | 2026-12-11 | capyctl=0.2.3, engine=vllm-0.34.0, gpu=NVIDIA GB10 128GB (sized for 96-128 GiB), quant=FP8-dynamic, kv_cache_dtype=auto, revision=260f2143947c491ee6c2885706df5564d80473b7 |
+| Gemma 4 31B FP8 BF16-KV 131k C16 (vLLM 0.34.0, 96-128 GiB, GB10) | `gemma4-31b-fp8-96gib` | 2026-12-11 | keystone=0.2.3, engine=vllm-0.34.0, gpu=NVIDIA GB10 128GB (sized for 96-128 GiB), quant=FP8-dynamic, kv_cache_dtype=auto, revision=260f2143947c491ee6c2885706df5564d80473b7 |
 
 ## Context sweep
 
@@ -161,4 +161,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 8 | 88.5 |
 | 16 | 88.5 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

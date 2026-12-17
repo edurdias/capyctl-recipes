@@ -2,7 +2,7 @@
 
 ## Method
 
-This comparison runs offline on host A in the existing `~/modelopt-0.47.0-venv`, using torch and Transformers, not an inference engine. It follows the Qwen comparison's greedy-reference/teacher-forcing method, with the **same 200 prompts**: 40 each of chat, coding, math, multilingual and tool-use, including the original tool schemas. `agreement-prompts.json` is copied unchanged from `capyctl-recipes/comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/accuracy/agreement-prompts.json`.
+This comparison runs offline on host A in the existing `~/modelopt-0.47.0-venv`, using torch and Transformers, not an inference engine. It follows the Qwen comparison's greedy-reference/teacher-forcing method, with the **same 200 prompts**: 40 each of chat, coding, math, multilingual and tool-use, including the original tool schemas. `agreement-prompts.json` is copied unchanged from `shardiolabs/recipes/comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/accuracy/agreement-prompts.json`.
 
 The pinned Gemma BF16 tokenizer renders every prompt using its canonical chat template, with `enable_thinking=False`. BF16 generates up to 512 tokens greedily, with BF16 KV cache, source EOS tokens and eight left-padded requests per generation batch. The reference JSON retains the unpadded prompt IDs and generated answer IDs, including the first EOS when present. BF16 is generated once; its agreement is **100% by construction**, not a second teacher-forced execution or a measurement of numerical self-consistency.
 
@@ -36,10 +36,10 @@ Every GPU command runs inside the existing `convert/memory_guard.py` 8-GiB host-
 | Build | Host-A directory under `~/models/` | Revision |
 |---|---|---|
 | BF16 | `gemma-4-26b-a4b-it` | `4d7ae4984b7db7de8f8457170b3f1a419ee76d52` |
-| CapyCTL r1 | `Gemma-4-26B-A4B-NVFP4-capyctl-r1` | Local conversion; manifest in checkpoint |
-| CapyCTL r2 | `Gemma-4-26B-A4B-NVFP4-capyctl-r2` | Local searched-scale revision; manifest in checkpoint |
-| CapyCTL r3 | `Gemma-4-26B-A4B-NVFP4-capyctl-r3` | Local mixed-FP8/searched-NVFP4 revision with untied FP8 head; manifest in checkpoint |
-| CapyCTL r3e | `Gemma-4-26B-A4B-NVFP4-capyctl-r3e` | Local mixed-FP8/searched-NVFP4 revision with tied BF16 head; manifest in checkpoint |
+| Keystone r1 | `Gemma-4-26B-A4B-NVFP4-keystone-r1` | Local conversion; manifest in checkpoint |
+| Keystone r2 | `Gemma-4-26B-A4B-NVFP4-keystone-r2` | Local searched-scale revision; manifest in checkpoint |
+| Keystone r3 | `Gemma-4-26B-A4B-NVFP4-keystone-r3` | Local mixed-FP8/searched-NVFP4 revision with untied FP8 head; manifest in checkpoint |
+| Keystone r3e | `Gemma-4-26B-A4B-NVFP4-keystone-r3e` | Local mixed-FP8/searched-NVFP4 revision with tied BF16 head; manifest in checkpoint |
 | NVIDIA | `gemma-4-26b-a4b-nvidia-nvfp4` | `a19cfe00be84568a6867111c9a68c9c44fdcffe6` |
 | RedHat | `gemma-4-26b-a4b-redhat-nvfp4` | `5557756b8dce33ac72f2bd702b11729fdba3b839` |
 | Unsloth | `unsloth--gemma-4-26B-A4B-it-NVFP4@20df0542b1a86ce19f495ac2eca2c7c12bce82f9` | `20df0542b1a86ce19f495ac2eca2c7c12bce82f9` |
@@ -51,25 +51,25 @@ All eight stored-build commands completed on 2026-11-16, using torch `2.13.0+cu1
 | Build | Agreement % | Median first disagreement | Chat % | Coding % | Math % | Multilingual % | Tool-use % |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | BF16 (by construction) | 100.000 | 331.5 | 100.000 | 100.000 | 100.000 | 100.000 | 100.000 |
-| CapyCTL r1 | 94.515 | 19 | 92.274 | 95.453 | 98.381 | 92.778 | 99.801 |
-| CapyCTL r2 | 94.805 | 20.5 | 92.817 | 95.771 | 98.207 | 93.084 | 99.734 |
-| CapyCTL r3 (FP8 dense/attention/head) | 97.177 | 28 | 96.122 | 97.742 | 99.180 | 96.052 | 99.934 |
-| CapyCTL r3e (FP8 dense/attention; BF16 head) | 97.191 | 30 | 96.104 | 97.819 | 99.160 | 96.045 | 99.934 |
+| Keystone r1 | 94.515 | 19 | 92.274 | 95.453 | 98.381 | 92.778 | 99.801 |
+| Keystone r2 | 94.805 | 20.5 | 92.817 | 95.771 | 98.207 | 93.084 | 99.734 |
+| Keystone r3 (FP8 dense/attention/head) | 97.177 | 28 | 96.122 | 97.742 | 99.180 | 96.052 | 99.934 |
+| Keystone r3e (FP8 dense/attention; BF16 head) | 97.191 | 30 | 96.104 | 97.819 | 99.160 | 96.045 | 99.934 |
 | NVIDIA | 97.132 | 30 | 96.075 | 97.701 | 99.201 | 95.952 | 100.000 |
 | RedHat | 94.476 | 19 | 92.297 | 95.489 | 98.299 | 92.598 | 99.801 |
 | Unsloth (FP8 attention) | 96.018 | 22.5 | 94.384 | 96.900 | 98.903 | 94.451 | 99.867 |
 
-Among the initial six builds, NVIDIA was closest to BF16; the stored mixed-FP8 builds now reach **97.177% (r3)** and **97.191% (r3e)**. CapyCTL's searched scales improve overall agreement by **0.290 percentage points** from r1 to r2, although math and tool-use agreement are slightly lower. Unsloth's mixed FP8-attention/NVFP4 build falls between NVIDIA and the all-NVFP4 builds. These observations do not isolate quantization as the sole difference between publishers' checkpoints.
+Among the initial six builds, NVIDIA was closest to BF16; the stored mixed-FP8 builds now reach **97.177% (r3)** and **97.191% (r3e)**. Keystone's searched scales improve overall agreement by **0.290 percentage points** from r1 to r2, although math and tool-use agreement are slightly lower. Unsloth's mixed FP8-attention/NVFP4 build falls between NVIDIA and the all-NVFP4 builds. These observations do not isolate quantization as the sole difference between publishers' checkpoints.
 
 The loader reconstructed 11,725 NVFP4 matrices each for r1, r2 and RedHat; 11,520 for NVIDIA; and 11,610 NVFP4 plus **115 FP8 channel-scaled attention matrices** for Unsloth. BF16 loaded all 1,013 source state tensors.
 
 | Build | Load s | Evaluation s | Wall s | Peak CUDA allocated GiB | Peak CUDA reserved GiB | Peak RSS GiB | Minimum host available GiB |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | BF16 (by construction) | 72.57 | 3186.19 | 3258.75 | 50.068 | 50.295 | 5.687 | 26.761 |
-| CapyCTL r1 | 23.23 | 64.83 | 88.06 | 49.987 | 50.438 | 3.951 | 29.403 |
-| CapyCTL r2 | 47.12 | 66.10 | 113.23 | 49.987 | 50.438 | 3.902 | 29.599 |
-| CapyCTL r3 (FP8 dense/attention/head) | 22.45 | 65.55 | 88.00 | 53.579 | 54.590 | 4.915 | 24.187 |
-| CapyCTL r3e (FP8 dense/attention; BF16 head) | 22.59 | 64.75 | 87.34 | 49.964 | 50.312 | 3.917 | 29.556 |
+| Keystone r1 | 23.23 | 64.83 | 88.06 | 49.987 | 50.438 | 3.951 | 29.403 |
+| Keystone r2 | 47.12 | 66.10 | 113.23 | 49.987 | 50.438 | 3.902 | 29.599 |
+| Keystone r3 (FP8 dense/attention/head) | 22.45 | 65.55 | 88.00 | 53.579 | 54.590 | 4.915 | 24.187 |
+| Keystone r3e (FP8 dense/attention; BF16 head) | 22.59 | 64.75 | 87.34 | 49.964 | 50.312 | 3.917 | 29.556 |
 | NVIDIA | 41.57 | 65.05 | 106.62 | 50.068 | 50.160 | 3.932 | 29.634 |
 | RedHat | 45.49 | 64.85 | 110.34 | 49.987 | 50.438 | 3.916 | 29.756 |
 | Unsloth (FP8 attention) | 48.87 | 65.08 | 113.95 | 50.000 | 50.328 | 3.946 | 29.642 |
@@ -234,7 +234,7 @@ CPU-only characterization passed for scalar FP32, singleton FP32 and channel-BF1
 
 ## Stored mixed-FP8 revision 3
 
-`bash run-tensors.sh r3` scores the actual exported `~/models/Gemma-4-26B-A4B-NVFP4-capyctl-r3` checkpoint. It restores searched-NVFP4 experts, per-tensor FP8 dense MLP/attention and a **per-tensor FP8 untied output head**. Unlike ablation G's per-channel head simulation, r3 loads the head and scalar FP32 weight scale actually stored by ModelOpt. Static input activation scales remain unused in this weights-only comparison.
+`bash run-tensors.sh r3` scores the actual exported `~/models/Gemma-4-26B-A4B-NVFP4-keystone-r3` checkpoint. It restores searched-NVFP4 experts, per-tensor FP8 dense MLP/attention and a **per-tensor FP8 untied output head**. Unlike ablation G's per-channel head simulation, r3 loads the head and scalar FP32 weight scale actually stored by ModelOpt. Static input activation scales remain unused in this weights-only comparison.
 
 The agreement command reads `text_config.tie_word_embeddings` from each checkpoint to select the shared loader's `untie_output_head` setting. Thus r3's head is loaded separately rather than skipped or tied back to the BF16 embedding; its report records the tie setting, embedding dtype and final logit softcap.
 
@@ -253,7 +253,7 @@ Full evidence is in `results/score-r3.json`, `results/r3.log`, `results/r3-vs-G.
 
 ## Stored mixed-FP8 revision 3e
 
-`bash run-tensors.sh r3e` scores the actual exported `~/models/Gemma-4-26B-A4B-NVFP4-capyctl-r3e` checkpoint: searched-NVFP4 experts and scalar-scale per-tensor FP8 dense MLP/attention, with the **original tied BF16 embedding/output head**. It uses the checkpoint's true text-config tie flag, so `untie_output_head=False` and no separate quantized head is loaded. This is the stored-checkpoint counterpart of ablation E, rather than r3/G's untied-head layout. Activations remain BF16 and stored activation scales are not modelled.
+`bash run-tensors.sh r3e` scores the actual exported `~/models/Gemma-4-26B-A4B-NVFP4-keystone-r3e` checkpoint: searched-NVFP4 experts and scalar-scale per-tensor FP8 dense MLP/attention, with the **original tied BF16 embedding/output head**. It uses the checkpoint's true text-config tie flag, so `untie_output_head=False` and no separate quantized head is loaded. This is the stored-checkpoint counterpart of ablation E, rather than r3/G's untied-head layout. Activations remain BF16 and stored activation scales are not modelled.
 
 r3e completed on all **62,658 positions / 200 prompts**:
 

@@ -23,7 +23,7 @@ def rows():
 
 
 def chart(data):
-    spec = importlib.util.spec_from_file_location('chart_bench', HERE.parents[1] / 'tools/capyctl-bench/capyctl_bench.py')
+    spec = importlib.util.spec_from_file_location('chart_bench', HERE.parents[1] / 'tools/shardiolabs-bench/shardiolabs_bench.py')
     helper = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = helper
     spec.loader.exec_module(helper)

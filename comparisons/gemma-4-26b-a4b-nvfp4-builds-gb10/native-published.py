@@ -54,7 +54,7 @@ def engine_processes():
             continue
         except OSError:
             raise RunFailure('Process inspection failed; occupancy is unknown') from None
-        if name == 'capyctl' or name.startswith(('VLLM::', 'sglang::')):
+        if name == 'keystone' or name.startswith(('VLLM::', 'sglang::')):
             engines.append(int(proc.name))
     return sorted(engines)
 
@@ -328,7 +328,7 @@ def main():
             raise RunFailure('Existing vLLM environment Python is unavailable')
         env['PATH'] = str(python.parent) + os.pathsep + env.get('PATH', '')
         env.setdefault('CUDA_HOME', '/usr/local/cuda')
-        result['toolchain_activation'] = 'existing vLLM bin prepended to PATH; existing CUDA home /usr/local/cuda, matching the registered CapyCTL profile'
+        result['toolchain_activation'] = 'existing vLLM bin prepended to PATH; existing CUDA home /usr/local/cuda, matching the registered Keystone profile'
         if not checkpoint.is_dir() or not drafter.is_dir():
             raise RunFailure('Checkpoint and drafter must be existing local directories')
         bench_script = args.benchmark_script or Path(__file__).with_name('published-bench.py')

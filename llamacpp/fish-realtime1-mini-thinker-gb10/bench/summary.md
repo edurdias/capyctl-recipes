@@ -1,12 +1,12 @@
 # Fish Audio Realtime1-Mini-Thinker on llama.cpp 1.1.1-dev (1x GB10)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with llama.cpp 1.1.1-dev Q4_K_M + MTP Q4_0 (k=1, 4x32k).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with llama.cpp 1.1.1-dev Q4_K_M + MTP Q4_0 (k=1, 4x32k).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| llama.cpp 1.1.1-dev Q4_K_M + MTP Q4_0 (k=1, 4x32k) | `fish-rt-thinker-q4km-mtpq4-k1` | 2026-12-15 | capyctl=0.3.2, engine=llamacpp-1.1.1-dev+557d166, gpu=GB10, drafter=mtp-Q4_0-k1, model_repo=ggml-org/Realtime1-Mini-Thinker-GGUF, model_revision=06902aba731361f593257b4497de1952aa096f28 |
-| llama.cpp 1.1.1-dev Q4_K_M (plain, 4x32k) | `fish-rt-thinker-q4km-plain` | 2026-12-15 | capyctl=0.3.2, engine=llamacpp-1.1.1-dev+557d166, gpu=GB10, model_repo=ggml-org/Realtime1-Mini-Thinker-GGUF, model_revision=06902aba731361f593257b4497de1952aa096f28 |
-| llama.cpp 1.1.1-dev Q8_0 + MTP Q8_0 (k=1, 4x32k) | `fish-rt-thinker-q8-mtp-k1` | 2026-12-15 | capyctl=0.3.2, engine=llamacpp-1.1.1-dev+557d166, gpu=GB10, drafter=mtp-Q8_0-k1, model_repo=ggml-org/Realtime1-Mini-Thinker-GGUF, model_revision=06902aba731361f593257b4497de1952aa096f28 |
+| llama.cpp 1.1.1-dev Q4_K_M + MTP Q4_0 (k=1, 4x32k) | `fish-rt-thinker-q4km-mtpq4-k1` | 2026-12-15 | keystone=0.3.2, engine=llamacpp-1.1.1-dev+557d166, gpu=GB10, drafter=mtp-Q4_0-k1, model_repo=ggml-org/Realtime1-Mini-Thinker-GGUF, model_revision=06902aba731361f593257b4497de1952aa096f28 |
+| llama.cpp 1.1.1-dev Q4_K_M (plain, 4x32k) | `fish-rt-thinker-q4km-plain` | 2026-12-15 | keystone=0.3.2, engine=llamacpp-1.1.1-dev+557d166, gpu=GB10, model_repo=ggml-org/Realtime1-Mini-Thinker-GGUF, model_revision=06902aba731361f593257b4497de1952aa096f28 |
+| llama.cpp 1.1.1-dev Q8_0 + MTP Q8_0 (k=1, 4x32k) | `fish-rt-thinker-q8-mtp-k1` | 2026-12-15 | keystone=0.3.2, engine=llamacpp-1.1.1-dev+557d166, gpu=GB10, drafter=mtp-Q8_0-k1, model_repo=ggml-org/Realtime1-Mini-Thinker-GGUF, model_revision=06902aba731361f593257b4497de1952aa096f28 |
 
 ## Context sweep
 
@@ -166,4 +166,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 3 | 32.3 | 31.6 (-2.1%) | 46.7 (+44.6%) |
 | 4 | 33.1 | 29.6 (-10.6%) | 46.7 (+40.8%) |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

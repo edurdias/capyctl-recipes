@@ -45,7 +45,7 @@ print(f"error share on the top-32 input directions vs uniform: Bonsai {ratio('to
       f"optimal rounding {ratio('top32_err_share_opt'):.2f}x ({len(ts)} tensors)")
 print()
 print("Against the NVFP4 builds (rel_err pooled, all quantized tensors each build has):")
-for name in ["capyctl", "nvidia", "radixark", "gittensor"]:
+for name in ["keystone", "nvidia", "radixark", "gittensor"]:
     try:
         r = load(name)
     except FileNotFoundError:

@@ -3,14 +3,14 @@
 # 3.00x full 32,768 context), 8 concurrent streams, and prefix caching.
 #
 # Prerequisites:
-#   1. Install vLLM 0.35.0 in a uv venv and register it with CapyCTL 0.2.3+:
-#        capyctl engine add ~/vllm-0.35.0-venv --name vllm \
+#   1. Install vLLM 0.35.0 in a uv venv and register it with Keystone 0.2.3+:
+#        keystone engine add ~/vllm-0.35.0-venv --name vllm \
 #          --approve-option=--enable-prefix-caching \
 #          --approve-option=--async-scheduling
 #   2. Deploy. The manifest pins the checkpoint on Hugging Face; the host downloads and
 #      verifies all 13 files into its model store on the first start:
-#        capyctl deploy model --file deployment.yaml
-#        capyctl start deployment qwen35-9b-awq-vllm --wait
+#        keystone deploy model --file deployment.yaml
+#        keystone start deployment qwen35-9b-awq-vllm --wait
 schema_version: 1
 kind: deployment
 name: qwen35-9b-awq-vllm
@@ -37,7 +37,7 @@ model:
 residency: restart_only
 lmcache: "off"
 devices: [{id: gpu0}]
-# 11,200 MiB (10.94 GiB) fits CapyCTL standalone's managed limit on 12 GB discrete cards
+# 11,200 MiB (10.94 GiB) fits Keystone standalone's managed limit on 12 GB discrete cards
 # (driver-reported ~12,282-12,288 MiB minus 1,024 MiB reserve = 11,258-11,264 MiB).
 resources: {gpu: 11200MiB, ram: 8GiB}
 timeouts: {initialize: 1800s}

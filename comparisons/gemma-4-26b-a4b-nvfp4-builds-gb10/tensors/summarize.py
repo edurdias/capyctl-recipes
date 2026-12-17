@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
 ORDER = ["bf16", "r1", "r2", "r3", "r3e", "nvidia", "redhat", "unsloth"]
 CATEGORIES = ["chat", "coding", "math", "multilingual", "tool-use"]
-LABELS = {"bf16": "BF16 (by construction)", "r1": "CapyCTL r1", "r2": "CapyCTL r2", "r3": "CapyCTL r3 (FP8 dense/attention/head)", "r3e": "CapyCTL r3e (FP8 dense/attention; BF16 head)", "nvidia": "NVIDIA", "redhat": "RedHat", "unsloth": "Unsloth (FP8 attention)"}
+LABELS = {"bf16": "BF16 (by construction)", "r1": "Keystone r1", "r2": "Keystone r2", "r3": "Keystone r3 (FP8 dense/attention/head)", "r3e": "Keystone r3e (FP8 dense/attention; BF16 head)", "nvidia": "NVIDIA", "redhat": "RedHat", "unsloth": "Unsloth (FP8 attention)"}
 reports = [json.loads((RESULTS / f"score-{b}.json").read_text()) for b in ORDER if (RESULTS / f"score-{b}.json").exists()]
 if not reports:
     raise SystemExit("No completed reports")

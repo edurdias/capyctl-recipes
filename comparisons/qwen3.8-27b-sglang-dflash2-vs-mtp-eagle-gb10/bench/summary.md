@@ -1,11 +1,11 @@
 # Qwen3.8-27B on SGLang 0.5.21: DFlash2 vs MTP/EAGLE, one GB10
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with DFlash2 (SGLang 0.5.21).
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with DFlash2 (SGLang 0.5.21).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| DFlash2 (SGLang 0.5.21) | `qwen38-dflash2` | 2026-10-14 | gpu=GB10, engine=sglang, engine_version=0.5.21, capyctl=d4b86843fccbdfe4a08a65a19403ada6ccbf03e7, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4, passes=2, interleaved DFlash2, MTP/EAGLE; each a fresh warm start |
-| MTP/EAGLE (SGLang 0.5.21) | `qwen38-mtp-eagle` | 2026-10-15 | gpu=GB10, engine=sglang, engine_version=0.5.21, capyctl=d4b86843fccbdfe4a08a65a19403ada6ccbf03e7, model=RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead@009632fef96dd349150baa780c984e62e70e91fe, drafter=none (the checkpoint's MTP layer), passes=2, interleaved DFlash2, MTP/EAGLE; each a fresh warm start |
+| DFlash2 (SGLang 0.5.21) | `qwen38-dflash2` | 2026-10-14 | gpu=GB10, engine=sglang, engine_version=0.5.21, keystone=d4b86843fccbdfe4a08a65a19403ada6ccbf03e7, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4, passes=2, interleaved DFlash2, MTP/EAGLE; each a fresh warm start |
+| MTP/EAGLE (SGLang 0.5.21) | `qwen38-mtp-eagle` | 2026-10-15 | gpu=GB10, engine=sglang, engine_version=0.5.21, keystone=d4b86843fccbdfe4a08a65a19403ada6ccbf03e7, model=RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead@009632fef96dd349150baa780c984e62e70e91fe, drafter=none (the checkpoint's MTP layer), passes=2, interleaved DFlash2, MTP/EAGLE; each a fresh warm start |
 
 ## Context sweep
 
@@ -127,4 +127,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 16 | 73.8 | 89.0 (+20.7%) |
 | 22 | 73.8 | 92.0 (+24.7%) |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

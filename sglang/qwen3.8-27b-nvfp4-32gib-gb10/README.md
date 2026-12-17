@@ -7,7 +7,7 @@
 | Engine | SGLang 0.5.21 in a venv (torch 2.13.0, FlashInfer 0.6.18, sglang-kernel 0.4.7) |
 | Model | [`nvidia/Qwen3.8-27B-NVFP4`](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4) at `482ca0f3832238542f8f5295dde86b5f22711d80`, NVFP4 with FP8 layers, 21.9 GB |
 | Drafter | none |
-| CapyCTL | `main` at `0c4ccb4` (prints `capyctl 0.1.2`), release build; `capyctl start standalone` with its default limits |
+| Keystone | `main` at `0c4ccb4` (prints `keystone 0.1.2`), release build; `keystone start standalone` with its default limits |
 | Measured | 2026-10-06 |
 
 Qwen3.8-27B for a GPU with 32 GB: the deployment is sized so the model, once
@@ -35,7 +35,7 @@ file at a time (`--model-loader-extra-config '{"enable_multithread_load": false}
 | | |
 |---|---|
 | Ready footprint | 28.5 GiB after the first (cold) start, 29.3 GiB after a warm start: machine memory in use once ready, less what was in use before the start. SGLang's own GPU allocations are 24.3 GiB |
-| Loading peak | 32.3 GiB during the cold start and 33.1 GiB during a warm one (`MemAvailable` drop); CapyCTL measured 32.3 and 33.0 GiB |
+| Loading peak | 32.3 GiB during the cold start and 33.1 GiB during a warm one (`MemAvailable` drop); Keystone measured 32.3 and 33.0 GiB |
 | Fits | 32 GiB: yes. 24 GiB: no |
 
 On the GB10's unified memory the loading peak and the engine's CPU-side
@@ -43,20 +43,20 @@ memory come out of the same pool as the GPU's. On a discrete card most of
 that lands in system RAM, so the ready footprint is the number to compare
 with a card's VRAM.
 
-CapyCTL reserves a model's measured loading peak for its later starts, so on
+Keystone reserves a model's measured loading peak for its later starts, so on
 the GB10 the standalone's managed limit (half the machine's memory by
 default) has to leave about 33 GiB for it.
 
 ### No parking
 
 SGLang 0.5.21 cannot reload modelopt (NVFP4) weights from disk, and a deep
-park's wake does that, so the file sets `residency: restart_only`: CapyCTL
+park's wake does that, so the file sets `residency: restart_only`: Keystone
 stops the model and starts it again when it needs the memory, and
-`capyctl park deployment` is refused. Deep park is unavailable for SGLang
-modelopt checkpoints on CapyCTL up to `a6b2560`: without `restart_only`, that
+`keystone park deployment` is refused. Deep park is unavailable for SGLang
+modelopt checkpoints on Keystone up to `a6b2560`: without `restart_only`, that
 build parked the model and the wake failed (`AttributeError: 'Parameter'
 object has no attribute 'weight_loader'` in SGLang, and the request was
-answered `activation_uncertain`). CapyCTL `main` from `0c4ccb4` refuses deep
+answered `activation_uncertain`). Keystone `main` from `0c4ccb4` refuses deep
 park for SGLang modelopt checkpoints (`capability_missing:deep_park`); use
 `restart_only`.
 
@@ -65,13 +65,13 @@ park for SGLang modelopt checkpoints (`capability_missing:deep_park`); use
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 Register the engine and allow the loader option:
 
 ```bash
-capyctl engine add ~/sglang-0.5.21-venv --approve-option=--model-loader-extra-config
+keystone engine add ~/sglang-0.5.21-venv --approve-option=--model-loader-extra-config
 ```
 
 ```text
@@ -80,14 +80,14 @@ Registered sglang (sglang 0.5.21)
   Executable     /home/me/sglang-0.5.21-venv/bin/python3
   Deep park      enabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 2)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 2)
   Published      yes
 ```
 
 The revision is 2 because the vLLM profile was added before it.
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -97,11 +97,11 @@ Deployment qwen38-27b-sglang created (revision 1)
   Deployment ID       01M49KVFDVG6HMEPRZFWDWC1Y0
   Operation           01M49KVFDV56T84M2WX67NXHQV
   Checkpoint digest   being measured
-the checkpoint digest of qwen38-27b-sglang is being measured; `capyctl start deployment qwen38-27b-sglang --wait` waits for it and starts the deployment
+the checkpoint digest of qwen38-27b-sglang is being measured; `keystone start deployment qwen38-27b-sglang --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment qwen38-27b-sglang --wait
+keystone start deployment qwen38-27b-sglang --wait
 ```
 
 ```text
@@ -115,7 +115,7 @@ Started qwen38-27b-sglang: ready
 ```
 
 ```bash
-capyctl status deployment qwen38-27b-sglang
+keystone status deployment qwen38-27b-sglang
 ```
 
 ```text
@@ -130,7 +130,7 @@ Parsers tool calls: qwen3_coder, reasoning: qwen3 (model family qwen3_5)
 note: deployment qwen38-27b-sglang serves /metrics without authentication on its loopback listener (read_only; a known and accepted limitation)
 ```
 
-Qwen3.8 thinks before it answers. CapyCTL picks the `qwen3` reasoning parser
+Qwen3.8 thinks before it answers. Keystone picks the `qwen3` reasoning parser
 for this model family (and `qwen3_coder` for tool calls), so SGLang returns
 the thinking in `reasoning_content` and the answer in `content`:
 
@@ -150,7 +150,7 @@ Jupiter is the largest planet in our solar system.
 The park attempt below is from the earlier run of the same file on `a6b2560`:
 
 ```bash
-capyctl park deployment qwen38-27b-sglang
+keystone park deployment qwen38-27b-sglang
 ```
 
 ```text
@@ -158,7 +158,7 @@ Request identity: 01M49JDTDQ5XBHA8KFWMR9C4H8 (reuse --request-id 01M49JDTDQ5XBHA
 error [unsupported]: unsupported_capability: Requested capability is unavailable
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -166,21 +166,21 @@ error [unsupported]: unsupported_capability: Requested capability is unavailable
 | Ready, warm | 174 s (`start` after `stop` finished; SGLang repeats its full startup, CUDA graph capture included) |
 | Time to first token | 0.171 s median (0.134 to 0.174) |
 | Decode, one stream | 13.0 tokens/s median (13.0 to 13.0) |
-| Peak memory | 32.3 GiB measured by CapyCTL on the cold start, 33.0 GiB on the warm one; ready footprint in [Memory](#memory) |
+| Peak memory | 32.3 GiB measured by Keystone on the cold start, 33.0 GiB on the warm one; ready footprint in [Memory](#memory) |
 | Park | refused (`residency: restart_only`, above) |
 | Concurrency | one request at a time (`max_concurrent_requests: 1`); others wait in SGLang's queue |
 | Context | 32,768 tokens, declared |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0.6`, thinking on (the model's default; the
 first token counted is the first `reasoning_content` token). The three prompts
-are the first three of capyctl-bench's prompt set (`explain-tcp`,
+are the first three of shardiolabs-bench's prompt set (`explain-tcp`,
 `python-lru`, `history-printing`); every request generated all 512 tokens. The
 same three requests after the warm start gave 0.176 s and 13.0 tokens/s.
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 and 2 streams (the deployment runs one

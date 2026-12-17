@@ -1,10 +1,10 @@
 # GLM-5.3-Flash UD-Q2_K_XL on native llamacpp 1.1.1-dev (48 GiB -cmoe)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with GLM-5.3-Flash UD-Q2_K_XL llamacpp 0da2b84 (-cmoe 28000 MiB, 2x32k).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with GLM-5.3-Flash UD-Q2_K_XL llamacpp 0da2b84 (-cmoe 28000 MiB, 2x32k).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| GLM-5.3-Flash UD-Q2_K_XL llamacpp 0da2b84 (-cmoe 28000 MiB, 2x32k) | `glm-5.3-flash-48gib` | 2026-12-15 | capyctl=0.4.0, engine=llamacpp-1.1.1-dev+0da2b846c, gpu=A100-SXM4-80GB, model_repo=unsloth/GLM-5.3-Flash-GGUF, model_revision=a38483c8cd5df544f53d70fb281afe97369d5ab6 |
+| GLM-5.3-Flash UD-Q2_K_XL llamacpp 0da2b84 (-cmoe 28000 MiB, 2x32k) | `glm-5.3-flash-48gib` | 2026-12-15 | keystone=0.4.0, engine=llamacpp-1.1.1-dev+0da2b846c, gpu=A100-SXM4-80GB, model_repo=unsloth/GLM-5.3-Flash-GGUF, model_revision=a38483c8cd5df544f53d70fb281afe97369d5ab6 |
 
 ## Context sweep
 
@@ -136,4 +136,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 1 | 36.5 |
 | 2 | 36.5 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

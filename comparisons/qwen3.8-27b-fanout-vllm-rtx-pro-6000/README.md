@@ -1,6 +1,6 @@
 # Qwen3.8-27B NVFP4, one coding task fanned out to 8 lanes, vLLM 0.32.0 on an RTX PRO 6000
 
-![1,566 tok/s combined: Qwen3.8-27B, one coding task split into 8 parallel lanes, vLLM 0.32.0 and DFlash2 through CapyCTL](summary/hero-wide.png)
+![1,566 tok/s combined: Qwen3.8-27B, one coding task split into 8 parallel lanes, vLLM 0.32.0 and DFlash2 through Keystone](summary/hero-wide.png)
 
 ## Summary
 
@@ -10,8 +10,8 @@ three.js website for harry potter") split into 8 parallel lanes, merged into one
 drafts, thinking off. His stat line: 8,859 tokens in 13.32 s, 764 tokens/s decode, 665.3
 tokens/s end to end.
 
-This page runs the same shape through CapyCTL with this repository's vLLM recipe
-([vllm/qwen3.8-27b-capyctl-nvfp4-gb10](../../vllm/qwen3.8-27b-capyctl-nvfp4-gb10/)) on one
+This page runs the same shape through Keystone with this repository's vLLM recipe
+([vllm/qwen3.8-27b-shardiolabs-nvfp4-gb10](../../vllm/qwen3.8-27b-shardiolabs-nvfp4-gb10/)) on one
 RTX PRO 6000 Blackwell (no 5090 could be rented that day), at two memory sizes:
 
 - **A, sized for a 32 GB card**: 5 GiB KV cache; the engine used 29.7 GiB of the GPU.
@@ -53,7 +53,7 @@ RTX PRO 6000 Blackwell (no 5090 could be rented that day), at two memory sizes:
 ![Combined throughput and time to a finished page, against the two reported 5090 results](summary/summary-wide.png)
 
 The cards above ([summary/](summary/), light and dark) are drawn by [card.py](card.py) in
-capyctl-bench's summary style. The hatched bars are other people's posts, not measured here:
+shardiolabs-bench's summary style. The hatched bars are other people's posts, not measured here:
 Ash Hart's 665 tokens/s (TensorFold) and Nerv's
 [1,600](https://x.com/satellitedown/status/2120574539381756375) (NInfer), both on an RTX 5090.
 
@@ -63,11 +63,11 @@ Ash Hart's 665 tokens/s (TensorFold) and Nerv's
 |---|---|
 | Machine | Verda `1RTXPRO6000.30V.CC`, FIN-03: one NVIDIA RTX PRO 6000 Blackwell Server Edition (97,887 MiB, compute capability 12.0), 30 vCPU, 90 GB RAM, Ubuntu 24.04.5, driver 595.91.07 (CUDA 13.2), Confidential Computing on |
 | Engine | vLLM 0.32.0 in a fresh venv on uv's Python 3.12.16: torch 2.13.0+cu130, triton 3.7.1, flashinfer-python 0.7.0.post1, transformers 5.19.0 (the recipe's pins) |
-| CapyCTL | 0.1.12 release binary, `capyctl start standalone` |
-| Model | [`capyctl/Qwen3.8-27B-NVFP4`](https://huggingface.co/capyctl/Qwen3.8-27B-NVFP4) at `0ce7e69f126b6b6f6fd2058373d9f81ec360adee`, both shards checked against the Hub's SHA-256 |
+| Keystone | 0.1.12 release binary, `keystone start standalone` |
+| Model | [`shardiolabs/Qwen3.8-27B-NVFP4`](https://huggingface.co/shardiolabs/Qwen3.8-27B-NVFP4) at `0ce7e69f126b6b6f6fd2058373d9f81ec360adee`, both shards checked against the Hub's SHA-256 |
 | Drafter | [`z-lab/Qwen3.8-27B-DFlash2`](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2) at `50307d4c4cde6860d4eee73e2547cd786fe8e8a4`, 7 speculative tokens |
 | Deployment | [deployment.yaml](deployment.yaml): the recipe's settings (fp8 KV cache, bf16 DeltaNet state cache, `language_model_only`, 32,768-token context, 8 concurrent requests) with `kv_cache: 5GiB` for A; B is the same file with `kv_cache: 16GiB` |
-| Requests | through the CapyCTL endpoint on the machine, streamed, `temperature: 0`, `chat_template_kwargs: {enable_thinking: false}` |
+| Requests | through the Keystone endpoint on the machine, streamed, `temperature: 0`, `chat_template_kwargs: {enable_thinking: false}` |
 | Measured | 2026-11-11 |
 
 [fanout.py](fanout.py) is the client:
@@ -103,7 +103,7 @@ reasons.
 ## Confidential Computing
 
 The only RTX PRO 6000 available was Verda's CC image. Two things were needed there, neither
-from CapyCTL:
+from Keystone:
 
 1. The GPU starts "not ready" (`cudaGetDeviceCount` error 802) until the guest runs
    `nvidia-smi conf-compute -srs 1`.
@@ -114,7 +114,7 @@ from CapyCTL:
    in `vllm/v1/worker/gpu/buffer_utils.py`), and a CC guest's GPU cannot read that memory
    [INFERENCE from the fix: no CC documentation was read]. Reporting UVA as unavailable
    (`vllm.utils.platform_utils.is_uva_available`, [nouva/sitecustomize.py](nouva/sitecustomize.py))
-   makes vLLM use its non-UVA buffers, and both models then answer correctly. CapyCTL does not
+   makes vLLM use its non-UVA buffers, and both models then answer correctly. Keystone does not
    let a deployment set `PYTHONPATH`, so the hook was a one-line `.pth` file in that machine's
    vLLM environment ([setup.sh](setup.sh)). [bisect.sh](bisect.sh) is the hand-launch check
    used to find it.
@@ -125,8 +125,8 @@ Before the fix the engine also stopped on `AssertionError: request.num_output_pl
 ## Checks
 
 - CPU and Fake-engine tests are not qualification, and neither is this page: one rented
-  machine, one day, a CC-specific hook outside CapyCTL.
+  machine, one day, a CC-specific hook outside Keystone.
 - Not compared: TensorFold's own fan-out (not released when this ran), DSpine, a real
   RTX 5090, and GB10. For scale, the recipe on one GB10 decodes 33.9 tokens/s on one stream
-  and 177 at 8 (its [README](../../vllm/qwen3.8-27b-capyctl-nvfp4-gb10/)).
+  and 177 at 8 (its [README](../../vllm/qwen3.8-27b-shardiolabs-nvfp4-gb10/)).
 - Temperature 0 throughout; Ash's sampling settings are not known.

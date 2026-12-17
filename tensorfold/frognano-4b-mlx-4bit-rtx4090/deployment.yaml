@@ -1,22 +1,22 @@
 # FrogNano-4B-2609, MLX affine 4-bit (groups of 64), on TensorFold 0.6.3,
 # one RTX 4090 Laptop GPU (16 GB).
-# capyctl deploy model --file deployment.yaml
+# keystone deploy model --file deployment.yaml
 schema_version: 1
 kind: deployment
 name: frognano-4b-tf
-# The profile `capyctl engine add <tensorfold venv>` registered.
+# The profile `keystone engine add <tensorfold venv>` registered.
 engine: tensorfold
 # Downloaded into <models>/sources on first deploy, pinned to this commit.
 # The checkpoint is converted from microsoft/FrogNano-4B-2609; convert/ has
 # the script.
-model: {hf: capyctl/FrogNano-4B-2609-MLX-4bit@f779b2f71f8f87a1357f526a83e35be691a976cc}
+model: {hf: shardiolabs/FrogNano-4B-2609-MLX-4bit@f779b2f71f8f87a1357f526a83e35be691a976cc}
 # TensorFold cannot free its memory while it runs, so the model never parks.
 residency: restart_only
 devices: [{id: gpu0}]
 # TensorFold states its memory: `cold` covers the start, `ready` the running
 # engine; `parking` and `wake` repeat them and `parked` holds nothing.
-# CapyCTL passes the ready GPU bytes to TensorFold as its memory cap and starts
-# it with --parallel 8 (edurdias/capyctl#47): TensorFold logs a startup
+# Keystone passes the ready GPU bytes to TensorFold as its memory cap and starts
+# it with --parallel 8 (shardiolabs/keystone#47): TensorFold logs a startup
 # estimate of 7.3 GiB within the 11 GiB for eight streams of up to 32,768
 # tokens, starts at about 3.1 GiB and grows with the streams' requests: 7.3 GiB
 # peak in the benchmark, 9.9 GiB with eight 28k-token prompts at once. The

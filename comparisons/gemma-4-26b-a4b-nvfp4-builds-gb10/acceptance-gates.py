@@ -36,7 +36,7 @@ def fresh_code():
 def load_benchmark():
     root = Path(__file__).resolve().parents[2]
     spec = importlib.util.spec_from_file_location(
-        "capyctl_bench", root / "tools/capyctl-bench/capyctl_bench.py"
+        "shardiolabs_bench", root / "tools/shardiolabs-bench/shardiolabs_bench.py"
     )
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module

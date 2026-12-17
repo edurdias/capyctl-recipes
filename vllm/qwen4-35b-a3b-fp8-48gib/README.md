@@ -1,16 +1,16 @@
 # Qwen4-35B-A3B FP8 on stock vLLM 0.35.0, 48 GiB tier (65k, zero remote code)
 
-Measured through CapyCTL 0.4.0 on a single NVIDIA RTX 6000 Ada Generation (SM89, 48 GiB VRAM; **41.5 GiB** peak sampled GPU VRAM; `request: 42GiB`). Upgrades this recipe from the earlier unreleased vLLM nightly (`trust_remote_code: true`) to **stock upstream `vLLM 0.35.0`** with no engine patches and **`trust_remote_code: false`**, serving [`capyctl/Qwen4-35B-A3B-FP8`](https://huggingface.co/capyctl/Qwen4-35B-A3B-FP8) (rebuilt from pinned [`Qwen/Qwen4-35B-A3B-FP8`](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) via [convert/patch_qwen4_compat.py](convert/patch_qwen4_compat.py) with byte-identical weights).
+Measured through Keystone 0.4.0 on a single NVIDIA RTX 6000 Ada Generation (SM89, 48 GiB VRAM; **41.5 GiB** peak sampled GPU VRAM; `request: 42GiB`). Upgrades this recipe from the earlier unreleased vLLM nightly (`trust_remote_code: true`) to **stock upstream `vLLM 0.35.0`** with no engine patches and **`trust_remote_code: false`**, serving [`shardiolabs/Qwen4-35B-A3B-FP8`](https://huggingface.co/shardiolabs/Qwen4-35B-A3B-FP8) (rebuilt from pinned [`Qwen/Qwen4-35B-A3B-FP8`](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) via [convert/patch_qwen4_compat.py](convert/patch_qwen4_compat.py) with byte-identical weights).
 
 | | |
 |---|---|
 | Hardware | 1x NVIDIA RTX 6000 Ada Generation (SM89, 48 GiB VRAM), 70 GiB host RAM, x86_64 |
 | System | Ubuntu 22.04.5 LTS, NVIDIA driver 595.91.07, CUDA 13.0 runtime |
 | Engine | Stock `vLLM 0.35.0` in a `uv` venv (`torch 2.14.0+cu130`, `transformers 5.25.1`), no patches, `trust_remote_code: false` |
-| Model | [`capyctl/Qwen4-35B-A3B-FP8`](https://huggingface.co/capyctl/Qwen4-35B-A3B-FP8) at `27d06300363e4d46090bce88b551e66d9b79b52d` (41 pinned files, 56.03 GiB safetensors; byte-identical weights from `Qwen/Qwen4-35B-A3B-FP8@96ea0a8503cae69ab63ba4710bce595e50d2998e`, rebuilt by [convert/patch_qwen4_compat.py](convert/patch_qwen4_compat.py)) |
+| Model | [`shardiolabs/Qwen4-35B-A3B-FP8`](https://huggingface.co/shardiolabs/Qwen4-35B-A3B-FP8) at `27d06300363e4d46090bce88b551e66d9b79b52d` (41 pinned files, 56.03 GiB safetensors; byte-identical weights from `Qwen/Qwen4-35B-A3B-FP8@96ea0a8503cae69ab63ba4710bce595e50d2998e`, rebuilt by [convert/patch_qwen4_compat.py](convert/patch_qwen4_compat.py)) |
 | KV cache | FP8 (`kv_cache_dtype: fp8`), `4GiB` grant (`65,536` context, `8` concurrent streams, text-only `language_model_only: true`) |
 | Parsers | `reasoning_parser: qwen3`, `tool_call_parser: qwen3_coder` |
-| CapyCTL | `0.4.0`, `capyctl start standalone` |
+| Keystone | `0.4.0`, `keystone start standalone` |
 | Measured | 2026-12-16 |
 
 ## Sizing and compatibility notes
@@ -22,22 +22,22 @@ Measured through CapyCTL 0.4.0 on a single NVIDIA RTX 6000 Ada Generation (SM89,
 ## Run it
 
 ```bash
-capyctl engine add ~/vllm-0.35.0-venv --name vllm \
+keystone engine add ~/vllm-0.35.0-venv --name vllm \
   --approve-option=--enable-prefix-caching \
   --approve-option=--enable-prompt-tokens-details \
   --approve-option=--disable-flashinfer-autotune
-capyctl deploy model --file deployment.yaml
-capyctl start deployment qwen4-35b-a3b-fp8-48gib --wait
+keystone deploy model --file deployment.yaml
+keystone start deployment qwen4-35b-a3b-fp8-48gib --wait
 ```
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
   -H 'content-type: application/json' \
   -d '{"model":"qwen4-35b-a3b-fp8-48gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":256,"temperature":0}' <<< "Authorization: Bearer $KEY"
 ```
 
-## Measured through CapyCTL 0.4.0
+## Measured through Keystone 0.4.0
 
 All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 output tokens); concurrency rows report 5-round medians (512 output tokens).
 
@@ -51,7 +51,7 @@ All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 
 | TTFT p50, pooled across 5 rounds (1 / 2 / 4 / 8 streams) | 0.153 / 0.301 / 0.308 / 0.321 s |
 | Peak sampled used GPU memory (`bench/results.json`) | **41.5 GiB** (`42,420 MiB` observed via `nvidia-smi` outside `bench/`) |
 
-Full `capyctl-bench 0.3.1` output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
+Full `shardiolabs-bench 0.3.1` output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 
 ![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
 
@@ -59,7 +59,7 @@ Full `capyctl-bench 0.3.1` output: [bench/summary.md](bench/summary.md) · [benc
 
 ## Serving contract
 
-Checked 2026-12-16 through CapyCTL 0.4.0 with [verify_chat_contract.py](../../tools/chat-contract/) on the NVIDIA RTX 6000 Ada 48 GB.
+Checked 2026-12-16 through Keystone 0.4.0 with [verify_chat_contract.py](../../tools/chat-contract/) on the NVIDIA RTX 6000 Ada 48 GB.
 
 | Manifest | Thinking on | Thinking off (`enable_thinking`) | Tool call | JSON schema | Prefix cache (cold → cached) | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|

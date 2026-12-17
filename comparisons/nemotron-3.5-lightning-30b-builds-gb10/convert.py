@@ -91,14 +91,14 @@ def main():
         for base in changed:
             mapping[base] = {"quant_algo":"W4A16_NVFP4","group_size":16}
     qc = config["quantization_config"]
-    hf["producer"] = qc["producer"] = {"name":"capyctl-pytorch","version":torch.__version__}
+    hf["producer"] = qc["producer"] = {"name":"keystone-pytorch","version":torch.__version__}
     for descriptor in (qc,hf["quantization"]):
         for field in ("ignore","exclude_modules"):
             if field in descriptor:
                 descriptor[field] = [n for n in descriptor[field] if n not in changed]
     for group in qc["config_groups"].values():
         group["targets"] = [n for n in group["targets"] if n not in changed]
-    qc["config_groups"]["capyctl_w4a16"] = {"weights":{"dynamic":False,"num_bits":4,"type":"float","group_size":16},"input_activations":None,"targets":changed}
+    qc["config_groups"]["keystone_w4a16"] = {"weights":{"dynamic":False,"num_bits":4,"type":"float","group_size":16},"input_activations":None,"targets":changed}
     for filename,data in (("config.json",config),("hf_quant_config.json",hf)):
         (a.out/filename).write_text(json.dumps(data,indent=2)+"\n")
     meta = headers(a.out)

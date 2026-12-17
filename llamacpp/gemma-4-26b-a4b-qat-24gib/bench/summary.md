@@ -1,6 +1,6 @@
 # Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10.
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Gemma 4 26B-A4B QAT Q4_0 (8x32k, projected 24 GiB fit) · llama.cpp 1.1.0 · 1× NVIDIA GB10.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
@@ -134,4 +134,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 25.6 |
 | 8 | 26.6 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

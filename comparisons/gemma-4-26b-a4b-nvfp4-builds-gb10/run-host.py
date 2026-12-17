@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""One host, one owned CapyCTL session; never stop an existing engine.
+"""One host, one owned Keystone session; never stop an existing engine.
 
-Run on the lab host, from a checkout containing tools/capyctl-bench.
+Run on the lab host, from a checkout containing tools/shardiolabs-bench.
 Default is NVIDIA's build on SGLang with a 131k-context serving configuration. A new checkpoint
-plugs in with --checkpoint PATH and a key such as vl-capyctl-mtp-2.
+plugs in with --checkpoint PATH and a key such as vl-keystone-mtp-2.
 """
 import argparse
 import json
@@ -37,13 +37,13 @@ def memory():
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('key', nargs='?', default='sg-nvidia-none')
-    p.add_argument('--capyctl', type=Path, default=os.environ.get('CAPYCTL'), required='CAPYCTL' not in os.environ)
+    p.add_argument('--keystone', type=Path, default=os.environ.get('KEYSTONE'), required='KEYSTONE' not in os.environ)
     p.add_argument('--sglang-venv', type=Path, default=Path.home()/'sglang-0.5.22-venv')
     p.add_argument('--vllm-venv', type=Path, default=Path.home()/'vllm-0.32.0-lmcache-venv')
     p.add_argument('--checkpoint')
     p.add_argument('--drafter-path', type=Path, help='approved local metadata wrapper for the pinned drafter')
     p.add_argument('--deployment-file', type=Path, help='shipped YAML; substitute only target checkpoint and /home/me drafter prefix')
-    p.add_argument('--full-sweep', action='store_true', help='Qwen run-5 full capyctl-bench sweep and warm restart')
+    p.add_argument('--full-sweep', action='store_true', help='Qwen run-5 full shardiolabs-bench sweep and warm restart')
     p.add_argument('--public-mtp-screen', action='store_true', help='public checkpoint MTP3 comparison; review output/acceptance before deciding native quality')
     p.add_argument('--probe-script', type=Path, help='native acceptance measurement script, run before the parser guard for a cold first request')
     p.add_argument('--probe-soak', action='store_true', help='include four simultaneous long-context retrieval requests')
@@ -75,7 +75,7 @@ def main():
             continue
         try:
             name = (proc/'comm').read_text().strip()
-            if name in ('capyctl', 'llama-server') or name.startswith(('VLLM::', 'sglang::')):
+            if name in ('keystone', 'llama-server') or name.startswith(('VLLM::', 'sglang::')):
                 engines.append((proc.name, name))
         except (OSError, ProcessLookupError):
             continue
@@ -90,7 +90,7 @@ def main():
             p.error('only declared engine tuning variables may be recorded')
         env[key] = value
     state = args.work/'state'
-    c = [args.capyctl, '--state-dir', state]
+    c = [args.keystone, '--state-dir', state]
     sg = args.sglang_venv.expanduser()
     vl = args.vllm_venv.expanduser()
     recipe = deployment(args.key, args.checkpoint, args.setting, args.drafter_path)
@@ -123,7 +123,7 @@ def main():
     role = None
     deployed = False
     before = memory()
-    result = {'key': args.key, 'launcher': 'CapyCTL standalone', 'checkpoint': recipe['model'],
+    result = {'key': args.key, 'launcher': 'Keystone standalone', 'checkpoint': recipe['model'],
               'lmcache': recipe['lmcache'],
               'kv_cache_dtype': recipe['engine_config']['kv_cache_dtype'],
               'drafter_path': str(args.drafter_path.expanduser()) if args.drafter_path else None,
@@ -163,7 +163,7 @@ def main():
             for tag, venv in (('sglang', sg), ('vllm', vl)):
                 with (args.work/(tag+'-fingerprint.txt')).open('wb') as fingerprint:
                     command([venv/'bin/python', Path(__file__).with_name('inspect-engine.py')], fingerprint, env=env)
-            command([args.capyctl, '--version'], log)
+            command([args.keystone, '--version'], log)
             role = subprocess.Popen(list(map(str, c+['start', 'standalone', '--listen', '127.0.0.1:18543', '--management-listen', '127.0.0.1:18544', '--engine-ports', '8300-8319', '--set', 'host.resource_policy.memory.system.managed_limit=100GiB', '--set', 'host.resource_policy.memory.system.free_reserve=10GiB', '--json'])), stdout=rolelog, stderr=rolelog, env=env)
             deadline = time.monotonic()+180
             while time.monotonic() < deadline:
@@ -220,7 +220,7 @@ def main():
                          '--api-key-file', credentials[0], '--out', args.work/'accuracy'], log, env=env, timeout=7200)
             if args.full_sweep:
                 result['mode'] = 'shipped full sweep'
-                command([sys.executable, root/'tools/capyctl-bench/capyctl_bench.py', 'run',
+                command([sys.executable, root/'tools/shardiolabs-bench/shardiolabs_bench.py', 'run',
                          '--endpoint', 'http://127.0.0.1:18543/v1', '--api-key-file', credentials[0],
                          '--model', name, '--label', name, '--concurrency', '1-8', '--rounds', '5',
                          '--context-sweep', '0.5k,1k,2k,4k,8k,16k,32k', '--runs', '3',

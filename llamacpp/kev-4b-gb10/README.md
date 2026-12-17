@@ -6,7 +6,7 @@
 | System | Ubuntu 24.04, NVIDIA driver 580.173.02, CUDA 13.0 toolkit in `/usr/local/cuda` |
 | Engine | llama.cpp `llama-server` built from tag `v0.7.0` (commit `620d222`, `-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=121a-real`) |
 | Model | [`ggml-org/Kev-4B-GGUF`](https://huggingface.co/ggml-org/Kev-4B-GGUF) at `d924f2e2c3872da8b8aaf3eb4453b4126deceb79`: `Kev-4B-Q8_0.gguf` |
-| CapyCTL | `main` at `8824b622` for the commands below; `main` at `075023d7` for the capyctl-bench run; `capyctl start standalone` |
+| Keystone | `main` at `8824b622` for the commands below; `main` at `075023d7` for the shardiolabs-bench run; `keystone start standalone` |
 | Measured | 2026-10-18 |
 
 Kev-4B (`jaredpalmer/kev-4b`, built on Qwen3.5-4B-Base) is a 4B decision model, 4.5 GB as a Q8_0 GGUF. It is a decision model: it does not generate text, it answers typed
@@ -16,12 +16,12 @@ It answers one question about a 200-token text in **88 ms**, starts in 16 s, and
 
 ## Run it
 
-Decision models need CapyCTL 0.1.5 or later (`api: decisions`).
+Decision models need Keystone 0.1.5 or later (`api: decisions`).
 Download the model into the models directory (the pinned command is in
 `deployment.yaml`) and register the engine:
 
 ```bash
-capyctl engine add ~/llamacpp-v0.7.0/build/bin/llama-server --name llamacpp
+keystone engine add ~/llamacpp-v0.7.0/build/bin/llama-server --name llamacpp
 ```
 
 ```text
@@ -29,12 +29,12 @@ Registered llamacpp (llamacpp 0.7.0)
 
   Executable     /home/me/llamacpp-v0.7.0/build/bin/llama-server
   Deep park      disabled
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 1)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 1)
   Published      yes
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -44,11 +44,11 @@ Deployment kev-4b created (revision 1)
   Deployment ID       01M57B4TQSYY4VFM40VER8HVGM
   Operation           01M57B4TQSREVAMXAFZENFT7JJ
   Checkpoint digest   being measured
-the checkpoint digest of kev-4b is being measured; `capyctl start deployment kev-4b --wait` waits for it and starts the deployment
+the checkpoint digest of kev-4b is being measured; `keystone start deployment kev-4b --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment kev-4b --wait
+keystone start deployment kev-4b --wait
 ```
 
 ```text
@@ -64,7 +64,7 @@ Started kev-4b: ready
 Ask it something:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/systemone \
   -H @- -H 'Content-Type: application/json' \
   -d '{"model": "kev-4b", "state": "The ticket says: my card was charged twice for one order.", "questions": {"team": {"type": "choice", "instructions": "Which team should handle this ticket?", "criteria": {"billing": "charges, refunds, invoices", "shipping": "deliveries and tracking", "technical": "bugs and errors"}}, "urgent": {"type": "noul", "instructions": "Is the customer losing money right now?"}}}' \
@@ -110,9 +110,9 @@ HTTP 400
 | Number | Value |
 |---|---|
 | Ready time, cold | 15.7 s (first deploy, including the checkpoint digest) |
-| Ready time, warm | 3.6 s after `capyctl stop deployment kev-4b` |
+| Ready time, warm | 3.6 s after `keystone stop deployment kev-4b` |
 | First decision | 150 ms after a cold start, 138 ms after a warm one (the request above) |
-| Peak memory | 25.9 GiB measured by CapyCTL (`startup.measured`) against the 28 GiB it reserves |
+| Peak memory | 25.9 GiB measured by Keystone (`startup.measured`) against the 28 GiB it reserves |
 | Decisions/s, 1 / 2 / 4 / 8 users | 1.51 / 1.60 / 1.61 / 1.60 (3 questions, a 2k-token text each) |
 | Questions/s, 1 / 2 / 4 / 8 users | 4.54 / 4.81 / 4.82 / 4.79 |
 | Repeated text | 649 ms p50 against 658 ms for new texts (3 questions, 2k tokens) |
@@ -137,7 +137,7 @@ so no cache helps.
 
 ![Summary](bench/summary/summary-wide.png)
 
-The capyctl-bench run was `capyctl_bench.py run --decisions --accuracy
+The shardiolabs-bench run was `shardiolabs_bench.py run --decisions --accuracy
 --accuracy-sets all --concurrency 1,2,4,8`. Its README defines every metric,
 and the report lists the pinned dataset revisions and row hashes. The same run
 for seven more deployments is in the
@@ -147,8 +147,8 @@ for seven more deployments is in the
 
 - **Memory.** The 4.5 GB checkpoint peaks at 25.9 GiB with a 16,384-token context and batch. Shorter contexts were not measured; 16,384 tokens covers API-Bank's longest requests.
 - **No parking.** Decision models start and stop (`residency: restart_only`);
-  when CapyCTL needs the memory it stops the model, and the next request starts
+  when Keystone needs the memory it stops the model, and the next request starts
   it again in about 4 seconds.
 - **Unauthenticated loopback surfaces.** As for every llama.cpp deployment,
-  `capyctl status deployment` notes that llama-server's own routes answer
-  without a key on its loopback listener; CapyCTL's endpoint still requires one.
+  `keystone status deployment` notes that llama-server's own routes answer
+  without a key on its loopback listener; Keystone's endpoint still requires one.

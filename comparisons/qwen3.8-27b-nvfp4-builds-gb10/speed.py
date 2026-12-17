@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Speed table from a run-host.sh results directory (capyctl-bench results files).
+"""Speed table from a run-host.sh results directory (shardiolabs-bench results files).
 
 usage: speed.py <results dir> [<results dir> ...]   (prints Markdown)
 

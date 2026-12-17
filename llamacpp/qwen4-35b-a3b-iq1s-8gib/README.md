@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B UD-IQ1_S on llama.cpp, 8 GiB (fast 1×32k)
 
-Measured through published CapyCTL 0.2.3 on a 16 GB RTX 4090 Laptop GPU with **8,430 MiB** pinned in a separate CUDA process (`cudaMalloc(8192 MiB)` + CUDA context), leaving **7,451 MiB (7.28 GiB)** of free physical VRAM before launch. Decode speed reflects this laptop's CPU RAM and GPU memory bandwidth rather than a specific physical 8 GB card's; the memory cap enforces the 8 GiB fit with ~1.2 GiB headroom for display/OS overhead on an 8 GB GPU.
+Measured through published Keystone 0.2.3 on a 16 GB RTX 4090 Laptop GPU with **8,430 MiB** pinned in a separate CUDA process (`cudaMalloc(8192 MiB)` + CUDA context), leaving **7,451 MiB (7.28 GiB)** of free physical VRAM before launch. Decode speed reflects this laptop's CPU RAM and GPU memory bandwidth rather than a specific physical 8 GB card's; the memory cap enforces the 8 GiB fit with ~1.2 GiB headroom for display/OS overhead on an 8 GB GPU.
 
 For **8 concurrent streams** under the same 8 GiB cap, see the companion [8×16k C8 recipe](../qwen4-35b-a3b-iq1s-8gib-8x16k/).
 
@@ -10,8 +10,8 @@ For **8 concurrent streams** under the same 8 GiB cap, see the companion [8×16k
 | System | Ubuntu 26.04.1, NVIDIA driver 620.70.10, CUDA 13.5 |
 | Engine | llama.cpp `llama-server` `1.1.1-dev`, commit `8b8662c`, `-DGGML_CUDA=ON` |
 | Model | [`unsloth/Qwen4-35B-A3B-GGUF`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) at `400b9113d44de8dfb8541a690aebbeaf8f597d3b`, `UD-IQ1_S`: two shards (19.81 GiB total), the second (10.73 GiB) holding only the PLE table |
-| CapyCTL | `0.2.3` (official `capyctl-0.2.3-linux-x86_64.tar.gz`), `capyctl start standalone`. Requires 0.2.3 or later (0.2.1 refuses split PLE manifests, [capyctl#337](https://github.com/edurdias/capyctl/issues/337)) |
-| Measured | 2026-12-08 (capped timing & `capyctl-bench`), 2026-12-07–08 (`UD-IQ1_S` Q8 KV accuracy) |
+| Keystone | `0.2.3` (official `keystone-0.2.3-linux-x86_64.tar.gz`), `keystone start standalone`. Requires 0.2.3 or later (0.2.1 refuses split PLE manifests, [keystone#337](https://github.com/shardiolabs/keystone/issues/337)) |
+| Measured | 2026-12-08 (capped timing & `shardiolabs-bench`), 2026-12-07–08 (`UD-IQ1_S` Q8 KV accuracy) |
 
 Fitting `UD-IQ1_S` with a full **32,768-token window** inside **6.81 GiB** of VRAM while maximizing single-stream speed combines three settings:
 
@@ -23,12 +23,12 @@ Fitting `UD-IQ1_S` with a full **32,768-token window** inside **6.81 GiB** of VR
 
 The manifest pins both shards at the commit above, so no manual download is needed: the host
 downloads and verifies them into its model store (`~/models/sources`) on the first start.
-The cold ready time below excludes that one-time download. `capyctl start deployment --wait`
+The cold ready time below excludes that one-time download. `keystone start deployment --wait`
 waits at most 900 s for it; if the download takes longer, the command exits with
 `model_source_pending` while the download continues, and running it again resumes the wait.
 
 ```bash
-capyctl engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
+keystone engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
 ```
 
 ```text
@@ -39,8 +39,8 @@ Registered llamacpp (llamacpp 1.1.1-dev)
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
-capyctl start deployment qwen4-35b-a3b-8gib --wait
+keystone deploy model --file deployment.yaml
+keystone start deployment qwen4-35b-a3b-8gib --wait
 ```
 
 ```text
@@ -52,15 +52,15 @@ Started qwen4-35b-a3b-8gib: ready
 ```
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
   -H 'content-type: application/json' \
   -d '{"model":"qwen4-35b-a3b-8gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":256,"temperature":0}' <<< "Authorization: Bearer $KEY"
 ```
 
-Returned `content: "391"` with separated `reasoning_content` (`41.8 tok/s`). A tool call (`get_weather`, `{"city":"Lisbon"}`) returned through the CapyCTL endpoint with `finish_reason: tool_calls` (`43.6 tok/s`).
+Returned `content: "391"` with separated `reasoning_content` (`41.8 tok/s`). A tool call (`get_weather`, `{"city":"Lisbon"}`) returned through the Keystone endpoint with `finish_reason: tool_calls` (`43.6 tok/s`).
 
-## Measured through CapyCTL 0.2.3 (under 7.28 GiB free-VRAM cap)
+## Measured through Keystone 0.2.3 (under 7.28 GiB free-VRAM cap)
 
 | | |
 |---|---|
@@ -74,7 +74,7 @@ Returned `content: "391"` with separated `reasoning_content` (`41.8 tok/s`). A t
 | Peak GPU memory (`llama-server`) | **6.81 GiB** (`6,924 MiB` at ready, 524 MiB still free under the 7.28 GiB ceiling), against the 7 GiB GPU and 20 GiB RAM reserved |
 | Concurrency | 1 request at a time (`max_concurrent_requests: 1`, 32,768-token context) |
 
-Full `capyctl-bench 0.3.1` output (3 runs per context point, 128 output tokens; 3 rounds at 1 stream, 512 output tokens, `temperature: 0`, thinking on): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
+Full `shardiolabs-bench 0.3.1` output (3 runs per context point, 128 output tokens; 3 rounds at 1 stream, 512 output tokens, `temperature: 0`, thinking on): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 
 ![Single-stream decode speed by prompt length under the 8 GiB cap](bench/charts/context-decode_tps.png)
 
@@ -86,7 +86,7 @@ If you need multiple concurrent users on an 8 GB card, use [llamacpp/qwen4-35b-a
 
 ## Serving contract
 
-Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the RTX 4090 Laptop GPU without the free-VRAM cap (the checks cover behavior, not memory fit).
+Checked 2026-12-09 through Keystone 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the RTX 4090 Laptop GPU without the free-VRAM cap (the checks cover behavior, not memory fit).
 
 | Manifest | Thinking on | Thinking off | Tool call | JSON schema | Cached prompt tokens, turn 2 / 3 | TTFT, cold → cached | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|---|
@@ -107,7 +107,7 @@ them. Recommended per-request sampling for this model: `temperature: 1.0`, `top_
 
 ## Accuracy
 
-This recipe serves the exact same `UD-IQ1_S` GGUF checkpoint (`400b9113`) and `kv_cache_dtype: q8_0` setting evaluated in the [12 GiB recipe](../qwen4-35b-a3b-iq1s-12gib/#accuracy), differing only in CPU vs. GPU placement of MoE layers (`--n-cpu-moe 16`). On the full suite through CapyCTL 0.2.3 (`temperature: 0`, 2,048-token cap):
+This recipe serves the exact same `UD-IQ1_S` GGUF checkpoint (`400b9113`) and `kv_cache_dtype: q8_0` setting evaluated in the [12 GiB recipe](../qwen4-35b-a3b-iq1s-12gib/#accuracy), differing only in CPU vs. GPU placement of MoE layers (`--n-cpu-moe 16`). On the full suite through Keystone 0.2.3 (`temperature: 0`, 2,048-token cap):
 
 - **Q8_0 KV (`UD-IQ1_S`, C8):** GSM8K **243/250 (97.2%)**, tool-call checks **29/30** ([12 GiB accuracy JSON](../qwen4-35b-a3b-iq1s-12gib/bench/accuracy-q8_0.json)).
 - **F16 KV (`UD-IQ1_S`, C1):** GSM8K **244/250 (97.6%)**, tool-call checks **29/30** ([12 GiB F16 JSON](../qwen4-35b-a3b-iq1s-12gib/bench/accuracy.json)).

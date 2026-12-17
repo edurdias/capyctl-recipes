@@ -1,6 +1,6 @@
 # GPT-OSS-20B MXFP4 16 GiB (8x16k Q8 KV) vs GPT-OSS-20B MXFP4 12 GiB (1x32k, --n-cpu-moe 2) vs GPT-OSS-20B MXFP4 12 GiB (8x16k, --n-cpu-moe 5) vs GPT-OSS-20B MXFP4 8 GiB (1x32k, --n-cpu-moe 12) vs GPT-OSS-20B MXFP4 8 GiB (8x16k, --n-cpu-moe 15)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with GPT-OSS-20B MXFP4 16 GiB (8x16k Q8 KV).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with GPT-OSS-20B MXFP4 16 GiB (8x16k Q8 KV).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
@@ -145,4 +145,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 13.0 | – | 11.0 (-15.1%) | – | 7.05 (-45.5%) |
 | 8 | 13.0 | – | 11.0 (-15.1%) | – | 7.05 (-45.6%) |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

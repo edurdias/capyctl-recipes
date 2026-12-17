@@ -7,12 +7,12 @@
 | Engine | vLLM 0.31.0 in a venv (torch 2.13.0+cu130, flashinfer-python 0.7.0.post1), Python 3.12 |
 | Model | [`nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4) at `579ffa0b659bc681b89e649fa7c2d5089399602e` (70 GB) |
 | Drafter | [`nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4-LiLiCorr`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4-LiLiCorr) at `7c7221aeb4cb3139307aa457f7dce11a8fb6ceb2` (1.3 GB), 5 draft tokens |
-| CapyCTL | 0.1.3 release (`345806a5`), `capyctl start standalone`, managed limit 108 GiB, free reserve 8 GiB |
+| Keystone | 0.1.3 release (`345806a5`), `keystone start standalone`, managed limit 108 GiB, free reserve 8 GiB |
 | Measured | 2026-10-16 |
 
 Super VL is NVIDIA's 120B-A12B vision-language model (Mamba-2, mixture of
 experts and attention layers, a vision encoder), released 2026-10-15. This is
-NVIDIA's DGX Spark recipe for vLLM run through CapyCTL, changed after testing:
+NVIDIA's DGX Spark recipe for vLLM run through Keystone, changed after testing:
 4 running requests instead of 1 (one user loses nothing) and 5 LiLiCorr draft
 tokens instead of 7. vLLM 0.31.0 already has the architecture, the LiLiCorr
 speculator and every option NVIDIA's recipe uses; no nightly is needed.
@@ -31,7 +31,7 @@ you approve for it (the pinned commands are in `deployment.yaml`). Register
 vLLM 0.31.0 with that approval and the V2 model runner LiLiCorr needs:
 
 ```bash
-capyctl engine add ~/vllm-0.31.0-venv --approve-option=--speculative-config \
+keystone engine add ~/vllm-0.31.0-venv --approve-option=--speculative-config \
   --approve-path ~/drafters --env VLLM_USE_V2_MODEL_RUNNER=1
 ```
 
@@ -41,17 +41,17 @@ Registered vllm (vllm 0.31.0)
   Executable     /home/me/vllm-0.31.0-venv/bin/vllm
   Deep park      enabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 2)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 2)
   Published      yes
 ```
 
 The checkpoint ships its configuration code, so the profile must allow it: in
 `engines.yaml`, set `"trust_remote_code": true` in the profile's `security`
-(`capyctl engine add` has no option for it), then start CapyCTL with room for
+(`keystone engine add` has no option for it), then start Keystone with room for
 the 96 GiB this holds:
 
 ```bash
-capyctl start standalone \
+keystone start standalone \
   --set host.resource_policy.memory.system.managed_limit=108GiB \
   --set host.resource_policy.memory.system.free_reserve=8GiB
 ```
@@ -59,8 +59,8 @@ capyctl start standalone \
 Set the drafter path in `deployment.yaml` to yours, then:
 
 ```bash
-capyctl deploy model --file deployment.yaml
-capyctl start deployment nemotron-super-vl --wait
+keystone deploy model --file deployment.yaml
+keystone start deployment nemotron-super-vl --wait
 ```
 
 ```text
@@ -79,7 +79,7 @@ the start goes on). Run the start again; the next one took 23 minutes, and
 every start after that 3 to 15 minutes.
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/chat/completions \
   -H @- -H 'Content-Type: application/json' \
   -d '{"model": "nemotron-super-vl", "messages": [{"role": "user", "content": "What is the capital of Australia? Answer in one sentence."}], "temperature": 0}' \
@@ -98,23 +98,23 @@ The thinking comes back in `reasoning`.
 |---|---|
 | Ready time, cold | over 30 minutes the first time on a machine (kernel builds); 685 s on a new deployment once they are built |
 | Ready time, warm | 540 s (166 to 892 s across this model's runs) |
-| Time to first token | 0.35 s (median, capyctl-bench's prompt set, `max_tokens: 512`, one request at a time) |
+| Time to first token | 0.35 s (median, shardiolabs-bench's prompt set, `max_tokens: 512`, one request at a time) |
 | Decode, one stream | 42.7 tokens/s (same requests) |
-| Peak memory | 96.7 GiB measured by CapyCTL (`startup.measured`) against the 97.2 GiB it reserves |
+| Peak memory | 96.7 GiB measured by Keystone (`startup.measured`) against the 97.2 GiB it reserves |
 | GSM8K (250 questions, final number in `\boxed{}`, `max_tokens: 8192`, 4 at a time) | 97.2% (243 of 250; 2 answers cut at `max_tokens`) |
 | Tool calls (30 cases, `max_tokens: 256`) | 27 of 30; the right function in all 30, and the 3 misses hit the 256-token limit while writing the call's arguments (invalid JSON) |
 
 Thinking on (the model's default), temperature 0 for the checks and accuracy,
-capyctl-bench's defaults for the sweeps.
+shardiolabs-bench's defaults for the sweeps.
 
-## Checks through CapyCTL
+## Checks through Keystone
 
 | Check | Result |
 |---|---|
 | Short answer | "The capital of Australia is Canberra.", 309 characters of reasoning |
 | Tool call (`get_weather`) | finish `tool_calls`, `get_weather {"city": "Lisbon"}` |
 | Image (a red 64x64 PNG as `image_url`) | "Red" |
-| Streaming with usage | vLLM's per-request `metrics` and CapyCTL's per-request metrics on the usage chunk |
+| Streaming with usage | vLLM's per-request `metrics` and Keystone's per-request metrics on the usage chunk |
 
 ## Prompts and users
 
@@ -140,7 +140,7 @@ capyctl-bench's defaults for the sweeps.
 
 ## What was tested
 
-Everything below ran through CapyCTL on the same GB10; the
+Everything below ran through Keystone on the same GB10; the
 [comparison](../../comparisons/nemotron-3.5-super-vl-engines-gb10/) has the
 reports.
 
@@ -156,25 +156,25 @@ reports.
 
 ## Notes
 
-- **No parking.** CapyCTL parked the model in 4 s and released 81 GiB, but
+- **No parking.** Keystone parked the model in 4 s and released 81 GiB, but
   every wake (with LiLiCorr, without a drafter, without the Mamba cache's
   stochastic rounding and without its shared prefix checkpoints) failed
-  CapyCTL's wake canary: the reloaded model's greedy answer differed from its
-  first one (`wake_mismatch`), and CapyCTL stops a model in that state instead
-  of serving it. vLLM alone does the same, with no CapyCTL: after
+  Keystone's wake canary: the reloaded model's greedy answer differed from its
+  first one (`wake_mismatch`), and Keystone stops a model in that state instead
+  of serving it. vLLM alone does the same, with no Keystone: after
   `/sleep?level=2`, `/wake_up` and `reload_weights`, a greedy prompt that
   answered in prose before the sleep repeated `</think>` to its token limit.
-  The recipe says `residency: restart_only` (CapyCTL newer than 0.1.3 refuses
-  to park this model on vLLM); when CapyCTL needs the memory it stops the
+  The recipe says `residency: restart_only` (Keystone newer than 0.1.3 refuses
+  to park this model on vLLM); when Keystone needs the memory it stops the
   model, and the next request starts it again.
-- **Development mode.** CapyCTL starts vLLM with its sleep endpoints on for
-  deep parking unless the host turns deep parking off; `capyctl status
+- **Development mode.** Keystone starts vLLM with its sleep endpoints on for
+  deep parking unless the host turns deep parking off; `keystone status
   deployment` says so. With `restart_only` they are never used.
 - **Prefix caching is off.** With it on (vLLM's default, and NVIDIA's
   `--enable-mamba-shared-prefix-checkpoint --prefix-match-unit 64`), the same
   32k or 64k-token document sent a second time crashed the engine: vLLM found
   the first 26,496 (or 57,408) tokens cached, and its next step failed with
-  `CUDA error: an illegal memory access was encountered`. CapyCTL restarted
+  `CUDA error: an illegal memory access was encountered`. Keystone restarted
   the engine and served the waiting request about 9 minutes later. Without
   NVIDIA's two flags it still crashed; with `--no-enable-prefix-caching` the
   same documents answered twice, as fast as the first time (32k in 11.2 s,

@@ -1,6 +1,6 @@
 # Clef-Flash (Q8_0 GGUF) on llama.cpp, 12 GiB discrete GPU
 
-Measured through CapyCTL `0.2.1` on an RTX 4090 Laptop 16 GB discrete GPU. Sized to admit and run strictly inside CapyCTL standalone's managed GPU limit on a 12 GiB discrete card (`total - max(1 GiB, 8%)`, ~`11,258 MiB` on a `12,282 MiB` driver-reported card; `resources: {gpu: 10GiB, ram: 2GiB}`). Serves all 33/33 layers of [`ggml-org/Clef-Flash-GGUF`](https://huggingface.co/ggml-org/Clef-Flash-GGUF) (`Clef-Flash-Q8_0.gguf`, 8.99 GiB) entirely on the GPU at **9.83 GiB** (`10,070 MiB`) peak VRAM (**>1.1 GiB** headroom under the standalone managed limit), answering one question about a 200-token state in **84.7 ms** p50 (**87.6 ms** p95) and sustaining **2.14–2.16 requests/s** (**6.41–6.47 questions/s**) across C1–C8 with zero errors. Evaluated across all 2,192 held-out requests (5,294 questions, up to 7,389 tokens) using the same `Q8_0` checkpoint in an 8k 8-block CPU-offload run (`11.54 GiB` peak), `Q8_0` achieves **99.263%** held-out BF16 top-1 agreement (`5,255/5,294`) — clearing the **≥99%** agreement target.
+Measured through Keystone `0.2.1` on an RTX 4090 Laptop 16 GB discrete GPU. Sized to admit and run strictly inside Keystone standalone's managed GPU limit on a 12 GiB discrete card (`total - max(1 GiB, 8%)`, ~`11,258 MiB` on a `12,282 MiB` driver-reported card; `resources: {gpu: 10GiB, ram: 2GiB}`). Serves all 33/33 layers of [`ggml-org/Clef-Flash-GGUF`](https://huggingface.co/ggml-org/Clef-Flash-GGUF) (`Clef-Flash-Q8_0.gguf`, 8.99 GiB) entirely on the GPU at **9.83 GiB** (`10,070 MiB`) peak VRAM (**>1.1 GiB** headroom under the standalone managed limit), answering one question about a 200-token state in **84.7 ms** p50 (**87.6 ms** p95) and sustaining **2.14–2.16 requests/s** (**6.41–6.47 questions/s**) across C1–C8 with zero errors. Evaluated across all 2,192 held-out requests (5,294 questions, up to 7,389 tokens) using the same `Q8_0` checkpoint in an 8k 8-block CPU-offload run (`11.54 GiB` peak), `Q8_0` achieves **99.263%** held-out BF16 top-1 agreement (`5,255/5,294`) — clearing the **≥99%** agreement target.
 
 For **8 GiB** cards (`Q4_K_M` at 6.79 GiB under standalone's 7.0 GiB managed limit), see [8 GiB Q4_K_M](../clef-flash-q4km-8gib/) and the [Clef-Flash small-card comparison](../../comparisons/clef-flash-llamacpp-small-cards/).
 
@@ -10,23 +10,23 @@ For **8 GiB** cards (`Q4_K_M` at 6.79 GiB under standalone's 7.0 GiB managed lim
 | System | Ubuntu 26.04.1, NVIDIA driver 620.70.10, CUDA 13.5 |
 | Engine | llama.cpp `llama-server` `1.1.1-dev`, commit `8b8662c`, `-DGGML_CUDA=ON` |
 | Model | [`ggml-org/Clef-Flash-GGUF`](https://huggingface.co/ggml-org/Clef-Flash-GGUF) at `c3d925454595d792d5333da8b35f3c09911f7568`, `Clef-Flash-Q8_0.gguf` (8.99 GiB, SHA-256 `25f801e2a27610b0ccc0cb1558d7eda3d7a304e34e2c4a04e3079357ff7d906e`) |
-| CapyCTL | `0.2.1` (`capyctl start standalone`; manifests also validated with `0.2.0-rc.2`) |
+| Keystone | `0.2.1` (`keystone start standalone`; manifests also validated with `0.2.0-rc.2`) |
 | Measured | 2026-12-11 |
 
 ## Run it
 
-Decision models need CapyCTL 0.1.5 or later (`api: decisions`). The manifest pins the GGUF at the commit above, so the host downloads and verifies it into its model store on the first start:
+Decision models need Keystone 0.1.5 or later (`api: decisions`). The manifest pins the GGUF at the commit above, so the host downloads and verifies it into its model store on the first start:
 
 ```bash
-capyctl engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
-capyctl deploy model --file deployment.yaml
-capyctl start deployment clef-flash-q8-12gib --wait
+keystone engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
+keystone deploy model --file deployment.yaml
+keystone start deployment clef-flash-q8-12gib --wait
 ```
 
 Ask it something:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/systemone \
   -H @- -H 'Content-Type: application/json' \
   -d '{"model": "clef-flash-q8-12gib", "state": "The ticket says: my card was charged twice for one order.", "questions": {"team": {"type": "choice", "instructions": "Which team should handle this ticket?", "criteria": {"billing": "charges, refunds, invoices", "shipping": "deliveries and tracking", "technical": "bugs and errors"}}, "urgent": {"type": "noul", "instructions": "Is the customer losing money right now?"}}}' \
@@ -40,7 +40,7 @@ Chat completions are refused with HTTP 400:
 HTTP 400
 ```
 
-## Measured through CapyCTL 0.2.1
+## Measured through Keystone 0.2.1
 
 | Number | Value |
 |---|---|
@@ -66,7 +66,7 @@ Latency, one request at a time, request sent to the whole answer read, p50 / p95
 > [!NOTE]
 > For inputs up to **8,192 tokens** (such as full API-Bank tool catalogs) inside a 12 GiB standalone card's managed limit (~`11,258 MiB` on a `12,282 MiB` driver-reported card), use the companion [deployment-8k.yaml](deployment-8k.yaml): offloads 12 of 32 backbone blocks to host RAM (`--override-tensor "blk\\.([0-9]|1[01])\\..*=CPU"`, `resources: {gpu: 11200MiB, ram: 4GiB}`) so the `5.17 GiB` `--ubatch-size 8192` decision-head buffer fits at **10.78 GiB** (`11,038 MiB`) peak VRAM (`10,850 MiB` idle). Measured with the same 50-run / 100-request sample counts at **361 / 379 ms** (1q 200 tok), **709 / 721 ms** (1q 2k), **2,344 / 2,400 ms** (1q 7.2k), and **1.33–1.35 requests/s** (**3.98–4.05 questions/s**) across C1–C8 with zero errors ([bench/results-8k.json](bench/results-8k.json); accuracy was measured on the earlier 8-block 8k run rather than rerun on the 12-block companion). On a 16 GiB card, removing `--override-tensor` and raising `resources.gpu` to `14GiB` keeps all 33/33 layers on GPU at **13.47 GiB** (`13,794 MiB`, [ubatch-vram-probe.json](../../comparisons/clef-flash-llamacpp-small-cards/bench/ubatch-vram-probe.json)).
 
-Full `capyctl-bench 0.3.1` output: [bench/report.html](bench/report.html) · [bench/summary.md](bench/summary.md) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json) · [bench/results-8k.json](bench/results-8k.json) · [bench/vs-bf16-heldout.json](bench/vs-bf16-heldout.json) · [bench/api-bank-gold.json](bench/api-bank-gold.json).
+Full `shardiolabs-bench 0.3.1` output: [bench/report.html](bench/report.html) · [bench/summary.md](bench/summary.md) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json) · [bench/results-8k.json](bench/results-8k.json) · [bench/vs-bf16-heldout.json](bench/vs-bf16-heldout.json) · [bench/api-bank-gold.json](bench/api-bank-gold.json).
 
 ![Concurrency throughput](bench/charts/concurrency-requests_per_s.png)
 
@@ -90,4 +90,4 @@ Low-margin flips (BF16 top-two margin ≤ 0.05): `31/164` (vs. `51/164` for SGLa
 
 - **Discrete VRAM envelope (`--ubatch-size`).** `llama.cpp`'s Clef decision head allocates an `O(ubatch²)` F32 compute buffer (`19.55 GiB` / `20,018 MiB` at `16384`, `5.17 GiB` at `8192`, `1.52 GiB` at `4096`; [ubatch-vram-probe.json](../../comparisons/clef-flash-llamacpp-small-cards/bench/ubatch-vram-probe.json)). `deployment.yaml` defaults to `--ubatch-size 4096` so all 33/33 layers stay GPU-resident at **9.83 GiB** (`2.4×` faster than GB10 on short prompts, `+57%` higher C8 throughput). Use [deployment-8k.yaml](deployment-8k.yaml) when prompts exceed 4,096 tokens.
 - **No parking.** Decision models start and stop (`residency: restart_only`); warm restart takes 3.30 s (4.93 s on `deployment-8k.yaml`).
-- **Unauthenticated loopback surfaces.** As for every llama.cpp deployment, `capyctl status deployment` notes that `llama-server`'s own routes answer without a key on its loopback listener; CapyCTL's endpoint still requires one.
+- **Unauthenticated loopback surfaces.** As for every llama.cpp deployment, `keystone status deployment` notes that `llama-server`'s own routes answer without a key on its loopback listener; Keystone's endpoint still requires one.

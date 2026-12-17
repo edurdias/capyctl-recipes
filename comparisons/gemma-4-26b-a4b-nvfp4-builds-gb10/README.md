@@ -1,20 +1,20 @@
-# Gemma 4 26B-A4B builds on one GB10: CapyCTL NVFP4 against the published ones
+# Gemma 4 26B-A4B builds on one GB10: Shardio Labs NVFP4 against the published ones
 
-`capyctl/Gemma-4-26B-A4B-NVFP4` is the r3 checkpoint: searched NVFP4 routed experts,
+`shardiolabs/Gemma-4-26B-A4B-NVFP4` is the r3 checkpoint: searched NVFP4 routed experts,
 FP8 dense MLP, attention and untied output head, made with
-[`convert/`](../../vllm/gemma-4-26b-a4b-capyctl-nvfp4-gb10/convert/).
-This comparison measures local serving through CapyCTL on one GB10, first without drafts,
+[`convert/`](../../vllm/gemma-4-26b-a4b-shardiolabs-nvfp4-gb10/convert/).
+This comparison measures local serving through Keystone on one GB10, first without drafts,
 then with Google assistant MTP, DFlash, DSpark and EAGLE3. The final results:
 
 - **Leading vLLM recipe:** r3 with Google MTP depth 3, **79.56 tokens/s at 1 stream and
   302.29 at 8**, GSM8K **244/250**, tools **30/30**. NVIDIA's NVFP4 build on SGLang 0.5.22
   with its 131k-context serving settings, no drafter, measures **29.47 / 167.67**, **243/250 / 30/30**. The speed difference
   combines checkpoint, engine and drafting; one extra math answer does not establish
-  an accuracy gain. The [vLLM recipe](../../vllm/gemma-4-26b-a4b-capyctl-nvfp4-gb10/)
+  an accuracy gain. The [vLLM recipe](../../vllm/gemma-4-26b-a4b-shardiolabs-nvfp4-gb10/)
   ships these settings.
 - **SGLang alternative:** r3 with DFlash width 8, **72.04 / 254.05**, **244/250 / 30/30**,
   and lower 24k-input TTFT (**5.348 / 13.836 s at 1 / 4 streams**) than vLLM MTP3's
-  **7.277 / 18.857 s**. The [SGLang recipe](../../sglang/gemma-4-26b-a4b-capyctl-nvfp4-gb10/)
+  **7.277 / 18.857 s**. The [SGLang recipe](../../sglang/gemma-4-26b-a4b-shardiolabs-nvfp4-gb10/)
   ships it. For more load, SGLang MTP depth 3 gives **278.11 at 8**, but **62.24 at 1**.
 - **Without drafts:** r3 on vLLM gives **58.53 / 216.26**, against NVIDIA's **29.73 / 164.89**
   on that engine. r3 on SGLang gives **56.99 / 210.78**. vLLM is nominally ahead for decode;
@@ -48,11 +48,11 @@ measurements are complete; unmeasured controls are labeled as such.
 |---|---|
 | Hardware | 1x NVIDIA GB10, compute capability 12.1, 128 GB unified memory, aarch64 |
 | System | Kernel 6.17.0-1031-nvidia, NVIDIA driver 580.173.02, CUDA 13.0 |
-| CapyCTL | 0.1.12 release, standalone; explicit `lmcache: off` |
+| Keystone | 0.1.12 release, standalone; explicit `lmcache: off` |
 | vLLM | 0.32.0, torch 2.13.0+cu130, flashinfer-python 0.7.0.post1, transformers 5.19.0; LMCache 0.5.6 installed but disabled |
 | SGLang | 0.5.22, torch 2.14.1, flashinfer-python 0.7.1, transformers 5.19.0 |
 | Source identity | Installed engine source commits unknown; package versions and inspected source hashes retained with the benchmark evidence |
-| Benchmark | `measure.py` imports the repository's capyctl-bench helpers and fixed `tools/capyctl-bench/prompts.json`; no duplicate prompt corpus |
+| Benchmark | `measure.py` imports the repository's shardiolabs-bench helpers and fixed `tools/shardiolabs-bench/prompts.json`; no duplicate prompt corpus |
 | Measured | 2026-11-16–17 |
 
 One deployment at a time, TP1, 131,072-token context, 4,096-token prefill/batched-token
@@ -60,21 +60,21 @@ budget, Gemma4 reasoning/tool parsers, default graphs/request caps unless a row 
 otherwise. SGLang uses `flashinfer_cutlass` MoE; vLLM's main path auto-selects
 FLASHINFER_CUTLASS and TRITON_ATTN. The controlled memory grants are **80 GiB SGLang
 request / 40 GiB vLLM KV cache**. They are neither minimum requirements nor equal KV
-capacities. CapyCTL's managed limit is 100 GiB with 10 GiB free reserve. Parking is not
+capacities. Keystone's managed limit is 100 GiB with 10 GiB free reserve. Parking is not
 measured; deployments use `restart_only`. No environment packages or engine code are patched.
 
-Both deployment files set `lmcache: off`. CapyCTL's automatic LMCache selection,
+Both deployment files set `lmcache: off`. Keystone's automatic LMCache selection,
 combined with a model path containing `@`, makes lookups time out
-([issue #259](https://github.com/edurdias/capyctl/issues/259)).
+([issue #259](https://github.com/shardiolabs/keystone/issues/259)).
 
 ### The checkpoints
 
 | Checkpoint | Revision | Layout | Size, GB | Weight-read estimate, GB/token |
 |---|---|---|---:|---:|
-| CapyCTL r1 | Local build; manifest/shard hashes in build notes | NVFP4 experts, dense MLP and attention; tied BF16 head | 16.417 payload | 3.227 |
-| CapyCTL r2 | Local searched-scale control | r1 layout, all NVFP4 block scales searched | 16.417 payload | 3.227 |
-| **[CapyCTL r3](https://huggingface.co/capyctl/Gemma-4-26B-A4B-NVFP4)** | `241dbe0757d0fca815530e9216de6affb43565ff` | Searched NVFP4 experts; per-tensor FP8 dense MLP/attention/untied head | **17.875 payload** | **3.208** |
-| CapyCTL r3e | Local tied-head control | r3 body; tied BF16 head | 17.137 payload | 3.947 |
+| Keystone r1 | Local build; manifest/shard hashes in build notes | NVFP4 experts, dense MLP and attention; tied BF16 head | 16.417 payload | 3.227 |
+| Keystone r2 | Local searched-scale control | r1 layout, all NVFP4 block scales searched | 16.417 payload | 3.227 |
+| **[Keystone r3](https://huggingface.co/shardiolabs/Gemma-4-26B-A4B-NVFP4)** | `241dbe0757d0fca815530e9216de6affb43565ff` | Searched NVFP4 experts; per-tensor FP8 dense MLP/attention/untied head | **17.875 payload** | **3.208** |
+| Keystone r3e | Local tied-head control | r3 body; tied BF16 head | 17.137 payload | 3.947 |
 | [NVIDIA NVFP4](https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4) | `a19cfe00be84568a6867111c9a68c9c44fdcffe6` | NVFP4 experts; BF16 dense MLP/attention/tied head | 18.782 payload | 5.592 |
 | [RedHat NVFP4](https://huggingface.co/RedHatAI/gemma-4-26B-A4B-it-NVFP4) | `5557756b8dce33ac72f2bd702b11729fdba3b839` | Compressed-tensors NVFP4 experts/dense MLP/attention; tied BF16 head | 16.417 payload | 3.227 |
 | [Unsloth NVFP4](https://huggingface.co/unsloth/gemma-4-26B-A4B-it-NVFP4) | `20df0542b1a86ce19f495ac2eca2c7c12bce82f9` | NVFP4 experts/dense MLP, per-channel FP8 attention; tied BF16 head | 16.910 safetensors files, including headers | 3.713 |
@@ -82,7 +82,7 @@ combined with a model path containing `@`, makes lookups time out
 
 Sizes are decimal GB, not a memory reservation. r3's complete local directory is
 17.924 GB; its safetensors files are 17.881 GB. Build sizes, formats and shard SHA-256s
-are in the [conversion notes](../../vllm/gemma-4-26b-a4b-capyctl-nvfp4-gb10/convert/NOTES.md).
+are in the [conversion notes](../../vllm/gemma-4-26b-a4b-shardiolabs-nvfp4-gb10/convert/NOTES.md).
 Unsloth's reported size is the pinned downloader's file total, not a tensor-payload figure.
 
 **[INFERENCE] Weight-read arithmetic, not observed memory traffic:** one read of attention,
@@ -114,12 +114,12 @@ come from the ablation above, not a memory-traffic profiler.
 
 ## Method
 
-- **Serving:** main matrix requests go through CapyCTL's inference endpoint. The separately
+- **Serving:** main matrix requests go through Keystone's inference endpoint. The separately
   labeled published-recipe pairs use native loopback launches. Explicit FP8 E4M3 KV and
   `lmcache: off` are the controlled main-matrix
   policy. Early r2 auto/BF16-KV measurements are historical controls, not mixed into the
   FP8 table. Native logs must confirm resolved KV dtype and cache policy.
-- **Speed:** fixed eight capyctl-bench chat/code prompts, streaming chat completions,
+- **Speed:** fixed eight shardiolabs-bench chat/code prompts, streaming chat completions,
   `temperature: 0`, normal EOS, source-template default thinking policy, up to 512 output
   tokens. One warm-up and three recorded rounds at 1, 2, 4 and 8 streams. c1 is median
   per-request decode after the first token; c2/c4/c8 are median aggregate completion
@@ -284,14 +284,14 @@ rounds; the 1-stream column therefore differs slightly from per-request decode a
 | RedHat NVFP4, vLLM, MTP 3 | 66.9 (+127%) | 123.5 (+98%) | 183.4 (+80%) | 293.4 (+75%) |
 | Unsloth NVFP4, vLLM, no drafter | 45.6 (+55%) | 84.0 (+34%) | 129.0 (+27%) | 202.3 (+21%) |
 | Unsloth NVFP4, vLLM, MTP 3 | 69.6 (+136%) | 129.0 (+106%) | 178.9 (+76%) | 289.8 (+73%) |
-| CapyCTL r2, SGLang, no drafter | 50.0 (+70%) | 86.1 (+38%) | 135.1 (+33%) | 214.0 (+28%) |
-| CapyCTL r2, vLLM, MTP 3 | 72.4 (+146%) | 125.2 (+100%) | 180.7 (+77%) | 300.7 (+79%) |
-| CapyCTL r3, SGLang, no drafter | 56.9 (+93%) | 89.0 (+42%) | 136.5 (+34%) | 210.8 (+26%) |
-| CapyCTL r3, vLLM, no drafter | 58.3 (+98%) | 94.7 (+51%) | 144.1 (+41%) | 216.3 (+29%) |
-| CapyCTL r3, SGLang, MTP 2 | 68.4 (+132%) | 118.5 (+90%) | 169.2 (+66%) | 258.9 (+54%) |
-| CapyCTL r3, SGLang, MTP 3 | 62.0 (+110%) | 125.7 (+101%) | 170.4 (+67%) | 278.1 (+66%) |
-| **CapyCTL r3, SGLang, DFlash 8 (shipped)** | 71.4 (+142%) | 118.6 (+90%) | 161.2 (+58%) | 254.1 (+52%) |
-| **CapyCTL r3, vLLM, MTP 3 (shipped)** | 78.9 (+168%) | 134.0 (+114%) | 184.9 (+82%) | 302.3 (+80%) |
+| Keystone r2, SGLang, no drafter | 50.0 (+70%) | 86.1 (+38%) | 135.1 (+33%) | 214.0 (+28%) |
+| Keystone r2, vLLM, MTP 3 | 72.4 (+146%) | 125.2 (+100%) | 180.7 (+77%) | 300.7 (+79%) |
+| Keystone r3, SGLang, no drafter | 56.9 (+93%) | 89.0 (+42%) | 136.5 (+34%) | 210.8 (+26%) |
+| Keystone r3, vLLM, no drafter | 58.3 (+98%) | 94.7 (+51%) | 144.1 (+41%) | 216.3 (+29%) |
+| Keystone r3, SGLang, MTP 2 | 68.4 (+132%) | 118.5 (+90%) | 169.2 (+66%) | 258.9 (+54%) |
+| Keystone r3, SGLang, MTP 3 | 62.0 (+110%) | 125.7 (+101%) | 170.4 (+67%) | 278.1 (+66%) |
+| **Keystone r3, SGLang, DFlash 8 (shipped)** | 71.4 (+142%) | 118.6 (+90%) | 161.2 (+58%) | 254.1 (+52%) |
+| **Keystone r3, vLLM, MTP 3 (shipped)** | 78.9 (+168%) | 134.0 (+114%) | 184.9 (+82%) | 302.3 (+80%) |
 
 **Time to first token** (median over every request of those rounds; prompts of about 50
 tokens), and the separate exactly-24,000-token runs. Lower is better:
@@ -305,14 +305,14 @@ tokens), and the separate exactly-24,000-token runs. Lower is better:
 | RedHat NVFP4, vLLM, MTP 3 | 95 ms (+108% ▼) | 100 ms (+35% ▼) | 113 ms (+43% ▼) | 126 ms (+39% ▼) | 7.36 s (+28% ▼) | 18.94 s (+33% ▼) |
 | Unsloth NVFP4, vLLM, no drafter | 56 ms (+23% ▼) | 64 ms (-14%) | 115 ms (+46% ▼) | 140 ms (+55% ▼) | 6.60 s (+15% ▼) | 16.46 s (+16% ▼) |
 | Unsloth NVFP4, vLLM, MTP 3 | 96 ms (+110% ▼) | 105 ms (+42% ▼) | 118 ms (+50% ▼) | 190 ms (+111% ▼) | 7.52 s (+31% ▼) | 19.39 s (+36% ▼) |
-| CapyCTL r2, SGLang, no drafter | 46 ms (-1%) | 76 ms (+3% ▼) | 81 ms (+2% ▼) | 82 ms (-9%) | 5.20 s (-9%) | 12.85 s (-10%) |
-| CapyCTL r2, vLLM, MTP 3 | 93 ms (+102% ▼) | 98 ms (+32% ▼) | 111 ms (+40% ▼) | 185 ms (+105% ▼) | 7.30 s (+27% ▼) | 18.84 s (+32% ▼) |
-| CapyCTL r3, SGLang, no drafter | 39 ms (-14%) | 67 ms (-10%) | 74 ms (-6%) | 94 ms (+4% ▼) | 5.41 s (-6%) | 13.40 s (-6%) |
-| CapyCTL r3, vLLM, no drafter | 52 ms (+13% ▼) | 66 ms (-11%) | 104 ms (+32% ▼) | 159 ms (+76% ▼) | 6.54 s (+14% ▼) | 16.37 s (+15% ▼) |
-| CapyCTL r3, SGLang, MTP 2 | 50 ms (+10% ▼) | 84 ms (+13% ▼) | 80 ms (+1% ▼) | 90 ms (=) | 5.13 s (-11%) | 13.54 s (-5%) |
-| CapyCTL r3, SGLang, MTP 3 | 50 ms (+8% ▼) | 81 ms (+9% ▼) | 86 ms (+9% ▼) | 102 ms (+13% ▼) | 5.23 s (-9%) | 13.76 s (-3%) |
-| **CapyCTL r3, SGLang, DFlash 8 (shipped)** | 77 ms (+67% ▼) | 84 ms (+13% ▼) | 87 ms (+10% ▼) | 101 ms (+12% ▼) | 5.35 s (-7%) | 13.84 s (-3%) |
-| **CapyCTL r3, vLLM, MTP 3 (shipped)** | 67 ms (+45% ▼) | 98 ms (+31% ▼) | 113 ms (+43% ▼) | 170 ms (+88% ▼) | 7.28 s (+27% ▼) | 18.86 s (+33% ▼) |
+| Keystone r2, SGLang, no drafter | 46 ms (-1%) | 76 ms (+3% ▼) | 81 ms (+2% ▼) | 82 ms (-9%) | 5.20 s (-9%) | 12.85 s (-10%) |
+| Keystone r2, vLLM, MTP 3 | 93 ms (+102% ▼) | 98 ms (+32% ▼) | 111 ms (+40% ▼) | 185 ms (+105% ▼) | 7.30 s (+27% ▼) | 18.84 s (+32% ▼) |
+| Keystone r3, SGLang, no drafter | 39 ms (-14%) | 67 ms (-10%) | 74 ms (-6%) | 94 ms (+4% ▼) | 5.41 s (-6%) | 13.40 s (-6%) |
+| Keystone r3, vLLM, no drafter | 52 ms (+13% ▼) | 66 ms (-11%) | 104 ms (+32% ▼) | 159 ms (+76% ▼) | 6.54 s (+14% ▼) | 16.37 s (+15% ▼) |
+| Keystone r3, SGLang, MTP 2 | 50 ms (+10% ▼) | 84 ms (+13% ▼) | 80 ms (+1% ▼) | 90 ms (=) | 5.13 s (-11%) | 13.54 s (-5%) |
+| Keystone r3, SGLang, MTP 3 | 50 ms (+8% ▼) | 81 ms (+9% ▼) | 86 ms (+9% ▼) | 102 ms (+13% ▼) | 5.23 s (-9%) | 13.76 s (-3%) |
+| **Keystone r3, SGLang, DFlash 8 (shipped)** | 77 ms (+67% ▼) | 84 ms (+13% ▼) | 87 ms (+10% ▼) | 101 ms (+12% ▼) | 5.35 s (-7%) | 13.84 s (-3%) |
+| **Keystone r3, vLLM, MTP 3 (shipped)** | 67 ms (+45% ▼) | 98 ms (+31% ▼) | 113 ms (+43% ▼) | 170 ms (+88% ▼) | 7.28 s (+27% ▼) | 18.86 s (+33% ▼) |
 
 Throughput gains carry a cost in time to first token on vLLM: on short prompts it stays
 under 200 ms everywhere, but a 24,000-token prompt waits about 1.5 s longer for its first
@@ -345,8 +345,8 @@ task qualifications. r3e has no GSM8K/tool qualification. One answer out of 250 
 ### Other publishers' recipes, reproduced locally
 
 These matched pairs change the target checkpoint, not the workload or recipe flags.
-They use native vLLM 0.32.0 outside CapyCTL because the published utilization-based
-memory policy is not equivalent to CapyCTL's explicit unified-memory KV grant.
+They use native vLLM 0.32.0 outside Keystone because the published utilization-based
+memory policy is not equivalent to Keystone's explicit unified-memory KV grant.
 They are separate from the common 131k recipe above. Sources are
 `official_workload_runs`, `dspark_source_runs` and `published_recipe_comparison` in
 [`bench/final-matrix.json`](bench/final-matrix.json), with exact outputs under `bench/runs/`.
@@ -608,8 +608,8 @@ cold start. Sources: `shipped_full_sweeps` in the final matrix and the correspon
 The scripts use existing environments; install neither a backend nor a patch to make a
 row pass. Check that no other engine is resident first. `download.py` pins public weights
 and drafters; conversion commands and exact hashes are in
-[`convert/NOTES.md`](../../vllm/gemma-4-26b-a4b-capyctl-nvfp4-gb10/convert/NOTES.md).
-Set `CAPYCTL` to the 0.1.12 executable before using the runner.
+[`convert/NOTES.md`](../../vllm/gemma-4-26b-a4b-shardiolabs-nvfp4-gb10/convert/NOTES.md).
+Set `KEYSTONE` to the 0.1.12 executable before using the runner.
 
 Long input text is stored as SHA-256 references, not repeated in every request.
 [`bench/reference-data/input-manifest.json`](bench/reference-data/input-manifest.json)
@@ -634,10 +634,10 @@ are not part of the public evidence.
 C=comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10
 ~/vllm-0.32.0-venv/bin/python "$C/download.py"
 python3 "$C/run-host.py" vl-r3-none \
-  --checkpoint "$HOME/models/Gemma-4-26B-A4B-NVFP4-capyctl-r3" \
+  --checkpoint "$HOME/models/Gemma-4-26B-A4B-NVFP4-keystone-r3" \
   --work "$HOME/gemma4-engine-search/reproduce-vl-r3-none"
 python3 "$C/run-host.py" vl-r3-none --accuracy-only \
-  --checkpoint "$HOME/models/Gemma-4-26B-A4B-NVFP4-capyctl-r3" \
+  --checkpoint "$HOME/models/Gemma-4-26B-A4B-NVFP4-keystone-r3" \
   --work "$HOME/gemma4-engine-search/reproduce-vl-r3-none-accuracy"
 ```
 

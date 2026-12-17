@@ -1,6 +1,6 @@
 # Fish Audio Realtime1-Mini-Thinker on vLLM-Omni 0.35.0 (1× NVIDIA GB10)
 
-Single-node CapyCTL `0.3.2` custom-engine recipes for **[`fishaudio/realtime1-mini-thinker`](https://huggingface.co/fishaudio/realtime1-mini-thinker)** (`36.2B` total / `3B` active hybrid Gated DeltaNet + GQA MoE + 32-layer causal streaming audio encoder) running natively on **`vLLM 0.35.0` + `vLLM-Omni`** (`main` @ `8575b0158`, including [PR #12270](https://github.com/vllm-project/vllm-omni/pull/12270)) directly from the official BF16 safetensors checkpoint — zero wrapper scripts and zero offline quantization required.
+Single-node Keystone `0.3.2` custom-engine recipes for **[`fishaudio/realtime1-mini-thinker`](https://huggingface.co/fishaudio/realtime1-mini-thinker)** (`36.2B` total / `3B` active hybrid Gated DeltaNet + GQA MoE + 32-layer causal streaming audio encoder) running natively on **`vLLM 0.35.0` + `vLLM-Omni`** (`main` @ `8575b0158`, including [PR #12270](https://github.com/vllm-project/vllm-omni/pull/12270)) directly from the official BF16 safetensors checkpoint — zero wrapper scripts and zero offline quantization required.
 
 Two measured variants are included:
 
@@ -9,7 +9,7 @@ Two measured variants are included:
 
 > [!NOTE]
 > **Why `custom_engine` (`manifest.yaml`) and pure Triton on 1× GB10:**
-> 1. `fishaudio/realtime1-mini-thinker` uses the custom `fish_omni` architecture served via `vllm serve --omni --deploy-config ...`, which CapyCTL's built-in `engine: vllm` does not invoke directly. Using `kind: custom_engine` (`api: chat`) launches `vllm` directly while retaining CapyCTL download, digest verification, admission, supervision, and authenticated routing.
+> 1. `fishaudio/realtime1-mini-thinker` uses the custom `fish_omni` architecture served via `vllm serve --omni --deploy-config ...`, which Keystone's built-in `engine: vllm` does not invoke directly. Using `kind: custom_engine` (`api: chat`) launches `vllm` directly while retaining Keystone download, digest verification, admission, supervision, and authenticated routing.
 > 2. Three stage-level overrides are essential on NVIDIA GB10 (`SM121a`, driver `580.173.02`, CUDA `13.0`):
 >    - `attention_config: {backend: TRITON_ATTN}` — bypasses `_vllm_fa2_C`'s `cudaErrorUnsupportedPtxVersion` on CUDA 13.0 drivers with PyPI `vllm 0.35.0` wheels.
 >    - `moe_backend: triton` — bypasses FlashInfer `fused_moe_120` parallel `nvcc` JIT compilation, which OOMs unified memory when 68 GiB of BF16 weights are resident.
@@ -19,7 +19,7 @@ Two measured variants are included:
 
 | Field | Value |
 |---|---|
-| CapyCTL | `0.3.2` (`custom_engine`, `api: chat`) |
+| Keystone | `0.3.2` (`custom_engine`, `api: chat`) |
 | Engine | `vLLM 0.35.0` + `vLLM-Omni 0.1.dev5+g8575b0158` (`torch 2.14.0+cu130`, `transformers 5.22.2`, `flashinfer-python 0.7.3`) |
 | Checkpoint | `fishaudio/realtime1-mini-thinker` @ `ef956067ef3ec89fc59d9391719b5472854d8a59` (`67.39 GiB`, 15 safetensors shards, Fish Audio Community License 1.1) |
 | Parsers & Speculative | `--reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_coder`, built-in 1-layer MTP (`num_speculative_tokens: 1`) |
@@ -29,21 +29,21 @@ Two measured variants are included:
 ## Prerequisites & Quickstart
 
 1. Install `vllm==0.35.0` (CUDA 13.0) and `vllm-omni` (`main` @ `8575b0158` or newer, including PR #12270) with audio dependencies (`av`, `soundfile`, `soxr`, `librosa`, `ninja`) in a virtual environment.
-2. Update the absolute paths to `deploy-fp8.yaml` and `FLASHINFER_WORKSPACE_BASE` in [`manifest.yaml`](manifest.yaml), then register with CapyCTL:
+2. Update the absolute paths to `deploy-fp8.yaml` and `FLASHINFER_WORKSPACE_BASE` in [`manifest.yaml`](manifest.yaml), then register with Keystone:
 
 ```bash
-capyctl engine add --custom /path/to/vllm-omni-venv/bin/vllm \
+keystone engine add --custom /path/to/vllm-omni-venv/bin/vllm \
   --name vllm-omni-thinker-fp8 \
   --manifest custom/fish-realtime1-mini-thinker-vllm-omni-gb10/manifest.yaml --yes
 ```
 
-3. Deploy (with CapyCTL `managed_limit >= 104GiB` for BF16 or `>= 84GiB` for FP8):
+3. Deploy (with Keystone `managed_limit >= 104GiB` for BF16 or `>= 84GiB` for FP8):
 
 ```bash
-capyctl deploy model --file custom/fish-realtime1-mini-thinker-vllm-omni-gb10/deployment.yaml --activate --wait
+keystone deploy model --file custom/fish-realtime1-mini-thinker-vllm-omni-gb10/deployment.yaml --activate --wait
 ```
 
-## Benchmark Results (1× NVIDIA GB10, CapyCTL `0.3.2`)
+## Benchmark Results (1× NVIDIA GB10, Keystone `0.3.2`)
 
 Full interactive report and PNG charts: [bench/report.html](bench/report.html) · [bench/summary.md](bench/summary.md) · [bench/data.csv](bench/data.csv).
 

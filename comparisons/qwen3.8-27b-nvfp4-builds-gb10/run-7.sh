@@ -3,7 +3,7 @@
 #   a. RadixArk/Qwen3.8-27B-NVFP4 at 319f741c, the checkpoint r13 serves: its tensors read against
 #      the BF16 source, and its greedy next-token agreement with BF16 (../tensors/, weights only and
 #      BF16's own answers as the prefix).
-#   b. r13's SGLang flags through CapyCTL, on RadixArk's checkpoint (sg-rx-r13) and on ours
+#   b. r13's SGLang flags through Keystone, on RadixArk's checkpoint (sg-rx-r13) and on ours
 #      (sg-full-r13): 1, 4 and 8 streams, 3 rounds, a 2k context sweep (the shape of runs 1 to 3).
 # Waits for the checkpoint download (tmux q38-dl) to finish first.
 set -uo pipefail
@@ -21,7 +21,7 @@ say "score radixark"
   python next_token_agree.py score --model "$RX" --answers bf16-answers.json --name radixark \
     --out score-radixark.json > score-radixark.log 2>&1 )
 if [ -f score-radixark.json ]; then say "$(grep -h '^radixark:' score-radixark.log)"; else say "score radixark failed"; fi
-say "speed: r13 on radixark and on capyctl"
+say "speed: r13 on radixark and on keystone"
 WORK=$HOME/q38-requant/run-7 CONC=1,4,8 ROUNDS=3 SWEEP=2k SWEEP_RUNS=2 ACCURACY="" \
   bash "$HOME/q38-requant/recipes/comparisons/qwen3.8-27b-nvfp4-builds-gb10/run-host.sh" sg-rx-r13 sg-full-r13
 say "run 7 done"

@@ -2,7 +2,7 @@
 
 [Benchmark report](bench/report.html) · [Tables](bench/summary.md) · [CSV](bench/data.csv) · [8 GiB 4×16k recipe](../../llamacpp/qwen3.5-9b-q4kxl-8gib/) · [12 GiB 8×16k / 8×32k recipe](../../llamacpp/qwen3.5-9b-q4kxl-12gib/)
 
-All three configurations serve [`unsloth/Qwen3.5-9B-GGUF`](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF) (`3885219b`, `Qwen3.5-9B-UD-Q4_K_XL.gguf`, 5.56 GiB) with `kv_cache_dtype: q8_0` **100% on the GPU (zero CPU offload)** through published **CapyCTL 0.2.3** and **llama.cpp `8b8662c`** on an RTX 4090 Laptop 16 GB (with external CUDA pins enforcing hard `7.28 GiB` and `11.28 GiB` free-VRAM ceilings).
+All three configurations serve [`unsloth/Qwen3.5-9B-GGUF`](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF) (`3885219b`, `Qwen3.5-9B-UD-Q4_K_XL.gguf`, 5.56 GiB) with `kv_cache_dtype: q8_0` **100% on the GPU (zero CPU offload)** through published **Keystone 0.2.3** and **llama.cpp `8b8662c`** on an RTX 4090 Laptop 16 GB (with external CUDA pins enforcing hard `7.28 GiB` and `11.28 GiB` free-VRAM ceilings).
 
 - **8 GiB (`4×16k`, 6.90 GiB peak):** Sustains **81.7–76.6 tok/s** across `0.5k–15k` context and scales to **236 tok/s** aggregate at 4 concurrent streams (**61.3 tok/s/stream**). Each slot reserves DeltaNet recurrent state, so `4×16k` (or `2×32k` at 6.79 GiB / `1×32k` at 6.09 GiB) is the maximum full-GPU concurrency under 8 GiB.
 - **12–16 GiB (`8×16k` at 8.41 GiB; `8×32k` at 11.05 GiB):** Both sustain **378–379 tok/s** aggregate at 8 concurrent streams (**49 tok/s/stream**). `8×16k` leaves 2.86 GiB headroom on a 12 GB card; `8×32k` fits under 11.28 GiB (and leaves >4 GiB free on a 16 GB card) while decoding **72.5 tok/s** at 30k context.

@@ -1,13 +1,13 @@
-# CapyCTL overhead on decisions: llama.cpp v0.7.0 directly and through CapyCTL
+# Keystone overhead on decisions: llama.cpp v0.7.0 directly and through Keystone
 
-Measured through CapyCTL with capyctl-bench 0.3.0. Latency cells are the p50 or p95 of the runs at a point. The series are different models, so the tables give values only, no change against the first.
+Measured through Keystone with shardiolabs-bench 0.3.0. Latency cells are the p50 or p95 of the runs at a point. The series are different models, so the tables give values only, no change against the first.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
 | Julia-1 direct | `julia1-oh` | 2026-10-18 | path=direct |
-| Julia-1 via CapyCTL | `julia1-oh` | 2026-10-18 | path=capyctl |
+| Julia-1 via Keystone | `julia1-oh` | 2026-10-18 | path=keystone |
 | Clef-Flash direct | `clefflash-oh` | 2026-10-18 | path=direct |
-| Clef-Flash via CapyCTL | `clefflash-oh` | 2026-10-18 | path=capyctl |
+| Clef-Flash via Keystone | `clefflash-oh` | 2026-10-18 | path=keystone |
 
 ## Scoreboard
 
@@ -16,9 +16,9 @@ The summary's scoreboard. Typed is Typed Decisions; ↓ marks columns where lowe
 | Series | Latency 1q 2k ms ↓ | Questions/s 1 stream 3q 2k |
 |---|---|---|
 | Julia-1 direct | 45.1 | 14.5 |
-| Julia-1 via CapyCTL | 57.9 | 13.3 |
+| Julia-1 via Keystone | 57.9 | 13.3 |
 | Clef-Flash direct | 704 | 3.96 |
-| Clef-Flash via CapyCTL | 724 | 3.85 |
+| Clef-Flash via Keystone | 724 | 3.85 |
 
 ## Latency
 
@@ -26,7 +26,7 @@ One request at a time, client side: request sent to the whole answer read. Per q
 
 ### Latency p50 (ms, lower is better)
 
-| Point | Julia-1 direct | Julia-1 via CapyCTL | Clef-Flash direct | Clef-Flash via CapyCTL |
+| Point | Julia-1 direct | Julia-1 via Keystone | Clef-Flash direct | Clef-Flash via Keystone |
 |---|---|---|---|---|
 | 1 question, 200-token state | 7.52 | 19.1 | 184 | 206 |
 | 1 question, 2k-token state | 45.1 | 57.9 | 704 | 724 |
@@ -35,7 +35,7 @@ One request at a time, client side: request sent to the whole answer read. Per q
 
 ### Latency p95 (ms, lower is better)
 
-| Point | Julia-1 direct | Julia-1 via CapyCTL | Clef-Flash direct | Clef-Flash via CapyCTL |
+| Point | Julia-1 direct | Julia-1 via Keystone | Clef-Flash direct | Clef-Flash via Keystone |
 |---|---|---|---|---|
 | 1 question, 200-token state | 8.77 | 23.4 | 200 | 210 |
 | 1 question, 2k-token state | 47.9 | 60.5 | 726 | 734 |
@@ -44,7 +44,7 @@ One request at a time, client side: request sent to the whole answer read. Per q
 
 ### Per answered question, p50 (ms, lower is better)
 
-| Point | Julia-1 direct | Julia-1 via CapyCTL | Clef-Flash direct | Clef-Flash via CapyCTL |
+| Point | Julia-1 direct | Julia-1 via Keystone | Clef-Flash direct | Clef-Flash via Keystone |
 |---|---|---|---|---|
 | 1 question, 200-token state | 7.52 | 19.1 | 184 | 206 |
 | 1 question, 2k-token state | 45.1 | 57.9 | 704 | 724 |
@@ -53,7 +53,7 @@ One request at a time, client side: request sent to the whole answer read. Per q
 
 ### Input tokens (tok)
 
-| Point | Julia-1 direct | Julia-1 via CapyCTL | Clef-Flash direct | Clef-Flash via CapyCTL |
+| Point | Julia-1 direct | Julia-1 via Keystone | Clef-Flash direct | Clef-Flash via Keystone |
 |---|---|---|---|---|
 | 1 question, 200-token state | 259 | 259 | 389 | 389 |
 | 1 question, 2k-token state | 2,064 | 2,064 | 2,201 | 2,201 |
@@ -66,37 +66,37 @@ Closed loop: N streams, each sending its next request when its last one returns,
 
 ### Requests per second (requests/s, higher is better)
 
-| Streams | Julia-1 direct | Julia-1 via CapyCTL | Clef-Flash direct | Clef-Flash via CapyCTL |
+| Streams | Julia-1 direct | Julia-1 via Keystone | Clef-Flash direct | Clef-Flash via Keystone |
 |---|---|---|---|---|
 | 1 | 4.83 | 4.44 | 1.32 | 1.28 |
 | 8 | 4.92 | 4.93 | 1.33 | 1.34 |
 
 ### Answered questions per second (questions/s, higher is better)
 
-| Streams | Julia-1 direct | Julia-1 via CapyCTL | Clef-Flash direct | Clef-Flash via CapyCTL |
+| Streams | Julia-1 direct | Julia-1 via Keystone | Clef-Flash direct | Clef-Flash via Keystone |
 |---|---|---|---|---|
 | 1 | 14.5 | 13.3 | 3.96 | 3.85 |
 | 8 | 14.8 | 14.8 | 4.00 | 4.01 |
 
 ### Latency p50 (ms, lower is better)
 
-| Streams | Julia-1 direct | Julia-1 via CapyCTL | Clef-Flash direct | Clef-Flash via CapyCTL |
+| Streams | Julia-1 direct | Julia-1 via Keystone | Clef-Flash direct | Clef-Flash via Keystone |
 |---|---|---|---|---|
 | 1 | 208 | 226 | 755 | 777 |
 | 8 | 1,465 | 1,463 | 3,745 | 3,729 |
 
 ### Latency p95 (ms, lower is better)
 
-| Streams | Julia-1 direct | Julia-1 via CapyCTL | Clef-Flash direct | Clef-Flash via CapyCTL |
+| Streams | Julia-1 direct | Julia-1 via Keystone | Clef-Flash direct | Clef-Flash via Keystone |
 |---|---|---|---|---|
 | 1 | 215 | 235 | 772 | 792 |
 | 8 | 2,527 | 2,549 | 3,800 | 3,788 |
 
 ### Error rate (%, lower is better)
 
-| Streams | Julia-1 direct | Julia-1 via CapyCTL | Clef-Flash direct | Clef-Flash via CapyCTL |
+| Streams | Julia-1 direct | Julia-1 via Keystone | Clef-Flash direct | Clef-Flash via Keystone |
 |---|---|---|---|---|
 | 1 | 0.0% | 0.0% | 0.0% | 0.0% |
 | 8 | 0.0% | 0.0% | 0.0% | 0.0% |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

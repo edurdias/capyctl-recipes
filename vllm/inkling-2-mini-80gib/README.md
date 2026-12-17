@@ -1,6 +1,6 @@
 # Inkling 2 Mini on stock vLLM 0.35.0, 80+ GiB tier (262k, DSpark-7)
 
-Measured through CapyCTL 0.4.0 on a single NVIDIA A100-SXM4-80GB (SM80 Ampere, compute capability 8.0, 80 GiB HBM2e). Runs stock upstream `vLLM 0.35.0` with no engine patches and no `trust_remote_code`, serving the official [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) checkpoint at full 262,144-token context with native DSpark speculative decoding (`k=7`), BF16 (`auto`) KV cache (`42GiB` grant), 8 concurrent streams, and prefix caching enabled (**62.9 GiB** peak sampled GPU VRAM; covers 80 GiB, 96 GiB, and 128 GiB GPUs).
+Measured through Keystone 0.4.0 on a single NVIDIA A100-SXM4-80GB (SM80 Ampere, compute capability 8.0, 80 GiB HBM2e). Runs stock upstream `vLLM 0.35.0` with no engine patches and no `trust_remote_code`, serving the official [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) checkpoint at full 262,144-token context with native DSpark speculative decoding (`k=7`), BF16 (`auto`) KV cache (`42GiB` grant), 8 concurrent streams, and prefix caching enabled (**62.9 GiB** peak sampled GPU VRAM; covers 80 GiB, 96 GiB, and 128 GiB GPUs).
 
 | | |
 |---|---|
@@ -11,34 +11,34 @@ Measured through CapyCTL 0.4.0 on a single NVIDIA A100-SXM4-80GB (SM80 Ampere, c
 | Model | [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) at `ed40e7da625f594fc9c4990f5f66be24873c22d7` (12 pinned files, 18.78 GiB) |
 | Drafter | Native bundled DSpark head (`mtp.safetensors`), `--speculative-config '{"method":"dspark","num_speculative_tokens":7}'` |
 | KV cache | BF16 (`auto`), `42GiB` grant (`262,144` full context, `8` concurrent streams) |
-| CapyCTL | `0.4.0`, `capyctl start standalone` |
+| Keystone | `0.4.0`, `keystone start standalone` |
 | Measured | 2026-12-15 |
 
 ## Sizing and memory notes
 
-- **80 / 96 / 128 GiB fit:** With `memory: {request: 70GiB, kv_cache: 42GiB, startup: 70GiB}`, sampled GPU VRAM peaked at **62.9 GiB** (`64,428 MiB` observed via `nvidia-smi` outside `bench/`). That fits cleanly within CapyCTL's default standalone reserve on an 80 GiB card as well as on 96 GiB discrete cards and 128 GiB unified-memory hosts.
+- **80 / 96 / 128 GiB fit:** With `memory: {request: 70GiB, kv_cache: 42GiB, startup: 70GiB}`, sampled GPU VRAM peaked at **62.9 GiB** (`64,428 MiB` observed via `nvidia-smi` outside `bench/`). That fits cleanly within Keystone's default standalone reserve on an 80 GiB card as well as on 96 GiB discrete cards and 128 GiB unified-memory hosts.
 - **Full 262k context:** The `42GiB` BF16 KV grant easily covers `Inkling-2-Mini`'s hybrid looped-model state plus multiple concurrent long-context streams; needle retrieval passed at **118,996** prompt tokens (`20.245 s` TTFT).
 - **Smaller tiers:** See [vllm/inkling-2-mini-32gib](../inkling-2-mini-32gib/) (32k context, `7GiB` KV, 27.8 GiB peak) and [vllm/inkling-2-mini-48gib](../inkling-2-mini-48gib/) (131k context, `16GiB` KV, 36.9 GiB peak).
 
 ## Run it
 
 ```bash
-capyctl engine add ~/vllm-0.35.0-venv --name vllm \
+keystone engine add ~/vllm-0.35.0-venv --name vllm \
   --approve-option=--enable-prefix-caching \
   --approve-option=--enable-prompt-tokens-details \
   --approve-option=--speculative-config
-capyctl deploy model --file deployment.yaml
-capyctl start deployment inkling-2-mini-80gib --wait
+keystone deploy model --file deployment.yaml
+keystone start deployment inkling-2-mini-80gib --wait
 ```
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
   -H 'content-type: application/json' \
   -d '{"model":"inkling-2-mini-80gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":256,"temperature":0}' <<< "Authorization: Bearer $KEY"
 ```
 
-## Measured through CapyCTL 0.4.0
+## Measured through Keystone 0.4.0
 
 All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 output tokens); concurrency aggregate rows report 3-round medians (512 output tokens); per-stream decode and TTFT p50 report medians pooled across the 3 rounds.
 
@@ -52,7 +52,7 @@ All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 
 | TTFT p50, pooled across 3 rounds (1 / 2 / 4 / 8 streams) | 0.048 / 0.062 / 0.091 / 0.152 s |
 | Peak sampled used GPU memory (`bench/results.json`) | **62.9 GiB** (`64,428 MiB` observed via `nvidia-smi` outside `bench/`) |
 
-Full `capyctl-bench 0.3.1` output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
+Full `shardiolabs-bench 0.3.1` output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 
 ![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
 
@@ -60,7 +60,7 @@ Full `capyctl-bench 0.3.1` output: [bench/summary.md](bench/summary.md) · [benc
 
 ## Serving contract
 
-Checked 2026-12-15 through CapyCTL 0.4.0 with [verify_chat_contract.py](../../tools/chat-contract/) on the NVIDIA A100-SXM4-80GB.
+Checked 2026-12-15 through Keystone 0.4.0 with [verify_chat_contract.py](../../tools/chat-contract/) on the NVIDIA A100-SXM4-80GB.
 
 | Manifest | Thinking on | Thinking off (`reasoning_effort_none`) | Tool call | JSON schema | Prefix cache (cold → cached) | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|

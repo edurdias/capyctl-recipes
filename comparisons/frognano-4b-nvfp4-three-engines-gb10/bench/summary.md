@@ -1,12 +1,12 @@
 # FrogNano-4B NVFP4 on three engines
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.3.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.3.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| TensorFold 0.6.3 | `frog-tf` | 2026-10-04 | gpu=GB10, engine=tensorfold, engine_version=0.6.3, capyctl=9b90a56, model=FrogNano-4B-2609-NVFP4 (local, model.safetensors sha256 4e5fb2d8...4cbc539ed4), drafter=none, kv_cache_dtype=bf16, max_running_requests=8, managed_limit=50% (default), passes=2, interleaved by engine; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
-| vLLM 0.30.0 | `frog-vllm` | 2026-10-04 | gpu=GB10, engine=vllm, engine_version=0.30.0, capyctl=9b90a56, model=FrogNano-4B-2609-NVFP4 (local, model.safetensors sha256 4e5fb2d8...4cbc539ed4), drafter=none, kv_cache_dtype=bf16, max_running_requests=8, managed_limit=50% (default), passes=2, interleaved by engine; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
-| SGLang 0.5.21 | `frog-sglang` | 2026-10-04 | gpu=GB10, engine=sglang, engine_version=0.5.21, capyctl=9b90a56, model=FrogNano-4B-2609-NVFP4 (local, model.safetensors sha256 4e5fb2d8...4cbc539ed4), drafter=none, kv_cache_dtype=bf16, max_running_requests=8, managed_limit=50% (default), passes=2, interleaved by engine; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
+| TensorFold 0.6.3 | `frog-tf` | 2026-10-04 | gpu=GB10, engine=tensorfold, engine_version=0.6.3, keystone=9b90a56, model=FrogNano-4B-2609-NVFP4 (local, model.safetensors sha256 4e5fb2d8...4cbc539ed4), drafter=none, kv_cache_dtype=bf16, max_running_requests=8, managed_limit=50% (default), passes=2, interleaved by engine; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
+| vLLM 0.30.0 | `frog-vllm` | 2026-10-04 | gpu=GB10, engine=vllm, engine_version=0.30.0, keystone=9b90a56, model=FrogNano-4B-2609-NVFP4 (local, model.safetensors sha256 4e5fb2d8...4cbc539ed4), drafter=none, kv_cache_dtype=bf16, max_running_requests=8, managed_limit=50% (default), passes=2, interleaved by engine; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
+| SGLang 0.5.21 | `frog-sglang` | 2026-10-04 | gpu=GB10, engine=sglang, engine_version=0.5.21, keystone=9b90a56, model=FrogNano-4B-2609-NVFP4 (local, model.safetensors sha256 4e5fb2d8...4cbc539ed4), drafter=none, kv_cache_dtype=bf16, max_running_requests=8, managed_limit=50% (default), passes=2, interleaved by engine; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
 
 ## Context sweep
 
@@ -195,4 +195,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 7 | 9.96 | 30.2 (+202.8%) | 33.9 (+240.3%) |
 | 8 | 10.1 | 30.1 (+199.0%) | 33.9 (+236.3%) |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

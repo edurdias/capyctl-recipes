@@ -1,12 +1,12 @@
 # Qwen4-35B-A3B · weight and KV choices · RTX 4090 Laptop
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with IQ1_S / F16.
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with IQ1_S / F16.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| IQ1_S / F16 | `q4-grid-z3ztotrc-12-4-f16` | 2026-12-08 | kv_cache_dtype=f16, capyctl=0.2.3, engine=llamacpp-8b8662c, gpu=RTX 4090 Laptop 16 GB, context_per_slot=32768 |
-| IQ2_S / F16 | `q4-grid-z3ztotrc-16-2-f16` | 2026-12-08 | kv_cache_dtype=f16, capyctl=0.2.3, engine=llamacpp-8b8662c, gpu=RTX 4090 Laptop 16 GB, context_per_slot=32768 |
-| IQ2_S / Q8 KV | `q4-grid-z3ztotrc-16-4-q8-0` | 2026-12-08 | kv_cache_dtype=q8_0, capyctl=0.2.3, engine=llamacpp-8b8662c, gpu=RTX 4090 Laptop 16 GB, context_per_slot=32768 |
+| IQ1_S / F16 | `q4-grid-z3ztotrc-12-4-f16` | 2026-12-08 | kv_cache_dtype=f16, keystone=0.2.3, engine=llamacpp-8b8662c, gpu=RTX 4090 Laptop 16 GB, context_per_slot=32768 |
+| IQ2_S / F16 | `q4-grid-z3ztotrc-16-2-f16` | 2026-12-08 | kv_cache_dtype=f16, keystone=0.2.3, engine=llamacpp-8b8662c, gpu=RTX 4090 Laptop 16 GB, context_per_slot=32768 |
+| IQ2_S / Q8 KV | `q4-grid-z3ztotrc-16-4-q8-0` | 2026-12-08 | kv_cache_dtype=q8_0, keystone=0.2.3, engine=llamacpp-8b8662c, gpu=RTX 4090 Laptop 16 GB, context_per_slot=32768 |
 
 ## Concurrency
 
@@ -58,4 +58,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 2 | 10.6 | 14.6 (+37.4%) | 14.0 (+31.6%) |
 | 4 | 12.3 | – | 15.1 (+22.5%) |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

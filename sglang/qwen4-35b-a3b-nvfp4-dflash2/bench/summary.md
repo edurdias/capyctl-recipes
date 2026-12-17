@@ -1,16 +1,16 @@
-# Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10)
+# Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10) | `qwen4-35b-a3b-gb10` | 2026-12-08 | capyctl=0.2.3, engine=sglang-0.0.0.dev1+gb69214f35, gpu=NVIDIA GB10 128GB, quant=NVFP4, drafter=RadixArk/Qwen4-35B-A3B-Dflash2@162f0a55c9d0649a91eaf7d4514df15f6c5c95c8, revision=b5e5f103d0413640b83981af5b9cb932fd0e6d53 |
+| Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10) | `qwen4-35b-a3b-gb10` | 2026-12-08 | keystone=0.2.3, engine=sglang-0.0.0.dev1+gb69214f35, gpu=NVIDIA GB10 128GB, quant=NVFP4, drafter=RadixArk/Qwen4-35B-A3B-Dflash2@162f0a55c9d0649a91eaf7d4514df15f6c5c95c8, revision=b5e5f103d0413640b83981af5b9cb932fd0e6d53 |
 
 ## Context sweep
 
 ### Generation (tok/s, higher is better)
 
-| Context | Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10) |
+| Context | Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10) |
 |---|---|
 | 0.5k | 63.8 |
 | 2k | 61.6 |
@@ -21,7 +21,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10) |
+| Context | Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10) |
 |---|---|
 | 0.5k | 2,844 |
 | 2k | 4,382 |
@@ -32,7 +32,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time to first token (s, lower is better)
 
-| Context | Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10) |
+| Context | Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10) |
 |---|---|
 | 0.5k | 0.180 |
 | 2k | 0.464 |
@@ -43,7 +43,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time per output token (ms, lower is better)
 
-| Context | Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10) |
+| Context | Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10) |
 |---|---|
 | 0.5k | 15.8 |
 | 2k | 16.2 |
@@ -54,7 +54,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Total time (s, lower is better)
 
-| Context | Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10) |
+| Context | Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10) |
 |---|---|
 | 0.5k | 2.19 |
 | 2k | 2.53 |
@@ -65,7 +65,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB, lower is better)
 
-| Context | Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10) |
+| Context | Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10) |
 |---|---|
 | 0.5k | 82.8 |
 | 2k | 82.7 |
@@ -76,7 +76,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10) |
+| Context | Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10) |
 |---|---|
 | 0.5k | 312 |
 | 2k | 300 |
@@ -89,7 +89,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Aggregate (tok/s)
 
-| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10) |
+| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10) |
 |---|---|
 | 1 | 74.9 |
 | 2 | 92.1 |
@@ -98,7 +98,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Per stream (tok/s)
 
-| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10) |
+| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10) |
 |---|---|
 | 1 | 76.1 |
 | 2 | 52.3 |
@@ -107,7 +107,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p50 (s)
 
-| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10) |
+| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10) |
 |---|---|
 | 1 | 0.128 |
 | 2 | 0.155 |
@@ -116,7 +116,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p95 (s)
 
-| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10) |
+| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10) |
 |---|---|
 | 1 | 0.130 |
 | 2 | 0.239 |
@@ -125,7 +125,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TPOT (ms)
 
-| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10) |
+| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10) |
 |---|---|
 | 1 | 13.1 |
 | 2 | 19.2 |
@@ -134,11 +134,11 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB)
 
-| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 (CapyCTL 0.2.3, SGLang b69214f35, GB10) |
+| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 (Keystone 0.2.3, SGLang b69214f35, GB10) |
 |---|---|
 | 1 | 83.8 |
 | 2 | 83.8 |
 | 4 | 83.8 |
 | 8 | 83.8 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

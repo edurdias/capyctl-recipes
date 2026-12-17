@@ -1,16 +1,16 @@
-# Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10)
+# Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10) | `qwen4-35b-a3b-24gib` | 2026-12-08 | capyctl=0.2.3, engine=llamacpp-1.1.0+74e7f44, gpu=NVIDIA GB10 128GB (sized for 24 GiB), quant=UD-IQ4_XS, kv_cache_dtype=q8_0, revision=400b9113d44de8dfb8541a690aebbeaf8f597d3b |
+| Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10) | `qwen4-35b-a3b-24gib` | 2026-12-08 | keystone=0.2.3, engine=llamacpp-1.1.0+74e7f44, gpu=NVIDIA GB10 128GB (sized for 24 GiB), quant=UD-IQ4_XS, kv_cache_dtype=q8_0, revision=400b9113d44de8dfb8541a690aebbeaf8f597d3b |
 
 ## Context sweep
 
 ### Generation (tok/s, higher is better)
 
-| Context | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10) |
+| Context | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10) |
 |---|---|
 | 0.5k | 60.3 |
 | 2k | 59.8 |
@@ -19,7 +19,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10) |
+| Context | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10) |
 |---|---|
 | 0.5k | 1,580 |
 | 2k | 2,156 |
@@ -28,7 +28,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time to first token (s, lower is better)
 
-| Context | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10) |
+| Context | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10) |
 |---|---|
 | 0.5k | 0.318 |
 | 2k | 0.942 |
@@ -37,7 +37,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time per output token (ms, lower is better)
 
-| Context | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10) |
+| Context | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10) |
 |---|---|
 | 0.5k | 16.6 |
 | 2k | 16.7 |
@@ -46,7 +46,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Total time (s, lower is better)
 
-| Context | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10) |
+| Context | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10) |
 |---|---|
 | 0.5k | 2.42 |
 | 2k | 3.06 |
@@ -55,7 +55,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB, lower is better)
 
-| Context | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10) |
+| Context | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10) |
 |---|---|
 | 0.5k | 39.1 |
 | 2k | 39.4 |
@@ -64,7 +64,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10) |
+| Context | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10) |
 |---|---|
 | 0.5k | 297 |
 | 2k | 275 |
@@ -75,7 +75,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Aggregate (tok/s)
 
-| Streams | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10) |
+| Streams | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10) |
 |---|---|
 | 1 | 58.5 |
 | 2 | 96.7 |
@@ -84,7 +84,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Per stream (tok/s)
 
-| Streams | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10) |
+| Streams | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10) |
 |---|---|
 | 1 | 59.6 |
 | 2 | 49.5 |
@@ -93,7 +93,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p50 (s)
 
-| Streams | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10) |
+| Streams | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10) |
 |---|---|
 | 1 | 0.162 |
 | 2 | 0.281 |
@@ -102,7 +102,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p95 (s)
 
-| Streams | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10) |
+| Streams | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10) |
 |---|---|
 | 1 | 0.164 |
 | 2 | 0.330 |
@@ -111,7 +111,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TPOT (ms)
 
-| Streams | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10) |
+| Streams | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10) |
 |---|---|
 | 1 | 16.8 |
 | 2 | 20.2 |
@@ -120,11 +120,11 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB)
 
-| Streams | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (CapyCTL 0.2.3, llama.cpp 74e7f44, GB10) |
+| Streams | Qwen4-35B-A3B UD-IQ4_XS 8x16k Q8 KV (Keystone 0.2.3, llama.cpp 74e7f44, GB10) |
 |---|---|
 | 1 | 39.6 |
 | 2 | 39.5 |
 | 4 | 39.4 |
 | 8 | 39.3 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

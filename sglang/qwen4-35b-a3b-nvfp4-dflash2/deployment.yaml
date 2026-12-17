@@ -1,7 +1,7 @@
 # Qwen4-35B-A3B NVFP4 (44.39 GiB weights including 20.5B FP8 PLE + 0.79 GiB DFlash2 drafter)
 # on SGLang (PR #55182, commit b69214f35), 1x NVIDIA GB10 (128 GB unified memory).
 #
-# Measured through CapyCTL 0.2.3 on 2026-12-08 (see README.md and bench/).
+# Measured through Keystone 0.2.3 on 2026-12-08 (see README.md and bench/).
 #
 # Prerequisites:
 #   1. Download the DFlash2 drafter pinned to commit 162f0a55c9d0649a91eaf7d4514df15f6c5c95c8:
@@ -10,15 +10,15 @@
 #          --local-dir /home/me/drafters/Qwen4-35B-A3B-Dflash2
 #   2. Install SGLang with Qwen4 + DFlash2 aux-hidden-state capture (PR #55182 / commit
 #      b69214f35 or newer with PR #55681) in a venv and register:
-#        capyctl engine add <sglang venv> --allow-remote-code --env MAX_JOBS=2 \
+#        keystone engine add <sglang venv> --allow-remote-code --env MAX_JOBS=2 \
 #          --approve-option=--speculative-draft-model-path --approve-path /home/me/drafters
-#   3. Start CapyCTL standalone with managed_limit >= 100GiB (CapyCTL reserves 100.0 GiB startup):
-#        capyctl start standalone \
+#   3. Start Keystone standalone with managed_limit >= 100GiB (Keystone reserves 100.0 GiB startup):
+#        keystone start standalone \
 #          --set host.resource_policy.memory.system.managed_limit=100GiB \
 #          --set host.resource_policy.memory.system.free_reserve=10GiB \
 #          --set host.resource_policy.memory.system.parked_limit=45GiB
 #   4. Deploy (or point `model:` at a local SHA256-verified snapshot of the same commit):
-#        capyctl deploy model --file sglang/qwen4-35b-a3b-nvfp4-dflash2/deployment.yaml
+#        keystone deploy model --file sglang/qwen4-35b-a3b-nvfp4-dflash2/deployment.yaml
 schema_version: 1
 kind: deployment
 name: qwen4-35b-a3b-nvfp4
@@ -34,7 +34,7 @@ engine_config:
   context_length: 131072
   max_concurrent_requests: 8
   # 44.39 GiB weights + 16 GiB BF16 KV pool (671,040 tokens) + 6.5 GiB GDN Mamba state +
-  # 3.2 GiB draft KV + CUDA graphs. CapyCTL reserves 100.0 GiB startup (79.6 GiB measured at init).
+  # 3.2 GiB draft KV + CUDA graphs. Keystone reserves 100.0 GiB startup (79.6 GiB measured at init).
   memory: {request: 80GiB, kv_cache: 16GiB}
   sglang:
     reasoning_parser: qwen4
@@ -53,7 +53,7 @@ engine_config:
     - --speculative-algorithm
     - DFLASH
     # Local snapshot of RadixArk/Qwen4-35B-A3B-Dflash2@162f0a55c9d0649a91eaf7d4514df15f6c5c95c8
-    # (CapyCTL does not download drafters). Change the path to where yours is.
+    # (Keystone does not download drafters). Change the path to where yours is.
     - --speculative-draft-model-path
     - /home/me/drafters/Qwen4-35B-A3B-Dflash2
     - --speculative-dflash-block-size

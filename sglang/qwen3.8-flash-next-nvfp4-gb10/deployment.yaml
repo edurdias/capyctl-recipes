@@ -1,17 +1,17 @@
 # Qwen3.8-Flash-Next NVFP4 on SGLang 0.5.21 with its MTP drafts, one GB10
 # machine. SGLang keeps the model's 47.7 GiB n-gram table in a file on disk
 # (`--ple-offload-backend file`) and at most 8 GiB of it in memory.
-# Needs CapyCTL newer than 0.1.2: earlier versions charge the table as memory
-# and refuse the model. Validated with CapyCTL started as
-#   capyctl start standalone \
+# Needs Keystone newer than 0.1.2: earlier versions charge the table as memory
+# and refuse the model. Validated with Keystone started as
+#   keystone start standalone \
 #     --set host.resource_policy.memory.system.managed_limit=110GiB \
 #     --set host.resource_policy.memory.system.free_reserve=8GiB
 # (the lower free reserve is a workaround; README).
-# capyctl deploy model --file deployment.yaml
+# keystone deploy model --file deployment.yaml
 schema_version: 1
 kind: deployment
 name: qwen38-flash-next-sglang
-# The profile `capyctl engine add <sglang venv> --env MAX_JOBS=2
+# The profile `keystone engine add <sglang venv> --env MAX_JOBS=2
 # --approve-option=--ple-offload-dir --approve-path /home/me/sglang-ple`
 # registered. The first start builds FlashInfer kernels after the model is
 # loaded, and only two compile jobs fit beside it (README); later starts
@@ -27,7 +27,7 @@ engine_config:
   context_length: 262144
   # Up to 8 requests decoded together.
   max_concurrent_requests: 8
-  # CapyCTL derives a 108.4 GiB ready reservation (the weights without the
+  # Keystone derives a 108.4 GiB ready reservation (the weights without the
   # table, SGLang's 8 GiB of it in memory, a 4 GiB KV cache) and a startup
   # estimate of 202 GiB, more than the machine has; the file states the
   # startup reservation instead. Loading peaked at 97.8 GiB (README).

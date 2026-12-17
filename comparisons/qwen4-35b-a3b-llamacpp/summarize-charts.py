@@ -7,8 +7,8 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "tools" / "capyctl-bench"))
-import capyctl_bench as cb
+sys.path.insert(0, str(ROOT / "tools" / "shardiolabs-bench"))
+import shardiolabs_bench as cb
 
 
 def load_bench(relpath: str):
@@ -47,7 +47,7 @@ def render_llamacpp_card(plt, image, path: Path, dark: bool = False):
     fig.subplots_adjust(left=0.075, right=0.955, top=0.655, bottom=0.25, wspace=0.22)
     fig.text(0.055, 0.875, "Qwen4-35B-A3B on 8, 12, and 16 GiB GPUs", fontsize=27, weight="bold", color=fg)
     fig.text(0.055, 0.812, "PLE shard in host RAM + Q8 KV sustains 8 concurrent streams down to 8 GiB", fontsize=19, color=fg)
-    fig.text(0.055, 0.758, "CapyCTL 0.2.3 · llama.cpp 8b8662c · Unsloth GGUF · tested on RTX 4090 Laptop 16 GB (hard CUDA VRAM caps for 8 & 12 GiB)", fontsize=12.5, color=muted)
+    fig.text(0.055, 0.758, "Keystone 0.2.3 · llama.cpp 8b8662c · Unsloth GGUF · tested on RTX 4090 Laptop 16 GB (hard CUDA VRAM caps for 8 & 12 GiB)", fontsize=12.5, color=muted)
 
     c12_8x16 = load_bench("llamacpp/qwen4-35b-a3b-iq1s-12gib/bench/concurrency/8x16k-q8_0.json")
     c16_iq1s = load_bench("comparisons/qwen4-35b-a3b-llamacpp/bench/runs/16-iq1s-q8_0-8x32k.json")
@@ -113,7 +113,7 @@ def render_llamacpp_card(plt, image, path: Path, dark: bool = False):
     labels = l0 + l1
     fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 0.105), ncol=3, frameon=False, fontsize=10.5, labelcolor=fg)
     fig.text(0.055, 0.062, "Hard external CUDA pins cap free VRAM to 7.28 GiB (8 GiB tier) and 11.28 GiB (12 GiB tier); speeds reflect test GPU bandwidth", fontsize=10.5, color=muted)
-    fig.text(0.055, 0.028, "Quality (C8, Q8 KV): UD-IQ1_S GSM8K 243/250 (97.2%) · UD-IQ2_S 239/250 (95.6%) · tools 29/30 · github.com/edurdias/capyctl-recipes", fontsize=10.5, color=muted)
+    fig.text(0.055, 0.028, "Quality (C8, Q8 KV): UD-IQ1_S GSM8K 243/250 (97.2%) · UD-IQ2_S 239/250 (95.6%) · tools 29/30 · labs.shardio.ai/recipes", fontsize=10.5, color=muted)
 
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, facecolor=bg)
@@ -138,7 +138,7 @@ def render_all_tiers_hero(plt, image, path: Path, dark: bool = False):
     ax_logo.axis("off")
 
     fig.text(0.045, 0.875, "Qwen4-35B-A3B: measured recipes from 8 GiB to 100 GiB", fontsize=25, weight="bold", color=fg)
-    fig.text(0.045, 0.822, "CapyCTL 0.2.3 · llama.cpp GGUF (8–24 GiB) and SGLang NVFP4 + DFlash2 (48–100 GiB) · temperature 0 · thinking on", fontsize=12.5, color=muted)
+    fig.text(0.045, 0.822, "Keystone 0.2.3 · llama.cpp GGUF (8–24 GiB) and SGLang NVFP4 + DFlash2 (48–100 GiB) · temperature 0 · thinking on", fontsize=12.5, color=muted)
 
     # Load exact values from retained JSONs
     d8_c1 = load_bench("llamacpp/qwen4-35b-a3b-iq1s-8gib/bench/results.json")
@@ -205,7 +205,7 @@ def render_all_tiers_hero(plt, image, path: Path, dark: bool = False):
              fontsize=10.8, color=fg, weight="bold")
     fig.text(0.045, 0.072, "Dashed line separates test machines: top 3 on 1x NVIDIA GB10 (128 GB unified); bottom 5 on RTX 4090 Laptop 16 GB (4090L; external CUDA pins for 8 & 12 GiB).",
              fontsize=10.2, color=muted)
-    fig.text(0.045, 0.036, "*24 GiB discrete VRAM estimated from 19.11 GiB non-PLE shard + ~2.1 GiB Q8 KV/state (39.8 GiB total unified on GB10). Source: github.com/edurdias/capyctl-recipes",
+    fig.text(0.045, 0.036, "*24 GiB discrete VRAM estimated from 19.11 GiB non-PLE shard + ~2.1 GiB Q8 KV/state (39.8 GiB total unified on GB10). Source: labs.shardio.ai/recipes",
              fontsize=10.2, color=muted)
 
     path.parent.mkdir(parents=True, exist_ok=True)

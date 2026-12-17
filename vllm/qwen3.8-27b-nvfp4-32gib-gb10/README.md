@@ -7,7 +7,7 @@
 | Engine | vLLM 0.30.0 in a venv (torch 2.13.0+cu130, FlashInfer 0.6.18.post1) |
 | Model | [`nvidia/Qwen3.8-27B-NVFP4`](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4) at `482ca0f3832238542f8f5295dde86b5f22711d80`, NVFP4 with FP8 layers, 21.9 GB |
 | Drafter | none |
-| CapyCTL | `main` at `0c4ccb4` (prints `capyctl 0.1.2`), release build; `capyctl start standalone` with its default limits |
+| Keystone | `main` at `0c4ccb4` (prints `keystone 0.1.2`), release build; `keystone start standalone` with its default limits |
 | Measured | 2026-10-06 |
 
 Qwen3.8-27B for a GPU with 32 GB: the deployment is sized so the model, once
@@ -35,7 +35,7 @@ is multimodal and the deployment serves the text model only
 | | |
 |---|---|
 | Ready footprint | 27.5 GiB after a cold or a warm start, 27.0 GiB after the first requests: machine memory in use once ready, less what was in use before the start. vLLM's own GPU allocations are 22.1 GiB |
-| Loading peak | 50.7 GiB during the cold start, 49.9 GiB during a warm one (`MemAvailable` drop); CapyCTL measured 49.6 GiB, then 50.7 GiB |
+| Loading peak | 50.7 GiB during the cold start, 49.9 GiB during a warm one (`MemAvailable` drop); Keystone measured 49.6 GiB, then 50.7 GiB |
 | Fits | 32 GiB: yes. 24 GiB: no |
 
 On the GB10's unified memory the loading peak and the engine's CPU-side
@@ -43,7 +43,7 @@ memory come out of the same pool as the GPU's. On a discrete card most of
 that lands in system RAM, so the ready footprint is the number to compare
 with a card's VRAM.
 
-CapyCTL reserves a model's measured loading peak for its later starts, so on
+Keystone reserves a model's measured loading peak for its later starts, so on
 the GB10 the standalone's managed limit (half the machine's memory by
 default) has to leave about 51 GiB for it.
 
@@ -52,11 +52,11 @@ default) has to leave about 51 GiB for it.
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 ```bash
-capyctl engine add ~/vllm-0.30.0-venv
+keystone engine add ~/vllm-0.30.0-venv
 ```
 
 ```text
@@ -65,12 +65,12 @@ Registered vllm (vllm 0.30.0)
   Executable     /home/me/vllm-0.30.0-venv/bin/vllm
   Deep park      enabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 1)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 1)
   Published      yes
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -80,11 +80,11 @@ Deployment qwen38-27b-vllm created (revision 1)
   Deployment ID       01M49K90VMFD2ZA218141Z75Y8
   Operation           01M49K90VM0TY2Q3BNB9F5PWC4
   Checkpoint digest   being measured
-the checkpoint digest of qwen38-27b-vllm is being measured; `capyctl start deployment qwen38-27b-vllm --wait` waits for it and starts the deployment
+the checkpoint digest of qwen38-27b-vllm is being measured; `keystone start deployment qwen38-27b-vllm --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment qwen38-27b-vllm --wait
+keystone start deployment qwen38-27b-vllm --wait
 ```
 
 ```text
@@ -97,7 +97,7 @@ Started qwen38-27b-vllm: ready
   Operation   initialize succeeded
 ```
 
-Qwen3.8 thinks before it answers. CapyCTL picks the `qwen3` reasoning parser
+Qwen3.8 thinks before it answers. Keystone picks the `qwen3` reasoning parser
 for this model family (and `qwen3_coder` for tool calls), so vLLM returns the
 thinking in `reasoning` and the answer in `content`:
 
@@ -117,7 +117,7 @@ Jupiter is the largest planet in our solar system.
 ### Park and wake
 
 ```bash
-capyctl park deployment qwen38-27b-vllm
+keystone park deployment qwen38-27b-vllm
 ```
 
 ```text
@@ -128,7 +128,7 @@ Park requested for qwen38-27b-vllm
 ```
 
 ```bash
-capyctl status deployment qwen38-27b-vllm
+keystone status deployment qwen38-27b-vllm
 ```
 
 ```text
@@ -144,7 +144,7 @@ warning: deployment qwen38-27b-vllm launches with vLLM development mode on (deep
 ```
 
 The park itself returns at once. Parked, vLLM holds 1.3 GiB of GPU memory and
-CapyCTL measured a 4.7 GiB parked charge; memory in use on the machine fell
+Keystone measured a 4.7 GiB parked charge; memory in use on the machine fell
 from 32.7 GiB to 11.6 GiB (5.2 GiB before the model started). The next request
 for it wakes it: the same question as above, sent to the parked model, was
 answered in 23.5 s, then 21.9, 18.6 and 19.9 s over four park and wake
@@ -152,13 +152,13 @@ cycles; each time includes generating the answer, thinking included.
 
 Each wake leaves CPU-side memory behind. vLLM's GPU memory is back at 22.1 GiB
 after every wake, but machine memory in use after the four wakes was 38.0,
-41.9, 42.1 and 44.2 GiB, against 32.7 GiB after the start, and CapyCTL's
+41.9, 42.1 and 44.2 GiB, against 32.7 GiB after the start, and Keystone's
 measured parked charge grew from 4.7 to 9.6 and then 13.4 GiB. On a discrete
 card that memory is system RAM; on the GB10 it shares the pool with the GPU,
-so restart the deployment (`capyctl stop`, then `start`) after many park and
+so restart the deployment (`keystone stop`, then `start`) after many park and
 wake cycles.
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -166,21 +166,21 @@ wake cycles.
 | Ready, warm | 60.3 s (`start` after `stop` finished; vLLM repeats its startup) |
 | Time to first token | 0.133 s median (0.127 to 0.155) |
 | Decode, one stream | 12.5 tokens/s median (12.5 to 12.5) |
-| Peak memory | 49.6 GiB measured by CapyCTL on the cold start, 50.7 GiB on the warm one; ready footprint in [Memory](#memory) |
+| Peak memory | 49.6 GiB measured by Keystone on the cold start, 50.7 GiB on the warm one; ready footprint in [Memory](#memory) |
 | Parked | 4.7 GiB held on the first park (measured), more after each wake (above); a request wakes it and is answered |
 | Concurrency | up to 4 requests together (`max_concurrent_requests: 4`) |
 | Context | 32,768 tokens, declared |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0.6`, thinking on (the model's default; the
 first token counted is the first `reasoning` token). The three prompts are the
-first three of capyctl-bench's prompt set (`explain-tcp`, `python-lru`,
+first three of shardiolabs-bench's prompt set (`explain-tcp`, `python-lru`,
 `history-printing`); every request generated all 512 tokens. The same three
 requests after the warm start gave 0.131 s and 12.5 tokens/s.
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 8 streams, five rounds each,
@@ -220,5 +220,5 @@ peaked at 22.4 GiB during the benchmark, against 22.1 GiB at rest.
 
 The model needs about 21.9 GB in the model store; with the download, the first
 start takes as long as the download plus the time above. The status warns that
-vLLM development mode is on: that is how CapyCTL parks vLLM (deep parking,
-CapyCTL's default for vLLM).
+vLLM development mode is on: that is how Keystone parks vLLM (deep parking,
+Keystone's default for vLLM).

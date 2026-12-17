@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs on the rented GPU machine. Installs only: uv, vLLM 0.32.0 (fresh venv), CapyCTL 0.1.12
-# (release binary), the capyctl/Qwen3.8-27B-NVFP4 checkpoint and the DFlash2 drafter.
+# Runs on the rented GPU machine. Installs only: uv, vLLM 0.32.0 (fresh venv), Keystone 0.1.12
+# (release binary), the shardiolabs/Qwen3.8-27B-NVFP4 checkpoint and the DFlash2 drafter.
 # Everything lives under $HOME; no system package, driver or CUDA change.
 set -euo pipefail
 umask 077
@@ -23,8 +23,8 @@ UV=~/.local/bin/uv
 echo "== downloads (background)"
 mkdir -p ~/models ~/drafters
 (
-  $UV tool run --from 'huggingface_hub[cli,hf_xet]' hf download capyctl/Qwen3.8-27B-NVFP4 \
-    --revision 0ce7e69f126b6b6f6fd2058373d9f81ec360adee --local-dir ~/models/qwen3.8-27b-capyctl-nvfp4 >~/fanout/dl-model.log 2>&1
+  $UV tool run --from 'huggingface_hub[cli,hf_xet]' hf download shardiolabs/Qwen3.8-27B-NVFP4 \
+    --revision 0ce7e69f126b6b6f6fd2058373d9f81ec360adee --local-dir ~/models/qwen3.8-27b-keystone-nvfp4 >~/fanout/dl-model.log 2>&1
   echo "model rc=$?" >>~/fanout/dl-model.log
 ) &
 DL1=$!
@@ -48,20 +48,20 @@ fi
 if nvidia-smi conf-compute -f 2>/dev/null | grep -q 'CC status: ON'; then
   nvidia-smi conf-compute -srs 1
   echo 'import sys; exec(open("'"$HOME"'/fanout/nouva/sitecustomize.py").read())' \
-    >~/vllm-0.32.0-venv/lib/python3.12/site-packages/zz_capyctl_cc_nouva.pth
+    >~/vllm-0.32.0-venv/lib/python3.12/site-packages/zz_keystone_cc_nouva.pth
 fi
 ~/vllm-0.32.0-venv/bin/python -c 'import vllm, torch; print("vllm", vllm.__version__, "torch", torch.__version__, "cuda", torch.version.cuda, torch.cuda.get_device_name(0))'
 $UV pip freeze --python ~/vllm-0.32.0-venv/bin/python | grep -iE '^(vllm|torch|triton|flashinfer|transformers)' 
 
-echo "== CapyCTL 0.1.12"
+echo "== Keystone 0.1.12"
 cd ~/fanout
 sha256sum -c --ignore-missing SHA256SUMS
-tar -xzf capyctl-0.1.12-linux-x86_64.tar.gz
-(cd capyctl-0.1.12-linux-x86_64 && sha256sum -c --quiet SHA256SUMS)
-mkdir -p ~/.local/bin && install -m 0755 capyctl-0.1.12-linux-x86_64/bin/capyctl ~/.local/bin/capyctl
-~/.local/bin/capyctl --version
+tar -xzf keystone-0.1.12-linux-x86_64.tar.gz
+(cd keystone-0.1.12-linux-x86_64 && sha256sum -c --quiet SHA256SUMS)
+mkdir -p ~/.local/bin && install -m 0755 keystone-0.1.12-linux-x86_64/bin/keystone ~/.local/bin/keystone
+~/.local/bin/keystone --version
 
 wait $DL1 $DL2
 cat ~/fanout/dl-model.log ~/fanout/dl-drafter.log | grep rc=
-du -sh ~/models/qwen3.8-27b-capyctl-nvfp4 ~/drafters/Qwen3.8-27B-DFlash2
+du -sh ~/models/qwen3.8-27b-keystone-nvfp4 ~/drafters/Qwen3.8-27B-DFlash2
 echo SETUP_OK

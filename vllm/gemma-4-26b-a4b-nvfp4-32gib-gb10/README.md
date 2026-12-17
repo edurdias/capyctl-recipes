@@ -7,7 +7,7 @@
 | Engine | vLLM 0.30.0 in a venv (torch 2.13.0+cu130, FlashInfer 0.6.18.post1) |
 | Model | [`nvidia/Gemma-4-26B-A4B-NVFP4`](https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4) at `a19cfe00be84568a6867111c9a68c9c44fdcffe6`, NVFP4 W4A4 (ModelOpt), 18.8 GB |
 | Drafter | none |
-| CapyCTL | `main` at `7e50aa9` (prints `capyctl 0.1.2`), release build; `capyctl start standalone` with its default limits |
+| Keystone | `main` at `7e50aa9` (prints `keystone 0.1.2`), release build; `keystone start standalone` with its default limits |
 | Measured | 2026-10-07 |
 
 Gemma 4 26B-A4B for a GPU with 32 GB: the deployment is sized so the model,
@@ -32,7 +32,7 @@ Up to 4 requests run together (`max_concurrent_requests: 4`).
 | | |
 |---|---|
 | Ready footprint | 24.1 to 24.3 GiB after a cold start, 24.6 to 24.8 GiB after a warm one, 25.0 GiB after the benchmark: machine memory in use once ready, less what was in use before the start. vLLM's own GPU allocations are 20.6 to 20.7 GiB at rest and peaked at 21.0 GiB during the benchmark; the weights take 17.05 GiB |
-| Loading peak | 29.8 GiB during the cold start, 30.4 GiB during a warm one (`MemAvailable` drop); CapyCTL measured 29.8 GiB, then 30.4 GiB |
+| Loading peak | 29.8 GiB during the cold start, 30.4 GiB during a warm one (`MemAvailable` drop); Keystone measured 29.8 GiB, then 30.4 GiB |
 | Fits | 32 GiB: yes, with 7 GiB to spare. 24 GiB: no as measured (24.1 to 25.0 GiB) |
 
 On the GB10's unified memory the loading peak and the engine's CPU-side
@@ -42,16 +42,16 @@ with a card's VRAM.
 
 ### Restart instead of deep parking
 
-CapyCTL parks vLLM deep by default: vLLM sleeps, drops the weights, and
+Keystone parks vLLM deep by default: vLLM sleeps, drops the weights, and
 reloads them from disk on wake. The same file without
 `residency: restart_only`, measured on the same machine:
 
 - Deep parking needs vLLM's sleep mode and eager weight loading, which keep
   about 16 GiB more on the CPU side: ready footprint 40.2 GiB (39.7 after
-  the first requests), loading peak 47.8 GiB (CapyCTL measured 47.9 GiB).
+  the first requests), loading peak 47.8 GiB (Keystone measured 47.9 GiB).
   That does not fit 32 GiB.
 - Park works. Parked, vLLM held 0.5, then 2.3, then 3.6 GiB of
-  GPU memory over three cycles, and CapyCTL's measured parked charge grew
+  GPU memory over three cycles, and Keystone's measured parked charge grew
   from 17.8 to 22.5 to 24.0 GiB.
 - The wake does not restore the model correctly. On every wake vLLM logs
   `Gemma4Model: Failed to load weights`, `Gemma4RotaryEmbedding: Failed to
@@ -60,14 +60,14 @@ reloads them from disk on wake. The same file without
   (`Jupiter is the largest planet,,` followed by runs of backticks and stray
   characters); that answer took 1,159 s to come back. The second and third wakes
   answered in 15.7 s and 16.0 s with plausible text, after the same warnings.
-- Rechecked on vLLM 0.31.0 (2026-10-16, vLLM alone, no CapyCTL): after
+- Rechecked on vLLM 0.31.0 (2026-10-16, vLLM alone, no Keystone): after
   `/sleep?level=2`, `/wake_up` and `reload_weights` the same warnings, and a
   greedy prompt that had answered in prose before the sleep answered
   `_s_s_s_s…` after it. The BF16 Gemma 4 E2B answered identically before and
   after in the same check, so the fault is with this NVFP4 checkpoint's
   reload.
 
-So this file sets `residency: restart_only`: CapyCTL stops the model and
+So this file sets `residency: restart_only`: Keystone stops the model and
 starts it again when it needs the memory.
 
 ## Run it
@@ -75,11 +75,11 @@ starts it again when it needs the memory.
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 ```bash
-capyctl engine add ~/vllm-0.30.0-venv
+keystone engine add ~/vllm-0.30.0-venv
 ```
 
 ```text
@@ -88,12 +88,12 @@ Registered vllm (vllm 0.30.0)
   Executable     /home/me/vllm-0.30.0-venv/bin/vllm
   Deep park      enabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 1)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 1)
   Published      yes
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -103,11 +103,11 @@ Deployment gemma4-26b-a4b-vllm created (revision 1)
   Deployment ID       01M4BK77PSNJ602EE1X3DNJ2SJ
   Operation           01M4BK77PSCA9N2JNBN7QZEC15
   Checkpoint digest   being measured
-the checkpoint digest of gemma4-26b-a4b-vllm is being measured; `capyctl start deployment gemma4-26b-a4b-vllm --wait` waits for it and starts the deployment
+the checkpoint digest of gemma4-26b-a4b-vllm is being measured; `keystone start deployment gemma4-26b-a4b-vllm --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment gemma4-26b-a4b-vllm --wait
+keystone start deployment gemma4-26b-a4b-vllm --wait
 ```
 
 ```text
@@ -120,7 +120,7 @@ Started gemma4-26b-a4b-vllm: ready
   Operation   initialize succeeded
 ```
 
-`capyctl status deployment gemma4-26b-a4b-vllm`:
+`keystone status deployment gemma4-26b-a4b-vllm`:
 
 ```text
 NAME                  STATE   READY   REVISION   STARTUP    INITIALIZE   LAST OPERATION
@@ -147,7 +147,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 The largest planet in our solar system is Jupiter.
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -155,21 +155,21 @@ The largest planet in our solar system is Jupiter.
 | Ready, warm | 152 s (`start` after `stop` finished, page cache dropped again; vLLM repeats its startup) |
 | Time to first token | 0.083 s median (0.081 to 0.083) |
 | Decode, one stream | 30.3 tokens/s median (30.2 to 30.3) |
-| Peak memory | 29.8 GiB measured by CapyCTL on the cold start, 30.4 GiB on the warm one; ready footprint in [Memory](#memory) |
+| Peak memory | 29.8 GiB measured by Keystone on the cold start, 30.4 GiB on the warm one; ready footprint in [Memory](#memory) |
 | Park | refused (`restart_only`); see [Restart instead of deep parking](#restart-instead-of-deep-parking) |
 | Concurrency | up to 4 requests together (`max_concurrent_requests: 4`) |
 | Context | 32,768 tokens, declared |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0.6`, thinking off (the model's default).
-The three prompts are the first three of capyctl-bench's prompt set
+The three prompts are the first three of shardiolabs-bench's prompt set
 (`explain-tcp`, `python-lru`, `history-printing`); every request generated
 all 512 tokens. The same three requests after the warm start gave 0.080 s and
 30.3 tokens/s.
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 8 streams, five rounds each,

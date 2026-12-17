@@ -34,7 +34,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source-repo", default="XiaomiMiMo/MiMo-V2.6-Flash-RL")
     ap.add_argument("--source-revision", default="9ab15d2b55a7c40b0886b26ca22ef3b52f1d9f92")
-    ap.add_argument("--target-repo", default="capyctl/MiMo-V2.6-Flash-RL-MXFP4")
+    ap.add_argument("--target-repo", default="shardiolabs/MiMo-V2.6-Flash-RL-MXFP4")
     ap.add_argument("--work-dir", type=Path, required=True)
     ap.add_argument("--upload", action="store_true")
     args = ap.parse_args()

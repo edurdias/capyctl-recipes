@@ -1,6 +1,6 @@
 # nemotron-30b-16gib-8x16k
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with nemotron-30b-16gib-8x16k.
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with nemotron-30b-16gib-8x16k.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
@@ -127,4 +127,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 14.8 |
 | 8 | 14.8 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

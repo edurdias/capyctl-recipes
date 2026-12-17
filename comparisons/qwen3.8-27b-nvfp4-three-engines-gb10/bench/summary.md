@@ -1,12 +1,12 @@
 # Qwen3.8-27B NVFP4 on three engines
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.3.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.3.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| TensorFold 0.6.3 | `qwen38-tf` | 2026-10-03 | gpu=GB10, engine=tensorfold, engine_version=0.6.3, capyctl=6a84457, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4, max_running_requests=8, managed_limit=80%, passes=2, interleaved by engine; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
-| vLLM 0.30.0 | `qwen38-vllm` | 2026-10-03 | gpu=GB10, engine=vllm, engine_version=0.30.0, capyctl=6a84457, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4, max_running_requests=8, managed_limit=80%, passes=2, interleaved by engine; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
-| SGLang 0.5.21 | `qwen38-sglang` | 2026-10-03 | gpu=GB10, engine=sglang, engine_version=0.5.21, capyctl=6a84457, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4, max_running_requests=8, managed_limit=80%, passes=2, interleaved by engine; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
+| TensorFold 0.6.3 | `qwen38-tf` | 2026-10-03 | gpu=GB10, engine=tensorfold, engine_version=0.6.3, keystone=6a84457, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4, max_running_requests=8, managed_limit=80%, passes=2, interleaved by engine; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
+| vLLM 0.30.0 | `qwen38-vllm` | 2026-10-03 | gpu=GB10, engine=vllm, engine_version=0.30.0, keystone=6a84457, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4, max_running_requests=8, managed_limit=80%, passes=2, interleaved by engine; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
+| SGLang 0.5.21 | `qwen38-sglang` | 2026-10-03 | gpu=GB10, engine=sglang, engine_version=0.5.21, keystone=6a84457, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4, max_running_requests=8, managed_limit=80%, passes=2, interleaved by engine; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
 
 ## Context sweep
 
@@ -208,4 +208,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 7 | 29.2 | 50.2 (+72.1%) | 75.5 (+158.6%) |
 | 8 | 29.5 | 50.3 (+70.3%) | 76.4 (+159.1%) |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

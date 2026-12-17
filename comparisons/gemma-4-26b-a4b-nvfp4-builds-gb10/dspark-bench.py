@@ -196,7 +196,7 @@ def main():
         parser.error("--endpoint must be HTTP(S), end in /v1, and omit credentials, query and fragment")
     try:
         probes, warmup, digest = source_inputs(args.source_repo)
-        cb = load_module("dspark_shared_timer", args.recipes / "tools/capyctl-bench/capyctl_bench.py")
+        cb = load_module("dspark_shared_timer", args.recipes / "tools/shardiolabs-bench/shardiolabs_bench.py")
         helper = load_module("dspark_published_helpers", Path(__file__).with_name("published-bench.py"))
     except Exception:
         raise SystemExit("cannot load benchmark helpers or exact literal source inputs") from None

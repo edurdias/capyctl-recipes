@@ -26,7 +26,7 @@ def main():
     args = parser.parse_args()
     from transformers import AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(args.tokenizer, local_files_only=True)
-    cb = load('input_benchmark', ROOT/'tools/capyctl-bench/capyctl_bench.py')
+    cb = load('input_benchmark', ROOT/'tools/shardiolabs-bench/shardiolabs_bench.py')
     depth = load('input_depth', HERE.parent/'gemma-4-26b-a4b-nvfp4-builds-gb10/long-depth.py')
     verified = 0
     files = []

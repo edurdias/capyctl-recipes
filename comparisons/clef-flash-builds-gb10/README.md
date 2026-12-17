@@ -4,11 +4,11 @@ I publish **only the GB10 mixed NVFP4 / FP8 build**, because its BF16 agreement 
 
 ![Measured GB10 held-out agreement with descriptive Wilson ranges](summary.svg)
 
-- [Published mixed NVFP4 / FP8 recipe, GB10](../../sglang/clef-flash-capyctl-mixed-gb10/)
+- [Published mixed NVFP4 / FP8 recipe, GB10](../../sglang/clef-flash-shardiolabs-mixed-gb10/)
 
 FP8 r1 is **not published**. Its GB10 agreement is 98.564%, but the same-laptop comparison regresses to 98.357% versus published FP8's 98.451%, and the measured run leaves only 23.1875 MiB device-memory headroom. I retain FP8 r1 below as measured experimental evidence, not an offered checkpoint or deployment recipe.
 
-The only staged Hugging Face source is `capyctl/clef-flash-NVFP4-FP8`. Upload is staged, not performed. Its deployment revision remains `1e72872e4c70b563038336637391e05704f2ccb4` until an immutable upload revision exists.
+The only staged Hugging Face source is `shardiolabs/clef-flash-NVFP4-FP8`. Upload is staged, not performed. Its deployment revision remains `1e72872e4c70b563038336637391e05704f2ccb4` until an immutable upload revision exists.
 
 ## Agreement with BF16
 
@@ -18,10 +18,10 @@ The pinned BF16 checkpoint is `Cloudflare/clef-flash@17f0b0ad64efb65d27359063283
 |---|---:|---:|---:|---:|
 | Published FP8 / Ada | 5,212/5,294 | 98.451% (98.082–98.750%) | 0.00167357 | 0.0117097 |
 | Published FP8 / GB10 | 5,208/5,294 | 98.376% (97.998–98.683%) | 0.00164187 | 0.0116312 |
-| CapyCTL FP8 r1 / GB10 — not published | 5,218/5,294 | 98.564% (98.207–98.851%) | 0.00172332 | 0.0119396 |
+| Shardio Labs FP8 r1 / GB10 — not published | 5,218/5,294 | 98.564% (98.207–98.851%) | 0.00172332 | 0.0119396 |
 | Published NVFP4 / GB10 | 5,172/5,294 | 97.696% (97.255–98.066%) | 0.00344258 | 0.0179021 |
-| CapyCTL mixed r1 / GB10 | 5,200/5,294 | 98.224% (97.832–98.547%) | 0.00242694 | 0.0150904 |
-| CapyCTL FP8 r1 / Ada — not published | 5,207/5,294 | 98.357% (97.977–98.666%) | 0.00186977 | 0.0125225 |
+| Keystone mixed r1 / GB10 | 5,200/5,294 | 98.224% (97.832–98.547%) | 0.00242694 | 0.0150904 |
+| Shardio Labs FP8 r1 / Ada — not published | 5,207/5,294 | 98.357% (97.977–98.666%) | 0.00186977 | 0.0125225 |
 
 On GB10, FP8 r1 improves top agreement slightly but worsens mean KL/TV versus published FP8; it is not published. Mixed improves agreement and KL/TV versus published NVFP4, but does not match published FP8. The overlapping Wilson intervals do not establish statistical superiority. KL is KL(BF16 || candidate), uses natural logarithms and a candidate probability floor of 1e-9. TV is half the summed absolute probability difference. BF16 top-two margin at most 0.05 defines the low-margin slice: FP8 flips 51/164 and mixed 59/164 on GB10.
 
@@ -39,13 +39,13 @@ All 200 published FP8 linear modules round-tripped with identical FP8 values, sh
 
 ## GB10 latency and resources
 
-Direct SGLang 0.5.22, one running request, context and token pool 16,384, FP8 E4M3 KV, BF16 Mamba state, static memory fraction 0.50. Three rounds use five warmups and 100 timed requests per grid point; reported p50/p95 pool 300 requests. Latency spans request send through whole-response receipt. Input sizes are approximate, not token-identical; the 3/5-question short rows are schema floors, not 200-token inputs. Full 1/3/5-question grids and actual-token ranges are in `results/capyctl-build-summary.json`.
+Direct SGLang 0.5.22, one running request, context and token pool 16,384, FP8 E4M3 KV, BF16 Mamba state, static memory fraction 0.50. Three rounds use five warmups and 100 timed requests per grid point; reported p50/p95 pool 300 requests. Latency spans request send through whole-response receipt. Input sizes are approximate, not token-identical; the 3/5-question short rows are schema floors, not 200-token inputs. Full 1/3/5-question grids and actual-token ranges are in `results/keystone-build-summary.json`.
 
 | Build | 1q ~200 tokens p50/p95 ms | 1q ~2k | 1q ~8k | 1q near-16k |
 |---|---:|---:|---:|---:|
 | BF16 | 89.83 / 91.18 | 441.57 / 471.77 | 1,735.87 / 1,784.23 | 3,574.23 / 3,616.71 |
-| CapyCTL FP8 r1 — not published | 57.07 / 58.38 | 320.08 / 330.61 | 2,481.41 / 2,558.32 | 5,162.97 / 5,229.42 |
-| CapyCTL mixed r1 | 49.35 / 50.75 | 277.21 / 286.74 | 1,794.37 / 1,827.83 | 3,934.74 / 3,985.80 |
+| Shardio Labs FP8 r1 — not published | 57.07 / 58.38 | 320.08 / 330.61 | 2,481.41 / 2,558.32 | 5,162.97 / 5,229.42 |
+| Keystone mixed r1 | 49.35 / 50.75 | 277.21 / 286.74 | 1,794.37 / 1,827.83 | 3,934.74 / 3,985.80 |
 
 Long-input FP8 latency regresses versus BF16. Both candidates completed the diagnostic and held-out captures, all timing rounds and concurrency points without request errors. Higher client concurrency measures queueing under the single-running-request limit, not parallel batching. Minimum sampled MemAvailable: FP8 95.229 GiB; mixed 97.197 GiB. GB10 GPU-memory peaks are unmeasured because NVML does not support that query; system-memory availability is not a GPU allocation measurement.
 
@@ -62,11 +62,11 @@ Held-out agreement is 5,207/5,294, **98.357% (97.977–98.666%)**: below both 99
 | 8k | 8,186 (7,841–8,496) | 1,083.72 | 1,117.65 |
 | near-16k | 16,188 (15,569–16,377) | 2,471.89 | 2,508.66 |
 
-The full 1/3/5-question grid is in `results/laptop-capyctl-fp8-r1-summary.json`. Median three-question ~2k throughput is 4.007 / 4.150 / 4.147 / 4.139 requests/s at client concurrency 1/2/4/8, respectively, with 12.022 / 12.449 / 12.442 / 12.417 answered questions/s and zero errors. This remains single-request engine queueing.
+The full 1/3/5-question grid is in `results/laptop-keystone-fp8-r1-summary.json`. Median three-question ~2k throughput is 4.007 / 4.150 / 4.147 / 4.139 requests/s at client concurrency 1/2/4/8, respectively, with 12.022 / 12.449 / 12.442 / 12.417 answered questions/s and zero errors. This remains single-request engine queueing.
 
 Startup was 50.060 seconds. Device-wide NVML samples every 250 ms measured startup peak 13,314.5625 MiB and whole-run peak **16,352.8125 MiB**, only **23.1875 MiB below the reported 16,376 MiB capacity**. Minimum sampled MemAvailable was 18.529 GiB. I describe this as a completed direct-engine run with extremely thin observed memory headroom, not a safe general-purpose 16 GB deployment guarantee. A sampled peak can miss shorter spikes. The copied checkpoint passed all 17 source file sizes and SHA-256 hashes; free disk after copy was 129,616,965,632 bytes, above the 5 GB floor.
 
-The owned engine received SIGINT after successful measurements; its exit code 1 is retained. Final compute inventory was empty and device usage was 47 MiB. The laptop's existing node remained stopped and was not modified. Detailed agreement evidence is `results/laptop-capyctl-fp8-r1-vs-bf16-heldout.json`.
+The owned engine received SIGINT after successful measurements; its exit code 1 is retained. Final compute inventory was empty and device usage was 47 MiB. The laptop's existing node remained stopped and was not modified. Detailed agreement evidence is `results/laptop-keystone-fp8-r1-vs-bf16-heldout.json`.
 
 ## Private data and reproducibility
 

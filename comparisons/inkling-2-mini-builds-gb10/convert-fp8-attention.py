@@ -46,7 +46,7 @@ def write_index(shard, source_index, destination):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=Path.home()/'models/Inkling-2-Mini-ed40e7da')
-    parser.add_argument('--output', type=Path, default=Path.home()/'models/Inkling-2-Mini-capyctl-fp8attn')
+    parser.add_argument('--output', type=Path, default=Path.home()/'models/Inkling-2-Mini-keystone-fp8attn')
     parser.add_argument('--rebuild-index-only', action='store_true',
                         help='Repair an existing export index and manifest without rewriting tensors')
     args = parser.parse_args()
@@ -172,7 +172,7 @@ def main():
     precision['model']['parameter_groups'].append({'compute_dtype': 'fp8', 'output_dtype': 'float8_e4m3fn', 'required_activation_quantization': {'format': 'fp8_e4m3', 'strategy': 'token', 'dynamic': True}, 'tensors': chosen, 'weight_block_shape': [], 'weight_transform': 'fp8_per_channel'})
     # Precision is authoritative in hf_quant_config.json, not a top-level stub.
     config.pop('quantization_config', None)
-    config['capyctl_fp8_attention'] = {'source_revision': revision, 'weight_scale': 'per_output_channel_float32', 'projections': ['wq_du', 'wk_dv', 'wv_dv', 'wr_du', 'gate_attn', 'wo_ud']}
+    config['keystone_fp8_attention'] = {'source_revision': revision, 'weight_scale': 'per_output_channel_float32', 'projections': ['wq_du', 'wk_dv', 'wv_dv', 'wr_du', 'gate_attn', 'wo_ud']}
     (output/'config.json').write_text(json.dumps(config, indent=2)+'\n')
     (output/'hf_quant_config.json').write_text(json.dumps(precision, indent=2)+'\n')
     before = after = 0

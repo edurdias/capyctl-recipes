@@ -1,10 +1,10 @@
 # Gemma 4 31B QAT Q4_0 on llama.cpp 1.1.0 (24 GiB, 2x32k)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Gemma 4 31B QAT Q4_0 2x32k (llama.cpp 1.1.0, GB10).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Gemma 4 31B QAT Q4_0 2x32k (llama.cpp 1.1.0, GB10).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Gemma 4 31B QAT Q4_0 2x32k (llama.cpp 1.1.0, GB10) | `gemma4-31b-24gib` | 2026-12-11 | capyctl=0.2.3, engine=llamacpp-1.1.0+1715275, gpu=NVIDIA GB10 128GB (sized for 24 GiB), quant=Q4_0-QAT, kv_cache_dtype=q8_0, revision=59dde24573e7e61570dba08b18a2e1fe246955ed |
+| Gemma 4 31B QAT Q4_0 2x32k (llama.cpp 1.1.0, GB10) | `gemma4-31b-24gib` | 2026-12-11 | keystone=0.2.3, engine=llamacpp-1.1.0+1715275, gpu=NVIDIA GB10 128GB (sized for 24 GiB), quant=Q4_0-QAT, kv_cache_dtype=q8_0, revision=59dde24573e7e61570dba08b18a2e1fe246955ed |
 
 ## Context sweep
 
@@ -142,4 +142,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 2 | 27.0 |
 | 4 | 27.0 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

@@ -56,7 +56,7 @@ if a.draft != 'none':
         spec['model'] = str(model_path(a.draft))
     argv += ['--speculative-config', json.dumps(spec)]
 result = {'key': key, 'checkpoint': str(a.checkpoint), 'phase': a.phase, 'status': 'started',
-          'lmcache': 'off', 'capyctl_version': None, 'launcher': 'native approved vLLM',
+          'lmcache': 'off', 'keystone_version': None, 'launcher': 'native approved vLLM',
           'memory_before_bytes': memory(), 'settings': {'argv': argv[3:]},
           'command': argv,
           'client_python': str(Path.home()/'sglang-0.5.22-venv/bin/python'),

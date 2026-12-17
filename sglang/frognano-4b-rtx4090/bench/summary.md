@@ -1,10 +1,10 @@
 # FrogNano-4B-2609 BF16 on SGLang 0.5.21, one RTX 4090 Laptop GPU
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with SGLang 0.5.21, BF16.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with SGLang 0.5.21, BF16.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| SGLang 0.5.21, BF16 | `frognano-4b-sglang` | 2026-10-05 | capyctl=0.1.2, engine=sglang-0.5.21, gpu=RTX 4090 Laptop GPU 16 GB, model=microsoft/FrogNano-4B-2609@b90468c1 |
+| SGLang 0.5.21, BF16 | `frognano-4b-sglang` | 2026-10-05 | keystone=0.1.2, engine=sglang-0.5.21, gpu=RTX 4090 Laptop GPU 16 GB, model=microsoft/FrogNano-4B-2609@b90468c1 |
 
 ## Context sweep
 
@@ -172,4 +172,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 7 | 13.4 |
 | 8 | 13.4 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

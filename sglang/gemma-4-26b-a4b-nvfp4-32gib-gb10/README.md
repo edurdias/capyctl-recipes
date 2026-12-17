@@ -7,7 +7,7 @@
 | Engine | SGLang 0.5.21 in a venv (torch 2.13.0, FlashInfer 0.6.18, sglang-kernel 0.4.7) |
 | Model | [`nvidia/Gemma-4-26B-A4B-NVFP4`](https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4) at `a19cfe00be84568a6867111c9a68c9c44fdcffe6`, NVFP4 W4A4 (ModelOpt), 18.8 GB |
 | Drafter | none |
-| CapyCTL | `main` at `7e50aa9` (prints `capyctl 0.1.2`), release build; `capyctl start standalone` with its default limits |
+| Keystone | `main` at `7e50aa9` (prints `keystone 0.1.2`), release build; `keystone start standalone` with its default limits |
 | Measured | 2026-10-07 |
 
 Gemma 4 26B-A4B for a GPU with 32 GB: the deployment is sized so the model,
@@ -28,7 +28,7 @@ model support in TensorFold.
   (`Only gated SiLU/SiTU is supported, got gelu`); and
   `--moe-runner-backend flashinfer_cutlass` with `quantization: modelopt` was
   refused (`FlashInfer Cutlass MOE supports only: 'modelopt_fp4', ...`).
-- `memory.request: 32GiB`: SGLang loads 19.1 GB of weights. CapyCTL derives
+- `memory.request: 32GiB`: SGLang loads 19.1 GB of weights. Keystone derives
   SGLang's static pool (`--mem-fraction-static`) from the request and keeps
   an 8 GiB margin on unified memory, so 32 GiB gives SGLang a 24 GiB pool
   (fraction 0.2042); the part the weights leave over holds an FP8 KV cache of
@@ -44,7 +44,7 @@ Up to 4 requests run together (`max_concurrent_requests: 4`).
 | | |
 |---|---|
 | Ready footprint | 28.2 to 29.0 GiB after a cold start, 28.1 to 28.2 GiB after a warm one, 30.6 GiB after the benchmark: machine memory in use once ready, less what was in use before the start. SGLang's own GPU allocations are 23.0 to 23.2 GiB at rest and peaked at 25.5 GiB during the benchmark |
-| Loading peak | 33.5 GiB during the cold start, 33.6 GiB during a warm one (`MemAvailable` drop); CapyCTL measured 33.5 GiB both times |
+| Loading peak | 33.5 GiB during the cold start, 33.6 GiB during a warm one (`MemAvailable` drop); Keystone measured 33.5 GiB both times |
 | Fits | 32 GiB: yes, with 1.4 GiB to spare after the benchmark. 24 GiB: no |
 
 On the GB10's unified memory the loading peak and the engine's CPU-side
@@ -53,8 +53,8 @@ that lands in system RAM, so the ready footprint is the number to compare
 with a card's VRAM.
 
 SGLang 0.5.21 cannot reload ModelOpt NVFP4 weights from disk, which a deep
-park's wake does, so the file sets `residency: restart_only`: CapyCTL stops
-the model and starts it again when it needs the memory, and `capyctl park`
+park's wake does, so the file sets `residency: restart_only`: Keystone stops
+the model and starts it again when it needs the memory, and `keystone park`
 answers `error [unsupported]: unsupported_capability`.
 
 ## Run it
@@ -62,11 +62,11 @@ answers `error [unsupported]: unsupported_capability`.
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 ```bash
-capyctl engine add ~/sglang-0.5.21-venv
+keystone engine add ~/sglang-0.5.21-venv
 ```
 
 ```text
@@ -75,12 +75,12 @@ Registered sglang (sglang 0.5.21)
   Executable     /home/me/sglang-0.5.21-venv/bin/python3
   Deep park      enabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 1)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 1)
   Published      yes
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -90,11 +90,11 @@ Deployment gemma4-26b-a4b-sglang created (revision 1)
   Deployment ID       01M4BP8MN912V91VSQCW4XVZ5Z
   Operation           01M4BP8MN9VN64QPCDV1N3XBMR
   Checkpoint digest   being measured
-the checkpoint digest of gemma4-26b-a4b-sglang is being measured; `capyctl start deployment gemma4-26b-a4b-sglang --wait` waits for it and starts the deployment
+the checkpoint digest of gemma4-26b-a4b-sglang is being measured; `keystone start deployment gemma4-26b-a4b-sglang --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment gemma4-26b-a4b-sglang --wait
+keystone start deployment gemma4-26b-a4b-sglang --wait
 ```
 
 ```text
@@ -107,7 +107,7 @@ Started gemma4-26b-a4b-sglang: ready
   Operation   initialize succeeded
 ```
 
-`capyctl status deployment gemma4-26b-a4b-sglang`:
+`keystone status deployment gemma4-26b-a4b-sglang`:
 
 ```text
 NAME                    STATE   READY   REVISION   STARTUP    INITIALIZE   LAST OPERATION
@@ -135,7 +135,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 Jupiter is the largest planet in our solar system.
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -143,21 +143,21 @@ Jupiter is the largest planet in our solar system.
 | Ready, warm | 134 s (`start` after `stop` finished, page cache dropped again; SGLang repeats its startup) |
 | Time to first token | 0.085 s median (0.082 to 0.089) |
 | Decode, one stream | 30.0 tokens/s median (30.0 to 30.1) |
-| Peak memory | 33.5 GiB measured by CapyCTL on the cold and the warm start; ready footprint in [Memory](#memory) |
+| Peak memory | 33.5 GiB measured by Keystone on the cold and the warm start; ready footprint in [Memory](#memory) |
 | Park | refused (`restart_only`) |
 | Concurrency | up to 4 requests together (`max_concurrent_requests: 4`) |
 | Context | 32,768 tokens, declared |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0.6`, thinking off (the model's default).
-The three prompts are the first three of capyctl-bench's prompt set
+The three prompts are the first three of shardiolabs-bench's prompt set
 (`explain-tcp`, `python-lru`, `history-printing`); every request generated
 all 512 tokens. The same three requests after the warm start gave 0.083 s and
 30.0 tokens/s.
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 8 streams, five rounds each,

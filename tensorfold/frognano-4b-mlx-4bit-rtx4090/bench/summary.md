@@ -1,10 +1,10 @@
 # FrogNano-4B-2609 MLX 4-bit on TensorFold 0.6.3, one RTX 4090 Laptop GPU
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.3, MLX 4-bit.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.3, MLX 4-bit.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| TensorFold 0.6.3, MLX 4-bit | `frognano-4b-tf` | 2026-10-03 | capyctl=fix/tensorfold-parallel@35f1fbe, engine=tensorfold-0.6.3, gpu=RTX 4090 Laptop GPU 16 GB, model=capyctl/FrogNano-4B-2609-MLX-4bit@f779b2f7 |
+| TensorFold 0.6.3, MLX 4-bit | `frognano-4b-tf` | 2026-10-03 | keystone=fix/tensorfold-parallel@35f1fbe, engine=tensorfold-0.6.3, gpu=RTX 4090 Laptop GPU 16 GB, model=shardiolabs/FrogNano-4B-2609-MLX-4bit@f779b2f7 |
 
 ## Context sweep
 
@@ -172,4 +172,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 7 | 7.25 |
 | 8 | 7.26 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

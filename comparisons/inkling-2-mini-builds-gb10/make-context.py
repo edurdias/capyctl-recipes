@@ -25,7 +25,7 @@ if __name__ == '__main__':
     a = p.parse_args()
     from transformers import AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(a.checkpoint, local_files_only=True)
-    cb = load('capyctl_bench', ROOT/'tools/capyctl-bench/capyctl_bench.py')
+    cb = load('shardiolabs_bench', ROOT/'tools/shardiolabs-bench/shardiolabs_bench.py')
     depth = load('canonical_long_depth', HERE.parent/'gemma-4-26b-a4b-nvfp4-builds-gb10/long-depth.py')
     result = {'tokenizer': 'thinkingmachines/Inkling-2-Mini@ed40e7da625f594fc9c4990f5f66be24873c22d7',
               'thinking': 'chat-template default high (0.9)', 'levels': {}, 'long': {}}

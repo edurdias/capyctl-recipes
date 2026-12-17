@@ -1,10 +1,10 @@
 # MiMo-V2.6-Flash MXFP4 on stock vLLM 0.35.0 (4x A100 80GB, TP=4)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with MiMo-V2.6-Flash MXFP4 stock vLLM 0.35.0 + MTP-1 (TP=4 A100 80GB, 131k).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with MiMo-V2.6-Flash MXFP4 stock vLLM 0.35.0 + MTP-1 (TP=4 A100 80GB, 131k).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| MiMo-V2.6-Flash MXFP4 stock vLLM 0.35.0 + MTP-1 (TP=4 A100 80GB, 131k) | `mimo-v2.6-flash-mxfp4-4xa100` | 2026-12-16 | capyctl=0.4.0, engine=vllm-0.35.0, gpu=4xA100-SXM4-80GB, model_repo=capyctl/MiMo-V2.6-Flash-RL-MXFP4, model_revision=6fdb1338d22106223bcd10e6cd1b5b3dcf0790a1 |
+| MiMo-V2.6-Flash MXFP4 stock vLLM 0.35.0 + MTP-1 (TP=4 A100 80GB, 131k) | `mimo-v2.6-flash-mxfp4-4xa100` | 2026-12-16 | keystone=0.4.0, engine=vllm-0.35.0, gpu=4xA100-SXM4-80GB, model_repo=shardiolabs/MiMo-V2.6-Flash-RL-MXFP4, model_revision=6fdb1338d22106223bcd10e6cd1b5b3dcf0790a1 |
 
 ## Context sweep
 
@@ -155,4 +155,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 54.4 |
 | 8 | 54.4 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

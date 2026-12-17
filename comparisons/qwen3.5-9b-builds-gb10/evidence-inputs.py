@@ -11,7 +11,7 @@ from transformers import AutoTokenizer
 
 HERE = Path(__file__).resolve().parent
 MODELS = [('incumbent', 'qwen35-baseline-e4d2d39cede8'),
-          ('candidate-c', 'qwen35-capyctl-w4a16-g32-int8head')]
+          ('candidate-c', 'qwen35-keystone-w4a16-g32-int8head')]
 
 
 def main():

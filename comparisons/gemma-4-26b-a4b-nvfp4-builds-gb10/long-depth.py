@@ -17,8 +17,8 @@ import uuid
 
 
 def load_benchmark():
-    path = Path(__file__).resolve().parents[2] / "tools/capyctl-bench/capyctl_bench.py"
-    spec = importlib.util.spec_from_file_location("capyctl_bench", path)
+    path = Path(__file__).resolve().parents[2] / "tools/shardiolabs-bench/shardiolabs_bench.py"
+    spec = importlib.util.spec_from_file_location("shardiolabs_bench", path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)

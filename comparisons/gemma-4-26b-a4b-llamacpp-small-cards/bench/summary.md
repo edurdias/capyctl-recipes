@@ -1,6 +1,6 @@
 # gemma4-26b-16gib-1x32k vs gemma4-26b-16gib-8x16k vs gemma4-26b-12gib-1x32k vs gemma4-26b-12gib-8x16k vs gemma4-26b-8gib-1x32k vs gemma4-26b-8gib-8x16k
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with gemma4-26b-16gib-1x32k.
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with gemma4-26b-16gib-1x32k.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
@@ -146,4 +146,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | – | 15.0 | – | 10.6 | – | 6.65 |
 | 8 | – | 15.0 | – | 10.6 | – | 6.65 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

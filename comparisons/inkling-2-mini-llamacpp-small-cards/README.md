@@ -2,7 +2,7 @@
 
 [Benchmark report](bench/report.html) · [Tables](bench/summary.md) · [CSV](bench/data.csv) · [16 GiB 8×16k](../../llamacpp/inkling-2-mini-iq3s-16gib/) · [12 GiB 1×32k](../../llamacpp/inkling-2-mini-ora-12gib/) · [12 GiB 8×16k](../../llamacpp/inkling-2-mini-ora-12gib-8x16k/) · [8 GiB 1×32k](../../llamacpp/inkling-2-mini-ora-8gib/) · [8 GiB 4×16k](../../llamacpp/inkling-2-mini-ora-8gib-4x16k/)
 
-Measured through published **CapyCTL 0.2.3** and **llama.cpp `8b8662c`** on an RTX 4090 Laptop 16 GB (with external CUDA pins enforcing hard `11.28 GiB` and `7.28 GiB` ceilings for 12 GiB and 8 GiB). Because 5 of every 6 layers use 1,024-token sliding-window attention, KV cache stays tiny across long contexts and high concurrency.
+Measured through published **Keystone 0.2.3** and **llama.cpp `8b8662c`** on an RTX 4090 Laptop 16 GB (with external CUDA pins enforcing hard `11.28 GiB` and `7.28 GiB` ceilings for 12 GiB and 8 GiB). Because 5 of every 6 layers use 1,024-token sliding-window attention, KV cache stays tiny across long contexts and high concurrency.
 
 - **Both small GGUFs beat the 104 GiB GB10 baseline on full quality (`--reasoning-effort none`, `max_tokens: 4096`, C8):**
   - **ISTA `IQ3_S` (`10.64 GiB`):** GSM8K **242/250 (96.8%, 1 trunc)**, Tools **28/30** (matches baseline), HumanEval **155/164 (94.5%, 7 trunc)**.

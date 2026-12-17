@@ -1,18 +1,18 @@
 # Bolt 24GB tuning on llama.cpp v0.7.0, one GB10
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with Bolt 24GB, LiLiCorr 7.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with Bolt 24GB, LiLiCorr 7.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Bolt 24GB, LiLiCorr 7 | `nemotron-bolt` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Bolt 24GB, LiLiCorr 6 | `bolt-nmax6` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Bolt 24GB, LiLiCorr 5 | `bolt-nmax5` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Bolt 24GB, LiLiCorr 4 | `bolt-nmax4` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Bolt 24GB, LiLiCorr 7, ubatch 512 | `bolt-ub512` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Bolt 24GB, LiLiCorr 7, ubatch 1024 | `bolt-ub1024` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Bolt 24GB, LiLiCorr 7, ubatch 4096 | `bolt-ub4096` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Bolt 24GB, LiLiCorr 7, draft ubatch 512 | `bolt-dub512` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Bolt 24GB, 2 slots x 128k, LiLiCorr 7 | `bolt-2x128k` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Bolt 24GB, LiLiCorr 7 | `nemotron-bolt` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Bolt 24GB, LiLiCorr 6 | `bolt-nmax6` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Bolt 24GB, LiLiCorr 5 | `bolt-nmax5` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Bolt 24GB, LiLiCorr 4 | `bolt-nmax4` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Bolt 24GB, LiLiCorr 7, ubatch 512 | `bolt-ub512` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Bolt 24GB, LiLiCorr 7, ubatch 1024 | `bolt-ub1024` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Bolt 24GB, LiLiCorr 7, ubatch 4096 | `bolt-ub4096` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Bolt 24GB, LiLiCorr 7, draft ubatch 512 | `bolt-dub512` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Bolt 24GB, 2 slots x 128k, LiLiCorr 7 | `bolt-2x128k` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
 
 ## Context sweep
 
@@ -172,4 +172,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 1 | 38.5 | 37.9 (-1.7%) | 37.7 (-2.1%) | 37.5 (-2.5%) | 34.4 (-10.6%) | 35.7 (-7.3%) | 42.3 (+9.9%) | 35.8 (-7.1%) | 37.8 (-1.7%) |
 | 2 | – | – | – | – | – | – | – | – | 37.8 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

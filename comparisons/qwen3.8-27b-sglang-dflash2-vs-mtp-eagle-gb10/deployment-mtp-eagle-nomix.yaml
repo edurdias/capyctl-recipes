@@ -3,7 +3,7 @@
 schema_version: 1
 kind: deployment
 name: qwen38-mtp-eagle-nomix
-# The profile `capyctl engine add <sglang 0.5.21 venv> --name sglang0521` registered.
+# The profile `keystone engine add <sglang 0.5.21 venv> --name sglang0521` registered.
 # No approval: every option below is an ordinary extra argument.
 engine: sglang0521
 # Downloaded into <models>/sources on first deploy, pinned to this commit (23.75 GB).
@@ -15,12 +15,12 @@ timeouts: {initialize: 1800s}
 engine_config:
   # SGLang detects the checkpoint's modelopt mixed precision itself.
   # The checkpoint calibrates an FP8 KV cache, which SGLang's `auto` picks; stating it lets
-  # CapyCTL size the KV pool at its real 32 KiB per token.
+  # Keystone size the KV pool at its real 32 KiB per token.
   kv_cache_dtype: fp8_e4m3
   context_length: 262144
   # 110 state slots at 5 per running request hold 22 requests.
   max_concurrent_requests: 22
-  # A 29 GiB KV pool (950,272 tokens, passed as --max-total-tokens). CapyCTL renders the
+  # A 29 GiB KV pool (950,272 tokens, passed as --max-total-tokens). Keystone renders the
   # static pool (--mem-fraction-static) as the whole 79 GiB request, about 0.65 of the
   # machine: weights, KV pool and the 110-slot float32 state fit with room to spare.
   memory: {request: 79GiB, kv_cache: 29GiB}

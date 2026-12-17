@@ -1,10 +1,10 @@
 # Hy4-Flash IQ3_M-E4 (1×64k) · llama.cpp v1.1.0 · 1× NVIDIA GB10
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Hy4-Flash IQ3_M-E4 (llama.cpp v1.1.0).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Hy4-Flash IQ3_M-E4 (llama.cpp v1.1.0).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Hy4-Flash IQ3_M-E4 (llama.cpp v1.1.0) | `hy4-flash-iq3me4-gb10` | 2026-12-12 | hardware=1x NVIDIA GB10 (128 GB unified memory), capyctl=0.2.3, engine=llamacpp-1.1.0+1715275, gpu=GB10, quant=IQ3_M-E4 |
+| Hy4-Flash IQ3_M-E4 (llama.cpp v1.1.0) | `hy4-flash-iq3me4-gb10` | 2026-12-12 | hardware=1x NVIDIA GB10 (128 GB unified memory), keystone=0.2.3, engine=llamacpp-1.1.0+1715275, gpu=GB10, quant=IQ3_M-E4 |
 
 ## Context sweep
 
@@ -130,4 +130,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 |---|---|
 | 1 | 109 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

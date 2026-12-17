@@ -1,16 +1,16 @@
 # Qwen3.8-27B NVFP4 on SGLang 0.5.21, drafting with the checkpoint's own MTP layer
 # (EAGLE, 3 steps, top-1, 4 draft tokens), 22 running requests, one GB10 machine.
-# capyctl deploy model --file deployment.yaml
-# Needs CapyCTL 0.1.3 or later. The 84 GiB request is above the standalone's default
+# keystone deploy model --file deployment.yaml
+# Needs Keystone 0.1.3 or later. The 84 GiB request is above the standalone's default
 # managed limit (50 %, 60.8 GiB on a GB10), and the 36 GiB it holds parked above the
-# default parked limit (25 %, about 30 GiB): start CapyCTL with
-# `capyctl start standalone --set host.resource_policy.memory.system.managed_limit=100GiB
+# default parked limit (25 %, about 30 GiB): start Keystone with
+# `keystone start standalone --set host.resource_policy.memory.system.managed_limit=100GiB
 #  --set host.resource_policy.memory.system.free_reserve=10GiB
 #  --set host.resource_policy.memory.system.parked_limit=45GiB`.
 schema_version: 1
 kind: deployment
 name: qwen38-27b-mtp
-# The profile `capyctl engine add <sglang 0.5.21 venv>` registered. No approval:
+# The profile `keystone engine add <sglang 0.5.21 venv>` registered. No approval:
 # every option below is an ordinary extra argument.
 engine: sglang
 # Downloaded into <models>/sources on first deploy, pinned to this commit.
@@ -24,7 +24,7 @@ engine_config:
   # 110 state slots at 5 per running request hold 22 requests.
   max_concurrent_requests: 22
   # A 29 GiB FP8 KV pool (passed as --max-total-tokens) plus SGLang's float32
-  # recurrent state for the 110 slots beside the weights: CapyCTL refuses a
+  # recurrent state for the 110 slots beside the weights: Keystone refuses a
   # smaller request before launch and names 84 GiB.
   memory: {request: 84GiB, kv_cache: 29GiB}
   sglang:

@@ -1,7 +1,7 @@
 # Converting FrogNano-4B-2609 to MLX 4-bit
 
 How the checkpoint this recipe serves,
-[`capyctl/FrogNano-4B-2609-MLX-4bit`](https://huggingface.co/capyctl/FrogNano-4B-2609-MLX-4bit),
+[`shardiolabs/FrogNano-4B-2609-MLX-4bit`](https://huggingface.co/shardiolabs/FrogNano-4B-2609-MLX-4bit),
 was made from
 [`microsoft/FrogNano-4B-2609`](https://huggingface.co/microsoft/FrogNano-4B-2609)
 at `b90468c11a913c1916b4542b4b7a530ec42024a4`. You do not need to run this to

@@ -34,7 +34,7 @@ def main():
     shipped = read('shipped', 'run.json')
     result['shipped_recipe'] = {'ready_process_cold_s': shipped.get('ready_s'), 'ready_warm_s': shipped.get('ready_warm_s'), 'peak_gpu_compute_used_bytes': shipped.get('peak_gpu_compute_used_bytes'), 'peak_system_used_bytes': shipped.get('peak_system_used_bytes'), 'native_kv_confirmed': shipped.get('native_kv_confirmed'), 'lmcache': shipped.get('lmcache'), 'status': shipped.get('status'), 'gpu_pids_after': shipped.get('gpu_pids_after'), 'sweep': [{key: q[key] for key in ('input_tokens', 'concurrency', 'valid', 'decode_tps', 'aggregate_tps', 'ttft_s')} for q in read('shipped')['requests']], 'acceptance': read('shipped', 'acceptance.json'), 'retrieval111k': [row for row in result['retrieval']['dflash8'] if row['input_tokens'] == 111000]}
     result['shipped_recipe'].update({key: shipped.get(key) for key in
-                                     ('capyctl_version', 'config_validated', 'recipe_source_sha256', 'recipe_substitutions')})
+                                     ('keystone_version', 'config_validated', 'recipe_source_sha256', 'recipe_substitutions')})
     result['tool_diagnostics'] = {name: read('tools-' + name)['counts'] for name in ('baseline', 'dflash8')}
     result['host_clean'] = json.loads((HERE / 'bench/final-cleanup.json').read_text())
     (ROOT / 'summary.json').write_text(json.dumps(result, indent=2) + '\n')

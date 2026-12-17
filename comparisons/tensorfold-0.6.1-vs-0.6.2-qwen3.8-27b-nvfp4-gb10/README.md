@@ -1,7 +1,7 @@
 # TensorFold 0.6.1 vs 0.6.2: Qwen3.8-27B NVFP4 with DFlash2 drafts, one GB10
 
 The same model, drafter, machine and deployment settings on two TensorFold
-releases, measured through CapyCTL with capyctl-bench. The only difference
+releases, measured through Keystone with shardiolabs-bench. The only difference
 between the two deployments is the engine profile.
 
 ![Summary: TensorFold 0.6.1 vs 0.6.2, Qwen3.8-27B NVFP4](bench/summary/summary-wide.png)
@@ -9,7 +9,7 @@ between the two deployments is the engine profile.
 The full report is [bench/report.html](bench/report.html): download it and open
 it locally (GitHub shows the HTML source). [bench/summary.md](bench/summary.md)
 has every table, [bench/data.csv](bench/data.csv) every point, and
-[bench/results/](bench/results/) the capyctl-bench results files with every
+[bench/results/](bench/results/) the shardiolabs-bench results files with every
 request.
 
 ## Verdict
@@ -32,13 +32,13 @@ move; the outputs do not change.
 |---|---|
 | Hardware | 1x NVIDIA GB10, unified memory, aarch64 |
 | System | NVIDIA driver 580.173.02, CUDA 13.0 toolkit (V13.0.88) in `/usr/local/cuda`, kernel 6.17.0-1031-nvidia |
-| CapyCTL | `main` at `91bfca9` (prints `capyctl 0.1.1`), release build, `capyctl start standalone` |
+| Keystone | `main` at `91bfca9` (prints `keystone 0.1.1`), release build, `keystone start standalone` |
 | TensorFold 0.6.1 | tag `v0.6.1`, commit `17c73e189f5e6a5304cda7ea37f086f9c49b4788` |
 | TensorFold 0.6.2 | tag `v0.6.2`, commit `56e2e3ec55bc0ae1d7d5158c4fa2c79a3567ab21` |
 | Venvs | Python 3.12.14, torch 2.13.0+cu130, triton 3.7.1, the same recipe for both tags |
 | Model | [`nvidia/Qwen3.8-27B-NVFP4`](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4) at `482ca0f3832238542f8f5295dde86b5f22711d80` |
 | Drafter | [`z-lab/Qwen3.8-27B-DFlash2`](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2) at `50307d4c4cde6860d4eee73e2547cd786fe8e8a4` |
-| Benchmark | capyctl-bench 0.1.0 from this repository |
+| Benchmark | shardiolabs-bench 0.1.0 from this repository |
 | Measured | 2026-10-02 |
 
 Each venv was built the same way, with the tag changed:
@@ -54,9 +54,9 @@ uv pip install -p ~/tensorfold-0.6.1-venv/bin/python \
 and registered as its own profile:
 
 ```bash
-capyctl engine add ~/tensorfold-0.6.1-venv --name tf061 \
+keystone engine add ~/tensorfold-0.6.1-venv --name tf061 \
   --approve-option=--drafter --approve-path /home/me/drafters
-capyctl engine add ~/tensorfold-0.6.2-venv --name tf062 \
+keystone engine add ~/tensorfold-0.6.2-venv --name tf062 \
   --approve-option=--drafter --approve-path /home/me/drafters
 ```
 
@@ -81,10 +81,10 @@ reported 8 requests running during the 8-stream rounds.
 
 ## Method
 
-- Every request went through the CapyCTL inference endpoint: OpenAI streaming
+- Every request went through the Keystone inference endpoint: OpenAI streaming
   chat completions, `temperature: 0`, thinking on (the model's default).
 - **Concurrency sweep**: 1 to 8 streams, `max_tokens: 512`, the eight prompts of
-  capyctl-bench's `prompts.json`. Each pass was a fresh warm start, with one
+  shardiolabs-bench's `prompts.json`. Each pass was a fresh warm start, with one
   warm-up round and 5 measured rounds per stream count. The passes were
   interleaved 0.6.1, 0.6.2, 0.6.1, 0.6.2, and each version's results file pools
   its two passes (10 measured rounds per point). All 720 measured requests ran
@@ -94,27 +94,27 @@ reported 8 requests running during the 8-stream rounds.
 - Every cell is the median. Memory is system memory in use on the machine
   (`MemTotal - MemAvailable`, which includes the idle system), sampled every
   0.5 s.
-- The concurrency passes ran with capyctl-bench as of #2; the context sweeps and
+- The concurrency passes ran with shardiolabs-bench as of #2; the context sweeps and
   the report with the fixes of #3. The request path and metrics are the same in
   both; #3 adds the check that a stream ended with `[DONE]`.
 
 The `run` command for one version's concurrency pass:
 
 ```bash
-python3 tools/capyctl-bench/capyctl_bench.py run \
-  --api-key-file ~/.local/state/capyctl/identity/credentials \
+python3 tools/shardiolabs-bench/shardiolabs_bench.py run \
+  --api-key-file ~/.local/state/keystone/identity/credentials \
   --model qwen38-tf061 --label "TensorFold 0.6.1" \
   --concurrency 1-8 --rounds 5 --concurrency-max-tokens 512 --record-chunks \
   --memory-cmd "awk '/^MemTotal:/ {t=\$2} /^MemAvailable:/ {a=\$2} END {print (t-a)/1048576}' /proc/meminfo" \
-  --meta gpu=GB10 --meta engine=tensorfold --meta engine_version=0.6.1 --meta capyctl=91bfca9 \
+  --meta gpu=GB10 --meta engine=tensorfold --meta engine_version=0.6.1 --meta keystone=91bfca9 \
   --out conc-061-pass1.json
 ```
 
 and for the context sweep, against the 262144-token deployment:
 
 ```bash
-python3 tools/capyctl-bench/capyctl_bench.py run \
-  --api-key-file ~/.local/state/capyctl/identity/credentials \
+python3 tools/shardiolabs-bench/shardiolabs_bench.py run \
+  --api-key-file ~/.local/state/keystone/identity/credentials \
   --model qwen38-ctx-tf061 --label "TensorFold 0.6.1" --record-chunks \
   --context-sweep 0.5k,1k,2k,4k,8k,16k,32k,64k,128k --runs 3 --max-tokens 128 \
   --memory-cmd "awk '/^MemTotal:/ {t=\$2} /^MemAvailable:/ {a=\$2} END {print (t-a)/1048576}' /proc/meminfo" \
@@ -190,9 +190,9 @@ Single measurements.
   for the context sweep. Differences under about 1% are at the edge of what
   these runs can resolve.
 - **256k was not measured.** A 256k prompt prefills for more than 120 s without
-  a stream event, and CapyCTL standalone's stream idle bound (120 s, not
+  a stream event, and Keystone standalone's stream idle bound (120 s, not
   settable in standalone) closes the stream first. All three 256k requests of a
-  first attempt ended at 120.5 s with no token. This is a known CapyCTL
+  first attempt ended at 120.5 s with no token. This is a known Keystone
   limitation; a fix is planned. 128k, which prefills in 87 s, is the largest
   size reported.
 - Thinking was on, so most of each 512-token reply is reasoning.

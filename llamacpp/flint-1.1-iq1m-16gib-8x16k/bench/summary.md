@@ -1,10 +1,10 @@
 # flint-1.1-16gib-iq1m-8x16k
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with flint-1.1-16gib-iq1m-8x16k.
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with flint-1.1-16gib-iq1m-8x16k.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| flint-1.1-16gib-iq1m-8x16k | `flint-1.1-16gib-iq1m-8x16k` | 2026-12-10 | capyctl=0.2.3, gpu=RTX-4090-Laptop-16GB |
+| flint-1.1-16gib-iq1m-8x16k | `flint-1.1-16gib-iq1m-8x16k` | 2026-12-10 | keystone=0.2.3, gpu=RTX-4090-Laptop-16GB |
 
 ## Context sweep
 
@@ -127,4 +127,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 13.3 |
 | 8 | 13.3 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

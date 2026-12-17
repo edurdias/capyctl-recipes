@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fan-out throughput experiment through the CapyCTL inference endpoint.
+"""Fan-out throughput experiment through the Keystone inference endpoint.
 
 Modes:
   fanout  one task split into 8 buckets, sent as 8 concurrent streams, merged into one page

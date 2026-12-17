@@ -1,7 +1,7 @@
 # TensorFold 0.6.1 vs 0.6.2: Nemotron 3.5 Lightning 30B-A3B 4-bit, one GB10
 
 The same model, machine and deployment settings on two TensorFold releases,
-measured through CapyCTL. The only difference between the two deployments is
+measured through Keystone. The only difference between the two deployments is
 the engine profile.
 
 ![Summary: TensorFold 0.6.1 vs 0.6.2, Nemotron 3.5 Lightning](bench/summary/summary-wide.png)
@@ -30,7 +30,7 @@ has every table, [bench/data.csv](bench/data.csv) every point, and
 |---|---|
 | Hardware | 1x NVIDIA GB10, 121.7 GiB unified memory, aarch64 |
 | System | NVIDIA driver 580.173.02, CUDA 13.0 toolkit (V13.0.88) in `/usr/local/cuda`, kernel 6.17.0-1031-nvidia |
-| CapyCTL | `main` at `91bfca9` (prints `capyctl 0.1.1`), release build, `capyctl start standalone` |
+| Keystone | `main` at `91bfca9` (prints `keystone 0.1.1`), release build, `keystone start standalone` |
 | TensorFold 0.6.1 | tag `v0.6.1`, commit `17c73e189f5e6a5304cda7ea37f086f9c49b4788` |
 | TensorFold 0.6.2 | tag `v0.6.2`, commit `56e2e3ec55bc0ae1d7d5158c4fa2c79a3567ab21` |
 | Venvs | Python 3.12.14, torch 2.13.0+cu130, triton 3.7.1, ninja 1.13.2, the same recipe for both tags |
@@ -51,8 +51,8 @@ uv pip install -p ~/tensorfold-0.6.1-venv/bin/python \
 and registered as its own profile:
 
 ```bash
-capyctl engine add ~/tensorfold-0.6.1-venv --name tf061
-capyctl engine add ~/tensorfold-0.6.2-venv --name tf062
+keystone engine add ~/tensorfold-0.6.1-venv --name tf061
+keystone engine add ~/tensorfold-0.6.2-venv --name tf062
 ```
 
 ## Deployments
@@ -68,7 +68,7 @@ capyctl engine add ~/tensorfold-0.6.2-venv --name tf062
   `cold` and 54 GiB `ready`.
 
 The two files of each pair differ only in `name` and `engine`. Only one
-deployment ran at a time. CapyCTL started the engine as:
+deployment ran at a time. Keystone started the engine as:
 
 ```text
 tensorfold serve <model> --backend cuda --snapshot-dir none --context 32768 --kv-dtype bf16 --thinking --drafter none --parallel 8 --temperature 0
@@ -76,7 +76,7 @@ tensorfold serve <model> --backend cuda --snapshot-dir none --context 32768 --kv
 
 ## Method
 
-- Every request went through the CapyCTL inference endpoint: OpenAI streaming
+- Every request went through the Keystone inference endpoint: OpenAI streaming
   chat completions with `stream_options.include_usage`, `temperature: 0`,
   thinking on.
 - **One stream**: the eight prompts of [bench/prompts.json](bench/prompts.json),
@@ -90,10 +90,10 @@ tensorfold serve <model> --backend cuda --snapshot-dir none --context 32768 --kv
 - Every cell is the median. Memory is system memory in use on the machine
   (`MemTotal - MemAvailable`, which includes about 4 GiB of idle system use).
 - These runs used a standard-library client that sends the same requests and
-  takes the same timings as capyctl-bench (time to first token is the first
+  takes the same timings as shardiolabs-bench (time to first token is the first
   content or reasoning chunk; decode is `(tokens - 1) / (last - first)`). Its
-  records were converted to the capyctl-bench results format, and
-  `capyctl_bench.py report` rendered `bench/` from them; the results files name
+  records were converted to the shardiolabs-bench results format, and
+  `shardiolabs_bench.py report` rendered `bench/` from them; the results files name
   the converter in `tool`.
 
 ## Results
@@ -144,8 +144,8 @@ window up front.
 |---|---|---|
 | Ready, cold (empty kernel cache) | 83.9 s | 85.0 s |
 | Ready, warm (`start` after `stop`) | 8.15 to 8.16 s | 8.16 to 8.17 s |
-| Startup peak measured by CapyCTL, 32k deployment | 26.76 GiB | 27.36 GiB |
-| Startup peak measured by CapyCTL, 262144-token deployment | 22.50 GiB | 22.89 GiB |
+| Startup peak measured by Keystone, 32k deployment | 26.76 GiB | 27.36 GiB |
+| Startup peak measured by Keystone, 262144-token deployment | 22.50 GiB | 22.89 GiB |
 
 ## Limits
 

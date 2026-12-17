@@ -6,7 +6,7 @@
 
 | Check | Current result | Evidence |
 |---|---|---|
-| 1. Install | Pass for build/install; isolation caveat below: CapyCTL automatically imported a legacy engine registry. Version 0.2.0-rc.1, commit 678a5159da7a720c1c680a545f91dab0842f93b8, clean ARM64 build. | `final-evidence.json`: version, BUILDINFO and installer receipt |
+| 1. Install | Pass for build/install; isolation caveat below: Keystone automatically imported a legacy engine registry. Version 0.2.0-rc.1, commit 678a5159da7a720c1c680a545f91dab0842f93b8, clean ARM64 build. | `final-evidence.json`: version, BUILDINFO and installer receipt |
 | 2. Download | Pass for the empty-file regression and progress; full download not completed. At 90.729 seconds: 1,133,663,568 / 75,063,309,486 bytes, 12,495,029 bytes/s; projected total 6,007 seconds, exceeding the 25-minute limit. I stopped/deleted the deployment and gracefully stopped its role. The zero-byte `__init__.py` was materialized successfully, alongside a 1,232,033,146-byte partial shard. The full 75,063,309,486-byte storage reservation remains while partial files remain, matching the source-store contract. I continued with the authorized same-revision local checkpoint. | `evidence.json`: source progress, stop/delete and leftover receipts |
 | 3. Admission | Pass: physical basis 130,662,936,576 B; declared peak 95,563,022,336 B plus 1,342,177,280 B allowance = 96,905,199,616 B cold and Ready; policy 101 GiB managed / 20 GiB reserve. | `evidence.json`: `effective-before.json`, `cold-ready.json` |
 | 4. Engine arguments | Pass: actual native `mem_fraction_static=0.78`, no `invalid_descriptor`; requested pools, parsers, context and MTP settings match. Differences are explicitly accounted below. | `evidence.json`: native engine log |
@@ -39,17 +39,17 @@ I read the engine's actual `server_args` log, not only protected input. The nati
 | Parsers | `nemotron_3` / `qwen3_coder`, matching. |
 | MTP | EAGLE; steps 3; top-k 1; draft tokens 4, matching. |
 | Static share | Actual native `0.78`, exactly. |
-| Metrics / cache / auth / logging | Metrics and cache report enabled; private authentication and protected request logging added by CapyCTL. |
-| Readiness warmup | Actual `skip_server_warmup=true` versus false in the published native log; CapyCTL performs its own model readiness request. First owner-request timings are measured separately above. |
+| Metrics / cache / auth / logging | Metrics and cache report enabled; private authentication and protected request logging added by Keystone. |
+| Readiness warmup | Actual `skip_server_warmup=true` versus false in the published native log; Keystone performs its own model readiness request. First owner-request timings are measured separately above. |
 | Other native log differences | HTTP log level `info` versus unset; generated random seed 415866333 versus 219463215. The current log omits two fields recorded false in the older native log (`remote_instance_weight_loader_start_seed_via_transfer_engine`, `speculative_dspark_align_verify_tokens_to_graph_tier`); I do not infer different behavior from omission. One protected/redacted field cannot be compared by name. |
-| Build environment / PATH | Exact existing registered interpreter; approved `MAX_JOBS=2`; CapyCTL owns toolchain PATH and compiler policy. Native shell environment is not sourced. |
+| Build environment / PATH | Exact existing registered interpreter; approved `MAX_JOBS=2`; Keystone owns toolchain PATH and compiler policy. Native shell environment is not sourced. |
 | Memory scope / lifecycle | No tighter cgroup; 101/20 admission, measured overrun enforcement and two independent guards replace the native scope. Explicit activation, restart-only, LMCache off, 1,800-second initialization and 2,400-second request/queue deadlines. |
 
 The cold deployment uses existing kernel caches; I did not delete caches to manufacture a first-ever installation/JIT measurement. Its log records actual loading, graph capture and autotuning. “Cold” here means a newly started engine, not erased persistent caches.
 
 ## Probe-method note
 
-My first exact-length probe client sent no request: this tokenizer returns a mapping rather than a bare token list, so its initial length calculation could not reach the target. I corrected the client to count `input_ids`; retained client logs distinguish that measurement-harness error from an engine or CapyCTL failure. Long decode probes use exactly 8,192 / 32,768 / 65,536 full-chat input tokens and a 512-token output cap. Separate 32,000 / 64,000 retrieval probes are deterministic code-retrieval smoke tests, not the unavailable published six-document fixture generator or its full accuracy gate.
+My first exact-length probe client sent no request: this tokenizer returns a mapping rather than a bare token list, so its initial length calculation could not reach the target. I corrected the client to count `input_ids`; retained client logs distinguish that measurement-harness error from an engine or Keystone failure. Long decode probes use exactly 8,192 / 32,768 / 65,536 full-chat input tokens and a 512-token output cap. Separate 32,000 / 64,000 retrieval probes are deterministic code-retrieval smoke tests, not the unavailable published six-document fixture generator or its full accuracy gate.
 
 ## Completed context and speed observations
 
@@ -77,7 +77,7 @@ The retained collected retrieval responses returned exactly `GATE123456789ABCDEF
 
 I read `git show origin/main:docs/SPEC.md` and the guides' stop/readiness descriptions. SPEC §6.3 says stop suspends activation, drains and terminates workers; §6.4 says an acknowledgement is durable acceptance, not completed cleanup. The supervision example states a 30-second stop grace. The controller guide requires waiting for observed `stopped`; the engine guide describes group SIGTERM and release only after exit. None of those statements establishes that the termination grace starts at acknowledgement while the initialization gate is held.
 
-The existing code explicitly defers an administrative stop behind an unsettled launch (`crates/capyctl-store/src/ordinary_lifecycle/recorded_stop.rs:18–23`). I ran the existing focused CPU characterization `an_operator_stop_during_an_unassociated_launch_is_deferred_until_it_settles`: **1 test passed in 0.62 s**, preserved in `cpu-deferred-stop.txt`. It proves the deliberate gate and follow-up cleanup after gate release; it does not simulate the GPU load or independently prove a 120-second delay. My initial exact short-name test filter selected zero tests; I corrected the filter and report only the one executed test.
+The existing code explicitly defers an administrative stop behind an unsettled launch (`crates/keystone-store/src/ordinary_lifecycle/recorded_stop.rs:18–23`). I ran the existing focused CPU characterization `an_operator_stop_during_an_unassociated_launch_is_deferred_until_it_settles`: **1 test passed in 0.62 s**, preserved in `cpu-deferred-stop.txt`. It proves the deliberate gate and follow-up cleanup after gate release; it does not simulate the GPU load or independently prove a 120-second delay. My initial exact short-name test filter selected zero tests; I corrected the filter and report only the one executed test.
 
 | Observed event | Unix seconds |
 |---|---:|
@@ -96,7 +96,7 @@ The CLI returned deployment/operation identifiers, without an error or a claim t
 
 ## Isolation caveat
 
-The first role's own log reports that CapyCTL automatically copied the legacy engine registry from `/home/me/.config/capyctl/engines.yaml` into the new private state before it became ready. It initially published five inherited profiles. I did not explicitly open that source file, modify it, or start an inherited profile; I registered and started only `sglang-super`. Nevertheless, **CapyCTL read another registry automatically**, so I cannot claim that the run satisfied the strict no-other-state-read requirement. This is the deliberate legacy migration in `crates/capyctl-config/src/registration.rs:387–441`, not evidence of reused runtime state or the old store schema. The new deployment/runtime/source state was private and newly created; the first live installation was not reused.
+The first role's own log reports that Keystone automatically copied the legacy engine registry from `/home/me/.config/keystone/engines.yaml` into the new private state before it became ready. It initially published five inherited profiles. I did not explicitly open that source file, modify it, or start an inherited profile; I registered and started only `sglang-super`. Nevertheless, **Keystone read another registry automatically**, so I cannot claim that the run satisfied the strict no-other-state-read requirement. This is the deliberate legacy migration in `crates/keystone-config/src/registration.rs:387–441`, not evidence of reused runtime state or the old store schema. The new deployment/runtime/source state was private and newly created; the first live installation was not reused.
 
 ## Final comparison and clean resume boundary
 
@@ -104,11 +104,11 @@ The first role's own log reports that CapyCTL automatically copied the legacy en
 |---|---:|---:|
 | Availability-derived peak host use, GiB | 88.077 | 87.881 |
 | Minimum MemAvailable, GiB | 33.612 | 33.809 |
-| CapyCTL reported startup peak, GiB | Not measured | 82.617 cold / 83.729 restart |
+| Keystone reported startup peak, GiB | Not measured | 82.617 cold / 83.729 restart |
 | Token / state / request slots; context | 262144 / 32 / 2; measured 114688 | 262144 / 32 / 2; 73728 |
 | Retrieval 32k / 64k | 5/6 / 6/6 published fixtures | 1/1 / 1/1 separate smoke fixtures; not equivalent accuracy evidence |
 
-I do not equate CapyCTL's startup measurement with the published whole-host availability peak. Whole-run raw samples include loading, compiler activity and requests; no guard sample was excluded from the minimum above.
+I do not equate Keystone's startup measurement with the published whole-host availability peak. Whole-run raw samples include loading, compiler activity and requests; no guard sample was excluded from the minimum above.
 
 Both reported blocking regressions are resolved in this live run: the empty repository object is verified with SHA-256 `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`, and the declared-peak protected launch succeeds with the actual native share 0.78. I did not exercise a failed-fetch diagnostic, so the richer failure-description behavior is unmeasured. I found no new launch, request, logging or overrun failure. The deferred-stop behavior and automatic legacy-registry import remain explicitly disclosed findings rather than silently bypassed checks.
 
@@ -117,7 +117,7 @@ There is no unfinished engine phase to resume. The private installation, stopped
 For offline inspection without restarting anything:
 
 ```sh
-cd /var/tmp/capyctl-webui/managed-recipes/live/nemotron-super-2
+cd /var/tmp/keystone-webui/managed-recipes/live/nemotron-super-2
 python3 -c 'import json; d=json.load(open(\"final-evidence.json\")); print(d[\"evidence/cleanup.json\"])'
 ```
 

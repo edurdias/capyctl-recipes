@@ -13,8 +13,8 @@ def main():
     rows = {row: json.loads((HERE / 'results' / (row + '-safe-full') /
                             'performance.json').read_text()) for row in ('a', 'b')}
     gate = json.loads((HERE / 'results/b-safe-full/quality-gate.json').read_text())
-    logo = base64.b64encode((ROOT / 'tools/capyctl-bench/assets/'
-                            'capyctl-header-light.webp').read_bytes()).decode()
+    logo = base64.b64encode((ROOT / 'tools/shardiolabs-bench/assets/'
+                            'keystone-header-light.webp').read_bytes()).decode()
     svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" '
            'viewBox="0 0 1400 1000" role="img" aria-labelledby="title desc">',
            '<title id="title">Nemotron 3.5 Super VL: native MTP, with a 64k retrieval limit</title>',

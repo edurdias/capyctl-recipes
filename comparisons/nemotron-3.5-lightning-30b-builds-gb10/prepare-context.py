@@ -57,7 +57,7 @@ def main():
     a = p.parse_args()
     from transformers import AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(a.checkpoint, local_files_only=True)
-    cb = load("canonical_bench", a.suite_root / "tools/capyctl-bench/capyctl_bench.py")
+    cb = load("canonical_bench", a.suite_root / "tools/shardiolabs-bench/shardiolabs_bench.py")
     # The canonical helper's one-token padding assumption does not hold here.
     result = {"tokenizer": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4@bee7596271d1495f6992ae224aefde4410e816b8", "chat_template_sha256": hashlib.sha256((a.checkpoint / "chat_template.jinja").read_bytes()).hexdigest(), "thinking": "chat-template default; no override", "levels": {}, "long": {}}
     for target, concurrency in ((24000, 1), (24000, 4), (8000, 1), (32000, 1), (64000, 1), (110000, 1)):

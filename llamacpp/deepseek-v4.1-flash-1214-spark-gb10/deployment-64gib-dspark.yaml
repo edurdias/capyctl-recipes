@@ -1,17 +1,17 @@
 # Companion 64 GiB / co-resident profile with DSpark Q8_0 speculative decoding (k=3) for
 # DeepSeek-V4.1-Flash-1214 Spark-110G on built-in `engine: llamacpp` (llama.cpp 1.1.1-dev,
-# commit 0da2b84) with CapyCTL 0.4.0+.
+# commit 0da2b84) with Keystone 0.4.0+.
 #
-# Live-verified end-to-end on native CapyCTL 0.4.0 (Startup 59.0 GiB, rendering both --ple
+# Live-verified end-to-end on native Keystone 0.4.0 (Startup 59.0 GiB, rendering both --ple
 # and --model-draft). Direct screen on 1x NVIDIA GB10 (2026-12-15):
 #   - Startup: 133.8 s; GPU peak: 56,005 MiB (54.69 GiB); unified peak: 60.11 GiB
 #   - Warm C1 decode (256-tok non-thinking probes): 15.96 tok/s mean (13.99-17.60 tok/s;
 #     +24.9% over plain 64 GiB 12.78 tok/s)
 #
-# Prerequisites (CapyCTL 0.4.0+):
-#   capyctl engine add /path/to/llama.cpp/build/bin/llama-server \
+# Prerequisites (Keystone 0.4.0+):
+#   keystone engine add /path/to/llama.cpp/build/bin/llama-server \
 #     --approve-env LLAMA_MOE_CACHE_DIRECT_IO
-#   capyctl deploy model --file llamacpp/deepseek-v4.1-flash-1214-spark-gb10/deployment-64gib-dspark.yaml --activate --wait
+#   keystone deploy model --file llamacpp/deepseek-v4.1-flash-1214-spark-gb10/deployment-64gib-dspark.yaml --activate --wait
 schema_version: 1
 kind: deployment
 name: deepseek-v41-flash-1214-spark-64gib-dspark
@@ -19,7 +19,7 @@ engine: llamacpp
 model:
   source:
     type: huggingface
-    repo: capyctl/DeepSeek-V4.1-Flash-1214-GGUF
+    repo: shardiolabs/DeepSeek-V4.1-Flash-1214-GGUF
     revision: 74d78cf7f12c135fc323bbf94360bf5ae1657b5a
     files:
       - DeepSeek-V4.1-Flash-1214-Spark-110G-00001-of-00009.gguf

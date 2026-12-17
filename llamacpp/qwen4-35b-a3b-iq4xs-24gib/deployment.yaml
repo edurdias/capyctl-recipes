@@ -1,16 +1,16 @@
 # Qwen4-35B-A3B UD-IQ4_XS (19.11 GiB GPU weights + 10.73 GiB Q4 PLE shard in host RAM/mmap)
 # on llama.cpp, sized for a 24 GiB GPU, 8 concurrent streams x 16k with Q8_0 KV cache.
-# Requires CapyCTL 0.2.3 or later (earlier 0.2.1 refuses split PLE manifests).
+# Requires Keystone 0.2.3 or later (earlier 0.2.1 refuses split PLE manifests).
 #
-# Validated through CapyCTL 0.2.3 on a unified-memory NVIDIA GB10 (not on a discrete 24 GB card):
+# Validated through Keystone 0.2.3 on a unified-memory NVIDIA GB10 (not on a discrete 24 GB card):
 # 58.5 tok/s C1 -> 192 tok/s aggregate at C8 (24.4 tok/s/stream), GSM8K 242/250 (96.8%), tools 29/30.
 #
 # Prerequisites:
 #   1. Build llama.cpp with Qwen4 (qwen4_moe + split PLE shard) support and register:
-#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#        keystone engine add <llama.cpp>/build/bin/llama-server --name llamacpp
 #   2. Deploy. The manifest pins both shards on Hugging Face; the host downloads and
 #      verifies them into its model store (~/models/sources) on the first start:
-#        capyctl deploy model --file llamacpp/qwen4-35b-a3b-iq4xs-24gib/deployment.yaml
+#        keystone deploy model --file llamacpp/qwen4-35b-a3b-iq4xs-24gib/deployment.yaml
 schema_version: 1
 kind: deployment
 name: qwen4-35b-a3b-24gib

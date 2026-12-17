@@ -1,6 +1,6 @@
 # GPT-OSS-20B MXFP4 on vLLM 0.34.0, 24 GiB discrete Ampere target (BF16 KV)
 
-Measured through published CapyCTL 0.2.3 on a discrete NVIDIA A100-SXM4-80GB (SM80 Ampere, no 24 GiB runtime cap enforced); the **24 GiB fit is projected** from the measured **19.29 GiB** (`19,749 MiB`) sampled peak VRAM (an arithmetic **4.71 GiB** below a nominal 24 GiB card). Runs the native MXFP4 checkpoint with BF16 (`auto`) KV cache at 32,768-token context and 8 concurrent streams; on the A100-SXM4-80GB it reached **242 tok/s** single-stream median decode at 0.5k context and **991 tok/s** median aggregate at 8 concurrent streams while passing every serving contract check, **GSM8K 240/250 (96.0%)**, and **Tools-30 29/30 (96.7%)** with zero truncations.
+Measured through published Keystone 0.2.3 on a discrete NVIDIA A100-SXM4-80GB (SM80 Ampere, no 24 GiB runtime cap enforced); the **24 GiB fit is projected** from the measured **19.29 GiB** (`19,749 MiB`) sampled peak VRAM (an arithmetic **4.71 GiB** below a nominal 24 GiB card). Runs the native MXFP4 checkpoint with BF16 (`auto`) KV cache at 32,768-token context and 8 concurrent streams; on the A100-SXM4-80GB it reached **242 tok/s** single-stream median decode at 0.5k context and **991 tok/s** median aggregate at 8 concurrent streams while passing every serving contract check, **GSM8K 240/250 (96.0%)**, and **Tools-30 29/30 (96.7%)** with zero truncations.
 
 For 8, 12, and 16 GiB GPUs, see the llama.cpp GGUF recipes: [16 GiB 8×16k](../../llamacpp/gpt-oss-20b-mxfp4-16gib/), [12 GiB](../../llamacpp/gpt-oss-20b-mxfp4-12gib/), and [8 GiB](../../llamacpp/gpt-oss-20b-mxfp4-8gib/).
 
@@ -11,7 +11,7 @@ For 8, 12, and 16 GiB GPUs, see the llama.cpp GGUF recipes: [16 GiB 8×16k](../.
 | Engine | vLLM 0.34.0 in a `uv` venv (`torch 2.14.0+cu130`, `transformers 5.22.2`, `oss-harmony 0.0.12`, `tiktoken 0.14.0`) |
 | Model | [`openai/gpt-oss-20b`](https://huggingface.co/openai/gpt-oss-20b) at `6cee5e81ee83917806bbde320786a8fb61efebee`, native MXFP4 experts + BF16 attention/head (root index shards only, 13.8 GB) |
 | KV cache | BF16 (`auto`) — **do not set `kv_cache_dtype: fp8` on SM80/SM86 Ampere**; 4 GiB grant reported **154,501 KV tokens** (4.71× full 32k context) in engine startup logs *(recorded outside `bench/`)* |
-| CapyCTL | `0.2.3` (official `capyctl-0.2.3-linux-x86_64.tar.gz`), `capyctl start standalone` |
+| Keystone | `0.2.3` (official `keystone-0.2.3-linux-x86_64.tar.gz`), `keystone start standalone` |
 | Measured | 2026-12-11 |
 
 ## Notes for 16–24 GiB discrete Ampere cards
@@ -35,21 +35,21 @@ echo "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d  $HOME/ti
 ## Run it
 
 ```bash
-capyctl engine add ~/vllm-0.34.0-venv --name vllm \
+keystone engine add ~/vllm-0.34.0-venv --name vllm \
   --env TIKTOKEN_ENCODINGS_BASE=$HOME/tiktoken-encodings \
   --approve-option=--enable-prefix-caching
-capyctl deploy model --file deployment.yaml
-capyctl start deployment gpt-oss-20b-24gib --wait
+keystone deploy model --file deployment.yaml
+keystone start deployment gpt-oss-20b-24gib --wait
 ```
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
   -H 'content-type: application/json' \
   -d '{"model":"gpt-oss-20b-24gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":256,"temperature":0,"reasoning_effort":"low"}' <<< "Authorization: Bearer $KEY"
 ```
 
-## Measured through CapyCTL 0.2.3 (on NVIDIA A100-SXM4-80GB)
+## Measured through Keystone 0.2.3 (on NVIDIA A100-SXM4-80GB)
 
 All throughput, latency, and VRAM figures below were measured on the NVIDIA A100-SXM4-80GB with `temperature: 0` and `reasoning_effort: low`. Context rows report 3-request medians; concurrency aggregate rows report 3-round medians; per-stream decode and TTFT p50 report medians over all requests pooled across the 3 rounds. Ready times and engine KV token capacity were recorded from deployment start timing and vLLM startup logs outside the attached `bench/` files.
 
@@ -65,7 +65,7 @@ All throughput, latency, and VRAM figures below were measured on the NVIDIA A100
 | TTFT p50, pooled across 3 rounds (1 / 2 / 4 / 8 streams) | 0.032 / 0.044 / 0.054 / 0.072 s |
 | Peak sampled used GPU memory (`bench/results.json`) | **19.3 GiB** (`19,749 MiB`); `154,501` BF16 KV tokens observed outside `bench/` |
 
-Full `capyctl-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
+Full `shardiolabs-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 
 ![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
 
@@ -73,7 +73,7 @@ Full `capyctl-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 ro
 
 ## Serving contract
 
-Checked 2026-12-11 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the NVIDIA A100-SXM4-80GB.
+Checked 2026-12-11 through Keystone 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the NVIDIA A100-SXM4-80GB.
 
 | Manifest | Thinking on | Low reasoning (`reasoning_effort: low`) | Tool call | JSON schema | Prefix cache TTFT (timing-based, cold → cached) | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|
@@ -85,7 +85,7 @@ Checked 2026-12-11 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../to
 
 ## Accuracy
 
-Run through published CapyCTL 0.2.3 at **8 concurrent streams** (`temperature: 0`, `reasoning_effort: low`, `max_tokens: 8192`) using the repo's pinned GSM8K-250 and Tools-30 suites:
+Run through published Keystone 0.2.3 at **8 concurrent streams** (`temperature: 0`, `reasoning_effort: low`, `max_tokens: 8192`) using the repo's pinned GSM8K-250 and Tools-30 suites:
 
 - **GSM8K-250:** **240/250 (96.0%)**, **0 truncated**, **0 errors** ([bench/gsm8k.json](bench/gsm8k.json)).
 - **Tools-30:** **29/30 (96.7%)**, **0 truncated**, **0 errors** ([bench/tools.json](bench/tools.json)).

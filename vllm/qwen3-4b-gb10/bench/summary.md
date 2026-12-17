@@ -1,10 +1,10 @@
 # Qwen3-4B on vLLM 0.30.0
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with vLLM 0.30.0.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with vLLM 0.30.0.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| vLLM 0.30.0 | `qwen3-4b-vllm` | 2026-10-04 | gpu=GB10, capyctl=1f2cfc7, engine=vllm, engine_version=0.30.0, model=Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c, thinking=off |
+| vLLM 0.30.0 | `qwen3-4b-vllm` | 2026-10-04 | gpu=GB10, keystone=1f2cfc7, engine=vllm, engine_version=0.30.0, model=Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c, thinking=off |
 
 ## Context sweep
 
@@ -165,4 +165,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 7 | 18.8 |
 | 8 | 18.8 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

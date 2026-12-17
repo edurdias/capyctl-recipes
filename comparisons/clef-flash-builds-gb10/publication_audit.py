@@ -30,7 +30,7 @@ def main():
                 if len(value) >= 80:
                     texts.add(value)
     paths = list(HERE.rglob('*'))
-    paths.extend((REPO / 'sglang' / 'clef-flash-capyctl-mixed-gb10').rglob('*'))
+    paths.extend((REPO / 'sglang' / 'clef-flash-shardiolabs-mixed-gb10').rglob('*'))
     identity_hits = []
     cohort_hits = []
     inventories = []
@@ -77,13 +77,13 @@ def main():
         'private_request_text': {'scan': 'Exact state/question string leaves at least 80 characters, both literal and JSON-escaped; private cohort bytes stay outside the repository.', 'strings_scanned': len(texts), 'matching_files': cohort_hits, 'output_redaction': 'Question and categorical option labels are SHA-256 identifiers; score legends removed. Ordered-payload hashes and all probability values retained.'},
         'identity_scan': {'home_replacement': '/home/me', 'private_home_path_matching_files': identity_hits},
         'excluded_files_remaining': caches,
-        'configuration_validation': {'tool': 'capyctl 0.1.12 validate config', 'mixed': 'valid deployment document; revalidated after mixed-only publication decision', 'limitations': 'No placement, runtime profile, resource-policy, route, Hub provisioning or accepted-checkpoint digest qualification.'},
+        'configuration_validation': {'tool': 'keystone 0.1.12 validate config', 'mixed': 'valid deployment document; revalidated after mixed-only publication decision', 'limitations': 'No placement, runtime profile, resource-policy, route, Hub provisioning or accepted-checkpoint digest qualification.'},
         'numeric_evidence': numeric_evidence,
-        'publication_decision': {'published': ['capyctl/clef-flash-NVFP4-FP8'], 'not_published': {'checkpoint': 'clef-flash-capyctl-fp8-r1', 'gb10_agreement_percent': 98.564, 'laptop_agreement_percent': 98.357, 'published_laptop_fp8_agreement_percent': 98.451, 'sampled_device_headroom_mib': 23.1875, 'reason': 'Same-laptop agreement regresses and memory headroom is extremely thin. FP8 recipe, model card and upload inventory removed; measured comparison evidence retained.'}},
+        'publication_decision': {'published': ['shardiolabs/clef-flash-NVFP4-FP8'], 'not_published': {'checkpoint': 'clef-flash-keystone-fp8-r1', 'gb10_agreement_percent': 98.564, 'laptop_agreement_percent': 98.357, 'published_laptop_fp8_agreement_percent': 98.451, 'sampled_device_headroom_mib': 23.1875, 'reason': 'Same-laptop agreement regresses and memory headroom is extremely thin. FP8 recipe, model card and upload inventory removed; measured comparison evidence retained.'}},
         'laptop': {
-            'agreement': json.loads((HERE / 'results/laptop-capyctl-fp8-r1-vs-bf16-heldout.json').read_text()),
-            'run': json.loads((HERE / 'results/laptop-capyctl-fp8-r1-run.json').read_text()),
-            'release': json.loads((HERE / 'results/laptop-capyctl-fp8-r1-release.json').read_text()),
+            'agreement': json.loads((HERE / 'results/laptop-keystone-fp8-r1-vs-bf16-heldout.json').read_text()),
+            'run': json.loads((HERE / 'results/laptop-keystone-fp8-r1-run.json').read_text()),
+            'release': json.loads((HERE / 'results/laptop-keystone-fp8-r1-release.json').read_text()),
         },
         'judgement_calls': [
             'I publish only the GB10 mixed build despite missing 99% held-out BF16 agreement, because its same-top agreement exceeds published NVFP4.',

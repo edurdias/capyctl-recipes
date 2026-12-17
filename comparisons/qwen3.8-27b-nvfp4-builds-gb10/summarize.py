@@ -31,7 +31,7 @@ def load(name):
 
 
 names = {"sg-bf16": "BF16 (Qwen/Qwen3.8-27B)", "sg-nv": "nvidia/Qwen3.8-27B-NVFP4",
-         "sg-full": "capyctl/Qwen3.8-27B-NVFP4",
+         "sg-full": "shardiolabs/Qwen3.8-27B-NVFP4",
          "sg-gt": "gittensor-model-hub/Qwen3.8-27B-NVFP4-RTX5090", "sg-qs": "QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4",
          "sg-rh": "RedHatAI/Qwen3.8-27B-INT4", "sg-un": "unsloth/Qwen3.8-27B-NVFP4",
          "vl-gt": "gittensor-model-hub/Qwen3.8-27B-NVFP4-RTX5090 (vLLM)",

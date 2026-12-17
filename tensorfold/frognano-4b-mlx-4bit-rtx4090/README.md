@@ -5,16 +5,16 @@
 | Hardware | 1x NVIDIA GeForce RTX 4090 Laptop GPU, 16 GB (16376 MiB), compute capability 8.9; Intel Core i9-14900HX, 64 GB RAM, x86_64 |
 | System | Ubuntu 26.04, NVIDIA driver 615.71.09, CUDA 13.4 toolkit in `/usr/local/cuda` (TensorFold builds its kernels with it) |
 | Engine | TensorFold 0.6.3 in a venv (torch 2.13.0+cu130) |
-| Model | [`capyctl/FrogNano-4B-2609-MLX-4bit`](https://huggingface.co/capyctl/FrogNano-4B-2609-MLX-4bit) at `f779b2f71f8f87a1357f526a83e35be691a976cc`, MLX affine 4-bit, groups of 64, text only, 2.7 GB; converted from [`microsoft/FrogNano-4B-2609`](https://huggingface.co/microsoft/FrogNano-4B-2609) at `b90468c11a913c1916b4542b4b7a530ec42024a4` |
+| Model | [`shardiolabs/FrogNano-4B-2609-MLX-4bit`](https://huggingface.co/shardiolabs/FrogNano-4B-2609-MLX-4bit) at `f779b2f71f8f87a1357f526a83e35be691a976cc`, MLX affine 4-bit, groups of 64, text only, 2.7 GB; converted from [`microsoft/FrogNano-4B-2609`](https://huggingface.co/microsoft/FrogNano-4B-2609) at `b90468c11a913c1916b4542b4b7a530ec42024a4` |
 | Drafter | none (`--no-drafts`) |
-| CapyCTL | branch `fix/tensorfold-parallel` at `35f1fbe` ([edurdias/capyctl#47](https://github.com/edurdias/capyctl/pull/47), prints `capyctl 0.1.1`); `capyctl start standalone` |
+| Keystone | branch `fix/tensorfold-parallel` at `35f1fbe` ([shardiolabs/keystone#47](https://github.com/shardiolabs/keystone/pull/47), prints `keystone 0.1.1`); `keystone start standalone` |
 | Measured | 2026-10-03 |
 
 TensorFold's CUDA engine reads quantized MLX weights only and refuses the tied
 output layer FrogNano ships with, so this recipe serves a converted checkpoint.
 [`convert/`](convert/) has the script and the steps; it reproduces the
 published weights byte for byte. The
-[model card](https://huggingface.co/capyctl/FrogNano-4B-2609-MLX-4bit) lists
+[model card](https://huggingface.co/shardiolabs/FrogNano-4B-2609-MLX-4bit) lists
 what changed from the original: an untied `lm_head` (an exact copy of the
 embeddings), no vision tower, no MTP layer, the original tokenizer and chat
 template, and an added `generation_config.json`.
@@ -23,10 +23,10 @@ On this GPU only 4-bit with groups of 64 is fast: TensorFold re-tiles that
 format for its fast matmul. An 8-bit conversion of the same model loaded and
 answered correctly but decoded at 7.6 tokens/s.
 
-This recipe needs CapyCTL with
-[edurdias/capyctl#47](https://github.com/edurdias/capyctl/pull/47), until
-the next release: CapyCTL then starts TensorFold with `--parallel 8`, so up to
-eight requests decode together. With CapyCTL 0.1.1 or `main` before that change,
+This recipe needs Keystone with
+[shardiolabs/keystone#47](https://github.com/shardiolabs/keystone/pull/47), until
+the next release: Keystone then starts TensorFold with `--parallel 8`, so up to
+eight requests decode together. With Keystone 0.1.1 or `main` before that change,
 TensorFold serves this deployment one request at a time; add `--parallel` and
 `"8"` to `extra_args` there to get the numbers below. The deployment file
 validates with both.
@@ -39,11 +39,11 @@ For the same model in BF16, see
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 ```bash
-capyctl engine add ~/tensorfold-0.6.3-venv
+keystone engine add ~/tensorfold-0.6.3-venv
 ```
 
 ```text
@@ -52,12 +52,12 @@ Registered tensorfold (tensorfold 0.6.3)
   Executable     /home/me/tensorfold-0.6.3-venv/bin/tensorfold
   Deep park      disabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 1)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 1)
   Published      yes
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -67,13 +67,13 @@ Deployment frognano-4b-tf created (revision 1)
   Deployment ID       01M410C55RDQFE4SMCG9CZAW8T
   Operation           01M410C55R6FJD3W70VR186WDR
   Checkpoint digest   being measured
-the checkpoint digest of frognano-4b-tf is being measured; `capyctl start deployment frognano-4b-tf --wait` waits for it and starts the deployment
+the checkpoint digest of frognano-4b-tf is being measured; `keystone start deployment frognano-4b-tf --wait` waits for it and starts the deployment
 ```
 
 The first start downloads the checkpoint into the model store:
 
 ```bash
-capyctl start deployment frognano-4b-tf --wait
+keystone start deployment frognano-4b-tf --wait
 ```
 
 ```text
@@ -115,7 +115,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 {"finish_reason":"tool_calls","tool_calls":[{"function":{"arguments":"{\"city\":\"Lisbon\",\"unit\":\"celsius\"}","name":"get_weather"},"id":"call_02097b3ff71543f3a44d3871","type":"function"}]}
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -124,11 +124,11 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 | Time to first token | 0.045 s median (0.045 to 0.051) |
 | Decode, one stream | 52.4 tokens/s median (51.9 to 52.5) |
 | Decode, 8 streams | 319 tokens/s together, 40.3 tokens/s each (medians) |
-| Peak memory | 3.4 GiB of GPU memory after the three requests below; 7.3 GiB at most in the benchmark; 9.9 GiB with eight 28k-token prompts at once. The deployment reserves 11 GiB of GPU memory and 2 GiB of RAM, which CapyCTL passes to TensorFold as its cap. Whole-card `nvidia-smi` readings: CapyCTL reports no measured peak for a deployment that states its resources |
-| Concurrency | 8 requests decoded together (`capyctl status deployment` prints `Streams up to 8 requests decoded together (CapyCTL default)`) |
+| Peak memory | 3.4 GiB of GPU memory after the three requests below; 7.3 GiB at most in the benchmark; 9.9 GiB with eight 28k-token prompts at once. The deployment reserves 11 GiB of GPU memory and 2 GiB of RAM, which Keystone passes to TensorFold as its cap. Whole-card `nvidia-smi` readings: Keystone reports no measured peak for a deployment that states its resources |
+| Concurrency | 8 requests decoded together (`keystone status deployment` prints `Streams up to 8 requests decoded together (Keystone default)`) |
 | Context | 32,768 tokens, declared |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0`, thinking on (the model's default; the
 first token counted is the first `reasoning_content` token). Two requests
 generated all 512 tokens; the third finished on its own at 479.
@@ -141,7 +141,7 @@ does not fit beside the others waits for room instead of growing past the cap.
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 8 streams, five rounds each,
@@ -166,7 +166,7 @@ Decode stays at 49 to 50 tokens/s up to 32k tokens of context.
 | 8 | 319.1 tokens/s | 40.3 tokens/s | 0.15 s |
 
 Eight streams decode 6.3 times as many tokens as one, each stream at 80% of
-the speed of one alone. Measured with CapyCTL 0.1.1, which started TensorFold
+the speed of one alone. Measured with Keystone 0.1.1, which started TensorFold
 without `--parallel`, the same deployment stayed at 50 tokens/s from 1 to 4
 streams, later requests waiting in line.
 

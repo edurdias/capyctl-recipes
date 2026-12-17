@@ -1,18 +1,18 @@
 # Clef (Q4_K_M GGUF, 18.20 GiB) on llama.cpp 1.1.0, sized for 24 GiB (projected discrete fit):
 # a decision model (POST /v1/systemone), 100% GPU-resident (single GPU, tp=1, pp=1).
 #
-# Measured through CapyCTL 0.2.3 on one NVIDIA GB10: 19.38 GiB (19,841 MiB) observed GPU memory
-# at --ubatch-size 4096 (default here so resources.gpu=20GiB clears CapyCTL 0.2.3's default 8%
+# Measured through Keystone 0.2.3 on one NVIDIA GB10: 19.38 GiB (19,841 MiB) observed GPU memory
+# at --ubatch-size 4096 (default here so resources.gpu=20GiB clears Keystone 0.2.3's default 8%
 # standalone reserve of ~22,600 MiB on a 24 GiB discrete GPU, for inputs <= 4,096 tokens).
 # Raising --ubatch-size to 8192 uses 23.45 GiB (24,009 MiB) to cover inputs up to 8,192 tokens
 # (including API-Bank 6,428-7,389 tok), which exceeds the default 24 GiB standalone managed limit.
 #
 # Prerequisites:
 #   1. Register llama-server (v1.1.0 or newer):
-#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#        keystone engine add <llama.cpp>/build/bin/llama-server --name llamacpp
 #   2. Deploy. The manifest pins the GGUF on Hugging Face; the host downloads and verifies
 #      it into its model store (~/models/sources) on the first start:
-#        capyctl deploy model --file llamacpp/clef-q4km-24gib/deployment.yaml
+#        keystone deploy model --file llamacpp/clef-q4km-24gib/deployment.yaml
 schema_version: 1
 kind: deployment
 name: clef-q4km-24gib
@@ -30,7 +30,7 @@ api: decisions
 residency: restart_only
 devices: [{id: gpu0}]
 # 20GiB (20,480 MiB) stays above the 19,841 MiB (19.38 GiB) observed allocation at ubatch=4096
-# and clears CapyCTL 0.2.3's default 8% standalone reserve (~22,600 MiB managed on a 24 GiB GPU).
+# and clears Keystone 0.2.3's default 8% standalone reserve (~22,600 MiB managed on a 24 GiB GPU).
 resources: {gpu: 20GiB, ram: 4GiB}
 engine_config:
   context_length: 16384

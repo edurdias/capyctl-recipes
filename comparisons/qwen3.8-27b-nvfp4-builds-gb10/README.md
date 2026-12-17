@@ -1,24 +1,24 @@
-# Qwen3.8-27B builds on one GB10: CapyCTL NVFP4 against the published ones
+# Qwen3.8-27B builds on one GB10: Shardio Labs NVFP4 against the published ones
 
-`capyctl/Qwen3.8-27B-NVFP4` is Qwen3.8-27B with every large Linear in NVFP4, made with
-[`convert/`](../../vllm/qwen3.8-27b-capyctl-nvfp4-gb10/convert/). This comparison measures it
-through CapyCTL on one GB10 against the BF16 source and five published 4-bit builds, on
+`shardiolabs/Qwen3.8-27B-NVFP4` is Qwen3.8-27B with every large Linear in NVFP4, made with
+[`convert/`](../../vllm/qwen3.8-27b-shardiolabs-nvfp4-gb10/convert/). This comparison measures it
+through Keystone on one GB10 against the BF16 source and five published 4-bit builds, on
 SGLang 0.5.22 and vLLM 0.32.0, with and without the DFlash2 drafter, and against
 MiaAI-Lab's EXL3 build on their exllamav3 server. It then searches the engine settings for
 the recipe. The results:
 
-- **Fastest without drafts:** CapyCTL NVFP4 at 14.9 tokens/s on one stream, 19% above
+- **Fastest without drafts:** Shardio Labs NVFP4 at 14.9 tokens/s on one stream, 19% above
   NVIDIA's NVFP4 (12.5) on SGLang. Its layout matches gittensor's build (14.8), which
   removed the MTP head. Decode reads 14.45 GB a token against NVIDIA's 17.61 GB.
 - **Fastest with DFlash2:** vLLM 0.32.0 with the DeltaNet state cache in bf16, at 36.1
   tokens/s on one stream and 181 at 8 streams, 23% and 13% above NVIDIA's checkpoint on
   the same settings. It is the
-  [vLLM recipe](../../vllm/qwen3.8-27b-capyctl-nvfp4-gb10/); the best SGLang settings are
-  the [SGLang recipe](../../sglang/qwen3.8-27b-capyctl-nvfp4-gb10/).
+  [vLLM recipe](../../vllm/qwen3.8-27b-shardiolabs-nvfp4-gb10/); the best SGLang settings are
+  the [SGLang recipe](../../sglang/qwen3.8-27b-shardiolabs-nvfp4-gb10/).
 - **Past 8 streams** (run 6, cap raised to 48): vLLM peaks at 390 tokens/s at 32 streams with
   a 32 GiB KV cache (300 with the recipe's 16 GiB, which holds 22 requests at most), SGLang at
-  329. CapyCTL 0.1.10 keeps at most 32 requests in flight per deployment, so 32 is as far as
-  this goes through CapyCTL.
+  329. Keystone 0.1.10 keeps at most 32 requests in flight per deployment, so 32 is as far as
+  this goes through Keystone.
 - **No measurable cost in accuracy:** every build scores 97.9% to 98.4% on the GSM8K
   answers it finished, against 98.3% for BF16, and 29 or 30 of 30 tool calls.
   Quantization changes the exact wording sooner than run-to-run noise does (see
@@ -55,7 +55,7 @@ The full reports are [bench/builds/report.html](bench/builds/report.html),
 [bench/dflash2/report.html](bench/dflash2/report.html) and
 [bench/concurrency/report.html](bench/concurrency/report.html): download them and open them
 locally (GitHub shows the HTML source). [bench/results/](bench/results/) has every
-capyctl-bench results file, [bench/accuracy/](bench/accuracy/) every accuracy answer, and
+shardiolabs-bench results file, [bench/accuracy/](bench/accuracy/) every accuracy answer, and
 [bench/runs/](bench/runs/) each run's log, start times and versions. Run 5's results, each
 recipe as it ships, are in the recipes' own `bench/`.
 
@@ -65,19 +65,19 @@ recipe as it ships, are in the recipes' own `bench/`.
 |---|---|
 | Hardware | 1x NVIDIA GB10, unified memory (121.7 GiB), aarch64 |
 | System | Ubuntu 24.04.5, kernel 6.17.0-1031-nvidia, NVIDIA driver 580.173.02, CUDA 13.0 (`nvcc` 13.0.88) |
-| CapyCTL | 0.1.10 release (linux-aarch64, SHA-256 checked), `capyctl start standalone` |
+| Keystone | 0.1.10 release (linux-aarch64, SHA-256 checked), `keystone start standalone` |
 | SGLang | 0.5.22 (torch 2.14.1, triton 3.8.0, flashinfer-python 0.7.1, sglang-kernel 0.4.9, transformers 5.19.0), Python 3.12.14 |
 | vLLM | 0.32.0 (torch 2.13.0+cu130, triton 3.7.1, flashinfer-python 0.7.0.post1, transformers 5.19.0), Python 3.12.14 |
-| exllamav3 | MiaAI-Lab's fork at `63b32f00` (torch 2.13.0+cu130, triton 3.7.1) with their deployment kit at `12421873`, registered as a CapyCTL custom engine ([`manifests/`](manifests/), [`mia-setup.sh`](mia-setup.sh)) |
+| exllamav3 | MiaAI-Lab's fork at `63b32f00` (torch 2.13.0+cu130, triton 3.7.1) with their deployment kit at `12421873`, registered as a Keystone custom engine ([`manifests/`](manifests/), [`mia-setup.sh`](mia-setup.sh)) |
 | Drafter | [`z-lab/Qwen3.8-27B-DFlash2`](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2) at `50307d4c`; MiaAI-Lab's EXL3 build uses [`Mia-AiLab/Qwen3.8-27B-DFlash2-EXL3-5.0bpw`](https://huggingface.co/Mia-AiLab/Qwen3.8-27B-DFlash2-EXL3-5.0bpw) at `4f043626` |
-| Benchmark | capyctl-bench from this repository (results written by 0.3.0, reports by 0.3.1) |
+| Benchmark | shardiolabs-bench from this repository (results written by 0.3.0, reports by 0.3.1) |
 | Measured | 2026-11-03 and 2026-11-04 |
 
-CapyCTL ran standalone with its own state directory for each run, the managed limit
+Keystone ran standalone with its own state directory for each run, the managed limit
 raised to 100 GiB and the free reserve to 10 GiB:
 
 ```bash
-capyctl start standalone --listen 127.0.0.1:18543 --management-listen 127.0.0.1:18544 \
+keystone start standalone --listen 127.0.0.1:18543 --management-listen 127.0.0.1:18544 \
   --set host.resource_policy.memory.system.managed_limit=100GiB \
   --set host.resource_policy.memory.system.free_reserve=10GiB \
   --set host.resource_policy.memory.system.parked_limit=45GiB
@@ -87,7 +87,7 @@ capyctl start standalone --listen 127.0.0.1:18543 --management-listen 127.0.0.1:
 
 | Checkpoint | Revision | Format | Read a token (GB) |
 |---|---|---|---|
-| **[`capyctl/Qwen3.8-27B-NVFP4`](https://huggingface.co/capyctl/Qwen3.8-27B-NVFP4)** | first revision `4a47ea5e` (measured as `8b03c818`, the same weights before the model card); second revision `0ce7e69f`, block scales searched | NVFP4 W4A4 on every large Linear; MTP head BF16 | **14.45** |
+| **[`shardiolabs/Qwen3.8-27B-NVFP4`](https://huggingface.co/shardiolabs/Qwen3.8-27B-NVFP4)** | first revision `4a47ea5e` (measured as `8b03c818`, the same weights before the model card); second revision `0ce7e69f`, block scales searched | NVFP4 W4A4 on every large Linear; MTP head BF16 | **14.45** |
 | [`nvidia/Qwen3.8-27B-NVFP4`](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4) | `482ca0f3` | NVFP4 MLP and head; attention and DeltaNet projections FP8 | 17.61 |
 | [`RadixArk/Qwen3.8-27B-NVFP4`](https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4) (r13's checkpoint) | `319f741c` | NVIDIA's layout (NVFP4 MLP and head, FP8 attention and DeltaNet), default block scales | 17.61 |
 | [`gittensor-model-hub/Qwen3.8-27B-NVFP4-RTX5090`](https://huggingface.co/gittensor-model-hub/Qwen3.8-27B-NVFP4-RTX5090) | `5b7a687f` | NVFP4 on every large Linear; MTP head removed | 14.45 |
@@ -100,19 +100,19 @@ capyctl start standalone --listen 127.0.0.1:18543 --management-listen 127.0.0.1:
 "Read a token" is the bytes of the tensors decode reads for every token (the language
 model's Linears and head, not the embedding, vision tower or MTP head), from each
 checkpoint's safetensors headers. One-stream decode is bound by memory bandwidth, so it
-predicts the order without drafts: CapyCTL NVFP4 at 14.9 tokens/s reads 215 GB/s,
+predicts the order without drafts: Shardio Labs NVFP4 at 14.9 tokens/s reads 215 GB/s,
 NVIDIA's at 12.5 reads 220 GB/s, about 80% of the GB10's 273 GB/s.
 
 ## Method
 
-- Every request went through the CapyCTL inference endpoint: streaming chat completions,
+- Every request went through the Keystone inference endpoint: streaming chat completions,
   `temperature: 0`, thinking on (the model's default). Thinking and answer tokens both count.
 - Each deployment: `context_length: 32768`, `max_concurrent_requests: 8`, an FP8 KV cache
   of 16 GiB, `residency: restart_only` (this SGLang 0.5.22 environment has no memory saver,
   and the comparison measures serving, not parking). SGLang NVFP4 builds state
   `quantization: modelopt`; vLLM ones `language_model_only: true`. One deployment at a
   time, each deleted before the next.
-- **Speed**: capyctl-bench, 1, 4 and 8 streams of its eight prompts at `max_tokens: 512`
+- **Speed**: shardiolabs-bench, 1, 4 and 8 streams of its eight prompts at `max_tokens: 512`
   (3 rounds in runs 1 and 2, 8 in run 3), and one stream at 2k and 32k prompt tokens
   (2 runs, `max_tokens: 128`). Medians.
 - **DFlash2**: SGLang `--speculative-algorithm DFLASH`, 8 draft tokens, the drafter
@@ -125,13 +125,13 @@ NVIDIA's at 12.5 reads 220 GB/s, about 80% of the GB10's 273 GB/s.
     `max_tokens: 2048`, the final `\boxed{}` number;
   - tool calls: 30 cases, right function with valid JSON arguments and the required keys.
 - **MiaAI-Lab's exllamav3 server** streams without a token count, so
-  [`mia_speed.py`](mia_speed.py) times its streamed replies through CapyCTL and counts
+  [`mia_speed.py`](mia_speed.py) times its streamed replies through Keystone and counts
   their tokens with the checkpoint's tokenizer.
 - Runs ([`run-host.sh`](run-host.sh)): 1, the two checkpoints on both engines with and
   without DFlash2, and BF16; 2, a second BF16 launch, the published builds and MiaAI-Lab's;
   3 ([`run-3.sh`](run-3.sh)), the DFlash2 settings sweep; 4 ([`run-4.sh`](run-4.sh)),
   MiaAI-Lab's speed and the two recipes' accuracy as they ship; 5 ([`run-5.sh`](run-5.sh)),
-  each recipe's `deployment.yaml` with capyctl-bench's full sweeps; 6 ([`run-6.sh`](run-6.sh)),
+  each recipe's `deployment.yaml` with shardiolabs-bench's full sweeps; 6 ([`run-6.sh`](run-6.sh)),
   the same files with the concurrency cap raised to 48, at 8 to 48 streams; 7
   ([`run-7.sh`](run-7.sh)), a production SGLang recipe (r13) on RadixArk's checkpoint and on ours; 8
   ([`run-8.sh`](run-8.sh)), the second revision with run 3's vLLM settings and run 4's
@@ -139,15 +139,15 @@ NVIDIA's at 12.5 reads 220 GB/s, about 80% of the GB10's 273 GB/s.
   same-day control; 9 ([`run-9.sh`](run-9.sh)), run 5 again on the second revision, and the
   SGLang recipe's accuracy set on it.
 - **Tensors and greedy agreement** ([`tensors/`](tensors/)), without activations:
-  [`read_tensors.py`](../../vllm/qwen3.8-27b-capyctl-nvfp4-gb10/convert/read_tensors.py) rebuilds
+  [`read_tensors.py`](../../vllm/qwen3.8-27b-shardiolabs-nvfp4-gb10/convert/read_tensors.py) rebuilds
   every quantized tensor from its stored format and compares it with the BF16 source;
   [`next_token_agree.py`](tensors/next_token_agree.py) has the BF16 model answer the 200
   agreement prompts greedily (512 tokens), then each build read those answers and pick its next
   token at every position (vLLM 0.32.0 offline, the same settings for every build: no drafter,
   BF16 KV cache, no prefix caching). [`run-tensors.sh`](tensors/run-tensors.sh) runs both;
   [`summarize_tensors.py`](tensors/summarize_tensors.py) prints the tables below.
-- **Bonsai follow-up:** weights read on 2026-11-06; GPU agreement and CapyCTL
-  accuracy on host A on 2026-11-10, llama.cpp b12242 (`3b4d6ab3`), CapyCTL 0.1.11.
+- **Bonsai follow-up:** weights read on 2026-11-06; GPU agreement and Keystone
+  accuracy on host A on 2026-11-10, llama.cpp b12242 (`3b4d6ab3`), Keystone 0.1.11.
   [`bench/bonsai/RESULTS.json`](bench/bonsai/RESULTS.json) indexes the evidence;
   [`method.json`](bench/bonsai/method.json) records settings and backend differences.
   These are separate from the speed runs above.
@@ -158,7 +158,7 @@ NVIDIA's at 12.5 reads 220 GB/s, about 80% of the GB10's 273 GB/s.
 
 | Checkpoint (SGLang 0.5.22) | 1 stream | 4 streams | 8 streams | 2k: decode, time to first token | 32k: decode, time to first token |
 |---|---|---|---|---|---|
-| **CapyCTL NVFP4** | **14.9** | **55.2** | **100.9** | **14.9, 0.69 s** | **14.0, 18.1 s** |
+| **Shardio Labs NVFP4** | **14.9** | **55.2** | **100.9** | **14.9, 0.69 s** | **14.0, 18.1 s** |
 | gittensor NVFP4 | 14.8 | 54.8 | 100.3 | 14.8, 0.71 s | 13.9, 18.3 s |
 | RedHatAI INT4 | 13.7 | 52.9 | 99.3 | 13.7, 1.69 s | 12.9, 30.6 s |
 | NVIDIA NVFP4 | 12.5 | 46.2 | 85.9 | 12.5, 0.77 s | 11.8, 18.6 s |
@@ -166,7 +166,7 @@ NVIDIA's at 12.5 reads 220 GB/s, about 80% of the GB10's 273 GB/s.
 | unsloth NVFP4 | 11.1 | 42.0 | 79.0 | 11.1, 0.86 s | 10.6, 27.9 s |
 | Qwen BF16 | 4.5 | 17.2 | 33.4 | 4.4, 1.53 s | 4.4, 26.8 s |
 
-Tokens/s; 4 and 8 streams are the total. On vLLM 0.32.0: CapyCTL NVFP4 14.6 / 53.6 / 100.1,
+Tokens/s; 4 and 8 streams are the total. On vLLM 0.32.0: Shardio Labs NVFP4 14.6 / 53.6 / 100.1,
 NVIDIA NVFP4 12.1 / 45.1 / 85.5. MiaAI-Lab's EXL3 build on its exllamav3 server: 15.4
 tokens/s at 1, 4 and 8 streams, since the server decodes one request at a time.
 
@@ -174,14 +174,14 @@ tokens/s at 1, 4 and 8 streams, since the server decodes one request at a time.
 
 | Engine, checkpoint, settings | 1 stream | 4 streams | 8 streams | 2k: decode | Drafted tokens accepted per round |
 |---|---|---|---|---|---|
-| **vLLM, CapyCTL NVFP4, DeltaNet state cache bf16 (recipe)** | **36.1** | 106.4 | **181.4** | 50.6 | 3.32 |
+| **vLLM, Shardio Labs NVFP4, DeltaNet state cache bf16 (recipe)** | **36.1** | 106.4 | **181.4** | 50.6 | 3.32 |
 | vLLM, NVIDIA NVFP4, DeltaNet state cache bf16 | 29.3 | 96.5 | 160.3 | 47.7 | 3.26 |
-| SGLang, CapyCTL NVFP4, MiaAI-Lab flags (recipe) | 35.6 | **108.7** | 165.8 | 45.9 | 3.28 |
+| SGLang, Shardio Labs NVFP4, MiaAI-Lab flags (recipe) | 35.6 | **108.7** | 165.8 | 45.9 | 3.28 |
 | SGLang, NVIDIA NVFP4, MiaAI-Lab flags | 30.6 | 93.3 | 150.1 | 47.9 | 3.32 |
-| SGLang, CapyCTL NVFP4, 3 continuous decode steps | 35.5 | 105.2 | 168.0 | 45.7 | 3.30 |
-| SGLang, CapyCTL NVFP4, MiaAI-Lab flags + torch.compile | 33.4 | 98.7 | 169.3 | 46.3 | 3.25 |
-| SGLang, CapyCTL NVFP4, MiaAI-Lab flags, 6 draft tokens | 34.8 | 102.7 | 138.8 | 39.5 | 3.14 |
-| SGLang, CapyCTL NVFP4, MiaAI-Lab flags, 12 draft tokens | 35.3 | 73.8 | 154.7 | 56.4 | 3.39 |
+| SGLang, Shardio Labs NVFP4, 3 continuous decode steps | 35.5 | 105.2 | 168.0 | 45.7 | 3.30 |
+| SGLang, Shardio Labs NVFP4, MiaAI-Lab flags + torch.compile | 33.4 | 98.7 | 169.3 | 46.3 | 3.25 |
+| SGLang, Shardio Labs NVFP4, MiaAI-Lab flags, 6 draft tokens | 34.8 | 102.7 | 138.8 | 39.5 | 3.14 |
+| SGLang, Shardio Labs NVFP4, MiaAI-Lab flags, 12 draft tokens | 35.3 | 73.8 | 154.7 | 56.4 | 3.39 |
 | exllamav3, MiaAI-Lab EXL3 3.5bpw, its DFlash2 EXL3 drafter | 36.2 | 38.1 | 36.0 | | |
 
 Tokens/s, run 3 (8 rounds a point); exllamav3 from run 4. MiaAI-Lab's flags are
@@ -189,8 +189,8 @@ Tokens/s, run 3 (8 rounds a point); exllamav3 from run 4. MiaAI-Lab's flags are
 [SGLang GB10 recipe](https://github.com/MiaAI-Lab/Qwen3.8-27B-SGLang-DGX-Spark). Drafts
 accepted per round come from the engine logs.
 
-Stock settings (run 1, 3 rounds): vLLM CapyCTL NVFP4 35.6 / 98.7 / 150.4, NVIDIA
-29.3 / 91.1 / 139.8; SGLang CapyCTL NVFP4 34.5 / 93.2 / 140.3, NVIDIA 34.3 / 85.3 / 127.2.
+Stock settings (run 1, 3 rounds): vLLM Shardio Labs NVFP4 35.6 / 98.7 / 150.4, NVIDIA
+29.3 / 91.1 / 139.8; SGLang Shardio Labs NVFP4 34.5 / 93.2 / 140.3, NVIDIA 34.3 / 85.3 / 127.2.
 
 - **The weights, not the drafter:** on the same settings both checkpoints accept the
   same number of drafted tokens per round (3.26 to 3.37), so the 10% to 23% gap is the
@@ -210,7 +210,7 @@ Stock settings (run 1, 3 rounds): vLLM CapyCTL NVFP4 35.6 / 98.7 / 150.4, NVIDIA
 ### Past 8 streams
 
 Run 6: each recipe file with `max_concurrent_requests: 48` instead of 8, at 8 to 48 streams,
-three rounds each, `max_tokens: 512`. CapyCTL refused SGLang at the file's 65 GiB request and
+three rounds each, `max_tokens: 512`. Keystone refused SGLang at the file's 65 GiB request and
 at 85 GiB: SGLang keeps 49.7 GB of DeltaNet and draft-token state for 48 running requests, so
 it needs 93.5 GiB; it ran with 94 GiB. vLLM ran once with the file's 16 GiB KV cache and once
 with 32 GiB. Total tokens/s:
@@ -226,8 +226,8 @@ with 32 GiB. Total tokens/s:
   300. With 32 GiB all 32 run, and the total still grows 10% from 24 to 32 streams.
 - **SGLang is nearly saturated at 32**: 8% more from 24 to 32 streams, for twice vLLM's
   memory.
-- **CapyCTL's bound ends the curve at 32.** CapyCTL 0.1.10 keeps at most 32 requests in
-  flight per deployment (`MAX_REQUESTS_PER_DEPLOYMENT` in `capyctl-domain`), whatever
+- **Keystone's bound ends the curve at 32.** Keystone 0.1.10 keeps at most 32 requests in
+  flight per deployment (`MAX_REQUESTS_PER_DEPLOYMENT` in `keystone-domain`), whatever
   `max_concurrent_requests` says; at 40 and 48 streams the rest wait in its queue (worst
   first token 37 to 48 s), while the engines' logs show at most 32 running on vLLM (32 GiB)
   and 33 on SGLang, neither queuing. The 40- and 48-stream totals are not engine
@@ -239,7 +239,7 @@ with 32 GiB. Total tokens/s:
 
 Every quantized tensor rebuilt and compared with BF16 (relative error, size-weighted):
 
-| Tensors | CapyCTL | gittensor | RadixArk | NVIDIA | Searched block scales |
+| Tensors | Keystone | gittensor | RadixArk | NVIDIA | Searched block scales |
 |---|---|---|---|---|---|
 | MLP gate/up/down (NVFP4 in all four) | 9.49–9.50% | 9.49–9.50% | 9.49–9.50% | **8.63–8.65%** | 8.59–8.60% |
 | `lm_head` (NVFP4 in all four) | 9.48% | 9.48% | 9.48% | **8.48%** | 8.60% |
@@ -256,7 +256,7 @@ Every quantized tensor rebuilt and compared with BF16 (relative error, size-weig
   data.
 - **Searching each block's scale** (21 from 0.60× to 1.10× of the default, FP8-rounded, the one
   closest to BF16) brings every tensor to 8.6%, at no cost in size:
-  [`requant_scales.py`](../../vllm/qwen3.8-27b-capyctl-nvfp4-gb10/convert/requant_scales.py),
+  [`requant_scales.py`](../../vllm/qwen3.8-27b-shardiolabs-nvfp4-gb10/convert/requant_scales.py),
   the checkpoint's second revision. Its speed through the recipes is
   [below](#the-second-revision-through-the-recipes).
 
@@ -267,13 +267,13 @@ Greedy next-token agreement with BF16 on 46,706 answer tokens:
 | BF16 itself (the engine's floor: reading against writing) | 99.54% | 99.51% | 99.82% | 99.44% | 99.45% | 99.76% |
 | NVIDIA (FP8 attention and DeltaNet, searched scales) | **94.33%** | 94.58% | 97.36% | 92.49% | 93.28% | 97.20% |
 | RadixArk (FP8 attention and DeltaNet, default scales) | 93.73% | 93.47% | 96.84% | 92.09% | 92.73% | 97.18% |
-| **CapyCTL, second revision (all NVFP4, searched scales)** | **93.00%** | 92.98% | 96.34% | 91.00% | 92.05% | 96.39% |
+| **Keystone, second revision (all NVFP4, searched scales)** | **93.00%** | 92.98% | 96.34% | 91.00% | 92.05% | 96.39% |
 | gittensor (all NVFP4, default scales) | 92.69% | 92.30% | 96.36% | 90.83% | 91.68% | 96.45% |
-| CapyCTL, first revision (all NVFP4, default scales) | 92.63% | 92.29% | 96.30% | 90.51% | 91.91% | 96.38% |
+| Keystone, first revision (all NVFP4, default scales) | 92.63% | 92.29% | 96.30% | 90.51% | 91.91% | 96.38% |
 | Ternary Bonsai 2 Q2_0 (llama.cpp, cross-backend) | 90.93% | 91.76% | 97.51% | 88.70% | 86.77% | 96.23% |
 
 Four builds separate the two causes: FP8 attention and DeltaNet are worth about 1.1 points of
-agreement (CapyCTL to RadixArk), searched scales 0.4 to 0.6 (CapyCTL to its second revision,
+agreement (Keystone to RadixArk), searched scales 0.4 to 0.6 (Keystone to its second revision,
 RadixArk to NVIDIA). Agreement counts every changed token, a synonym as much as an error; it did
 not show in GSM8K or tool calls ([Accuracy](#accuracy) and the
 [second revision](#the-second-revision-through-the-recipes)), which RadixArk's was not
@@ -328,13 +328,13 @@ batching, recurrent state and numerical kernels differ. The agreement definition
 is the same, but this is not a within-engine quantization-only comparison.
 BF16's 99.54% floor above is a vLLM floor, not a measured llama.cpp floor.
 
-**Accuracy through CapyCTL 0.1.11:** thinking on, temperature 0, eight requests
+**Accuracy through Keystone 0.1.11:** thinking on, temperature 0, eight requests
 at a time, the same b18.py prompts and scorers, 2,048-token answer limit:
 
 | Build and run | GSM8K, all 250 | Cut at limit | GSM8K, finished | Tools |
 |---|---|---|---|---|
-| CapyCTL NVFP4, first revision, vLLM run 4 | 237/250 (94.8%) | 9 | 237/241 (98.3%) | 30/30 |
-| CapyCTL NVFP4, second revision, vLLM run 8 | 235/250 (94.0%) | 11 | 235/239 (98.3%) | 30/30 |
+| Shardio Labs NVFP4, first revision, vLLM run 4 | 237/250 (94.8%) | 9 | 237/241 (98.3%) | 30/30 |
+| Shardio Labs NVFP4, second revision, vLLM run 8 | 235/250 (94.0%) | 11 | 235/239 (98.3%) | 30/30 |
 | Ternary Bonsai 2 Q2_0, llama.cpp | 235/250 (94.0%) | 10 | 235/240 (97.92%) | 30/30 |
 
 BF16 finished at 98.3% ([Accuracy](#accuracy)). Bonsai had no HTTP errors.
@@ -347,9 +347,9 @@ host A was shared with other work, so no such numbers are reported here.
 
 ### The second revision through the recipes
 
-Revision `0ce7e69f` of `capyctl/Qwen3.8-27B-NVFP4`, from a local copy with the same shard
+Revision `0ce7e69f` of `shardiolabs/Qwen3.8-27B-NVFP4`, from a local copy with the same shard
 SHA-256s (`1525b2d1…`, `93fda33b…`). Total tokens/s through each recipe's `deployment.yaml`,
-capyctl-bench's full sweeps, five rounds a point:
+shardiolabs-bench's full sweeps, five rounds a point:
 
 | Recipe, revision | 1 stream | 4 streams | 8 streams |
 |---|---|---|---|
@@ -393,16 +393,16 @@ of speed; the SGLang recipe keeps the first, where the second cost up to 13% on 
 r13 is a production recipe for Qwen3.8-27B: RadixArk's checkpoint at
 `319f741c`, SGLang 0.5.22, EAGLE drafts from the checkpoint's MTP head (3 steps, top-k 1, 4 draft
 tokens, `--enable-linear-replayssm-spec`) and `--prefill-decode-interval 1`. Run 7 ran those flags
-through CapyCTL at this comparison's context (32,768) and 8 streams, without its 262k context,
+through Keystone at this comparison's context (32,768) and 8 streams, without its 262k context,
 `--max-mamba-cache-size 110` and LMCache, and with the KV cache at the engine's default as r13 has
 it. Total tokens/s:
 
 | Setup | 1 stream | 4 streams | 8 streams | Startup peak | Drafted tokens accepted a round |
 |---|---|---|---|---|---|
 | r13 (RadixArk's checkpoint) | 27.0 | 81.9 | 157.4 | 48.7 GiB | 2.66 |
-| r13's flags on CapyCTL's first revision | 30.0 | 99.4 | 175.5 | 51.8 GiB | 2.65 |
-| **The vLLM recipe** (CapyCTL, DFlash2; run 3) | **35.7** | 106.4 | **181.4** | 48.1 GiB | 3.3 |
-| The SGLang recipe (CapyCTL, DFlash2; run 3) | 35.2 | **108.7** | 165.8 | 58.8 GiB | 3.3 |
+| r13's flags on Keystone's first revision | 30.0 | 99.4 | 175.5 | 51.8 GiB | 2.65 |
+| **The vLLM recipe** (Keystone, DFlash2; run 3) | **35.7** | 106.4 | **181.4** | 48.1 GiB | 3.3 |
+| The SGLang recipe (Keystone, DFlash2; run 3) | 35.2 | **108.7** | 165.8 | 58.8 GiB | 3.3 |
 
 The checkpoint alone is worth 11% to 21% under r13's own flags, and DFlash2's 3.3 accepted tokens a
 round against MTP drafting's 2.66 the rest. r13 was built for a serving gateway: its
@@ -415,14 +415,14 @@ short-prompt runs do not test, and it was measured on an RTX PRO 6000, not a GB1
 |---|---|---|---|---|---|
 | Qwen BF16 | 234/250 (93.6%) | 12 | 234/238 (98.3%) | 29/30 | 139, a second BF16 launch |
 | NVIDIA NVFP4 | 240/250 (96.0%) | 6 | 240/244 (98.4%) | 30/30 | 17 |
-| **CapyCTL NVFP4** | 237/250 (94.8%) | 9 | 237/241 (98.3%) | 30/30 | 9 |
+| **Shardio Labs NVFP4** | 237/250 (94.8%) | 9 | 237/241 (98.3%) | 30/30 | 9 |
 | gittensor NVFP4 | 238/250 (95.2%) | 8 | 238/242 (98.3%) | 29/30 | 5 |
 | QUASAR NVFP4 | 237/250 (94.8%) | 10 | 236/240 (98.3%) | 29/30 | 17 |
 | RedHatAI INT4 | 238/250 (95.2%) | 7 | 238/243 (97.9%) | 29/30 | 12 |
 | unsloth NVFP4 | 235/250 (94.0%) | 11 | 235/239 (98.3%) | 30/30 | 14 |
 | MiaAI-Lab EXL3 3.5bpw (exllamav3, DFlash2) | 238/250 (95.2%) | 8 | 238/242 (98.3%) | 30/30 | 1 |
-| **vLLM recipe** (CapyCTL NVFP4, DFlash2, bf16 state cache) | 238/250 (95.2%) | 9 | 237/241 (98.3%) | 30/30 | 1 |
-| **SGLang recipe** (CapyCTL NVFP4, DFlash2, MiaAI-Lab flags) | 240/250 (96.0%) | 5 | 240/245 (98.0%) | 29/30 | 4 |
+| **vLLM recipe** (Shardio Labs NVFP4, DFlash2, bf16 state cache) | 238/250 (95.2%) | 9 | 237/241 (98.3%) | 30/30 | 1 |
+| **SGLang recipe** (Shardio Labs NVFP4, DFlash2, MiaAI-Lab flags) | 240/250 (96.0%) | 5 | 240/245 (98.0%) | 29/30 | 4 |
 
 All on SGLang 0.5.22 unless the row names another engine; BF16 is the SGLang reference.
 
@@ -438,13 +438,13 @@ All on SGLang 0.5.22 unless the row names another engine; BF16 is the SGLang ref
 
 ### Memory and starts
 
-| | Peak memory CapyCTL measured | Ready |
+| | Peak memory Keystone measured | Ready |
 |---|---|---|
-| vLLM, CapyCTL NVFP4, DFlash2, bf16 state cache (recipe) | **48.1 GiB** | 326 s |
+| vLLM, Shardio Labs NVFP4, DFlash2, bf16 state cache (recipe) | **48.1 GiB** | 326 s |
 | vLLM, NVIDIA NVFP4, DFlash2, bf16 state cache | 50.2 GiB | 316 s |
-| SGLang, CapyCTL NVFP4, DFlash2, MiaAI-Lab flags (recipe) | 58.8 GiB | **306 s** |
+| SGLang, Shardio Labs NVFP4, DFlash2, MiaAI-Lab flags (recipe) | 58.8 GiB | **306 s** |
 | SGLang, NVIDIA NVFP4, DFlash2, MiaAI-Lab flags | 60.8 GiB | 323 s |
-| SGLang, CapyCTL NVFP4, no drafts | 50.9 GiB | |
+| SGLang, Shardio Labs NVFP4, no drafts | 50.9 GiB | |
 | SGLang, NVIDIA NVFP4, no drafts | 54.1 GiB | |
 | SGLang, Qwen BF16, no drafts | 81.9 GiB | |
 | exllamav3, MiaAI-Lab EXL3 3.5bpw, its DFlash2 | 20.3 GiB (`MemAvailable` drop; status, read 10 s after ready, held no measured peak yet) | 10 s |
@@ -460,7 +460,7 @@ drafts from run 1. The recipes' own cold and warm starts are in their READMEs.
 - The EXL3 build was measured with another tool ([`mia_speed.py`](mia_speed.py)): its token
   counts come from encoding the replies again, within about 1% of the generated count.
 - Parking was not measured: every deployment ran `restart_only`.
-- CapyCTL NVFP4 keeps its MTP head, but no MTP recipe was measured here.
+- Shardio Labs NVFP4 keeps its MTP head, but no MTP recipe was measured here.
 
 ## Reproduce
 

@@ -1,6 +1,6 @@
 # GPT-OSS-20B builds on one GB10: MXFP4 experts with FP8 attention
 
-**One recipe ships: [CapyCTL's checkpoint on vLLM 0.32.0, without a drafter](../../vllm/gpt-oss-20b-capyctl-gb10/).**
+**One recipe ships: [Keystone's checkpoint on vLLM 0.32.0, without a drafter](../../vllm/gpt-oss-20b-shardiolabs-gb10/).**
 It keeps OpenAI's MXFP4 experts byte-identical, quantizes attention to per-channel
 FP8 E4M3 and leaves the head, embedding and routers BF16. The main results:
 
@@ -24,7 +24,7 @@ FP8 E4M3 and leaves the head, embedding and routers BF16. The main results:
   Two actual NVFP4 builds fail at the expert-bias loader. RedHatAI's root shards
   are byte-identical to OpenAI's and do not need a duplicate benchmark.
 
-![CapyCTL and measured no-drafter alternatives](bench/summary/summary-wide.png)
+![Keystone and measured no-drafter alternatives](bench/summary/summary-wide.png)
 
 The chart compares serving setups, not a checkpoint-only experiment. Missing cells
 are not zeros. [`bench/final-matrix.json`](bench/final-matrix.json) is the numeric
@@ -38,7 +38,7 @@ cleanup and numeric-preservation checks are in [`bench/publication-audit.json`](
 |---|---|
 | Hardware | 1x NVIDIA GB10, compute capability 12.1, 128 GB unified memory, aarch64 |
 | System | Kernel 6.17.0-1031-nvidia, NVIDIA driver 580.173.02, CUDA 13.0 |
-| CapyCTL | 0.1.12 standalone; explicit `lmcache: off`, restart-only residency |
+| Keystone | 0.1.12 standalone; explicit `lmcache: off`, restart-only residency |
 | vLLM 0.32.0 | torch 2.13.0+cu130, flashinfer-python 0.7.0.post1, transformers 5.19.0 |
 | Other engines | SGLang 0.5.22; vLLM 0.33.0; llama.cpp b12242, commit `3b4d6ab` (printed package label 0.9.0 is not the build identity) |
 | Source identity | Installed Python-engine source commits unknown; package fingerprints and native launch evidence retained per run |
@@ -56,7 +56,7 @@ llama.cpp uses Q8_0 K/V, its supported 8-bit format, not FP8, with 16 slots and
 
 | Checkpoint | Revision | Layout and measured status |
 |---|---|---|
-| **[CapyCTL MXFP4-FP8](https://huggingface.co/capyctl/gpt-oss-20b-MXFP4-FP8)** | `66d5d29bb56ebef0d24c0333b7646d058b581170` | Original MXFP4 experts; FP8 E4M3 attention, BF16 head/embedding/router; Quark. 13.125 GB tensor payload. Qualified vLLM recipe. |
+| **[Shardio Labs MXFP4-FP8](https://huggingface.co/shardiolabs/gpt-oss-20b-MXFP4-FP8)** | `66d5d29bb56ebef0d24c0333b7646d058b581170` | Original MXFP4 experts; FP8 E4M3 attention, BF16 head/embedding/router; Quark. 13.125 GB tensor payload. Qualified vLLM recipe. |
 | [OpenAI](https://huggingface.co/openai/gpt-oss-20b) | `6cee5e81ee83917806bbde320786a8fb61efebee` | MXFP4 experts, BF16 rest; 13.761 GB tensor payload. Reference and same-engine control. |
 | [ggml-org GGUF](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF) | `41e8a94d15d62070b36cf4553a0250717ecf46b8` | MXFP4 experts; Q8_0 attention/head/embedding, F32 router/norms/biases; 12.110 GB file. Not OpenAI's original numerical layout. |
 | [LMSYS](https://huggingface.co/lmsys/gpt-oss-20b-bf16) | `8de8d3dfa4da071323322a4a3049612203a3b1eb` | 22.719 GB tensor payload; E5M2 FP8 expert storage despite the name. No quantization config: vLLM loads BF16 unquantized `TritonExperts`, not native FP8 MoE. |
@@ -75,11 +75,11 @@ tensors in the unchanged offline environment; no tensor mismatch was ignored.
 Mislabeled all-BF16 and roughly 41-GB attention-only-FP8 builds were not run.
 The [public tensor audit](bench/public-builds/tensor-layout-audit.txt) records dtype,
 bias and payload arithmetic. [INFERENCE] Estimated serialized weight reads are
-2.867 GB/token shanjiaz, 3.072 CapyCTL, 3.708 OpenAI/RedHat, 3.783 mmangkad and
+2.867 GB/token shanjiaz, 3.072 Keystone, 3.708 OpenAI/RedHat, 3.783 mmangkad and
 4.828 LMSYS. LMSYS's BF16 loaded path is about 7.217 GB/token. These estimates
 exclude KV/activations/reuse and are not measured memory traffic or performance predictions.
 Standard NVFP4 expert/local-scale storage is 5.88% larger than MXFP4; representability
-alone does not solve the bias loader. See [conversion feasibility](../../vllm/gpt-oss-20b-capyctl-gb10/convert/source-feasibility.md).
+alone does not solve the bias loader. See [conversion feasibility](../../vllm/gpt-oss-20b-shardiolabs-gb10/convert/source-feasibility.md).
 
 ### Drafters
 
@@ -96,10 +96,10 @@ checkpoint has no native MTP head. No drafter ships.
 
 ## Method
 
-- **Serving:** all local measurements go through CapyCTL, using Harmony's source
+- **Serving:** all local measurements go through Keystone, using Harmony's source
   chat template, native GPT-OSS reasoning/tool parsers and explicit effort low.
   Native logs establish actual kernels, KV dtype, cache policy and source identity.
-- **Speed:** fixed eight capyctl-bench chat/code prompts; temperature zero, normal
+- **Speed:** fixed eight shardiolabs-bench chat/code prompts; temperature zero, normal
   EOS, 512 total output tokens including reasoning. One warm-up, three measured
   rounds at c1/c2/c4/c8. Native usage supplies completion counts; missing usage
   invalidates a speed row. TTFT starts at the first reasoning or content chunk.
@@ -150,7 +150,7 @@ Tokens/s; c1 is post-first-token decode, c2/c4/c8 aggregate. — means not measu
 | OpenAI, SGLang Marlin W4A16 | 45.29 | 81.84 | 119.97 | 178.51 | 6.899 / 26.984 | 239/250 / 30/30 |
 | OpenAI, vLLM 0.32.0 auto → Marlin | 45.81 | 83.12 | 124.20 | 184.07 | 3.760 / 10.141 | 236/250 / 30/30 |
 | OpenAI, vLLM 0.33.0 auto → Marlin | 45.85 | 83.63 | 123.95 | 184.38 | 3.727 / 10.127 | 238/250 / 30/30 |
-| **CapyCTL, vLLM 0.32.0, recipe** | **57.77** | **93.37** | **134.68** | **196.71** | 3.543 / 9.601 | 237/250 / 30/30 |
+| **Keystone, vLLM 0.32.0, recipe** | **57.77** | **93.37** | **134.68** | **196.71** | 3.543 / 9.601 | 237/250 / 30/30 |
 | LMSYS, vLLM 0.32.0, loaded BF16 MoE | 28.22 | — | — | 70.14 | — | 237/250 / 30/30 |
 | ggml-org, llama.cpp b12242 | 76.16 | 98.12 | 99.66 | 145.87 | 6.092 / 18.688 | 237/250 / 30/30; one math cap hit |
 
@@ -158,7 +158,7 @@ The reference's default `flashinfer_mxfp4` uses MXFP8 activations; Marlin is
 W4A16. The task-score difference is not solely an engine-version comparison.
 Marlin adds little short-prompt speed and more than doubles SGLang's 24k TTFT.
 vLLM 0.33 is essentially tied with 0.32 here. llama.cpp wins c1 and c2 among
-these no-drafter controls, but trails CapyCTL at c4/c8 and has a retained repetition
+these no-drafter controls, but trails Keystone at c4/c8 and has a retained repetition
 collapse at GSM8K case 975. It is not promoted as a clean quality recommendation.
 
 ### Every measured setup against the reference
@@ -178,11 +178,11 @@ Total completion tokens / round wall time, median of three rounds. The 1-stream 
 | OpenAI, SGLang DFlash6 | 67.2 (+51%) | — | — | 243.2 (+36%) |
 | OpenAI, SGLang DFlash12 (screen) | 63.6 (+43%) | — | — | 228.6 (+28%) |
 | OpenAI, SGLang DFlash16 (screen) | 60.0 (+35%) | — | — | 225.4 (+26%) |
-| CapyCTL, vLLM 0.32.0, no drafter (recipe) | 57.1 (+28%) | 93.4 (+16%) | 134.7 (+12%) | 196.7 (+10%) |
-| CapyCTL, vLLM Triton attention, no drafter | 57.1 (+28%) | — | — | 196.3 (+9.9%) |
-| CapyCTL, vLLM Triton + DFlash8 | 79.4 (+78%) | — | — | 264.4 (+48%) |
-| CapyCTL, vLLM Triton + Nebius3 (rejected) | 81.0 (+82%) | — | — | 265.5 (+49%) |
-| CapyCTL, vLLM Triton + Nebius5 (rejected) | 69.5 (+56%) | — | — | 253.0 (+42%) |
+| Keystone, vLLM 0.32.0, no drafter (recipe) | 57.1 (+28%) | 93.4 (+16%) | 134.7 (+12%) | 196.7 (+10%) |
+| Keystone, vLLM Triton attention, no drafter | 57.1 (+28%) | — | — | 196.3 (+9.9%) |
+| Keystone, vLLM Triton + DFlash8 | 79.4 (+78%) | — | — | 264.4 (+48%) |
+| Keystone, vLLM Triton + Nebius3 (rejected) | 81.0 (+82%) | — | — | 265.5 (+49%) |
+| Keystone, vLLM Triton + Nebius5 (rejected) | 69.5 (+56%) | — | — | 253.0 (+42%) |
 | LMSYS, vLLM 0.32.0, BF16 loaded MoE | 27.8 (-37% ▼) | — | — | 70.1 (-61% ▼) |
 
 Time to first reasoning or content token; lower is better. Short prompts are the fixed chat/code corpus; 24k inputs are a separate exact-token workload.
@@ -200,22 +200,22 @@ Time to first reasoning or content token; lower is better. Short prompts are the
 | OpenAI, SGLang DFlash6 | 100 (-1.9%) | — | — | 135 (-1.0%) | — | — |
 | OpenAI, SGLang DFlash12 (screen) | 129 (+27% ▼) | — | — | 148 (+8.8% ▼) | — | — |
 | OpenAI, SGLang DFlash16 (screen) | 90 (-11%) | — | — | 154 (+13% ▼) | — | — |
-| CapyCTL, vLLM 0.32.0, no drafter (recipe) | 124 (+22% ▼) | 182 (+82% ▼) | 207 (+61% ▼) | 252 (+85% ▼) | 3.543 (+11% ▼) | 9.601 (-22%) |
-| CapyCTL, vLLM Triton attention, no drafter | 127 (+25% ▼) | — | — | 249 (+83% ▼) | — | — |
-| CapyCTL, vLLM Triton + DFlash8 | 160 (+58% ▼) | — | — | 340 (+149% ▼) | — | — |
-| CapyCTL, vLLM Triton + Nebius3 (rejected) | 137 (+35% ▼) | — | — | 251 (+84% ▼) | — | — |
-| CapyCTL, vLLM Triton + Nebius5 (rejected) | 168 (+65% ▼) | — | — | 270 (+98% ▼) | — | — |
+| Keystone, vLLM 0.32.0, no drafter (recipe) | 124 (+22% ▼) | 182 (+82% ▼) | 207 (+61% ▼) | 252 (+85% ▼) | 3.543 (+11% ▼) | 9.601 (-22%) |
+| Keystone, vLLM Triton attention, no drafter | 127 (+25% ▼) | — | — | 249 (+83% ▼) | — | — |
+| Keystone, vLLM Triton + DFlash8 | 160 (+58% ▼) | — | — | 340 (+149% ▼) | — | — |
+| Keystone, vLLM Triton + Nebius3 (rejected) | 137 (+35% ▼) | — | — | 251 (+84% ▼) | — | — |
+| Keystone, vLLM Triton + Nebius5 (rejected) | 168 (+65% ▼) | — | — | 270 (+98% ▼) | — | — |
 | LMSYS, vLLM 0.32.0, BF16 loaded MoE | 286 (+182% ▼) | — | — | 596 (+337% ▼) | — | — |
 
 These are measured alternatives, not additional shipped recipes. `recipe-table.py`
 reads retained JSON and prints both tables without altering the matrix. The
-CapyCTL row's short TTFT is 22–85% later than the reference; exactly-24k TTFT
+Keystone row's short TTFT is 22–85% later than the reference; exactly-24k TTFT
 is 11% later at one stream and 22% earlier at four. Faster decode is not always
 faster time to the first answer token.
 
 ### Long-context decode by input length
 
-| Input tokens | CapyCTL, vLLM | OpenAI, same vLLM | Reference · OpenAI, SGLang | OpenAI, SGLang DFlash8 |
+| Input tokens | Keystone, vLLM | OpenAI, same vLLM | Reference · OpenAI, SGLang | OpenAI, SGLang DFlash8 |
 |---:|---:|---:|---:|---:|
 | 1,000 | Not measured | Not measured | 44.42 | 56.45 |
 | 2,000 | Not measured | Not measured | 44.24 | 52.94 |
@@ -225,7 +225,7 @@ faster time to the first answer token.
 | 64,000 | 47.57 | 39.17 | 36.71 | 12.22 |
 | 110,000 | 42.54 | 35.50 | 32.48 | 8.83 |
 
-CapyCTL gains 19.8–25.6% against same-engine OpenAI and 29.0–31.0% against
+Keystone gains 19.8–25.6% against same-engine OpenAI and 29.0–31.0% against
 the reference across 8k–110k. The original-checkpoint DFlash crossover is
 **between 4k and 8k**, not an exact or universal threshold. At exactly 24k, its
 c1/c4 per-request decode is 19.54 / 11.36, versus no-draft OpenAI vLLM 43.95 / 16.29.
@@ -263,11 +263,11 @@ before readiness: FlashInfer KV warmup requires all layers to share `window_left
 result exists for those launches. Stochastic sampling flags cannot fix that
 attention assertion and were not enabled for these greedy tests.
 
-Later controls use **CapyCTL's checkpoint and explicit `TRITON_ATTN`**, leaving
+Later controls use **Keystone's checkpoint and explicit `TRITON_ATTN`**, leaving
 engine packages unchanged. No-draft Triton c1/c8 is 57.90 / 196.32, essentially
 tied with the selected auto/FlashInfer path; GSM8K 240/250, tools 30/30.
 
-| CapyCTL / Triton setting | Short c1 / c8 tokens/s | Decode at 4k / 8k / 32k | GSM8K / tools | Verdict |
+| Keystone / Triton setting | Short c1 / c8 tokens/s | Decode at 4k / 8k / 32k | GSM8K / tools | Verdict |
 |---|---|---|---|---|
 | No drafter | 57.90 / 196.32 | 57.17 / 56.25 / 52.30 | 240/250 / 30/30 | Control |
 | DFlash8 | 81.26 / 264.44 | 60.61 / 49.08 / 22.01 | 240/250 / 30/30 | Tasks/output pass; loses 12.7% / 57.9% at 8k / 32k |
@@ -298,14 +298,14 @@ quality result was not rerun or replaced.
 | Optional explicit SGLang FlashInfer/Triton attention probes | Not measured; defaults in the reference rows are independently logged |
 | vLLM 0.32/0.33 auto, OpenAI | Marlin MXFP4; FlashInfer/XQA attention, BF16 queries, FP8 KV |
 | vLLM 0.32 `flashinfer_cutlass`, OpenAI | Selects unsupported `FLASHINFER_CUTLASS_MXFP4_BF16`; no score. The internal `_afp8` alias is absent from CLI choices: MXFP8 itself was not measured or shown to fail. |
-| CapyCTL Quark, vLLM 0.32 | `CutlassFP8ScaledMMLinearKernel` for `QuarkW8A8Fp8`, Marlin MXFP4 experts; audit maps the FP8 scheme to attention only |
-| CapyCTL Quark, SGLang | Not qualified: inspected model does not forward quantization configuration to attention; no checkpoint-only cutover |
+| Keystone Quark, vLLM 0.32 | `CutlassFP8ScaledMMLinearKernel` for `QuarkW8A8Fp8`, Marlin MXFP4 experts; audit maps the FP8 scheme to attention only |
+| Keystone Quark, SGLang | Not qualified: inspected model does not forward quantization configuration to attention; no checkpoint-only cutover |
 | Public NVFP4, vLLM | Expert-bias loader failure described above; no performance or quality result |
 | llama.cpp b12242 | MXFP4 experts and Q8_0 dense tensors; Q8_0 K/V confirmed by actual owned-process argv, `/props` context/slot evidence and allocation arithmetic, not a missing log field treated as success |
 
 ### Accuracy and agreement
 
-All main no-drafter task results appear above; selected native CapyCTL tasks have
+All main no-drafter task results appear above; selected native Keystone tasks have
 zero errors/truncations and pass output review. Its earlier offline **99.5% gate
 failed**, not passed retroactively. The gate was judged too strict, then native
 qualification passed and the checkpoint was selected for publication. The agreement
@@ -314,11 +314,11 @@ result remains a limitation:
 | Weights | Against actual teacher-forced OpenAI reconstruction | Against common generated answer IDs |
 |---|---:|---:|
 | OpenAI BF16 reconstruction | 100% by definition | 51,705/52,550 = 98.39201% self-consistency |
-| CapyCTL FP8 attention | 51,577/52,550 = 98.14843% | 51,381/52,550 = 97.77545% |
+| Shardio Labs FP8 attention | 51,577/52,550 = 98.14843% | 51,381/52,550 = 97.77545% |
 | LMSYS | 52,550/52,550 = 100% | 51,705/52,550 = 98.39201% |
 | Both packed NVFP4 public builds | Not measured: exact loading unsupported | Not measured |
 
-CapyCTL's chat/coding/math/multilingual/tool-use agreement is
+Keystone's chat/coding/math/multilingual/tool-use agreement is
 97.64977 / 98.24040 / 98.96924 / 97.95169 / 99.59616%. The 98.15% and OpenAI
 98.39% columns do **not** use the same target. On the common generated-ID basis
 the gap is about 0.62 points. All 200 records/52,550 positions were scored;
@@ -334,12 +334,12 @@ in any order; ordered exact is scored separately. Cells below are original / one
 
 | Configuration | 32k | 64k | 96k | 111k |
 |---|---|---|---|---|
-| CapyCTL, vLLM | 6/6 / 6/6 | 6/6 / 6/6 | 6/6 / 6/6 | 6/6 / 6/6 |
+| Keystone, vLLM | 6/6 / 6/6 | 6/6 / 6/6 | 6/6 / 6/6 | 6/6 / 6/6 |
 | OpenAI, same vLLM | 6/6 / 6/6 | 6/6 / 6/6 | 6/6 / 6/6 | 6/6 / 5/6 |
 | Reference · OpenAI, SGLang | 6/6 / 6/6 | 6/6 / 5/6 | 6/6 / 6/6 | 5/6 / 6/6 |
 | OpenAI, SGLang DFlash8 | 6/6 / 6/6 | 6/6 / 5/6 | 6/6 / 6/6 | 6/6 / 5/6 |
 
-Each 6/6 cell finds 18/18 codes; 5/6 finds 15/18. CapyCTL's 48/48 observations
+Each 6/6 cell finds 18/18 codes; 5/6 finds 15/18. Keystone's 48/48 observations
 also pass ordered exact, with zero HTTP errors or cap hits. Same-engine OpenAI's
 64k one-line has primary 6/6 but ordered exact 5/6; its 111k one-line failure hits
 the cap. SGLang's two failures per configuration also hit the cap; ordered exact
@@ -351,10 +351,10 @@ remains 11/12 observations and 33/36 codes, not a complete pass.
 OpenAI SGLang, both no-draft and DFlash8, scores **50/100 strict exact copy**
 (Wilson 95% 40.38–59.62%) and **100/100 exact-code presence**. Every strict failure
 adds `Code: ` to the unchanged code; no observed digit error, HTTP error, cap hit
-or prompt-count mismatch. The strict failures remain failures. **CapyCTL and public
+or prompt-count mismatch. The strict failures remain failures. **Keystone and public
 build copy-100 are not measured.**
 
-| Gate | CapyCTL recipe | Earlier OpenAI SGLang controls |
+| Gate | Keystone recipe | Earlier OpenAI SGLang controls |
 |---|---|---|
 | Low/medium effort reasoning separation, final only `157` | Pass | Drafted shipped control passes |
 | Required-string-argument tool round trip | Pass | No-draft / DFlash8 each pass 1/1 |
@@ -368,7 +368,7 @@ recipe acceptance is separately measured, not inferred from the OpenAI controls.
 
 ### Shipped-file sweep and resources
 
-[`deployment.yaml`](../../vllm/gpt-oss-20b-capyctl-gb10/deployment.yaml) uses an explicit
+[`deployment.yaml`](../../vllm/gpt-oss-20b-shardiolabs-gb10/deployment.yaml) uses an explicit
 ten-file source list pinned to the weights commit `66d5d29b`, whose shards have the same
 SHA-256 as the measured local checkpoint. Config validation and the local sweep substitute
 only that local checkpoint for the Hub source. All 28 exact-token cells pass, three streaming rounds each.
@@ -392,7 +392,7 @@ first ready included selected-source download/verification, 155.59 s warm restar
 93.428 / 81.976 GB host/GPU peaks. It is historical evidence, not another recipe.
 The old full-repository source attempt downloaded duplicate weight representations;
 the narrowed OpenAI ten-file selection was 13.79 GB versus 41.30 GB full repository.
-Those are **OpenAI source figures, not CapyCTL's download size**.
+Those are **OpenAI source figures, not Keystone's download size**.
 
 ## Published GB10 numbers: not reproduced here
 
@@ -427,7 +427,7 @@ for a missing local run.
   have different denominators. Short-prompt, fixed-document and uncached-prefill
   workloads must remain separate. TTFT includes reasoning, not just final text.
 - 131,072 tokens is declared capacity, not guaranteed retrieval or decode speed.
-  CapyCTL passes the finite retrieval corpus; copy-100 on it is not measured.
+  Keystone passes the finite retrieval corpus; copy-100 on it is not measured.
 - The offline gate failed; native quality does not make FP8 attention lossless.
   The output head stays BF16. KV fallback scales are 1.0 where absent, not calibrated.
 - Process-cold readiness is not disk/JIT-cold. Host peaks include the whole system;
@@ -452,9 +452,9 @@ python3 run-host.py sg522-dflash8 --baseline /home/me/gptoss-work/sg-default --w
 ```
 
 `run-host.py --help` lists the remaining exact row keys and probe modes. Use
-[`convert/mixed_attention.py`](../../vllm/gpt-oss-20b-capyctl-gb10/convert/mixed_attention.py)
+[`convert/mixed_attention.py`](../../vllm/gpt-oss-20b-shardiolabs-gb10/convert/mixed_attention.py)
 and its complete audit to build the checkpoint; the
-[recipe](../../vllm/gpt-oss-20b-capyctl-gb10/) provides the validated deployment,
+[recipe](../../vllm/gpt-oss-20b-shardiolabs-gb10/) provides the validated deployment,
 Harmony vocabulary setup and first-request commands. `final-probes.py` regenerates
 exact-token long/retrieval/copy fixtures from recorded seeds and hashes. The retained
 run/measure JSON identifies model, parser, effort, prompt hashes and actual launch
@@ -466,11 +466,11 @@ Print baseline tables and render summaries without running inference:
 
 ```bash
 python3 recipe-table.py
-python3 summarize-charts.py --x-card /var/tmp/capyctl-webui/gptoss/x-card.png \
-  --x-card-dark /var/tmp/capyctl-webui/gptoss/x-card-dark.png
+python3 summarize-charts.py --x-card /var/tmp/keystone-webui/gptoss/x-card.png \
+  --x-card-dark /var/tmp/keystone-webui/gptoss/x-card-dark.png
 ```
 
-The chart script uses the adjacent Gemma/capyctl-bench logo, fonts and light/dark
+The chart script uses the adjacent Gemma/shardiolabs-bench logo, fonts and light/dark
 theme. It writes the tracked summary images under `bench/summary/`; optional post
 cards stay outside the repository. Publication cleanup retains failed attempts,
 selected native evidence and unchanged numeric leaves, with private/noisy input
