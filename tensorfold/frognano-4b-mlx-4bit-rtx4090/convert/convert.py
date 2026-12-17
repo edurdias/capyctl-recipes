@@ -1,5 +1,5 @@
 """Convert microsoft/FrogNano-4B-2609 to the MLX affine 4-bit checkpoint this
-recipe serves (capyctl/FrogNano-4B-2609-MLX-4bit).
+recipe serves (shardiolabs/FrogNano-4B-2609-MLX-4bit).
 
 usage: python convert.py SOURCE_DIR OUTPUT_DIR [--bits 4] [--group-size 64]
 

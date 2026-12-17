@@ -1,10 +1,10 @@
 # Inkling-2-Mini on stock vLLM 0.35.0 (80 GiB+ tier, 262k, DSpark-7)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Inkling-2-Mini vLLM 0.35.0 + DSpark-7 (80 GiB+ tier, 262k, 42 GiB KV).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Inkling-2-Mini vLLM 0.35.0 + DSpark-7 (80 GiB+ tier, 262k, 42 GiB KV).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Inkling-2-Mini vLLM 0.35.0 + DSpark-7 (80 GiB+ tier, 262k, 42 GiB KV) | `inkling-2-mini-80gib` | 2026-12-15 | capyctl=0.4.0, engine=vllm-0.35.0, gpu=A100-SXM4-80GB, drafter=dspark-k7, model_repo=thinkingmachines/Inkling-2-Mini, model_revision=ed40e7da625f594fc9c4990f5f66be24873c22d7 |
+| Inkling-2-Mini vLLM 0.35.0 + DSpark-7 (80 GiB+ tier, 262k, 42 GiB KV) | `inkling-2-mini-80gib` | 2026-12-15 | keystone=0.4.0, engine=vllm-0.35.0, gpu=A100-SXM4-80GB, drafter=dspark-k7, model_repo=thinkingmachines/Inkling-2-Mini, model_revision=ed40e7da625f594fc9c4990f5f66be24873c22d7 |
 
 ## Context sweep
 
@@ -162,4 +162,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 62.9 |
 | 8 | 62.9 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

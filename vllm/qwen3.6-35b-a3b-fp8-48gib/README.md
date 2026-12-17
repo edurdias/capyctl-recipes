@@ -1,6 +1,6 @@
 # Qwen3.6-35B-A3B FP8 on vLLM 0.34.0, 48 GiB non-Blackwell Ada
 
-Measured through published CapyCTL 0.2.3 on a single NVIDIA RTX 6000 Ada Generation (SM89, 48 GiB GDDR6). Serves the official FP8 checkpoint (`Qwen/Qwen3.6-35B-A3B-FP8`) text-only at 65,536-token context with 4 GiB FP8 KV cache (**38.8 GiB** peak GPU VRAM, leaving **8.56 GiB** free on the 48 GB card), reaching **176 tok/s** single-stream decode (158 tok/s at 60k) and **589 tok/s** aggregate at 8 concurrent streams, passing **Tools-30 30/30 (100%)** and **55.6k retrieval**.
+Measured through published Keystone 0.2.3 on a single NVIDIA RTX 6000 Ada Generation (SM89, 48 GiB GDDR6). Serves the official FP8 checkpoint (`Qwen/Qwen3.6-35B-A3B-FP8`) text-only at 65,536-token context with 4 GiB FP8 KV cache (**38.8 GiB** peak GPU VRAM, leaving **8.56 GiB** free on the 48 GB card), reaching **176 tok/s** single-stream decode (158 tok/s at 60k) and **589 tok/s** aggregate at 8 concurrent streams, passing **Tools-30 30/30 (100%)** and **55.6k retrieval**.
 
 For 32 GiB non-Blackwell cards, see [Qwen3.6-35B-A3B AWQ-4bit (32 GiB)](../qwen3.6-35b-a3b-awq-32gib/) (`25.4 GiB` peak VRAM).
 
@@ -11,31 +11,31 @@ For 32 GiB non-Blackwell cards, see [Qwen3.6-35B-A3B AWQ-4bit (32 GiB)](../qwen3
 | Engine | vLLM 0.34.0 in a `uv` venv (`torch 2.14.0+cu130`, `transformers 5.22.2`) |
 | Model | [`Qwen/Qwen3.6-35B-A3B-FP8`](https://huggingface.co/Qwen/Qwen3.6-35B-A3B-FP8) at `c653bba46dfa06e9658dcc0b0dc87fe4685f14a2` (blockwise FP8, 34.9 GiB) |
 | KV cache | FP8 (`kv_cache_dtype: fp8`); 4 GiB grant reported **376,587 KV tokens** (5.75× full 65k context) in engine startup logs *(recorded outside `bench/`)* |
-| CapyCTL | `0.2.3` (official `capyctl-0.2.3-linux-x86_64.tar.gz`), `capyctl start standalone` |
+| Keystone | `0.2.3` (official `keystone-0.2.3-linux-x86_64.tar.gz`), `keystone start standalone` |
 | Measured | 2026-12-11 |
 
 ## Memory sizing note
 
-Because the multimodal checkpoint totals `34.9 GiB` on disk, CapyCTL's default `weights × 1.10 + kv_cache + 1.25 GiB CUDA` estimate exceeds the 48 GB card's `44.15 GiB` derived budget at `kv_cache: 6GiB`. Setting `language_model_only: true` skips the vision encoder, and `memory: {kv_cache: 4GiB, request: 42GiB, startup: 42GiB}` admits cleanly with **38.8 GiB** peak VRAM (`8,770 MiB` free) and **376,587** FP8 KV tokens.
+Because the multimodal checkpoint totals `34.9 GiB` on disk, Keystone's default `weights × 1.10 + kv_cache + 1.25 GiB CUDA` estimate exceeds the 48 GB card's `44.15 GiB` derived budget at `kv_cache: 6GiB`. Setting `language_model_only: true` skips the vision encoder, and `memory: {kv_cache: 4GiB, request: 42GiB, startup: 42GiB}` admits cleanly with **38.8 GiB** peak VRAM (`8,770 MiB` free) and **376,587** FP8 KV tokens.
 
 ## Run it
 
 ```bash
-capyctl engine add ~/vllm-0.34.0-venv --name vllm \
+keystone engine add ~/vllm-0.34.0-venv --name vllm \
   --approve-option=--enable-prefix-caching \
   --approve-option=--mamba-ssm-cache-dtype
-capyctl deploy model --file deployment.yaml
-capyctl start deployment qwen3.6-35b-a3b-fp8-48gib --wait
+keystone deploy model --file deployment.yaml
+keystone start deployment qwen3.6-35b-a3b-fp8-48gib --wait
 ```
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
   -H 'content-type: application/json' \
   -d '{"model":"qwen3.6-35b-a3b-fp8-48gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":256,"temperature":0}' <<< "Authorization: Bearer $KEY"
 ```
 
-## Measured through CapyCTL 0.2.3
+## Measured through Keystone 0.2.3
 
 All benchmarks use `temperature: 0`. Ready times, free VRAM, and engine KV token capacity were recorded outside the attached `bench/` files.
 
@@ -51,7 +51,7 @@ All benchmarks use `temperature: 0`. Ready times, free VRAM, and engine KV token
 | TTFT p50 (1 / 2 / 4 / 8 streams) | 0.113 / 0.224 / 0.213 / 0.217 s |
 | Peak sampled GPU memory (`bench/results.json`) | **38.8 GiB** (`39,742 MiB`); `8,770 MiB` free and `376,587` FP8 KV tokens observed outside `bench/` |
 
-Full `capyctl-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
+Full `shardiolabs-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 
 ![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
 
@@ -59,7 +59,7 @@ Full `capyctl-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 ro
 
 ## Serving contract
 
-Checked 2026-12-11 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the NVIDIA RTX 6000 Ada Generation.
+Checked 2026-12-11 through Keystone 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the NVIDIA RTX 6000 Ada Generation.
 
 | Manifest | Thinking on | Thinking off (`enable_thinking: false`) | Tool call | JSON schema | Prefix cache TTFT (turn 1 → 2 / 3) | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|
@@ -70,7 +70,7 @@ Checked 2026-12-11 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../to
 
 ## Accuracy
 
-Run through published CapyCTL 0.2.3 at **8 concurrent streams** (`temperature: 0`, default thinking, `max_tokens: 8192`) using the repo's pinned GSM8K-250 and Tools-30 suites:
+Run through published Keystone 0.2.3 at **8 concurrent streams** (`temperature: 0`, default thinking, `max_tokens: 8192`) using the repo's pinned GSM8K-250 and Tools-30 suites:
 
 - **GSM8K-250:** **229/250 (91.6%)**, **17 truncated** at the 8,192-token cap (Qwen3.6's verbose default CoT exceeds 8k tokens on 17 items; counted wrong under the strict truncation policy), **0 errors** ([bench/gsm8k.json](bench/gsm8k.json)).
 - **Tools-30:** **30/30 (100%)**, **0 truncated**, **0 errors** ([bench/tools.json](bench/tools.json)).

@@ -7,7 +7,7 @@
 | Engine | vLLM 0.30.0 in a venv (torch 2.13.0+cu130, FlashInfer 0.6.18.post1, openai-harmony 0.0.8) |
 | Model | [`openai/gpt-oss-120b`](https://huggingface.co/openai/gpt-oss-120b) at `b5c939de8f754692c1647ca79fbf85e8c1e70f8a`, MXFP4 experts with the rest in BF16, 65.3 GB |
 | Drafter | none |
-| CapyCTL | `main` at `31dbf26` (prints `capyctl 0.1.2`), release build; `capyctl start standalone` with the managed limit raised to 96 GiB. `capyctl engine add --env` is newer than the 0.1.2 release |
+| Keystone | `main` at `31dbf26` (prints `keystone 0.1.2`), release build; `keystone start standalone` with the managed limit raised to 96 GiB. `keystone engine add --env` is newer than the 0.1.2 release |
 | Measured | 2026-10-09 |
 
 gpt-oss-120b on one GB10: the whole model on one machine, with the full
@@ -25,7 +25,7 @@ It excludes the unused `metal/` and `original/` weight copies.
 At this pinned revision, the fetched size falls from **195,764,040,609 bytes**
 to **65,276,850,729 bytes**; loaded checkpoint weights remain
 **65,248,893,184 bytes**. These are file-list totals, not a new runtime measurement.
-The corrected recipe still needs a live run with CapyCTL fetching the source;
+The corrected recipe still needs a live run with Keystone fetching the source;
 the campaign will do it. The separate `o200k_base` vocabulary requirement
 is unchanged. See the [source audit](../../audits/source-files/).
 
@@ -46,7 +46,7 @@ What SGLang did while loading:
   parameters.
 
 Each start was stopped when the machine had less than 5 GiB of memory left
-(CapyCTL then reported `launch failed: engine launch failed: the engine
+(Keystone then reported `launch failed: engine launch failed: the engine
 exited before readiness`); in use is machine memory in use less what was in
 use before the start:
 
@@ -70,7 +70,7 @@ none of these starts got that far.
 
 vLLM serves gpt-oss through `openai-harmony`, which loads the `o200k_base`
 vocabulary when the server starts. It downloads the file unless
-`TIKTOKEN_ENCODINGS_BASE` names a directory holding it, and CapyCTL starts
+`TIKTOKEN_ENCODINGS_BASE` names a directory holding it, and Keystone starts
 engines with a closed environment, so the recipe keeps the file in a
 directory and passes the variable through the vLLM profile's engine
 environment, as the [gpt-oss-20b recipe](../gpt-oss-20b-32gib-gb10/#the-tokenizer-vocabulary)
@@ -92,10 +92,10 @@ sha256sum ~/tiktoken-encodings/o200k_base.tiktoken
 - `memory.kv_cache: 8GiB` for up to 8 requests (`max_concurrent_requests: 8`)
   at 131,072 tokens each. vLLM reported a KV cache of 225,706 tokens (enough
   for 1.72 requests of the full context at once; shorter requests share it).
-- `memory.startup: 90GiB`: without it CapyCTL estimates the startup peak from
-  the weights (`STARTUP 146.0 GiB` in `capyctl status`), more than the
+- `memory.startup: 90GiB`: without it Keystone estimates the startup peak from
+  the weights (`STARTUP 146.0 GiB` in `keystone status`), more than the
   managed limit, and the start waits with `gave up: resource or evidence
-  check failed: insufficient resources`. CapyCTL measured 93.9 GiB on the
+  check failed: insufficient resources`. Keystone measured 93.9 GiB on the
   first start and keeps that figure for later starts.
 - The standalone's managed limit: 96 GiB. The limit and the standalone's
   24.3 GiB free reserve together have to fit in the machine's 121.7 GiB, so
@@ -103,7 +103,7 @@ sha256sum ~/tiktoken-encodings/o200k_base.tiktoken
   (24.3 GiB) together exceed the 121.7 GiB of memory this host has`):
 
   ```bash
-  capyctl start standalone --set host.resource_policy.memory.system.managed_limit=96GiB
+  keystone start standalone --set host.resource_policy.memory.system.managed_limit=96GiB
   ```
 
 ### Memory
@@ -111,7 +111,7 @@ sha256sum ~/tiktoken-encodings/o200k_base.tiktoken
 | | |
 |---|---|
 | Ready footprint | 80.7 to 80.8 GiB after the cold start, 79.8 to 79.9 GiB after a warm one, 80.0 GiB after the benchmark, 80.7 GiB after a third start: machine memory in use once ready, less what was in use before the start. vLLM's own GPU allocations are 76.0 to 76.1 GiB at rest and during the benchmark |
-| Loading peak | 94.3 GiB during the cold start, 93.3 and 93.7 GiB during two warm ones (`MemAvailable` drop); CapyCTL measured 93.9 GiB |
+| Loading peak | 94.3 GiB during the cold start, 93.3 and 93.7 GiB during two warm ones (`MemAvailable` drop); Keystone measured 93.9 GiB |
 | Fits | one 128 GB GB10 with the managed limit at 96 GiB; not the standalone's default limit (half the memory, 60.8 GiB) |
 
 vLLM loads the weights as 66.1 GiB of GPU memory. On the GB10's unified
@@ -121,12 +121,12 @@ model starts.
 
 ### Restart instead of deep parking
 
-CapyCTL parks vLLM deep by default: vLLM sleeps, drops the weights, and
+Keystone parks vLLM deep by default: vLLM sleeps, drops the weights, and
 reloads them from disk on wake. vLLM 0.30.0 and 0.31.0 do not restore gpt-oss that
 way: on the [gpt-oss-20b recipe](../gpt-oss-20b-32gib-gb10/#restart-instead-of-deep-parking)
 every wake logged `OAIAttention: Failed to load weights` for each attention
 layer, the woken model answered broken output, and the request sent to the
-parked model failed after 778 s. CapyCTL now refuses to start a parking
+parked model failed after 778 s. Keystone now refuses to start a parking
 gpt-oss deployment on vLLM and SGLang. The same file without
 `residency: restart_only`, on this machine:
 
@@ -134,8 +134,8 @@ gpt-oss deployment on vLLM and SGLang. The same file without
 error [capability_missing:deep_park]: Operation 01M4FFES7SCZ7F1CKTBHRY3E6A failed: launch failed: host policy refused the launch before any effect: capability_missing:deep_park (this engine installation lacks what parking (deep or host_backed) needs; declare residency restart_only, or use a build that provides it) (hint: this engine installation lacks what parking (deep or host_backed) needs; declare residency restart_only, or use a build that provides it)
 ```
 
-So this file sets `residency: restart_only`: CapyCTL stops the model and
-starts it again when it needs the memory, and `capyctl park` answers
+So this file sets `residency: restart_only`: Keystone stops the model and
+starts it again when it needs the memory, and `keystone park` answers
 `error [unsupported]: unsupported_capability: Requested capability is unavailable`
 (the model kept serving and answered the next request).
 
@@ -144,11 +144,11 @@ starts it again when it needs the memory, and `capyctl park` answers
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 ```bash
-capyctl engine add ~/vllm-0.30.0-venv --env TIKTOKEN_ENCODINGS_BASE=$HOME/tiktoken-encodings
+keystone engine add ~/vllm-0.30.0-venv --env TIKTOKEN_ENCODINGS_BASE=$HOME/tiktoken-encodings
 ```
 
 ```text
@@ -157,12 +157,12 @@ Registered vllm (vllm 0.30.0)
   Executable     /home/me/vllm-0.30.0-venv/bin/vllm
   Deep park      enabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 1)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 1)
   Published      yes
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -172,11 +172,11 @@ Deployment gpt-oss-120b-vllm created (revision 1)
   Deployment ID       01M4FFFS4YNJMZVS0FCMSYRVN4
   Operation           01M4FFFS4YC3031AVFXWB4WBPP
   Checkpoint digest   being measured
-the checkpoint digest of gpt-oss-120b-vllm is being measured; `capyctl start deployment gpt-oss-120b-vllm --wait` waits for it and starts the deployment
+the checkpoint digest of gpt-oss-120b-vllm is being measured; `keystone start deployment gpt-oss-120b-vllm --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment gpt-oss-120b-vllm --wait
+keystone start deployment gpt-oss-120b-vllm --wait
 ```
 
 ```text
@@ -188,7 +188,7 @@ Started gpt-oss-120b-vllm: ready
   Operation   initialize succeeded
 ```
 
-`capyctl status deployment gpt-oss-120b-vllm`:
+`keystone status deployment gpt-oss-120b-vllm`:
 
 ```text
 NAME                STATE   READY   REVISION   STARTUP    INITIALIZE   LAST OPERATION
@@ -215,7 +215,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 The largest planet in our solar system is Jupiter.
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -223,21 +223,21 @@ The largest planet in our solar system is Jupiter.
 | Ready, warm | 479 s (`start` after `stop` finished, page cache dropped again; vLLM repeats its startup). A third start took 435 s |
 | Time to first token | 0.240 s median (0.236 to 0.341) |
 | Decode, one stream | 34.2 tokens/s median (34.2 to 34.4) |
-| Peak memory | 93.9 GiB measured by CapyCTL on the cold start, against the 91.2 GiB startup reservation (`memory.startup: 90GiB` plus the engine's CUDA context); ready footprint in [Memory](#memory) |
+| Peak memory | 93.9 GiB measured by Keystone on the cold start, against the 91.2 GiB startup reservation (`memory.startup: 90GiB` plus the engine's CUDA context); ready footprint in [Memory](#memory) |
 | Park | refused (`restart_only`); see [Restart instead of deep parking](#restart-instead-of-deep-parking) |
 | Concurrency | up to 8 requests together (`max_concurrent_requests: 8`) |
 | Context | 131,072 tokens, declared |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0.6`, reasoning on (the model's default
 effort; the first token counted is the first `reasoning` token). The three
-prompts are the first three of capyctl-bench's prompt set (`explain-tcp`,
+prompts are the first three of shardiolabs-bench's prompt set (`explain-tcp`,
 `python-lru`, `history-printing`); every request generated all 512 tokens.
 The same three requests after the warm start gave 0.232 s and 34.8 tokens/s.
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 64k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 8 streams, five rounds each,

@@ -1,17 +1,17 @@
 # Clef (Q6_K GGUF, 21.74 GiB) on llama.cpp 1.1.0, sized for 32 GiB (projected discrete fit):
 # a decision model (POST /v1/systemone), 100% GPU-resident (single GPU, tp=1, pp=1).
 #
-# Measured through CapyCTL 0.2.3 on one NVIDIA GB10: 29.30 GiB (30,008 MiB) observed GPU memory
+# Measured through Keystone 0.2.3 on one NVIDIA GB10: 29.30 GiB (30,008 MiB) observed GPU memory
 # at --ubatch-size 10240 (covers 8k-state 5-question requests up to 8,680 tokens and all six
 # accuracy benchmarks; 30100MiB clears both 30,008 MiB observed and ~30,146 MiB nominal 32 GiB
 # standalone managed limit with ~138 MiB managed margin).
 #
 # Prerequisites:
 #   1. Register llama-server (v1.1.0 or newer):
-#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#        keystone engine add <llama.cpp>/build/bin/llama-server --name llamacpp
 #   2. Deploy. The manifest pins the GGUF on Hugging Face; the host downloads and verifies
 #      it into its model store (~/models/sources) on the first start:
-#        capyctl deploy model --file llamacpp/clef-q6k-32gib/deployment.yaml
+#        keystone deploy model --file llamacpp/clef-q6k-32gib/deployment.yaml
 schema_version: 1
 kind: deployment
 name: clef-q6k-32gib
@@ -28,7 +28,7 @@ api: decisions
 # Decision models start and stop; they do not park.
 residency: restart_only
 devices: [{id: gpu0}]
-# 30100MiB (29.39 GiB) clears both the 30,008 MiB observed allocation and CapyCTL 0.2.3's
+# 30100MiB (29.39 GiB) clears both the 30,008 MiB observed allocation and Keystone 0.2.3's
 # nominal 32 GiB standalone 8% reserve (~30,146 MiB managed, leaving ~138 MiB managed margin).
 resources: {gpu: 30100MiB, ram: 4GiB}
 engine_config:

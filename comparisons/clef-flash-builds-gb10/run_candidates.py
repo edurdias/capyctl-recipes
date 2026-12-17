@@ -81,7 +81,7 @@ def main():
             print(tag, cohort, json.dumps({k:v for k,v in result.items() if k not in ('flips','by_suite','by_length')}), flush=True)
     active = subprocess.check_output(['nvidia-smi', '--query-compute-apps=pid', '--format=csv,noheader'], text=True).strip()
     assert not active
-    (HERE/'results/capyctl-gpu-release.json').write_text(json.dumps({'compute_inventory_empty': True, 'time': time.time(), 'owned_engines_stopped': True}, indent=2)+'\n')
+    (HERE/'results/keystone-gpu-release.json').write_text(json.dumps({'compute_inventory_empty': True, 'time': time.time(), 'owned_engines_stopped': True}, indent=2)+'\n')
     print('host A GPU released', flush=True)
 
 

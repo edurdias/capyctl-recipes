@@ -9,7 +9,7 @@ prefix caching, and accuracy checks.
 
 This page records the whole GB10 matrix: every path pruned before or at startup, the direct
 engine screening ladders ([bench/direct-ladders.jsonl](bench/direct-ladders.jsonl)), and the
-four recipes verified through CapyCTL `0.2.3`. For 8, 12 and 16 GiB discrete cards, see the
+four recipes verified through Keystone `0.2.3`. For 8, 12 and 16 GiB discrete cards, see the
 companion [small-card comparison](../flint-1.1-engines-small-cards/).
 
 ## Bottom line
@@ -21,7 +21,7 @@ companion [small-card comparison](../flint-1.1-engines-small-cards/).
 | **48 GiB** | **vLLM `0.34.0`**, `NVFP4` | 8 × 64k, 20 GiB BF16 KV | **43.2** (340) @ C8 | **40.2** @ C8 | 42.95 GiB | 237/250 · 28/30 | [vllm/flint-1.1-nvfp4-48gib-gb10](../../vllm/flint-1.1-nvfp4-48gib-gb10/) |
 | **Whole GB10** | **vLLM `0.34.0`**, `NVFP4` | 8 × 128k, 40 GiB BF16 KV | **42.8** (337) @ C8 | 35.4 @ C8 | 62.95 GiB | 237/250 · 28/30 | [vllm/flint-1.1-nvfp4-gb10](../../vllm/flint-1.1-nvfp4-gb10/) |
 
-- **vLLM `0.34.0` + NVFP4 is the clear concurrent winner from 32 GiB up:** it holds ≥ 40 tokens/s per stream up to **10 streams** at 6.3k prompts (41.7 tok/s direct) and **8 streams** at 29.8k prompts on the direct screen (40.3 tok/s) and the deployed **32 GiB** and **48 GiB** recipes (40.6 and 40.2 tok/s through CapyCTL), with shared prefix caching across requests and ~7,300 tok/s cold prefill. The **whole-GB10** 8×128k recipe measured **35.4 tok/s** on the same 8×29.8k test (below 40; cause not investigated) while still holding 42.8 tok/s at 8 streams on varied prompts.
+- **vLLM `0.34.0` + NVFP4 is the clear concurrent winner from 32 GiB up:** it holds ≥ 40 tokens/s per stream up to **10 streams** at 6.3k prompts (41.7 tok/s direct) and **8 streams** at 29.8k prompts on the direct screen (40.3 tok/s) and the deployed **32 GiB** and **48 GiB** recipes (40.6 and 40.2 tok/s through Keystone), with shared prefix caching across requests and ~7,300 tok/s cold prefill. The **whole-GB10** 8×128k recipe measured **35.4 tok/s** on the same 8×29.8k test (below 40; cause not investigated) while still holding 42.8 tok/s at 8 streams on varied prompts.
 - **24 GiB belongs to llama.cpp `UD-Q3_K_XL`:** in the direct vLLM startup log (not stored in `bench/`), NVFP4 weights + runtime took 22.7 GiB before KV allocation (~1 GiB left under 24 GiB, estimated ~20k total KV tokens — too tight for multi-stream 32k). `UD-Q3_K_XL` (17.27 GiB) fits 4 × 32k `q8_0` KV in 20.00 GiB and ties NVFP4 on GSM8K (237/250).
 - **No drafter won for concurrent serving:** `incoai/Flint-DFlash2` (trained on Flint 1.0) failed to start on vLLM, gave no speedup on SGLang BF16, and helped llama.cpp only at 1–2 streams while slowing 4–8 streams.
 
@@ -47,8 +47,8 @@ Every engine × checkpoint × drafter × KV combination considered on GB10 (`aar
 
 ## Direct-engine screening ladders
 
-All screening runs launched the engine directly on the GB10 (without CapyCTL) to locate
-viable operating points before sizing CapyCTL deployments. Each ladder sent a shared
+All screening runs launched the engine directly on the GB10 (without Keystone) to locate
+viable operating points before sizing Keystone deployments. Each ladder sent a shared
 6.3k-token prompt (6,329–6,330 tokens) with distinct closing questions and 300 output tokens;
 figures below are the **slowest stream's decode rate** (`stream_tps_min` in
 [bench/direct-ladders.jsonl](bench/direct-ladders.jsonl)). Memory figures were read from
@@ -81,9 +81,9 @@ At 29,829-token prompts (`vllm-nvfp4-30k`, cold prefill 6,115 tok/s), vLLM NVFP4
 That sets `max_concurrent_requests: 8` for all three vLLM recipes (32 GiB, 48 GiB, and whole
 GB10).
 
-## Verified through CapyCTL 0.2.3
+## Verified through Keystone 0.2.3
 
-All four surviving recipes were deployed, benchmarked (`capyctl-bench 0.3.1`, varied prompts,
+All four surviving recipes were deployed, benchmarked (`shardiolabs-bench 0.3.1`, varied prompts,
 512 output tokens, `temperature: 0`), checked on the 6.3k / 29.8k shared-prompt ladders,
 audited with [verify_chat_contract.py](../../tools/chat-contract/), and scored on GSM8K-250
 (4,096-token cap) and Tools-30 (invoked with a 2,048-token cap; runner settings are not
@@ -116,7 +116,7 @@ different thinking-off switches (`reasoning_effort: "none"` was not re-run under
 ## Hardware and pinned revisions
 
 - **Hardware:** 1× NVIDIA GB10 (DGX Spark class), compute capability 12.1, 121 GiB unified memory, `aarch64`, Ubuntu 24.04.5 LTS, kernel `6.17.0-1031-nvidia`, NVIDIA driver `580.173.02`, CUDA `13.0.3`.
-- **CapyCTL:** `0.2.3` (`capyctl-0.2.3-linux-aarch64`), `capyctl start standalone`. The whole-GB10 recipe raises `host.resource_policy.memory.system.managed_limit` to `90GiB` (above the 60.8 GiB default reported by CapyCTL CLI, not stored in `bench/`).
+- **Keystone:** `0.2.3` (`keystone-0.2.3-linux-aarch64`), `keystone start standalone`. The whole-GB10 recipe raises `host.resource_policy.memory.system.managed_limit` to `90GiB` (above the 60.8 GiB default reported by Keystone CLI, not stored in `bench/`).
 - **Engines:** vLLM `0.34.0`; llama.cpp `v1.1.0` (commit `1715275`, CUDA); SGLang source build at commit `37bc771d` (torch `2.14.1+cu130`); TensorFold `1.3.7`.
 - **Pinned checkpoints & drafters:**
   - `RecursiveSI/flint-v1.1-nvfp4` @ `cfe46781e18094d2cd010f043dafb67c280e6ff1`

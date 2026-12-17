@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Checks and figures for the DFlash2 against MTP/EAGLE comparison (run.sh, remote.sh).
 
-Standard library only, plus capyctl-bench (its directory is --bench, default the
-capyctl-bench beside this repository's tools/). Keys are read from the
-CapyCTL credentials file and never printed or written.
+Standard library only, plus shardiolabs-bench (its directory is --bench, default the
+shardiolabs-bench beside this repository's tools/). Keys are read from the
+Keystone credentials file and never printed or written.
 
     b18.py toolcall  --cred F --endpoint URL --model M --out F
     b18.py reasoning --cred F --endpoint URL --model M --out F
@@ -11,11 +11,11 @@ CapyCTL credentials file and never printed or written.
                      [--prompt-tokens 80000] [--stream-max-tokens 3072] [--seed N]
     b18.py chat      --cred F --endpoint URL --model M   one short request: `HTTP seconds ok|wrong`
     b18.py facts     LOG [LOG...] --out F         engine-resolved values from an engine log
-    b18.py load      --cred F --mport N --name M --out F   CapyCTL's load read for one deployment
+    b18.py load      --cred F --mport N --name M --out F   Keystone's load read for one deployment
     b18.py get       FILE dotted.path             one value of a JSON file (status, inspect)
     b18.py serverargs LOG [LOG...] --out F        SGLang's resolved server arguments (no credentials)
-    b18.py public    --name M --out F             CapyCTL's public launch settings and engine env names
-    b18.py effective --cred F --mport N --id D --out F   CapyCTL's effective configuration (charges)
+    b18.py public    --name M --out F             Keystone's public launch settings and engine env names
+    b18.py effective --cred F --mport N --id D --out F   Keystone's effective configuration (charges)
     b18.py variants  RES OUT.md [--names L]       the variant table (run.sh --variants)
     b18.py agree     --cred F --endpoint URL --model M --prompts P --out F [--max-tokens 256] [--limit N]
     b18.py gsm8k     --cred F --endpoint URL --model M --data D --out F [--max-tokens N] [--limit N]
@@ -38,13 +38,13 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_BENCH = HERE.parent.parent / "tools" / "capyctl-bench"
+DEFAULT_BENCH = HERE.parent.parent / "tools" / "shardiolabs-bench"
 
 
 def bench_module(path):
-    sys.path.insert(0, str(Path(path or os.environ.get("CAPYCTL_BENCH_DIR") or DEFAULT_BENCH)))
-    import capyctl_bench  # noqa: E402
-    return capyctl_bench
+    sys.path.insert(0, str(Path(path or os.environ.get("KEYSTONE_BENCH_DIR") or DEFAULT_BENCH)))
+    import shardiolabs_bench  # noqa: E402
+    return shardiolabs_bench
 
 
 def credential(path, name):
@@ -113,7 +113,7 @@ def cmd_toolcall(a):
         "reasoning_chars": len(reasoning),
         "content_chars": len(content),
         "markup_in_content": [m for m in MARKUP if m in content],
-        "engine_metrics": sorted(((d.get("capyctl") or {}).get("metrics") or {}).keys()),
+        "engine_metrics": sorted(((d.get("keystone") or {}).get("metrics") or {}).keys()),
     })
     ok = (resp.status == 200 and "get_weather" in names
           and any(isinstance(g, dict) and "lisbon" in str(g.get("city", "")).lower() for g in args)
@@ -184,7 +184,7 @@ def cmd_reasoning(a):
     reasoning, content = [], []
     for line in resp:
         line = line.strip()
-        if line.startswith(b": x-capyctl-metrics"):
+        if line.startswith(b": x-keystone-metrics"):
             out["metrics_comment"] = True
             continue
         if not line.startswith(b"data:"):
@@ -323,7 +323,7 @@ def cmd_stall(a):
 
 
 # ---------------------------------------------------------------------------
-# Engine-resolved values from an engine log (redacted by CapyCTL as written).
+# Engine-resolved values from an engine log (redacted by Keystone as written).
 # Only the named values are extracted; no log line is copied.
 # ---------------------------------------------------------------------------
 
@@ -409,7 +409,7 @@ def cmd_load(a):
 
 # ---------------------------------------------------------------------------
 # What a launch was rendered with: SGLang's resolved server arguments (its
-# `server_args={...}` log line), CapyCTL's public launch settings (the
+# `server_args={...}` log line), Keystone's public launch settings (the
 # secret-free JSON on the entry's command line) and a few environment names
 # of the engine processes. Any name that looks like a credential is dropped.
 # ---------------------------------------------------------------------------
@@ -470,7 +470,7 @@ def _proc_cmdlines():
 
 
 def cmd_public(a):
-    """The public settings CapyCTL handed SGLang's entry for one deployment,
+    """The public settings Keystone handed SGLang's entry for one deployment,
     and the selected environment of every process of that engine."""
     public, pids = None, []
     for proc, argv in _proc_cmdlines():
@@ -536,7 +536,7 @@ def cmd_variants(a):
                    "engine_kv": facts.get("max_total_num_tokens", "n/a"),
                    "engine_running": facts.get("max_running_requests", "n/a"),
                    "server_args": {k: x for k, x in sargs.items() if VARIANT_FIELDS.search(k)},
-                   "capyctl": {k: x for k, x in (pub.get("settings") or {}).items()
+                   "keystone": {k: x for k, x in (pub.get("settings") or {}).items()
                                if VARIANT_FIELDS.search(k) or k in ("memory_saver", "cuda_graphs")},
                    "saver_preload": any("torch_memory_saver" in x for x in (pub.get("env") or {}).get("LD_PRELOAD", [])),
                    "public_all": pub.get("settings") or {},
@@ -549,7 +549,7 @@ def cmd_variants(a):
     rows.append("|" + "---|" * (head.count("|") - 1))
     for v in names:
         d = data[v]
-        sa, cp = d["all_server_args"], d["capyctl"]
+        sa, cp = d["all_server_args"], d["keystone"]
         graph = next((sa[k] for k in ("cuda_graph_config.decode.max_bs", "cuda_graph_max_bs",
                                       "cuda_graph_config.decode.bs") if k in sa), "n/a")
         cells = [f"{num(d['levels'].get(c, {}).get('aggregate_tps'))} / {num(d['levels'].get(c, {}).get('per_stream_tps'))}"
@@ -564,11 +564,11 @@ def cmd_variants(a):
     # Every resolved server argument whose value differs between the variants.
     keys = sorted(set().union(*(data[v]["all_server_args"] for v in names)))
     diff = [k for k in keys if len({json.dumps(data[v]["all_server_args"].get(k), sort_keys=True) for v in names}) > 1]
-    # CapyCTL's own launch settings exist for the CapyCTL variants only.
+    # Keystone's own launch settings exist for the Keystone variants only.
     cnames = [v for v in names if v != "raw"]
-    ckeys = sorted(set().union(*(data[v]["capyctl"] for v in cnames))) if cnames else []
-    cdiff = [k for k in ckeys if len({json.dumps(data[v]["capyctl"].get(k)) for v in cnames}) > 1]
-    # Sizing: what CapyCTL rendered, what SGLang resolved, what the machine lost.
+    ckeys = sorted(set().union(*(data[v]["keystone"] for v in cnames))) if cnames else []
+    cdiff = [k for k in ckeys if len({json.dumps(data[v]["keystone"].get(k)) for v in cnames}) > 1]
+    # Sizing: what Keystone rendered, what SGLang resolved, what the machine lost.
     figs = {}
     fpath = res / "figures.tsv"
     if fpath.exists():
@@ -576,9 +576,9 @@ def cmd_variants(a):
             parts = line.split("\t", 2)
             if len(parts) == 3:
                 figs.setdefault(parts[0], {})[parts[1]] = parts[2]
-    sizing = ["| Variant | Memory request | Static pool (CapyCTL) | `--max-total-tokens` rendered | `mem_fraction_static` "
+    sizing = ["| Variant | Memory request | Static pool (Keystone) | `--max-total-tokens` rendered | `mem_fraction_static` "
               "| Engine `max_total_num_tokens` | Engine `max_running_requests` | Ready footprint (`MemAvailable` drop) "
-              "| CapyCTL Ready charge | Start |",
+              "| Keystone Ready charge | Start |",
               "|---|---|---|---|---|---|---|---|---|---|"]
     for v in names:
         d, eff = data[v], load_json(res / f"effective-var-{v}.json")
@@ -590,22 +590,22 @@ def cmd_variants(a):
                        "max_total_tokens_rendered": cp.get("max_total_tokens"),
                        "mem_fraction_static": d["all_server_args"].get("mem_fraction_static"),
                        "engine_max_total_num_tokens": d["engine_kv"], "engine_max_running_requests": d["engine_running"],
-                       "ready_footprint_gib": f.get("ready_gib"), "capyctl_ready_charge_bytes": ready,
+                       "ready_footprint_gib": f.get("ready_gib"), "keystone_ready_charge_bytes": ready,
                        "start_s": f.get("start_s")}
         sizing.append(f"| {v} | {gib(request) if request else ('none (raw)' if v == 'raw' else 'n/a')}"
                       f" | {gib(cp.get('memory.static_bytes'))} | {cp.get('max_total_tokens', 'n/a')}"
                       f" | {d['all_server_args'].get('mem_fraction_static', 'n/a')} | {d['engine_kv']} | {d['engine_running']}"
                       f" | {num(f.get('ready_gib'))} GiB | {gib(ready)} | {num(f.get('start_s'), '{:.0f}')} s |")
     r79 = figs.get("refusal79", {})
-    lines = ["# MTP/EAGLE recipe: SGLang launched directly (raw) and through CapyCTL, residency and KV dtype variants", "",
-             "The CapyCTL variants ask for `memory.request: 84GiB` (the committed recipe's 79 GiB is",
+    lines = ["# MTP/EAGLE recipe: SGLang launched directly (raw) and through Keystone, residency and KV dtype variants", "",
+             "The Keystone variants ask for `memory.request: 84GiB` (the committed recipe's 79 GiB is",
              "refused; see the check below).", "",
              "\n".join(rows), "", "## Sizing", "", "\n".join(sizing), "",
              "## The committed 79 GiB file", "",
              f"- exit code {r79.get('rc', 'n/a')}, request named: {r79.get('named', 'n/a')}",
              f"- message: {r79.get('message', 'n/a')}", "",
-             "## CapyCTL launch settings that differ between the CapyCTL variants", ""]
-    lines += [f"- `{k}`: " + ", ".join(f"{v} `{data[v]['capyctl'].get(k)}`" for v in cnames) for k in cdiff] or ["- none"]
+             "## Keystone launch settings that differ between the Keystone variants", ""]
+    lines += [f"- `{k}`: " + ", ".join(f"{v} `{data[v]['keystone'].get(k)}`" for v in cnames) for k in cdiff] or ["- none"]
     lines += ["", "## SGLang resolved server arguments that differ", ""]
     lines += [f"- `{k}`: " + ", ".join(f"{v} `{data[v]['all_server_args'].get(k)}`" for v in names) for k in diff] or \
         ["- none (or no `server_args=` line was found in the engine logs)"]
@@ -613,12 +613,12 @@ def cmd_variants(a):
     for v in names:
         data[v].pop("all_server_args")
     Path(a.out).with_suffix(".json").write_text(json.dumps({"variants": data, "server_args_differ": diff,
-                                                            "capyctl_differ": cdiff, "refusal79": r79}, indent=1) + "\n")
+                                                            "keystone_differ": cdiff, "refusal79": r79}, indent=1) + "\n")
     print("\n".join(rows + [""] + sizing))
 
 
 def cmd_effective(a):
-    """CapyCTL's effective configuration of one deployment (its charges by phase),
+    """Keystone's effective configuration of one deployment (its charges by phase),
     from the management API with the admin token; credential-named keys dropped."""
     token = credential(a.cred, "admin_token")
     conn = http.client.HTTPConnection("127.0.0.1", a.mport, timeout=10)
@@ -647,7 +647,7 @@ def cmd_effective(a):
 
 # ---------------------------------------------------------------------------
 # Accuracy: greedy token agreement, GSM8K, tool calls. Non-streaming chat
-# completions through CapyCTL, `concurrency` at a time, temperature 0.
+# completions through Keystone, `concurrency` at a time, temperature 0.
 # ---------------------------------------------------------------------------
 
 def chat_once(a, body, timeout=1800):
@@ -852,8 +852,8 @@ def cmd_experiment(a):
     res = Path(a.res)
     cmd_variants(argparse.Namespace(res=a.res, out=a.out, names=a.names))
     lines = [Path(a.out).read_text().replace(
-        "# MTP/EAGLE recipe: SGLang launched directly (raw) and through CapyCTL, residency and KV dtype variants",
-        "# Qwen3.8-27B on SGLang 0.5.21: checkpoint, drafter and depth variants, direct and through CapyCTL")]
+        "# MTP/EAGLE recipe: SGLang launched directly (raw) and through Keystone, residency and KV dtype variants",
+        "# Qwen3.8-27B on SGLang 0.5.21: checkpoint, drafter and depth variants, direct and through Keystone")]
     lines += ["## Long-prompt stall", "",
               "| Variant | Longest gap while the cold prompt prefills, s | Before it, s | Long prompt tokens | Its time to first token, s |",
               "|---|---|---|---|---|"]
@@ -864,7 +864,7 @@ def cmd_experiment(a):
     acc = {k: load_json(res / f"{k}.json") for k in ("agree-bf16", "agree-nvfp4", "agree-bf16-repeat", "gsm8k-bf16",
                                                        "gsm8k-nvfp4", "tools-bf16", "tools-nvfp4")}
     lines += ["", "## Accuracy: BF16 LM head against NVFP4 LM head", "",
-              "Both through CapyCTL with `residency: restart_only` and the same EAGLE MTP flags, greedy (temperature 0),",
+              "Both through Keystone with `residency: restart_only` and the same EAGLE MTP flags, greedy (temperature 0),",
               "thinking as the model's default. The checkpoints may differ beyond the head (the BF16-head checkpoint also",
               "carries calibrated FP8 KV scales; the NVFP4-head one has none and runs FP8 KV unscaled), so a difference is",
               "the checkpoints', not the head's alone. SGLang's greedy decoding is not batch-invariant: the BF16 repeat row",
@@ -989,7 +989,7 @@ def ref_rows(cmp):
         out.append({"variant": label, "host": "a", "source": "2026-10-14", "levels": level_map(bench),
                     "points": point_map(bench), "accept": accept1(side), "stall_gap_s": gap,
                     "stall_long_ttft_s": long_ttft, "ready_gib": figs1.get(side, {}).get("ready_gib")})
-    for label, name in (("run 2: raw SGLang, BF16-head checkpoint, no CapyCTL", "raw"),
+    for label, name in (("run 2: raw SGLang, BF16-head checkpoint, no Keystone", "raw"),
                         ("run 2: MTP/EAGLE, NVFP4 head, restart_only, 84 GiB", "nvfp4-restart")):
         bench = load_json(cmp / f"bench-experiment/results/var-{name}.json")
         if not bench:
@@ -1028,9 +1028,9 @@ def cmd_sweetspot(a):
     def lv(r, c, key):
         return med(r["levels"].get(c), key) if key != "ttft_p50_s" else (r["levels"].get(c) or {}).get(key)
 
-    lines = ["# Qwen3.8-27B on SGLang 0.5.21 through CapyCTL: the sweet spot between DFlash2 and MTP/EAGLE", "",
+    lines = ["# Qwen3.8-27B on SGLang 0.5.21 through Keystone: the sweet spot between DFlash2 and MTP/EAGLE", "",
              "Every variant runs the catalog checkpoint `nvidia/Qwen3.8-27B-NVFP4@482ca0f3` (NVFP4 head), FP8 KV,",
-             "a 262144-token context, typed parsers and CapyCTL's default residency (`deep`), one at a time,",
+             "a 262144-token context, typed parsers and Keystone's default residency (`deep`), one at a time,",
              "each deleted before the next. Short prompts: C1 to C22, 3 rounds, `max_tokens` 512; context:",
              "2k, 32k, 128k, 2 runs, `max_tokens` 128; one stall trial; one park and wake by request.", ""]
     lines += ["## Hosts", "", "| Host | Checkpoint | SGLang | torch | FlashInfer | Driver | Kernel |", "|---|---|---|---|---|---|---|"]
@@ -1084,7 +1084,7 @@ def cmd_sweetspot(a):
                  for p in ("2k", "32k", "128k")]
         lines.append(f"| {r['variant']} | {r['host']} | " + " | ".join(cells) + " |")
     lines += ["", "## Memory, park and wake, stall", "",
-              "| Variant | Host | Ready footprint (MemAvailable drop) | CapyCTL Ready charge | Start | Park | Parked charge"
+              "| Variant | Host | Ready footprint (MemAvailable drop) | Keystone Ready charge | Start | Park | Parked charge"
               " | MemAvailable while parked (drop) | Wake, first token | Wake answer | Stall: longest gap, cold prompt TTFT |",
               "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in allrows:
@@ -1119,7 +1119,7 @@ def cmd_sweetspot(a):
              ("Interactive under load (C22 TTFT p50)", best(lambda r: lv(r, 22, "ttft_p50_s"), low=True), "{:.2f} s"),
              ("Long context (128k decode)", best(ctxd("128k")), "{:.1f} tok/s"),
              ("Long prompts beside running streams (stall gap)", best(lambda r: r.get("stall_gap_s"), low=True), "{:.1f} s"),
-             ("Least memory (CapyCTL Ready charge)", best(lambda r: float(r["charge"]) if r.get("charge") else None, low=True), None),
+             ("Least memory (Keystone Ready charge)", best(lambda r: float(r["charge"]) if r.get("charge") else None, low=True), None),
              ("Fastest wake from park (first token)", best(lambda r: float(r["wake_ttft_s"]) if r.get("wake_ttft_s") not in (None, "", "None") else None, low=True), "{:.2f} s")]
     lines += ["", "## Which recipe for which workload", "",
               "The best of the five variants on each figure, from the tables above."]
@@ -1135,15 +1135,15 @@ def cmd_sweetspot(a):
         val = gib(x) if fmt is None else fmt.format(x)
         lines.append(f"- {name}: **{r['variant']}** ({val}, host {r['host']})")
     lines += ["", "## Notes", "",
-              "- The first CapyCTL start on each host built the kernels (shared cache per host), so its start time",
+              "- The first Keystone start on each host built the kernels (shared cache per host), so its start time",
               "  includes the build; later starts are warm.",
-              "- DFlash2 runs at most its running count (8, 12 or 22); at more streams the rest wait in CapyCTL.",
+              "- DFlash2 runs at most its running count (8, 12 or 22); at more streams the rest wait in Keystone.",
               "- Reference rows: run 1 (2026-10-14) ran 2 interleaved passes of 5 rounds at 32768 context for short",
               "  prompts; run 2 (2026-10-15) ran C1, C8 and C22 only, 3 rounds, `restart_only`.",
               "- One machine per variant, one pass; medians of 3 rounds (short prompts) and 2 runs (context)."]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n")
-    # A capyctl-bench series per main variant (short prompts and context in one file).
+    # A shardiolabs-bench series per main variant (short prompts and context in one file).
     series = out.parent / "series"
     series.mkdir(exist_ok=True)
     for r in main:
@@ -1357,8 +1357,8 @@ def cmd_readme(a):
     b_model = settings.get("b_model_ref", "RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead@009632fef96dd349150baa780c984e62e70e91fe")
     text = f"""## Run 1, {settings.get('date', 'n/a')}: the two recipes
 
-Two SGLang 0.5.21 recipes for Qwen3.8-27B on the same machine, through CapyCTL,
-measured with capyctl-bench and interleaved pass by pass:
+Two SGLang 0.5.21 recipes for Qwen3.8-27B on the same machine, through Keystone,
+measured with shardiolabs-bench and interleaved pass by pass:
 
 - **DFlash2** (this repository's catalog recipe, [sglang/qwen3.8-27b-nvfp4-gb10](../../sglang/qwen3.8-27b-nvfp4-gb10/)):
   `nvidia/Qwen3.8-27B-NVFP4`, the DFlash2 drafter with 8 draft tokens, FP8 KV cache
@@ -1373,7 +1373,7 @@ measured with capyctl-bench and interleaved pass by pass:
 The full report is [bench/report.html](bench/report.html): download it and open
 it locally (GitHub shows the HTML source). [bench/summary.md](bench/summary.md)
 has every table, [bench/data.csv](bench/data.csv) every point, and
-[bench/results/](bench/results/) the capyctl-bench results files with every
+[bench/results/](bench/results/) the shardiolabs-bench results files with every
 request. [results/](results/) holds the lifecycle, check and stall-test records of the run.
 
 ## Setup
@@ -1382,21 +1382,21 @@ request. [results/](results/) holds the lifecycle, check and stall-test records 
 |---|---|
 | Hardware | 1x NVIDIA {versions.get('gpu', 'GB10')}, unified memory, aarch64 |
 | System | NVIDIA driver {versions.get('driver', 'n/a')}, CUDA {versions.get('cuda', 'n/a')}, kernel {versions.get('kernel', 'n/a')} |
-| CapyCTL | `main` at `{settings.get('capyctl_commit', 'n/a')[:7]}` (prints `{versions.get('capyctl_version', 'n/a')}`), release build, `capyctl start standalone` |
+| Keystone | `main` at `{settings.get('keystone_commit', 'n/a')[:7]}` (prints `{versions.get('keystone_version', 'n/a')}`), release build, `keystone start standalone` |
 | SGLang | {versions.get('sglang', 'n/a')} (torch {versions.get('torch', 'n/a')}, flashinfer-python {versions.get('flashinfer', 'n/a')}, sglang-kernel {versions.get('sglang_kernel', 'n/a')}, transformers {versions.get('transformers', 'n/a')}, torch-memory-saver {versions.get('torch_memory_saver', 'n/a')}), Python {versions.get('python', 'n/a')} |
 | DFlash2 model | [`nvidia/Qwen3.8-27B-NVFP4`](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4) at `482ca0f3832238542f8f5295dde86b5f22711d80` |
 | Drafter | [`z-lab/Qwen3.8-27B-DFlash2`](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2) at `50307d4c4cde6860d4eee73e2547cd786fe8e8a4` |
 | MTP/EAGLE model | [`{b_model.split('@')[0]}`](https://huggingface.co/{b_model.split('@')[0]}) at `{b_model.split('@')[1]}`, its own MTP layer, no separate drafter |
-| Benchmark | capyctl-bench from this repository at `{settings.get('bench_commit', 'n/a')[:7]}` |
+| Benchmark | shardiolabs-bench from this repository at `{settings.get('bench_commit', 'n/a')[:7]}` |
 | Measured | {settings.get('date', 'n/a')} |
 
-CapyCTL ran standalone with its own state directory, the managed memory limit
+Keystone ran standalone with its own state directory, the managed memory limit
 raised to {settings.get('managed_limit', '100GiB')}, the free reserve lowered to
 {settings.get('free_reserve', '10GiB')} (the limit and the reserve together must fit the
 machine's memory) and the parked limit raised to {settings.get('parked_limit', '45GiB')}:
 
 ```bash
-capyctl start standalone --listen 127.0.0.1:{settings.get('port', 'PORT')} \\
+keystone start standalone --listen 127.0.0.1:{settings.get('port', 'PORT')} \\
   --set host.resource_policy.memory.system.managed_limit={settings.get('managed_limit', '100GiB')} \\
   --set host.resource_policy.memory.system.free_reserve={settings.get('free_reserve', '10GiB')} \\
   --set host.resource_policy.memory.system.parked_limit={settings.get('parked_limit', '45GiB')}
@@ -1408,9 +1408,9 @@ FlashInfer, Triton, TVM-FFI, Inductor and CUDA cache variables in the profile's
 `env`); the DFlash2 profile approves the drafter path:
 
 ```bash
-capyctl engine add ~/sglang-0.5.21-venv --name b18a \\
+keystone engine add ~/sglang-0.5.21-venv --name b18a \\
   --approve-option=--speculative-draft-model-path --approve-path ~/drafters --env SGLANG_CACHE_DIR=<dir a> ...
-capyctl engine add ~/sglang-0.5.21-venv --name b18b --env SGLANG_CACHE_DIR=<dir b> ...
+keystone engine add ~/sglang-0.5.21-venv --name b18b --env SGLANG_CACHE_DIR=<dir b> ...
 ```
 
 ## Deployments
@@ -1430,16 +1430,16 @@ Only one deployment ran at a time.
 | Running requests | `max_concurrent_requests: 8`; engine `max_running_requests={fact('a', 'max_running_requests') or 'n/a'}` | `max_concurrent_requests: 22`, `--max-mamba-cache-size 110`; engine `max_running_requests={fact('b', 'max_running_requests') or 'n/a'}` |
 | KV cache | `fp8_e4m3`, 16 GiB; engine {fact('a', 'max_total_num_tokens') or 'n/a'} tokens | `fp8_e4m3` (the checkpoint's calibrated default, stated), 29 GiB; engine {fact('b', 'max_total_num_tokens') or 'n/a'} tokens |
 | Chunked prefill, max prefill | {fact('a', 'chunked_prefill_size') or 'n/a'}, {fact('a', 'max_prefill_tokens') or 'n/a'} | {fact('b', 'chunked_prefill_size') or 'n/a'}, {fact('b', 'max_prefill_tokens') or 'n/a'}{known('; mixed chunks ', fact('b', 'enable_mixed_chunk'))} |
-| State cache | sized by CapyCTL for 8 requests | {fact('b', 'max_mamba_cache_size') or '110'} slots{known(', `mamba_ssm_dtype` ', fact('b', 'mamba_ssm_dtype'))}{known(', radix strategy ', fact('b', 'mamba_radix_cache_strategy'))} |
+| State cache | sized by Keystone for 8 requests | {fact('b', 'max_mamba_cache_size') or '110'} slots{known(', `mamba_ssm_dtype` ', fact('b', 'mamba_ssm_dtype'))}{known(', radix strategy ', fact('b', 'mamba_radix_cache_strategy'))} |
 | Memory request{', rendered `mem_fraction_static`' if fact('a', 'mem_fraction_static') or fact('b', 'mem_fraction_static') else ''} | 65 GiB{known(', ', fact('a', 'mem_fraction_static'))} | 79 GiB{known(', ', fact('b', 'mem_fraction_static'))} |
-| Parsers | `qwen3_coder`, `qwen3` (CapyCTL's choice for the family) | `qwen3_coder`, `qwen3` (declared) |
-| Residency | CapyCTL default (`deep`, weights kept resident while parked) | the same |
+| Parsers | `qwen3_coder`, `qwen3` (Keystone's choice for the family) | `qwen3_coder`, `qwen3` (declared) |
+| Residency | Keystone default (`deep`, weights kept resident while parked) | the same |
 
 ## Method
 
-- Every request went through the CapyCTL inference endpoint: OpenAI streaming
+- Every request went through the Keystone inference endpoint: OpenAI streaming
   chat completions, `temperature: 0`, thinking on (the model's default).
-- **Short prompts**: {settings.get('concurrency', '1,4,8,16,22').replace(',', ', ')} streams, `max_tokens: 512`, capyctl-bench's
+- **Short prompts**: {settings.get('concurrency', '1,4,8,16,22').replace(',', ', ')} streams, `max_tokens: 512`, shardiolabs-bench's
   `prompts.json`, {settings.get('rounds', '5')} measured rounds after one warm-up round per stream count, in
   {settings.get('passes', '2')} passes interleaved DFlash2, MTP/EAGLE, DFlash2, MTP/EAGLE; each pass a fresh warm
   start. The DFlash2 recipe runs 8 requests at once, so at 16 and 22 streams the rest wait.
@@ -1449,9 +1449,9 @@ Only one deployment ran at a time.
   chunks on the running streams while that prompt is prefilled, {settings.get('stall_trials', '2')} trials per variant.
 - **Lifecycle**: a first start with empty kernel caches (cold), warm starts after `stop`,
   the ready footprint (drop in `MemAvailable` from before the start to Ready),
-  one park and wake (a request wakes it) with CapyCTL's parked charge, and stop.
-- Engine figures come from the engine's own log, which CapyCTL keeps redacted
-  (`<state dir>/logs/<deployment>/<launch>.log`), and CapyCTL's load read.
+  one park and wake (a request wakes it) with Keystone's parked charge, and stop.
+- Engine figures come from the engine's own log, which Keystone keeps redacted
+  (`<state dir>/logs/<deployment>/<launch>.log`), and Keystone's load read.
 
 ## Results
 
@@ -1460,15 +1460,15 @@ Only one deployment ran at a time.
 | | DFlash2 | MTP/EAGLE |
 |---|---|---|
 | First start, empty kernel caches | {span(f, 'a', 'cold_s')} | {span(f, 'b', 'cold_s')} |
-| `MAX_JOBS` CapyCTL derived for that start | {first(f, 'a', 'max_jobs') or 'n/a'} | {first(f, 'b', 'max_jobs') or 'n/a'} |
+| `MAX_JOBS` Keystone derived for that start | {first(f, 'a', 'max_jobs') or 'n/a'} | {first(f, 'b', 'max_jobs') or 'n/a'} |
 | Kernel caches after the first start | {first(f, 'a', 'jit_cache') or 'n/a'} | {first(f, 'b', 'jit_cache') or 'n/a'} |
 | Warm start (`start` after `stop`) | {span(f, 'a', 'warm_s')} | {span(f, 'b', 'warm_s')} |
 | Ready footprint (`MemAvailable` drop) | {num(first(f, 'a', 'ready_gib'))} GiB | {num(first(f, 'b', 'ready_gib'))} GiB |
-| CapyCTL measured startup peak | {gib(peak('a'))} | {gib(peak('b'))} |
+| Keystone measured startup peak | {gib(peak('a'))} | {gib(peak('b'))} |
 | Park, parked charge, parked footprint | {park_cell('a')} | {park_cell('b')} |
 | Wake by request, to the answer | {num(first(f, 'a', 'wake_s')) + ' s' if parks.get('a') == 'pass' else 'n/a'} | {num(first(f, 'b', 'wake_s')) + ' s' if parks.get('b') == 'pass' else 'n/a'} |
 | Engine KV tokens / running requests | {fact('a', 'max_total_num_tokens') or 'n/a'} / {fact('a', 'max_running_requests') or 'n/a'} | {fact('b', 'max_total_num_tokens') or 'n/a'} / {fact('b', 'max_running_requests') or 'n/a'} |
-| CapyCTL load read `max_running` | {first(f, 'a', 'load_max_running') or 'n/a'} | {first(f, 'b', 'load_max_running') or 'n/a'} |
+| Keystone load read `max_running` | {first(f, 'a', 'load_max_running') or 'n/a'} | {first(f, 'b', 'load_max_running') or 'n/a'} |
 | Mean accept length (engine log, short-prompt passes) | {accept('a')} | {accept('b')} |
 
 ### Short prompts
@@ -1515,12 +1515,12 @@ is prefilled, per trial (the gap before it arrives in brackets):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--bench", help="capyctl-bench directory")
+    p.add_argument("--bench", help="shardiolabs-bench directory")
     sub = p.add_subparsers(dest="cmd", required=True)
     for name in ("toolcall", "reasoning", "stall", "chat"):
         s = sub.add_parser(name)
         s.add_argument("--cred", required=True)
-        s.add_argument("--endpoint", required=True, help="CapyCTL inference base, http://127.0.0.1:PORT")
+        s.add_argument("--endpoint", required=True, help="Keystone inference base, http://127.0.0.1:PORT")
         s.add_argument("--model", required=True)
         s.add_argument("--out", required=name != "chat")
         if name == "stall":

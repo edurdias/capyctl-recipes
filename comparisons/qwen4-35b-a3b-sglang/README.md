@@ -4,7 +4,7 @@
 
 ![Qwen4-35B-A3B NVFP4 on SGLang summary card](bench/summary/summary-wide-dark.png)
 
-All three configurations serve [`RadixArk/Qwen4-35B-A3B-NVFP4`](https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4) (`b5e5f103d0413640b83981af5b9cb932fd0e6d53`) on the same NVIDIA GB10 through published **CapyCTL 0.2.3** and **SGLang `0.0.0.dev1+gb69214f35`** (PR #55182), measured with `capyctl-bench 0.3.1` on 2026-12-08.
+All three configurations serve [`RadixArk/Qwen4-35B-A3B-NVFP4`](https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4) (`b5e5f103d0413640b83981af5b9cb932fd0e6d53`) on the same NVIDIA GB10 through published **Keystone 0.2.3** and **SGLang `0.0.0.dev1+gb69214f35`** (PR #55182), measured with `shardiolabs-bench 0.3.1` on 2026-12-08.
 
 - **DFlash2 vs. baseline (resident PLE):** **+74% to +89%** faster decode across 0.5k–64k prompts (**56.7–63.8** vs. **32.7–34.1 tok/s**), **+122% (+2.22×)** at 1 stream on 512-token concurrency prompts (**74.9** vs. **33.8 tok/s**), and **+15%** higher aggregate at 8 streams (**205** vs. **178 tok/s**), for ~20 GiB more unified memory (**83.8** vs. **63.0 GiB**).
 - **48 GiB target (`--ple-offload-embedding --ple-offload-backend file` + DFlash2):** cuts SGLang's GPU allocation to **41.5 GiB** (54.0 GiB total unified incl. 8 GiB PLE page-cache budget), stays **+78%** faster than drafts-off at 1 stream (**60.2** vs. **33.8 tok/s**) and hits **162 tok/s** at 8 streams with **245/250 (98.0%)** GSM8K. With `file` offload on NVMe, cold random-token page faults slow 16k and 32k prefill TTFT to **28.4 s** and **169 s** (discrete 48 GiB cards with separate host RAM should use `--ple-offload-backend pinned`).

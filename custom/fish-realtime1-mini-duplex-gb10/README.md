@@ -12,7 +12,7 @@ Two complete, live-verified 1× GB10 architectures are documented and compared b
 
 | Architecture | Components | Unified Memory Used (Free) | Startup | Live Speech-to-Speech TTFA *(after speech end)* | Spoken Tool Call + Reply | Source |
 |---|---|---:|---:|---:|---|---|
-| **Architecture A (Recommended): Decoupled CapyCTL Hybrid Stack** | **CapyCTL `0.3.2` `llama.cpp`** Thinker (`Q4_K_M + mmproj-BF16 + mtp-Q4_0 k=1`) + `atd_server` (`PyTorch BF16`) + **`vLLM-Omni 0.35.0`** S2-Pro (`TRITON_ATTN`) + `fish_duplex` OpenAI Realtime gateway | **`75 GiB`** (`46 GiB` free) | `~105 s` | **`1.770 s`** (`+0.707 s` after ATD `turn_end`; `3.48 s` reply WAV verified verbatim round-trip) | **PASS** — `get_weather({"city":"Lisbon","unit":"celsius"})` at `+0.547 s` after `turn_end`, spoken reply TTFA `2.781 s` | [duplex-hybrid-stack-call.json](bench/duplex-hybrid-stack-call.json) · [duplex-hybrid-tool-call.json](bench/duplex-hybrid-tool-call.json) |
+| **Architecture A (Recommended): Decoupled Keystone Hybrid Stack** | **Keystone `0.3.2` `llama.cpp`** Thinker (`Q4_K_M + mmproj-BF16 + mtp-Q4_0 k=1`) + `atd_server` (`PyTorch BF16`) + **`vLLM-Omni 0.35.0`** S2-Pro (`TRITON_ATTN`) + `fish_duplex` OpenAI Realtime gateway | **`75 GiB`** (`46 GiB` free) | `~105 s` | **`1.770 s`** (`+0.707 s` after ATD `turn_end`; `3.48 s` reply WAV verified verbatim round-trip) | **PASS** — `get_weather({"city":"Lisbon","unit":"celsius"})` at `+0.547 s` after `turn_end`, spoken reply TTFA `2.781 s` | [duplex-hybrid-stack-call.json](bench/duplex-hybrid-stack-call.json) · [duplex-hybrid-tool-call.json](bench/duplex-hybrid-tool-call.json) |
 | **Architecture B: Unified Single-Command `vLLM-Omni 0.35.0`** | All 4 stages on GPU 0 inside one `vllm serve --omni` process: Online FP8 Thinker + MTP `k=1` + ATD + S2-Pro SlowAR + stateful 44.1 kHz DAC (`/v1/realtime?duplex=1`) | `101 GiB` (`19 GiB` free) | `383 s` | `5.274 s` *(cold first turn including DAC warmup; `3.707 s` TTFT, `4.18 s` @ 44.1 kHz)* | Supported via Realtime session tools | [duplex-unified-vllm-call.json](bench/duplex-unified-vllm-call.json) |
 
 ## Component-Level Benchmarks on 1× NVIDIA GB10
@@ -29,7 +29,7 @@ Verified with `quickstart.py` (PyTorch SDPA, no optional `causal_conv1d`/`flash-
 
 ### 2. Streaming TTS (`fishaudio/s2-pro`, `vLLM-Omni 0.35.0`, `TRITON_ATTN`)
 
-Measured on `POST /v1/audio/speech` (`response_format: "pcm"`, `stream: true`, `stream_format: "audio"`, 44.1 kHz mono s16le with voice-cloning reference `agent.wav`) while coexisting on the same GB10 with CapyCTL Thinker and ATD ([`bench/s2pro-vllm-tts-bench.json`](bench/s2pro-vllm-tts-bench.json)):
+Measured on `POST /v1/audio/speech` (`response_format: "pcm"`, `stream: true`, `stream_format: "audio"`, 44.1 kHz mono s16le with voice-cloning reference `agent.wav`) while coexisting on the same GB10 with Keystone Thinker and ATD ([`bench/s2pro-vllm-tts-bench.json`](bench/s2pro-vllm-tts-bench.json)):
 
 | Utterance | Chars | Audio Duration | Streaming TTFA | Total Synthesis | RTF *(lower is faster)* |
 |---|---:|---:|---:|---:|---:|
@@ -45,11 +45,11 @@ Measured on `POST /v1/audio/speech` (`response_format: "pcm"`, `stream: true`, `
 
 ---
 
-## Quickstart — Architecture A (Recommended Hybrid CapyCTL Stack, `75 GiB`)
+## Quickstart — Architecture A (Recommended Hybrid Keystone Stack, `75 GiB`)
 
-### 1. Start CapyCTL-Managed Thinker (`llama.cpp Q4_K_M + MTP-Q4_0 k=1`, `:8443`)
+### 1. Start Keystone-Managed Thinker (`llama.cpp Q4_K_M + MTP-Q4_0 k=1`, `:8443`)
 
-Deploy [`llamacpp/fish-realtime1-mini-thinker-gb10/deployment-mtp-q4-k1.yaml`](../../llamacpp/fish-realtime1-mini-thinker-gb10/deployment-mtp-q4-k1.yaml) through CapyCTL `0.3.2` (`32.2 GiB` startup, `95 tok/s` C1).
+Deploy [`llamacpp/fish-realtime1-mini-thinker-gb10/deployment-mtp-q4-k1.yaml`](../../llamacpp/fish-realtime1-mini-thinker-gb10/deployment-mtp-q4-k1.yaml) through Keystone `0.3.2` (`32.2 GiB` startup, `95 tok/s` C1).
 
 ### 2. Start ATD Sidecar (`:9300`, `~9.3 GiB`)
 
@@ -73,16 +73,16 @@ vllm serve /path/to/models/fishaudio/s2-pro \
 
 ### 4. Start the OpenAI Realtime Full-Duplex Gateway (`ws://127.0.0.1:8795/v1/realtime`)
 
-Ensure `fish-realtime/realtime/fish_duplex/tts.py` includes `"stream_format": "audio"` in `self.options` when targeting `vLLM-Omni 0.35.0`, export your CapyCTL inference key (`CAPYCTL_API_KEY`), and start:
+Ensure `fish-realtime/realtime/fish_duplex/tts.py` includes `"stream_format": "audio"` in `self.options` when targeting `vLLM-Omni 0.35.0`, export your Keystone inference key (`KEYSTONE_API_KEY`), and start:
 
 ```bash
-export CAPYCTL_API_KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+export KEYSTONE_API_KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 PYTHONPATH=fish-realtime/realtime python -m fish_duplex.server \
   --host 127.0.0.1 --port 8795 \
   --atd-url ws://127.0.0.1:9300/v1/atd/session \
   --thinker-url http://127.0.0.1:8443/v1 \
   --thinker-model fish-realtime1-mini-thinker-q4km-mtp-gb10 \
-  --thinker-key-env CAPYCTL_API_KEY \
+  --thinker-key-env KEYSTONE_API_KEY \
   --server-parses \
   --tts server \
   --tts-url http://127.0.0.1:8091/v1 \

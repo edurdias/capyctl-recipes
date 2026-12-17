@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """Decode speed of a deployment whose streamed replies carry no token count.
 
-MiaAI-Lab's exllamav3 server streams without a usage chunk, so capyctl-bench cannot count its
+MiaAI-Lab's exllamav3 server streams without a usage chunk, so shardiolabs-bench cannot count its
 tokens (its context sweep stops at calibration, and a text chunk may hold several tokens), and
-CapyCTL, which collects a non-streamed reply from the engine's stream, has none to pass on either.
-This sends capyctl-bench's 8 prompts through the CapyCTL endpoint, streamed, temperature 0, and
+Keystone, which collects a non-streamed reply from the engine's stream, has none to pass on either.
+This sends shardiolabs-bench's 8 prompts through the Keystone endpoint, streamed, temperature 0, and
 counts each reply's tokens by encoding its text (reasoning, then content) with the checkpoint's
 own tokenizer (Qwen3.8's, the same for every build compared here). Encoding a reply's text again
 can differ from the generated ids by a token or two around the reasoning markers; against 512
 tokens that is under 1%.
 
-Decode is (completion tokens - 1) / (stream end - first chunk), as capyctl-bench's. At 4 and 8
+Decode is (completion tokens - 1) / (stream end - first chunk), as shardiolabs-bench's. At 4 and 8
 concurrent streams it reports total completion tokens over the round's wall time.
 
 usage: mia_speed.py --endpoint http://127.0.0.1:18543/v1 --cred <credentials> --model <name>
-                    --prompts <capyctl-bench prompts.json> --tokenizer <checkpoint>/tokenizer.json
+                    --prompts <shardiolabs-bench prompts.json> --tokenizer <checkpoint>/tokenizer.json
                     --out <json> [--max-tokens 512] [--concurrency 1,4,8] [--rounds 3]
 """
 

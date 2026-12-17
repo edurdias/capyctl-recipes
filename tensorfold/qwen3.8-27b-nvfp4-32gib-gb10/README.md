@@ -7,7 +7,7 @@
 | Engine | TensorFold 0.6.5 in a venv (torch 2.13.0+cu130) |
 | Model | [`nvidia/Qwen3.8-27B-NVFP4`](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4) at `482ca0f3832238542f8f5295dde86b5f22711d80`, NVFP4 with FP8 layers, 21.9 GB |
 | Drafter | [`z-lab/Qwen3.8-27B-DFlash2`](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2) at `50307d4c4cde6860d4eee73e2547cd786fe8e8a4`, 3.8 GB |
-| CapyCTL | Benchmark: `main` at `a6b2560` (prints `capyctl 0.1.2`) under a 32 GiB managed limit. Ready footprint and loading peak: `main` at `0c4ccb4`, `capyctl start standalone` with its default limits. Release builds |
+| Keystone | Benchmark: `main` at `a6b2560` (prints `keystone 0.1.2`) under a 32 GiB managed limit. Ready footprint and loading peak: `main` at `0c4ccb4`, `keystone start standalone` with its default limits. Release builds |
 | Measured | 2026-10-06 |
 
 Qwen3.8-27B for a GPU with 32 GB: the deployment is sized so the model, once
@@ -24,7 +24,7 @@ at about 3.2 GB more at runtime, room that 32 GiB does not have.
 
 ### Memory
 
-The deployment reserves 32 GiB in every phase but `parked`, and CapyCTL caps
+The deployment reserves 32 GiB in every phase but `parked`, and Keystone caps
 TensorFold at it (`TENSORFOLD_CUDA_MEMORY_LIMIT_GB`). With the DFlash2 drafter
 and a 32,768-token context, that holds two streams
 (`max_concurrent_requests: 2`); requests past two wait in TensorFold's queue.
@@ -32,7 +32,7 @@ and a 32,768-token context, that holds two streams
 | | |
 |---|---|
 | Ready footprint | 22.5 GiB after a warm start, 27.4 GiB after the first (cold) start: machine memory in use once ready, less what was in use before the start; TensorFold's own GPU allocations are 20.6 to 21.4 GiB. The benchmark's 32k-token prompt raised it to 31.0 GiB |
-| Loading peak | 32.3 GiB during the cold start (`MemAvailable` drop; CapyCTL measured 32.8 GiB); 26.8 GiB during a warm start |
+| Loading peak | 32.3 GiB during the cold start (`MemAvailable` drop; Keystone measured 32.8 GiB); 26.8 GiB during a warm start |
 | Fits | 32 GiB: yes. 24 GiB: no (the weights and the drafter alone are about 24 GiB) |
 
 On the GB10's unified memory the loading peak and the engine's CPU-side
@@ -40,19 +40,19 @@ memory come out of the same pool as the GPU's. On a discrete card most of
 that lands in system RAM, so the ready footprint is the number to compare
 with a card's VRAM.
 
-On CapyCTL newer than 0.1.2 the same reservation is written
+On Keystone newer than 0.1.2 the same reservation is written
 `resources: {gpu: 30GiB, ram: 2GiB}`. The benchmark ran with that short form,
 the park attempt and the footprint runs with the file as it is here; both
 reserve 32 GiB and cap TensorFold at 32 GiB on a GB10. The file keeps the long
 form because this repository's check validates with the 0.1.2 release.
 
 TensorFold cannot free its memory while it runs, so the model does not park:
-`capyctl park deployment` refuses it, and CapyCTL stops it and starts it again
+`keystone park deployment` refuses it, and Keystone stops it and starts it again
 when it needs the memory (`residency: restart_only`).
 
 ## Run it
 
-CapyCTL does not download drafters. Download it into a directory of drafters:
+Keystone does not download drafters. Download it into a directory of drafters:
 
 ```bash
 hf download z-lab/Qwen3.8-27B-DFlash2 \
@@ -63,14 +63,14 @@ hf download z-lab/Qwen3.8-27B-DFlash2 \
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 Register the engine and allow the drafter option for paths inside that
 directory:
 
 ```bash
-capyctl engine add ~/tensorfold-0.6.5-venv \
+keystone engine add ~/tensorfold-0.6.5-venv \
   --approve-option=--drafter --approve-path /home/me/drafters
 ```
 
@@ -80,12 +80,12 @@ Registered tensorfold (tensorfold 0.6.5)
   Executable     /home/me/tensorfold-0.6.5-venv/bin/tensorfold
   Deep park      disabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 1)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 1)
   Published      yes
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -95,11 +95,11 @@ Deployment qwen38-27b-tf created (revision 1)
   Deployment ID       01M49GMPVJJWWJ6C2WFFX66T8A
   Operation           01M49GMPVJZ1N3PC9BGDHNM882
   Checkpoint digest   being measured
-the checkpoint digest of qwen38-27b-tf is being measured; `capyctl start deployment qwen38-27b-tf --wait` waits for it and starts the deployment
+the checkpoint digest of qwen38-27b-tf is being measured; `keystone start deployment qwen38-27b-tf --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment qwen38-27b-tf --wait
+keystone start deployment qwen38-27b-tf --wait
 ```
 
 ```text
@@ -111,7 +111,7 @@ Started qwen38-27b-tf: ready
   Operation   initialize succeeded
 ```
 
-`capyctl status deployment qwen38-27b-tf` shows the reservation and the
+`keystone status deployment qwen38-27b-tf` shows the reservation and the
 streams:
 
 ```text
@@ -143,7 +143,7 @@ Jupiter is the largest planet in our solar system.
 Parking is refused:
 
 ```bash
-capyctl park deployment qwen38-27b-tf
+keystone park deployment qwen38-27b-tf
 ```
 
 ```text
@@ -151,7 +151,7 @@ Request identity: 01M49GN3VC7J8WBJMQCMRWMK4K (reuse --request-id 01M49GN3VC7J8WB
 error [unsupported]: unsupported_capability: Requested capability is unavailable
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -159,22 +159,22 @@ error [unsupported]: unsupported_capability: Requested capability is unavailable
 | Ready, warm | 12.7 s (`start` after `stop` finished); 12.2 s for a later start of a new deployment of the same file |
 | Time to first token | 0.110 s median (0.108 to 0.111) |
 | Decode, one stream | 41.5 tokens/s median (40.6 to 47.1), DFlash2 drafts on |
-| Peak memory | 28.3 GiB measured by CapyCTL during the benchmark's cold start, against the 32 GiB reservation; ready footprint and loading peak in [Memory](#memory) |
+| Peak memory | 28.3 GiB measured by Keystone during the benchmark's cold start, against the 32 GiB reservation; ready footprint and loading peak in [Memory](#memory) |
 | Concurrency | 2 requests decoded together (`max_concurrent_requests: 2`) |
 | Context | 32,768 tokens, declared |
-| Park | not supported by TensorFold; `capyctl park deployment` is refused and the model restarts instead |
+| Park | not supported by TensorFold; `keystone park deployment` is refused and the model restarts instead |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0.6`, thinking on (the model's default; the
 first token counted is the first `reasoning_content` token). The three prompts
-are the first three of capyctl-bench's prompt set (`explain-tcp`,
+are the first three of shardiolabs-bench's prompt set (`explain-tcp`,
 `python-lru`, `history-printing`); every request generated all 512 tokens. The
 same three requests after the warm start gave 0.111 s and 41.3 tokens/s (40.5
 to 46.7).
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 8 streams, five rounds each,

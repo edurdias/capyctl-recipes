@@ -1,17 +1,17 @@
 # Super VL NVFP4 on vLLM 0.31.0: LiLiCorr and MTP, 1 and 4 running
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with Super VL NVFP4, vLLM 0.31.0, LiLiCorr 7.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with Super VL NVFP4, vLLM 0.31.0, LiLiCorr 7.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 7 | `supervl-vllm` | 2026-10-16 | capyctl=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
-| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 7 (2) | `supervl-vllm-ro7` | 2026-10-16 | capyctl=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
-| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 5 | `supervl-vllm-lc5` | 2026-10-16 | capyctl=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
-| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 5 (2) | `supervl-vllm-ro5` | 2026-10-16 | capyctl=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
-| Super VL NVFP4, vLLM 0.31.0, MTP 5 | `supervl-vllm-mtp5` | 2026-10-16 | capyctl=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
-| Super VL NVFP4, vLLM 0.31.0, MTP 3 | `supervl-vllm-mtp3` | 2026-10-16 | capyctl=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
-| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 7, 4 running | `supervl-vllm-lc7-4seq` | 2026-10-16 | capyctl=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
-| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 5, 4 running | `supervl-vllm-lc5-4seq` | 2026-10-16 | capyctl=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
+| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 7 | `supervl-vllm` | 2026-10-16 | keystone=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
+| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 7 (2) | `supervl-vllm-ro7` | 2026-10-16 | keystone=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
+| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 5 | `supervl-vllm-lc5` | 2026-10-16 | keystone=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
+| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 5 (2) | `supervl-vllm-ro5` | 2026-10-16 | keystone=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
+| Super VL NVFP4, vLLM 0.31.0, MTP 5 | `supervl-vllm-mtp5` | 2026-10-16 | keystone=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
+| Super VL NVFP4, vLLM 0.31.0, MTP 3 | `supervl-vllm-mtp3` | 2026-10-16 | keystone=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
+| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 7, 4 running | `supervl-vllm-lc7-4seq` | 2026-10-16 | keystone=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
+| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 5, 4 running | `supervl-vllm-lc5-4seq` | 2026-10-16 | keystone=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
 
 ## Context sweep
 
@@ -169,4 +169,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 3 | – | – | – | – | – | – | 100 | 95.9 |
 | 4 | – | – | – | – | – | – | 100 | 95.9 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

@@ -6,7 +6,7 @@
 | System | Ubuntu 24.04.5 LTS, kernel 6.17.0-1031-nvidia, NVIDIA driver 580.173.02, CUDA 13.0.3 |
 | Engine | vLLM `0.34.0` |
 | Model | [`RecursiveSI/flint-v1.1-nvfp4`](https://huggingface.co/RecursiveSI/flint-v1.1-nvfp4) at `cfe46781e18094d2cd010f043dafb67c280e6ff1` (W4A16 NVFP4, 21.3 GiB) |
-| CapyCTL | `0.2.3`, `capyctl start standalone` |
+| Keystone | `0.2.3`, `keystone start standalone` |
 | Measured | 2026-12-10 |
 
 [Flint 1.1](https://huggingface.co/RecursiveSI/flint-v1.1) (39.8B parameters, about 2.5B
@@ -27,26 +27,26 @@ Sibling recipes with the same engine and checkpoint: [48 GiB, 64k context](../fl
 
 The manifest pins the checkpoint at the commit above, so no manual download is needed: the
 host downloads and verifies it into its model store on the first start.
-`capyctl start deployment --wait` waits a limited time for that download (the first start in
+`keystone start deployment --wait` waits a limited time for that download (the first start in
 this work exited with `model_source_pending` and was run again while the download continued).
 
 ```bash
-capyctl engine add /home/me/vllm-0.34.0-venv
-capyctl deploy model --file deployment.yaml
-capyctl start deployment flint-1.1-32gib --wait
+keystone engine add /home/me/vllm-0.34.0-venv
+keystone deploy model --file deployment.yaml
+keystone start deployment flint-1.1-32gib --wait
 ```
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 # The key goes to curl on stdin (-H @-), so it never appears in the process arguments.
 curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
   -H 'content-type: application/json' \
   -d '{"model":"flint-1.1-32gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":1024,"temperature":0}' <<< "Authorization: Bearer $KEY"
 ```
 
-## Measured through CapyCTL 0.2.3
+## Measured through Keystone 0.2.3
 
-`capyctl-bench` 0.3.1, `temperature: 0`: 3 runs a context point with 128 output tokens, 3
+`shardiolabs-bench` 0.3.1, `temperature: 0`: 3 runs a context point with 128 output tokens, 3
 rounds a concurrency level with 512 output tokens on the benchmark's varied prompts.
 
 | | |
@@ -57,7 +57,7 @@ rounds a concurrency level with 512 output tokens on the benchmark's varied prom
 | Decode, 1k / 8k / 24k prompt | 109 / 98.8 / 82.3 tokens/s |
 | Prompt processing, 1k / 8k / 24k | 5,478 / 7,594 / 6,726 tokens/s |
 | Time to first token, 1k / 8k / 24k | 0.18 / 1.06 / 3.60 s |
-| Ready time, checkpoint in the page cache (wall time of `capyctl start deployment --wait`, not in the raw results) | 58 s |
+| Ready time, checkpoint in the page cache (wall time of `keystone start deployment --wait`, not in the raw results) | 58 s |
 | Peak GPU memory (all compute processes, `nvidia-smi`) | **30.94 GiB** |
 
 Full output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) ·
@@ -81,7 +81,7 @@ Raw: [bench/ladder-6k.jsonl](bench/ladder-6k.jsonl) · [bench/ladder-30k.jsonl](
 
 ## Serving contract
 
-Checked 2026-12-10 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/).
+Checked 2026-12-10 through Keystone 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/).
 
 | Manifest | Thinking | Tool call | JSON schema | Cached prompt tokens, turn 2 | TTFT, cold → cached | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|
@@ -112,7 +112,7 @@ defaults apply unless the request overrides them. Flint 1.1's model card recomme
 
 ## Accuracy
 
-Through CapyCTL 0.2.3 with the repo's
+Through Keystone 0.2.3 with the repo's
 [chat comparison scorer](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/b18.py)
 and [pinned inputs](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/accuracy/),
 `temperature: 0`:

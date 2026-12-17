@@ -36,7 +36,7 @@ def main():
         raise SystemExit('GPU occupied; no launch')
     args.work.mkdir(parents=True, exist_ok=False)
     original = args.row == 'baseline'
-    checkpoint = Path.home()/'models'/('Inkling-2-Mini-ed40e7da' if original else 'Inkling-2-Mini-capyctl-fp8attn')
+    checkpoint = Path.home()/'models'/('Inkling-2-Mini-ed40e7da' if original else 'Inkling-2-Mini-keystone-fp8attn')
     argv = [str(Path(sys.executable).parent/'sglang'), 'serve', '--model-path', str(checkpoint), '--served-model-name', 'inkling-2-mini', '--tp', '1', '--ep', '1', '--attention-backend', 'fa4', '--dtype', 'bfloat16', '--page-size', '128', '--mem-fraction-static', '0.45', '--grammar-backend', 'xgrammar', '--enable-multimodal', '--reasoning-parser', 'inkling', '--tool-call-parser', 'inkling2', '--host', '127.0.0.1', '--port', '18130']
     opt = {}
     admin_key = None if original else secrets.token_urlsafe(32)

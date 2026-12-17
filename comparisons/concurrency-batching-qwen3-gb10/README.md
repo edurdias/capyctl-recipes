@@ -1,6 +1,6 @@
 # Concurrency and native batching on one GB10
 
-Measured 2026-10-26–27 UTC through CapyCTL v0.1.8 and the explicitly identified experimental admission builds. **Experimental comparison, not a deployable production recipe.**
+Measured 2026-10-26–27 UTC through Keystone v0.1.8 and the explicitly identified experimental admission builds. **Experimental comparison, not a deployable production recipe.**
 
 Inspired by [Cerebras’s explanation of frontier-model serving](https://www.cerebras.ai/blog/how-we-deploy-trillion-parameter-frontier-models-on-cerebras). Its wafer/pipeline results are not GPU performance evidence.
 
@@ -8,7 +8,7 @@ Inspired by [Cerebras’s explanation of frontier-model serving](https://www.cer
 
 ### TL;DR — question, results and useful knobs
 
-**The ask:** inspired by Cerebras’s concurrency/microbatching discussion, test whether more concurrent requests and native-engine batching/prefill tuning improve throughput through CapyCTL **without breaking latency, correctness or memory limits**. This was a single-GPU experiment, not an implementation of Cerebras-style pipeline parallelism or a new CapyCTL scheduler.
+**The ask:** inspired by Cerebras’s concurrency/microbatching discussion, test whether more concurrent requests and native-engine batching/prefill tuning improve throughput through Keystone **without breaking latency, correctness or memory limits**. This was a single-GPU experiment, not an implementation of Cerebras-style pipeline parallelism or a new Keystone scheduler.
 
 **The result:** higher concurrency produced the largest demonstrated scaling gains. Batch/prefill tuning was workload-specific: sometimes it improved throughput, sometimes it mainly reduced stalls, and sometimes it did not help.
 
@@ -35,9 +35,9 @@ Inspired by [Cerebras’s explanation of frontier-model serving](https://www.cer
 
 ### Detailed results
 
-**Retain existing production defaults.** Native concurrency and engine scheduling materially change the usable serving envelope, but the best settings depend on model and workload. This experiment does not justify adding token scheduling to CapyCTL or promoting the largest measured concurrency to a default.
+**Retain existing production defaults.** Native concurrency and engine scheduling materially change the usable serving envelope, but the best settings depend on model and workload. This experiment does not justify adding token scheduling to Keystone or promoting the largest measured concurrency to a default.
 
-Completed **313 indexed attempts: 219 dense 4B and 94 MoE**, on one authorized GB10, through CapyCTL, with unchanged approved SGLang 0.5.22 and vLLM 0.32.0 installations. The 12 selected model/engine/workload points each passed **three completed confirmation repeats**. All rejected and interrupted attempts remain published; 302 cohorts have valid aggregate token accounting and 11 do not. Valid accounting alone does not mean a latency pass.
+Completed **313 indexed attempts: 219 dense 4B and 94 MoE**, on one authorized GB10, through Keystone, with unchanged approved SGLang 0.5.22 and vLLM 0.32.0 installations. The 12 selected model/engine/workload points each passed **three completed confirmation repeats**. All rejected and interrupted attempts remain published; 302 cohorts have valid aggregate token accounting and 11 do not. Valid accounting alone does not mean a latency pass.
 
 ### Best confirmed points within the tested matrix
 
@@ -54,7 +54,7 @@ Each engine cell is **offered concurrency → median aggregate output tok/s (thr
 
 The unchanged gates were p95 TTFT ≤2s short / ≤10s long and mixed, pooled p95 content-chunk gap ≤200ms, zero request/contract failures, and protected memory headroom. Some passing points are very close to those boundaries. These finite closed-loop cohorts include ramp/drain and are not a production SLA or a stationary/open-loop capacity guarantee. Both model reports include exact configurations, stream-speed tradeoffs and worst-repeat latency.
 
-### What CapyCTL should take from this
+### What Keystone should take from this
 
 1. **Fix overload/error propagation before increasing production admission.** The released 32-request server bound, separate 64-request host ingress bound and experiment host’s 1,024-soft-FD limit were distinct constraints. Controlled experimental changes removed the corresponding boundaries. Rejected forwards/resource failures surfaced as empty HTTP-200 streams in some cohorts; those were counted as errors, never successful throughput. The remaining four empty streams in one dense SGLang C=1,024 repeat have no established cause.
 2. **Validate model/workload-specific native-engine profiles separately.** The original fixed-memory official-release comparison did not establish a broad batching-default win. Larger concurrency, KV capacity and prefill budgets can improve particular workloads, while worsening individual-stream latency or isolated stalls. Admission changes need coordinated ingress/descriptor capacity; batch formation stays in the engine.
@@ -63,14 +63,14 @@ The unchanged gates were p95 TTFT ≤2s short / ≤10s long and mixed, pooled p9
 
 ### Reproducible evidence index
 
-- [Dense 4B: configurations, repeat ranges, stream tradeoffs and all 219 attempts](https://github.com/edurdias/capyctl/issues/211#issuecomment-6431303620)
-- [MoE: configurations, repeat ranges, stream tradeoffs and all 94 attempts](https://github.com/edurdias/capyctl/issues/211#issuecomment-6434346764)
-- [Occupancy, KV, system memory, pressure, FD limits and clock-event evidence](https://github.com/edurdias/capyctl/issues/211#issuecomment-6443586946)
-- [TTFT, chunk-gap tails, per-request maximum gaps and stream rates](https://github.com/edurdias/capyctl/issues/211#issuecomment-6443587549)
-- [Request/token accounting, output lengths, refusals, failures, cancellations and cohort boundaries](https://github.com/edurdias/capyctl/issues/211#issuecomment-6443588115)
-- [Executable driver and observer source](https://github.com/edurdias/capyctl/issues/211#issuecomment-6435986028)
-- [Executable orchestration and report-generation source](https://github.com/edurdias/capyctl/issues/211#issuecomment-6443042524)
-- [Setup, binary provenance, manifests and reproduction commands](https://github.com/edurdias/capyctl/issues/211#issuecomment-6436349184)
+- [Dense 4B: configurations, repeat ranges, stream tradeoffs and all 219 attempts](https://github.com/shardiolabs/keystone/issues/211#issuecomment-6431303620)
+- [MoE: configurations, repeat ranges, stream tradeoffs and all 94 attempts](https://github.com/shardiolabs/keystone/issues/211#issuecomment-6434346764)
+- [Occupancy, KV, system memory, pressure, FD limits and clock-event evidence](https://github.com/shardiolabs/keystone/issues/211#issuecomment-6443586946)
+- [TTFT, chunk-gap tails, per-request maximum gaps and stream rates](https://github.com/shardiolabs/keystone/issues/211#issuecomment-6443587549)
+- [Request/token accounting, output lengths, refusals, failures, cancellations and cohort boundaries](https://github.com/shardiolabs/keystone/issues/211#issuecomment-6443588115)
+- [Executable driver and observer source](https://github.com/shardiolabs/keystone/issues/211#issuecomment-6435986028)
+- [Executable orchestration and report-generation source](https://github.com/shardiolabs/keystone/issues/211#issuecomment-6443042524)
+- [Setup, binary provenance, manifests and reproduction commands](https://github.com/shardiolabs/keystone/issues/211#issuecomment-6436349184)
 
 ### Verified teardown
 
@@ -80,7 +80,7 @@ This completes the bounded experiment and its evidence publication. Admission/er
 
 ## Data and method
 
-`bench/results.json` contains all 313 cohort summaries, including invalid attempts, checkpoint identities, build labels, request/token accounting, latency distributions and sampled occupancy/memory. `evidence_id` joins the tables published on the source issue. The local run-directory path is omitted; IDs retain their original values. Missing measurements remain null, not zero. These are measured summaries. The full per-request SSE, request and telemetry evidence for every row is in the [raw-data release](raw-data.md), sanitized of personal identifiers. This is a custom bounded-cohort experiment, not a capyctl-bench report.
+`bench/results.json` contains all 313 cohort summaries, including invalid attempts, checkpoint identities, build labels, request/token accounting, latency distributions and sampled occupancy/memory. `evidence_id` joins the tables published on the source issue. The local run-directory path is omitted; IDs retain their original values. Missing measurements remain null, not zero. These are measured summaries. The full per-request SSE, request and telemetry evidence for every row is in the [raw-data release](raw-data.md), sanitized of personal identifiers. This is a custom bounded-cohort experiment, not a shardiolabs-bench report.
 
 The corpus is 40 deterministic prompts, seed 211. Short prompts average about 145 actual input tokens with at most 256 output tokens; long prompts about 8,785 with at most 64; mixed admissions alternate short/long equally. Temperature is zero and EOS is respected. Two serial warmup requests (four for mixed) are excluded. Minimum admission duration is 60 seconds, with at least 40 completions; high-concurrency diagnostics require at least twice offered concurrency. The full deadline, memory, cache and build protocol is in [reproduce.md](reproduce.md).
 

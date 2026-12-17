@@ -1,10 +1,10 @@
 # Nemotron 3.5 Super VL 120B-A12B NVFP4 on vLLM 0.31.0, one GB10
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with Super VL NVFP4, vLLM 0.31.0, LiLiCorr 5, 4 running.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with Super VL NVFP4, vLLM 0.31.0, LiLiCorr 5, 4 running.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 5, 4 running | `nemotron-super-vl` | 2026-10-16 | capyctl=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
+| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 5, 4 running | `nemotron-super-vl` | 2026-10-16 | keystone=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
 
 ## Context sweep
 
@@ -162,4 +162,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 3 | 96.6 |
 | 4 | 96.6 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

@@ -1,10 +1,10 @@
 # GLM-5.3-Flash NVFP4 (vLLM 0.34.0 + MTP k=3, 2x GB10)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with glm-5.3-flash-nvfp4-2xgb10.
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with glm-5.3-flash-nvfp4-2xgb10.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| glm-5.3-flash-nvfp4-2xgb10 | `glm-5.3-flash-vllm-mtp-tp2` | 2026-12-11 | capyctl=0.2.3, gpu=2xGB10 |
+| glm-5.3-flash-nvfp4-2xgb10 | `glm-5.3-flash-vllm-mtp-tp2` | 2026-12-11 | keystone=0.2.3, gpu=2xGB10 |
 
 ## Context sweep
 
@@ -109,4 +109,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 63.8 |
 | 8 | 92.0 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

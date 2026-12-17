@@ -1,10 +1,10 @@
 # Qwen4-35B-A3B NVFP4 on stock vLLM 0.35.0 (48 GiB tier, 131k)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen4-35B-A3B NVFP4 stock vLLM 0.35.0 (48 GiB tier, 131k, 12 GiB FP8 KV).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen4-35B-A3B NVFP4 stock vLLM 0.35.0 (48 GiB tier, 131k, 12 GiB FP8 KV).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Qwen4-35B-A3B NVFP4 stock vLLM 0.35.0 (48 GiB tier, 131k, 12 GiB FP8 KV) | `qwen4-35b-a3b-nvfp4-48gib` | 2026-12-16 | capyctl=0.4.0, engine=vllm-0.35.0, gpu=RTX-6000-Ada-48GB, model_repo=capyctl/Qwen4-35B-A3B-NVFP4, model_revision=beb441a3238ca0d713e3d51c920ff40e904ce6c9 |
+| Qwen4-35B-A3B NVFP4 stock vLLM 0.35.0 (48 GiB tier, 131k, 12 GiB FP8 KV) | `qwen4-35b-a3b-nvfp4-48gib` | 2026-12-16 | keystone=0.4.0, engine=vllm-0.35.0, gpu=RTX-6000-Ada-48GB, model_repo=shardiolabs/Qwen4-35B-A3B-NVFP4, model_revision=beb441a3238ca0d713e3d51c920ff40e904ce6c9 |
 
 ## Context sweep
 
@@ -155,4 +155,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 36.4 |
 | 8 | 36.4 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

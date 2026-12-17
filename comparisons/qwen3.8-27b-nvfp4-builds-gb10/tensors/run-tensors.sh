@@ -2,7 +2,7 @@
 # Weights-only tensor reading, then greedy next-token agreement with BF16, on host A.
 # One live session: run under tmux q38-tensors; marker ~/LIVE-SESSION-IN-USE.txt.
 set -uo pipefail
-# read_tensors.py (../../../vllm/qwen3.8-27b-capyctl-nvfp4-gb10/convert/), next_token_agree.py and
+# read_tensors.py (../../../vllm/qwen3.8-27b-shardiolabs-nvfp4-gb10/convert/), next_token_agree.py and
 # agreement-prompts.json (../../qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/accuracy/) sit in this
 # directory on the host.
 cd "$HOME/q38-requant/tensors" || exit 1
@@ -13,7 +13,7 @@ GT=$HOME/q38-requant/ckpts/gittensor-model-hub--Qwen3.8-27B-NVFP4-RTX5090@5b7a68
 say() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" | tee -a progress.log; }
 
 MO=$HOME/modelopt-0.47.0-venv/bin/python
-for b in "capyctl $FULL" "nvidia $NV" "gittensor $GT"; do
+for b in "keystone $FULL" "nvidia $NV" "gittensor $GT"; do
   # shellcheck disable=SC2086 # split "name path" into $1 $2 on purpose
   set -- $b
   say "read $1"
@@ -25,7 +25,7 @@ say "gen bf16 answers"
 python next_token_agree.py gen --model "$S" --prompts agreement-prompts.json --out bf16-answers.json --max-tokens 512 \
   > gen-bf16.log 2>&1
 [ -f bf16-answers.json ] || { say "gen failed"; exit 1; }
-for b in "bf16 $S" "capyctl $FULL" "nvidia $NV" "gittensor $GT"; do
+for b in "bf16 $S" "keystone $FULL" "nvidia $NV" "gittensor $GT"; do
   # shellcheck disable=SC2086 # split "name path" into $1 $2 on purpose
   set -- $b
   say "score $1"

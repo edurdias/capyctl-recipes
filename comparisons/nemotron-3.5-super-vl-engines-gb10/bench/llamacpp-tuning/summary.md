@@ -1,19 +1,19 @@
 # Super VL NVFP4 on llama.cpp v0.7.0: drafters and prompt batch
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with Super VL NVFP4, LiLiCorr 7.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with Super VL NVFP4, LiLiCorr 7.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Super VL NVFP4, LiLiCorr 7 | `nemotron-super-vl` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Super VL NVFP4, LiLiCorr 5 | `supervl-lc5` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Super VL NVFP4, LiLiCorr 4 | `supervl-lc4` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Super VL NVFP4, MTP 5 | `supervl-mtp5` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Super VL NVFP4, MTP 3 | `supervl-mtp3` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Super VL NVFP4, MTP 2 | `supervl-mtp2` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Super VL NVFP4, MTP 3, ubatch 1024 | `supervl-mtp3-ub1024` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Super VL NVFP4, MTP 3, ubatch 2048 | `supervl-mtp3-ub2048` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Super VL NVFP4, LiLiCorr 5, ubatch 2048 | `supervl-lc5-ub2048` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Super VL NVFP4, no drafter | `supervl-nodraft` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Super VL NVFP4, LiLiCorr 7 | `nemotron-super-vl` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Super VL NVFP4, LiLiCorr 5 | `supervl-lc5` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Super VL NVFP4, LiLiCorr 4 | `supervl-lc4` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Super VL NVFP4, MTP 5 | `supervl-mtp5` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Super VL NVFP4, MTP 3 | `supervl-mtp3` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Super VL NVFP4, MTP 2 | `supervl-mtp2` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Super VL NVFP4, MTP 3, ubatch 1024 | `supervl-mtp3-ub1024` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Super VL NVFP4, MTP 3, ubatch 2048 | `supervl-mtp3-ub2048` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Super VL NVFP4, LiLiCorr 5, ubatch 2048 | `supervl-lc5-ub2048` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Super VL NVFP4, no drafter | `supervl-nodraft` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
 
 ## Context sweep
 
@@ -159,4 +159,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 86.7 | 87.9 (+1.4%) | 86.4 (-0.4%) | 89.9 (+3.7%) | 88.6 (+2.2%) | 91.1 (+5.1%) | 93.4 (+7.7%) | 93.1 (+7.4%) | 91.8 (+5.9%) | 84.1 (-3.0%) |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

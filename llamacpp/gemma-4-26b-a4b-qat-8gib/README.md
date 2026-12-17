@@ -1,42 +1,42 @@
 # Gemma 4 26B-A4B QAT Q4_0 on llama.cpp, 8 GiB (1×32k C1)
 
-Measured through published CapyCTL 0.2.3 under a hard `7.28 GiB` free-VRAM ceiling (8,192 MiB external CUDA pin). Offloads 20 of 30 MoE layers (`--n-cpu-moe 20`) to fit `1×32,768` `q8_0` KV inside **6.72 GiB** peak VRAM, sustaining **31.1–28.0 tok/s** across 0.5k–30k context.
+Measured through published Keystone 0.2.3 under a hard `7.28 GiB` free-VRAM ceiling (8,192 MiB external CUDA pin). Offloads 20 of 30 MoE layers (`--n-cpu-moe 20`) to fit `1×32,768` `q8_0` KV inside **6.72 GiB** peak VRAM, sustaining **31.1–28.0 tok/s** across 0.5k–30k context.
 
 Other small-card tiers using the same pinned QAT checkpoint: [16 GiB 1×32k](../gemma-4-26b-a4b-qat-16gib/) · [16 GiB 8×16k](../gemma-4-26b-a4b-qat-16gib-8x16k/) · [12 GiB 1×32k](../gemma-4-26b-a4b-qat-12gib/) · [12 GiB 8×16k](../gemma-4-26b-a4b-qat-12gib-8x16k/) · [8 GiB 1×32k](../gemma-4-26b-a4b-qat-8gib/) · [8 GiB 8×16k](../gemma-4-26b-a4b-qat-8gib-8x16k/) · [side-by-side comparison](../../comparisons/gemma-4-26b-a4b-llamacpp-small-cards/).
 
 | | |
 |---|---|
-| Hardware | NVIDIA GeForce RTX 4090 Laptop GPU, 16 GB (CapyCTL card limit 14.7 GiB), 61 GiB RAM, x86_64 |
+| Hardware | NVIDIA GeForce RTX 4090 Laptop GPU, 16 GB (Keystone card limit 14.7 GiB), 61 GiB RAM, x86_64 |
 | System | Ubuntu 26.04.1, NVIDIA driver 620.70.10, CUDA 13.5 |
 | Engine | llama.cpp `llama-server` `1.1.1-dev`, commit `8b8662c`, `-DGGML_CUDA=ON` |
 | Model | [`google/gemma-4-26B-A4B-it-qat-q4_0-gguf`](https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf) at `d1c082be9cf3c8a514acf63b8761f4b41935842e`, `gemma-4-26B_q4_0-it.gguf` (13.45 GiB: official Google QAT Q4_0, 30 MoE blocks × 408.4 MiB + 1.47 GiB non-MoE) |
-| CapyCTL | `0.2.3` (official `capyctl-0.2.3-linux-x86_64.tar.gz`), `capyctl start standalone` |
+| Keystone | `0.2.3` (official `keystone-0.2.3-linux-x86_64.tar.gz`), `keystone start standalone` |
 | Measured | 2026-12-08 |
 
 ## Run it
 
 The manifest pins the GGUF at the commit above, so no manual download is needed: the host
 downloads and verifies it into its model store (`~/models/sources`) on the first start.
-`capyctl start deployment --wait` waits at most 900 s for that download; if it takes longer, the
+`keystone start deployment --wait` waits at most 900 s for that download; if it takes longer, the
 command exits with `model_source_pending` while the download continues, and running it again
 resumes the wait.
 
 ```bash
-capyctl engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
-capyctl deploy model --file deployment.yaml
-capyctl start deployment gemma4-26b-8gib --wait
+keystone engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
+keystone deploy model --file deployment.yaml
+keystone start deployment gemma4-26b-8gib --wait
 ```
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
   -H 'content-type: application/json' \
   -d '{"model":"gemma4-26b-8gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":256,"temperature":0}' <<< "Authorization: Bearer $KEY"
 ```
 
-Returned `content: "391"` (`finish_reason: stop`, 4 completion tokens). A tool call (`get_weather`, `{"city":"Lisbon"}`) returned `finish_reason: tool_calls` through the CapyCTL endpoint.
+Returned `content: "391"` (`finish_reason: stop`, 4 completion tokens). A tool call (`get_weather`, `{"city":"Lisbon"}`) returned `finish_reason: tool_calls` through the Keystone endpoint.
 
-## Measured through CapyCTL 0.2.3
+## Measured through Keystone 0.2.3
 
 All benchmarks use `temperature: 0` with `--reasoning off` (matching Gemma 4's source template default in vLLM/SGLang).
 
@@ -52,14 +52,14 @@ All benchmarks use `temperature: 0` with `--reasoning off` (matching Gemma 4's s
 | TTFT p50 (1 stream) | 0.673 s |
 | Peak GPU memory (`llama-server`) | **6.72 GiB** (6.5 GiB GPU and 16 GiB RAM reserved; 566 MiB free under 7.28 GiB VRAM cap) |
 
-Full `capyctl-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
+Full `shardiolabs-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 
 ![Context decode speed](bench/charts/context-decode_tps.png)
 
 
 ## Serving contract
 
-Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the RTX 4090 Laptop GPU without the free-VRAM cap (the checks cover behavior, not memory fit).
+Checked 2026-12-09 through Keystone 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the RTX 4090 Laptop GPU without the free-VRAM cap (the checks cover behavior, not memory fit).
 
 | Manifest | Thinking on | Thinking off | Tool call | JSON schema | Cached prompt tokens, turn 2 / 3 | TTFT, cold → cached | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|---|

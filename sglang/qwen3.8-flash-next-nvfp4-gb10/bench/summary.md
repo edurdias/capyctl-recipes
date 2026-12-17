@@ -1,10 +1,10 @@
 # Qwen3.8-Flash-Next NVFP4 on SGLang 0.5.21, one GB10
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with SGLang 0.5.21.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with SGLang 0.5.21.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| SGLang 0.5.21 | `qwen38-flash-next-sglang` | 2026-10-09 | gpu=GB10, engine=sglang, engine_version=0.5.21, capyctl=eb214aad5e7a5e07e58d6c246f13f189cc844820, model=RadixArk/Qwen3.8-Flash-Next-NVFP4@7b719225242aacd3dbd3f9407468c2ee9a9d2594, drafter=built-in MTP (NEXTN), managed_limit=110GiB 8GiB |
+| SGLang 0.5.21 | `qwen38-flash-next-sglang` | 2026-10-09 | gpu=GB10, engine=sglang, engine_version=0.5.21, keystone=eb214aad5e7a5e07e58d6c246f13f189cc844820, model=RadixArk/Qwen3.8-Flash-Next-NVFP4@7b719225242aacd3dbd3f9407468c2ee9a9d2594, drafter=built-in MTP (NEXTN), managed_limit=110GiB 8GiB |
 
 ## Context sweep
 
@@ -179,4 +179,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 7 | 106 |
 | 8 | 107 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

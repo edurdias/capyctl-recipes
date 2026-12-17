@@ -25,18 +25,18 @@ jobs:
           persist-credentials: false
           # Numeric provenance reads the exact merged comparison commits offline.
           fetch-depth: 0
-      - name: Install latest CapyCTL
+      - name: Install latest Keystone
         run: |
-          curl -fsSL https://edurdias.github.io/capyctl/install.sh | sh
+          curl -fsSL https://labs.shardio.ai/keystone/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Validate every deployment.yaml
         run: |
-          capyctl --version
+          keystone --version
           shopt -s globstar nullglob
           files=(**/deployment.yaml)
           status=0
           for f in "${files[@]}"; do
-            capyctl validate config --file "$f" || status=1
+            keystone validate config --file "$f" || status=1
           done
           echo "checked ${#files[@]} file(s)"
           exit "$status"
@@ -44,7 +44,7 @@ jobs:
         run: python3 tools/validate-drafters.py
 
   bench-tests:
-    name: capyctl-bench tests
+    name: shardiolabs-bench tests
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -52,7 +52,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Run the unit tests with plain Python (no matplotlib)
-        working-directory: tools/capyctl-bench
+        working-directory: tools/shardiolabs-bench
         run: |
           python3 --version
           python3 -m unittest discover -s tests -v

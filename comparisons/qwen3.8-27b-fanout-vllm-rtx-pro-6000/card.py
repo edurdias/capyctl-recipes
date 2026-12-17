@@ -1,16 +1,16 @@
-"""The summary cards of this comparison, in capyctl-bench's summary style.
+"""The summary cards of this comparison, in shardiolabs-bench's summary style.
 
 uv run --with matplotlib --with pillow python3 card.py
 
 Writes summary/summary-wide.png and summary/hero-wide.png (and their -dark variants)
-next to this file, with the theme, logo and size of tools/capyctl-bench.
+next to this file, with the theme, logo and size of tools/shardiolabs-bench.
 """
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "tools" / "capyctl-bench"))
-import capyctl_bench as cb  # noqa: E402
+sys.path.insert(0, str(HERE.parents[1] / "tools" / "shardiolabs-bench"))
+import shardiolabs_bench as cb  # noqa: E402
 import matplotlib  # noqa: E402
 
 matplotlib.use("Agg")
@@ -52,8 +52,8 @@ def card(theme: str, path: Path) -> None:
     fig.text(fx(PAD), fy(y), "Qwen3.8-27B: one coding task, 8 parallel lanes",
              fontsize=25, fontweight="bold", color=T["text"], va="top")
     y += 25 * 1.45 + 4
-    fig.text(fx(PAD), fy(y), "RTX PRO 6000 Blackwell · vLLM 0.32.0 + DFlash2 · CapyCTL NVFP4 · "
-             "measured through CapyCTL · 2026-11-11", fontsize=13.5, color=T["muted"], va="top")
+    fig.text(fx(PAD), fy(y), "RTX PRO 6000 Blackwell · vLLM 0.32.0 + DFlash2 · Shardio Labs NVFP4 · "
+             "measured through Keystone · 2026-11-11", fontsize=13.5, color=T["muted"], va="top")
 
     orange, stone = T["palette"][0], T["palette"][1]
     big = 15
@@ -117,7 +117,7 @@ def card(theme: str, path: Path) -> None:
     import textwrap
     for k, ln in enumerate(textwrap.wrap(foot, 100)):
         fig.text(fx(PAD), fy(H - 62 + k * 15.75), ln, fontsize=10.5, color=T["muted"], va="top")
-    fig.text(1 - fx(PAD), fy(H - 62), "github.com/edurdias/capyctl-recipes", fontsize=10.5,
+    fig.text(1 - fx(PAD), fy(H - 62), "labs.shardio.ai/recipes", fontsize=10.5,
              color=T["accent_text"], va="top", ha="right", fontweight="bold")
     fig.savefig(path, facecolor=T["bg"])
     plt.close(fig)
@@ -138,7 +138,7 @@ def hero(theme: str, path: Path) -> None:
 
     fig.text(fx(PAD), fy(118), "Qwen3.8-27B, one coding task split into 8 parallel lanes",
              fontsize=19, fontweight="bold", color=T["text"], va="top")
-    fig.text(fx(PAD), fy(150), "on vLLM 0.32.0 + DFlash2, through CapyCTL", fontsize=19,
+    fig.text(fx(PAD), fy(150), "on vLLM 0.32.0 + DFlash2, through Keystone", fontsize=19,
              color=T["muted"], va="top")
 
     # The number.
@@ -162,13 +162,13 @@ def hero(theme: str, path: Path) -> None:
     fig.lines.append(Line2D([fx(x0 - 34)] * 2, [fy(200), fy(480)], color=T["rule"], linewidth=1.5,
                             transform=fig.transFigure, figure=fig))
 
-    foot = ("Qwen3.8-27B CapyCTL NVFP4, DFlash2 drafts, temperature 0, thinking off; one prompt split "
+    foot = ("Qwen3.8-27B Shardio Labs NVFP4, DFlash2 drafts, temperature 0, thinking off; one prompt split "
             "into 8 sections, sent as 8 concurrent requests, lanes capped at 2,048 tokens. RTX PRO 6000: "
             "the RTX 5090's GB202 chip and 1,792 GB/s, ~10% more SMs.")
     import textwrap
     for k, ln in enumerate(textwrap.wrap(foot, 100)):
         fig.text(fx(PAD), fy(H - 62 + k * 15.75), ln, fontsize=10.5, color=T["muted"], va="top")
-    fig.text(1 - fx(PAD), fy(H - 62), "github.com/edurdias/capyctl-recipes", fontsize=10.5,
+    fig.text(1 - fx(PAD), fy(H - 62), "labs.shardio.ai/recipes", fontsize=10.5,
              color=T["accent_text"], va="top", ha="right", fontweight="bold")
     fig.savefig(path, facecolor=T["bg"])
     plt.close(fig)

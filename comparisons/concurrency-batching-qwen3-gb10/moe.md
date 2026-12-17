@@ -2,7 +2,7 @@
 
 The MoE pass is complete: **94 indexed measurement attempts**, including the two preserved observation interruptions. All six selected service points have three passing completed repeats. The interrupted vLLM short repeat was resumed as a separate attempt, not overwritten. All deployments were deleted; both experiment-owned roles were stopped with ownership checks and their PIDs verified absent. Final host MemAvailable was **117.71 GiB**, with memory PSI avg10=0. Host B was not used.
 
-**Decision: retain production defaults.** The measured service envelope is model- and workload-specific, and several passing points leave little latency margin. All MoE rows use the recorded experimental admission binaries; they are not unchanged-release qualification. Promising recipe changes require separate release-compatible validation, not a new CapyCTL token scheduler.
+**Decision: retain production defaults.** The measured service envelope is model- and workload-specific, and several passing points leave little latency margin. All MoE rows use the recorded experimental admission binaries; they are not unchanged-release qualification. Promising recipe changes require separate release-compatible validation, not a new Keystone token scheduler.
 
 Checkpoint: `sha256:ab8d4d059c4d30e0979935d5a1955cfb4e4f53e595c2b9dcf6d1175dce32f91b`; **61,066,575,648 weight bytes**, measured/recorded/nonprovisional. BF16, context 16,384, graphs/speculation off, prefix reuse disabled, thinking explicitly disabled; vLLM retains the existing Triton MoE backend. These curves are not an isolated dense-versus-MoE architecture benchmark.
 
@@ -61,7 +61,7 @@ These are single completed diagnostic cohorts, not three-repeat performance guar
 
 Config `sN-kvK-memM-bB` means engine slots, KV GiB, total requested GiB and engine-specific scheduling budget. `-deadline360` identifies the amended diagnostic timeout. Original defaults and approved engine environments were not modified.
 
-Reproduction: [driver/observer](https://github.com/edurdias/capyctl/issues/211#issuecomment-6435986028), [orchestration/reporting](https://github.com/edurdias/capyctl/issues/211#issuecomment-6443042524), [setup/configurations/commands](https://github.com/edurdias/capyctl/issues/211#issuecomment-6436349184). Evidence-ID supplements: [occupancy/memory](https://github.com/edurdias/capyctl/issues/211#issuecomment-6443586946), [latency tails/stream rates](https://github.com/edurdias/capyctl/issues/211#issuecomment-6443587549), [request/token accounting](https://github.com/edurdias/capyctl/issues/211#issuecomment-6443588115).
+Reproduction: [driver/observer](https://github.com/shardiolabs/keystone/issues/211#issuecomment-6435986028), [orchestration/reporting](https://github.com/shardiolabs/keystone/issues/211#issuecomment-6443042524), [setup/configurations/commands](https://github.com/shardiolabs/keystone/issues/211#issuecomment-6436349184). Evidence-ID supplements: [occupancy/memory](https://github.com/shardiolabs/keystone/issues/211#issuecomment-6443586946), [latency tails/stream rates](https://github.com/shardiolabs/keystone/issues/211#issuecomment-6443587549), [request/token accounting](https://github.com/shardiolabs/keystone/issues/211#issuecomment-6443588115).
 
 ### Every indexed MoE attempt
 

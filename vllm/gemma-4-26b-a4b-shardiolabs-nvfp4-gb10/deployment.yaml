@@ -1,0 +1,43 @@
+# Gemma 4 26B A4B Shardio Labs NVFP4 r3 on vLLM 0.34.0 with pinned Google MTP3 drafter, one GB10.
+# keystone deploy model --file deployment.yaml
+schema_version: 1
+kind: deployment
+name: gemma4-26b-a4b-keystone-nvfp4-vllm
+engine: vllm
+model:
+  source:
+    type: huggingface
+    repo: shardiolabs/Gemma-4-26B-A4B-NVFP4
+    revision: 241dbe0757d0fca815530e9216de6affb43565ff
+    files:
+      - model-00001-of-00004.safetensors
+      - model-00002-of-00004.safetensors
+      - model-00003-of-00004.safetensors
+      - model-00004-of-00004.safetensors
+      - model.safetensors.index.json
+      - config.json
+      - generation_config.json
+      - hf_quant_config.json
+      - processor_config.json
+      - tokenizer.json
+      - tokenizer_config.json
+      - chat_template.jinja
+  draft:
+    type: huggingface
+    repo: google/gemma-4-26B-A4B-it-assistant
+    revision: 6e5aaaf4c42b98394530b8fda2e95cadd65c151c
+residency: restart_only
+lmcache: "off"
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 131072
+  kv_cache_dtype: fp8_e4m3
+  memory: {kv_cache: 40GiB}
+  vllm:
+    max_num_batched_tokens: 4096
+    tool_call_parser: gemma4
+    reasoning_parser: gemma4
+  accept_extra_args: true
+  extra_args:
+    - --speculative-config
+    - '{"method":"mtp","num_speculative_tokens":3}'

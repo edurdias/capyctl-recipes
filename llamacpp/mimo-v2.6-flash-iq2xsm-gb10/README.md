@@ -9,10 +9,10 @@ Single-host deployment of **MiMo-V2.6-Flash-RL** (309B total / 15B active hybrid
 
 | Field | Value |
 |---|---|
-| CapyCTL | `0.2.3` |
+| Keystone | `0.2.3` |
 | Engine | `llama.cpp v1.1.0` (`build 1, commit 1715275`, CUDA, `--flash-attn on --batch-size 2048 --ubatch-size 2048 --jinja --reasoning-format auto`) |
 | Checkpoint | `TrevorJS/MiMo-V2.6-Flash-RL-GGUF` @ `dce9d8c8e576159b1e21c849b494fd1e4e550da2` (`MiMo-V2.6-Flash-RL-IQ2_XS_M-v2.1`, `91.91 GiB` across 10 shards, imatrix-calibrated mixed precision: `IQ2_XS`/`IQ2_S` routed experts, `Q6_K` layer-47 experts/output/dense FFN, `IQ4_XS` attention, `Q8_0` embeddings; MIT) |
-| Speculative decoding | None (stock `llama.cpp v1.1.0` does not run MiMo DFlash; CapyCTL `0.2.3` rejects external `model.draft` for `llama.cpp`) |
+| Speculative decoding | None (stock `llama.cpp v1.1.0` does not run MiMo DFlash; Keystone `0.2.3` rejects external `model.draft` for `llama.cpp`) |
 | Hardware | 1× NVIDIA GB10 (`121.7 GiB` usable unified memory) |
 | Context & concurrency | `32,768` tokens/slot × `4` concurrent slots (`131,072` total context), default F16 KV cache (only 9 of 48 layers are global attention; 39 are SWA-128) |
 | Parsers | Native Jinja chat template (`--jinja --reasoning-format auto`) |
@@ -25,17 +25,17 @@ Single-host deployment of **MiMo-V2.6-Flash-RL** (309B total / 15B active hybrid
 1. Register `llama-server` built from `llama.cpp v1.1.0` (`1715275`) with CUDA:
 
 ```bash
-capyctl engine add /path/to/llamacpp-v1.1.0/build/bin/llama-server
+keystone engine add /path/to/llamacpp-v1.1.0/build/bin/llama-server
 ```
 
 2. Ensure the host's unified `managed_limit` is at least `112GiB` (`free_reserve: 4GiB`).
 3. Deploy (downloads and verifies all ten pinned `IQ2_XS_M-v2.1` shards, `91.91 GiB`):
 
 ```bash
-capyctl deploy model --file llamacpp/mimo-v2.6-flash-iq2xsm-gb10/deployment.yaml --activate --wait
+keystone deploy model --file llamacpp/mimo-v2.6-flash-iq2xsm-gb10/deployment.yaml --activate --wait
 ```
 
-4. Query through the CapyCTL inference listener (API key passed on stdin so it never appears in process arguments):
+4. Query through the Keystone inference listener (API key passed on stdin so it never appears in process arguments):
 
 ```bash
 curl -sS http://127.0.0.1:8443/v1/chat/completions \
@@ -45,22 +45,22 @@ curl -sS http://127.0.0.1:8443/v1/chat/completions \
     "messages": [{"role": "user", "content": "What is 17 * 23? Reply with just the number."}],
     "temperature": 0
   }'
-Authorization: Bearer $CAPYCTL_API_KEY
+Authorization: Bearer $KEYSTONE_API_KEY
 EOF
 ```
 
 ## Memory & Startup
 
-Operator observations recorded outside `bench/` during the 2026-12-12 CapyCTL `0.2.3` qualification run (`nvidia-smi` compute-app snapshots and `free -h`):
+Operator observations recorded outside `bench/` during the 2026-12-12 Keystone `0.2.3` qualification run (`nvidia-smi` compute-app snapshots and `free -h`):
 
-- **CapyCTL admission bounds:** `memory: {request: 102GiB, kv_cache: 4GiB, startup: 106GiB}` (`103.2 GiB` ready charge, `107.2 GiB` startup charge).
+- **Keystone admission bounds:** `memory: {request: 102GiB, kv_cache: 4GiB, startup: 106GiB}` (`103.2 GiB` ready charge, `107.2 GiB` startup charge).
 - **Warm ready wall time:** `105 s` end-to-end deploy + activate.
 - **Startup observed resident memory:** `98,430 MiB` (`96.1 GiB`, `19 GiB` host RAM available).
-- **Max observed resident memory (post-qualification after 10.5k ladder + `capyctl-bench` + Tools-30 + GSM8K-250 + HumanEval-164):** `98,544 MiB` (`96.2 GiB`, `+114 MiB` over startup, `18 GiB` host RAM available).
+- **Max observed resident memory (post-qualification after 10.5k ladder + `shardiolabs-bench` + Tools-30 + GSM8K-250 + HumanEval-164):** `98,544 MiB` (`96.2 GiB`, `+114 MiB` over startup, `18 GiB` host RAM available).
 
 ## Performance
 
-### Context Sweep (`capyctl-bench 0.3.1`, C1)
+### Context Sweep (`shardiolabs-bench 0.3.1`, C1)
 
 From [bench/results.json](bench/results.json) and [bench/summary.md](bench/summary.md) (3 runs per context point, `128` output tokens, median reported; charts in [bench/report.html](bench/report.html)):
 
@@ -70,7 +70,7 @@ From [bench/results.json](bench/results.json) and [bench/summary.md](bench/summa
 | 8k | 28.9 | 794 | 10.1 | 34.7 |
 | 24k | 27.5 | 775 | 31.2 | 36.4 |
 
-### Short-Prompt Concurrency (`capyctl-bench 0.3.1`)
+### Short-Prompt Concurrency (`shardiolabs-bench 0.3.1`)
 
 From [bench/results.json](bench/results.json) (3 rounds per level, `128` output tokens, median reported):
 

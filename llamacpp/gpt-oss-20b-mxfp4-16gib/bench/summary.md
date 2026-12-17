@@ -1,6 +1,6 @@
 # GPT-OSS-20B MXFP4 16 GiB (8x16k Q8 KV)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with GPT-OSS-20B MXFP4 16 GiB (8x16k Q8 KV).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with GPT-OSS-20B MXFP4 16 GiB (8x16k Q8 KV).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
@@ -127,4 +127,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 13.0 |
 | 8 | 13.0 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

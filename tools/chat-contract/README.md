@@ -1,7 +1,7 @@
 # chat-contract
 
 `verify_chat_contract.py` runs the serving-contract checks every chat recipe records, against a
-live CapyCTL inference endpoint. It uses only the Python standard library.
+live Keystone inference endpoint. It uses only the Python standard library.
 
 | Check | Passes when |
 |---|---|
@@ -13,7 +13,7 @@ live CapyCTL inference endpoint. It uses only the Python standard library.
 | `long_context_retrieval` | a code planted 63% into a prompt of `--retrieval-tokens` tokens is returned exactly |
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 python3 tools/chat-contract/verify_chat_contract.py \
   --api-key "$KEY" --model <deployment-name> \
   --thinking-off-mode enable_thinking \

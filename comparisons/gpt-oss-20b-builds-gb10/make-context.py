@@ -18,7 +18,7 @@ parser.add_argument('--rounds', type=int, default=3)
 parser.add_argument('--reasoning-effort', default='low', choices=('low', 'medium', 'high'))
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('capyctl_bench', root/'tools/capyctl-bench/capyctl_bench.py')
+spec = importlib.util.spec_from_file_location('shardiolabs_bench', root/'tools/shardiolabs-bench/shardiolabs_bench.py')
 cb = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = cb
 spec.loader.exec_module(cb)

@@ -8,17 +8,17 @@ what these numbers mean for routing, triage and agent gates, with charts.
 | Hardware | 1x NVIDIA GB10 (DGX Spark class), compute capability 12.1, 128 GB unified memory, aarch64 |
 | System | Ubuntu 24.04, NVIDIA driver 580.173.02, CUDA 13.0 toolkit in `/usr/local/cuda` |
 | Engines | llama.cpp `llama-server` v0.7.0 (commit `620d222`); SGLang 0.5.22 |
-| CapyCTL | `main` at `075023d7` (Julia-1 and Laya: a build of PR #148, `a33c4f0d`, merged as `8824b622`), `capyctl start standalone`, managed limit 108 GiB |
-| Benchmark | capyctl-bench 0.3.0, `run --decisions --accuracy --accuracy-sets all --concurrency 1,2,4,8` |
+| Keystone | `main` at `075023d7` (Julia-1 and Laya: a build of PR #148, `a33c4f0d`, merged as `8824b622`), `keystone start standalone`, managed limit 108 GiB |
+| Benchmark | shardiolabs-bench 0.3.0, `run --decisions --accuracy --accuracy-sets all --concurrency 1,2,4,8` |
 | Measured | 2026-10-17 to 2026-10-18 |
 
 A decision model does not write text. It reads a text (the *state*) and answers
 typed questions about it (`POST /v1/systemone`): pick one of these options, yes or
 no, a score on a scale. Each answer comes back as a probability for every option, in
-one forward pass. CapyCTL 0.1.5 serves them on llama.cpp v0.7.0 and SGLang 0.5.22,
+one forward pass. Keystone 0.1.5 serves them on llama.cpp v0.7.0 and SGLang 0.5.22,
 the first releases of each that do.
 
-This comparison runs six open decision models, eight deployments, through CapyCTL
+This comparison runs six open decision models, eight deployments, through Keystone
 on one GB10, with the same benchmark for every one: speed at three input sizes and
 three question counts, throughput for 1 to 8 users, and quality on five public test
 sets, about 4,200 requests per deployment.
@@ -52,9 +52,9 @@ sets, about 4,200 requests per deployment.
   llama.cpp decisions/s stays flat from 1 to 8 users, on SGLang it rises 7% to 18%.
   Each extra user waits in line. A request that repeats a text is at most 5% faster:
   neither engine reuses a cached prefix for decisions.
-- **CapyCTL now adds 1 to 2.5 ms per request.** Measured against llama-server
+- **Keystone now adds 1 to 2.5 ms per request.** Measured against llama-server
   launched directly with the same arguments, on `main` after
-  [#152](https://github.com/edurdias/capyctl/pull/152); within the noise for
+  [#152](https://github.com/shardiolabs/keystone/pull/152); within the noise for
   Clef-Flash. The build this run used added 12 to 25 ms, most of Julia-1's 20 ms,
   mainly two synchronous SQLite commits per request, 4.6 ms each on the GB10's
   NVMe. The latencies below were measured with that build.
@@ -73,7 +73,7 @@ sets, about 4,200 requests per deployment.
 | Laya · llama.cpp | 35.9% | 2.0% | 27.0% | 0.0% | **91.4%** | 74.4% | 0.177 | 141 ms | 1.61 | 1.9 GiB |
 
 Decisions/s counts requests of 3 questions about a 2k-token text. Peak memory is
-CapyCTL's measured peak of the engine process (`startup.measured`). Chance is 25% on
+Keystone's measured peak of the engine process (`startup.measured`). Chance is 25% on
 GPQA Diamond and about 2% on API-Bank; the chance-corrected skill is in the
 [tables](bench/summary.md#decision-index-components).
 
@@ -100,16 +100,16 @@ checkpoint's digest on first deploy); lev's and Laya's are from this run, cold o
 The full grid (1, 3 and 5 questions; p50 and p95; amortized per question; input
 tokens) is in the [tables](bench/summary.md#latency).
 
-### CapyCTL's overhead
+### Keystone's overhead
 
 The same launch measured directly at llama-server (same arguments, its own port) and
-through CapyCTL's endpoint, one after the other, 100 requests per point. Before: the
+through Keystone's endpoint, one after the other, 100 requests per point. Before: the
 build this run used ([report](bench/overhead/summary.md)). After: `main` at
-`07ee2ea6`, with [#152](https://github.com/edurdias/capyctl/pull/152) (standalone
+`07ee2ea6`, with [#152](https://github.com/shardiolabs/keystone/pull/152) (standalone
 ledger commits with `synchronous=NORMAL`, the lease closed after the reply, history
 indexes; [results](bench/overhead2/results/)).
 
-| Point, p50 | Julia-1 direct | Julia-1 via CapyCTL | Clef-Flash direct | Clef-Flash via CapyCTL |
+| Point, p50 | Julia-1 direct | Julia-1 via Keystone | Clef-Flash direct | Clef-Flash via Keystone |
 |---|---|---|---|---|
 | 1 question, 200 tokens, before | 7.5 ms | 19.1 ms | 184 ms | 206 ms |
 | 1 question, 200 tokens, after | 7.7 ms | 8.7 ms | 182 ms | 184 ms |
@@ -124,13 +124,13 @@ indexes; [results](bench/overhead2/results/)).
 | Decisions/s, 8 users, before | 4.92 | 4.93 | 1.33 | 1.34 |
 | Decisions/s, 8 users, after | 5.00 | 4.93 | 1.33 | 1.34 |
 
-CapyCTL added 11.6 to 25.4 ms before and adds 1.0 to 2.5 ms after (Julia-1); for
+Keystone added 11.6 to 25.4 ms before and adds 1.0 to 2.5 ms after (Julia-1); for
 Clef-Flash the after difference, −2.3 to +2.2 ms, is within the noise.
 
 ## How it compares with published numbers
 
 Different hardware and request shapes, so these are references, not a ranking. Our
-latencies are through CapyCTL on a GB10; the others are on an RTX PRO 6000 or not
+latencies are through Keystone on a GB10; the others are on an RTX PRO 6000 or not
 stated.
 
 | Number | Published | Ours |
@@ -152,7 +152,7 @@ are here, scored the way its kit scores them; read them as components.
 ## Method
 
 Every deployment ran alone on the machine, one after the other, through
-`capyctl start standalone` with these [deployment files](deployments/). llama.cpp
+`keystone start standalone` with these [deployment files](deployments/). llama.cpp
 reads a decision request's whole input in one batch, so each llama.cpp deployment
 sets `--batch-size` and `--ubatch-size` to its context (16,384 tokens; 8,192 for
 Julia-1 and Laya). A longer input is refused.
@@ -168,7 +168,7 @@ Julia-1 and Laya). A longer input is refused.
 
 Dataset revisions, row hashes and licences are listed at the end of the
 [tables](bench/summary.md). The results files keep row ids, hashes and answers,
-never the rows' text. The capyctl-bench [README](../../tools/capyctl-bench/)
+never the rows' text. The shardiolabs-bench [README](../../tools/shardiolabs-bench/)
 defines every metric.
 
 Checkpoints, all Apache-2.0:
@@ -186,22 +186,22 @@ Not run: vLLM (no release serves `/v1/systemone` yet), TensorFold, the full Deci
 Index, TypeSafe's workflow evaluations, and decision models that need more than one
 machine.
 
-## What the run fixed in CapyCTL
+## What the run fixed in Keystone
 
-- **SGLang 0.5.22 could not start** under CapyCTL: it installs plugins of its own,
-  which CapyCTL's launch guard refused. Fixed in
-  [#147](https://github.com/edurdias/capyctl/pull/147).
+- **SGLang 0.5.22 could not start** under Keystone: it installs plugins of its own,
+  which Keystone's launch guard refused. Fixed in
+  [#147](https://github.com/shardiolabs/keystone/pull/147).
 - **An engine's errors could lock a deployment.** llama.cpp answers an input longer
-  than its batch with HTTP 500. CapyCTL kept each such request counted against the
+  than its batch with HTTP 500. Keystone kept each such request counted against the
   deployment's 32 outstanding requests, and after 32 of them refused everything with
   `429 queue_full`; Julia-1's and Laya's first runs lost their throughput and quality
   tests to it. Now a complete engine error frees its slot once the engine is idle,
   and the client gets the engine's message. Fixed in
-  [#148](https://github.com/edurdias/capyctl/pull/148).
-- **Each request cost 12 to 25 ms of bookkeeping.** CapyCTL made two synchronous
+  [#148](https://github.com/shardiolabs/keystone/pull/148).
+- **Each request cost 12 to 25 ms of bookkeeping.** Keystone made two synchronous
   SQLite commits per request. Changed in
-  [#152](https://github.com/edurdias/capyctl/pull/152): CapyCTL now adds 1 to 2.5 ms
-  ([overhead](#capyctls-overhead)).
+  [#152](https://github.com/shardiolabs/keystone/pull/152): Keystone now adds 1 to 2.5 ms
+  ([overhead](#keystones-overhead)).
 
 ## Recipes
 

@@ -7,13 +7,13 @@
 | Engine | vLLM 0.30.0 in a venv (torch 2.13.0+cu130) |
 | Model | [`microsoft/FrogNano-4B-2609`](https://huggingface.co/microsoft/FrogNano-4B-2609) at `b90468c11a913c1916b4542b4b7a530ec42024a4`, BF16, 9.3 GB |
 | Drafter | none |
-| CapyCTL | `main` at `c5ebc1a` (prints `capyctl 0.1.1`); `capyctl start standalone` |
+| Keystone | `main` at `c5ebc1a` (prints `keystone 0.1.1`); `keystone start standalone` |
 | Measured | 2026-10-03 |
-| Rechecked | 2026-10-04 on CapyCTL `main` at `1f2cfc7`: the same file started and answered, with the same fitted context and the same 14.5 GiB GPU and 4 GiB RAM reservation; CapyCTL now starts vLLM with `--max-num-seqs 32`. The numbers below are from `c5ebc1a` |
+| Rechecked | 2026-10-04 on Keystone `main` at `1f2cfc7`: the same file started and answered, with the same fitted context and the same 14.5 GiB GPU and 4 GiB RAM reservation; Keystone now starts vLLM with `--max-num-seqs 32`. The numbers below are from `c5ebc1a` |
 
-This recipe needs CapyCTL newer than the 0.1.1 release: `main` at `c5ebc1a`
+This recipe needs Keystone newer than the 0.1.1 release: `main` at `c5ebc1a`
 or later, until the next release. The deployment file sets no memory and no
-parsers. CapyCTL picks the tool-call and reasoning parsers from the model
+parsers. Keystone picks the tool-call and reasoning parsers from the model
 family (`qwen3_coder` and `qwen3` for `qwen3_5`), and it sizes vLLM to fit a
 16 GB card. The deployment file itself validates with the 0.1.1 release, which
 is what this repository's check runs.
@@ -29,11 +29,11 @@ The same checkpoint on SGLang 0.5.21:
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 ```bash
-capyctl engine add ~/vllm-0.30.0-venv
+keystone engine add ~/vllm-0.30.0-venv
 ```
 
 ```text
@@ -42,12 +42,12 @@ Registered vllm (vllm 0.30.0)
   Executable     /home/me/vllm-0.30.0-venv/bin/vllm
   Deep park      enabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 2)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 2)
   Published      yes
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -57,13 +57,13 @@ Deployment frognano-4b-vllm created (revision 1)
   Deployment ID       01M41216QQKPA6M0QJHS39S7K3
   Operation           01M41216QQEDQMQ5N5M5CWGASP
   Checkpoint digest   being measured
-the checkpoint digest of frognano-4b-vllm is being measured; `capyctl start deployment frognano-4b-vllm --wait` waits for it and starts the deployment
+the checkpoint digest of frognano-4b-vllm is being measured; `keystone start deployment frognano-4b-vllm --wait` waits for it and starts the deployment
 ```
 
 The first start downloads the checkpoint into the model store:
 
 ```bash
-capyctl start deployment frognano-4b-vllm --wait
+keystone start deployment frognano-4b-vllm --wait
 ```
 
 ```text
@@ -76,7 +76,7 @@ Started frognano-4b-vllm: ready
   Operation   initialize succeeded
 ```
 
-`capyctl status deployment frognano-4b-vllm` names the parsers it chose:
+`keystone status deployment frognano-4b-vllm` names the parsers it chose:
 
 ```text
 Parsers tool calls: qwen3_coder, reasoning: qwen3 (model family qwen3_5)
@@ -110,7 +110,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 {"finish_reason":"tool_calls","tool_calls":[{"function":{"arguments":"{\"city\": \"Lisbon\", \"unit\": \"celsius\"}","name":"get_weather"},"id":"chatcmpl-tool-93e6c5e59748fc52","type":"function"}]}
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -119,20 +119,20 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 | Ready, warm | 77 s (`start` after `stop` finished) |
 | Time to first token | 0.054 s median (0.053 to 0.065) |
 | Decode, one stream | 59.9 tokens/s median (59.9 to 60.5) |
-| Peak memory | 13.1 GiB of GPU memory, whole-card `nvidia-smi`, against the 14.5 GiB GPU and 4 GiB RAM reservation CapyCTL sized for the card (its default startup size); the same at 32k-token prompts, since vLLM allocates its KV cache at start |
-| Context | 116,160 tokens, fitted by CapyCTL |
+| Peak memory | 13.1 GiB of GPU memory, whole-card `nvidia-smi`, against the 14.5 GiB GPU and 4 GiB RAM reservation Keystone sized for the card (its default startup size); the same at 32k-token prompts, since vLLM allocates its KV cache at start |
+| Context | 116,160 tokens, fitted by Keystone |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0`, thinking on (the model's default; the
 first token counted is the first `reasoning` token). Two requests generated
 all 512 tokens; the third finished on its own at 363.
 
-The model runs with deep parking on (CapyCTL's default for vLLM), so
-`capyctl status deployment` warns that vLLM development mode is on.
+The model runs with deep parking on (Keystone's default for vLLM), so
+`keystone status deployment` warns that vLLM development mode is on.
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 4 streams, five rounds each,

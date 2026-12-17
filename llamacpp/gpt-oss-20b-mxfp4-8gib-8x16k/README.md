@@ -1,6 +1,6 @@
 # GPT-OSS-20B MXFP4 on llama.cpp, 8 GiB (8×16k C8)
 
-Measured through published CapyCTL 0.2.3 on a 16 GB RTX 4090 Laptop GPU with **8,430 MiB** pinned in a separate CUDA process (`cudaMalloc(8192 MiB)` + CUDA context), leaving **7,451 MiB (7.28 GiB)** of free physical VRAM before launch. Offloading **15 of 24 MoE layers** to host RAM (`--n-cpu-moe 15`) fits **8 concurrent 16,384-token `q8_0` KV slots** inside **7.05 GiB** (`7,222 MiB`, 226 MiB free under the 7.28 GiB ceiling).
+Measured through published Keystone 0.2.3 on a 16 GB RTX 4090 Laptop GPU with **8,430 MiB** pinned in a separate CUDA process (`cudaMalloc(8192 MiB)` + CUDA context), leaving **7,451 MiB (7.28 GiB)** of free physical VRAM before launch. Offloading **15 of 24 MoE layers** to host RAM (`--n-cpu-moe 15`) fits **8 concurrent 16,384-token `q8_0` KV slots** inside **7.05 GiB** (`7,222 MiB`, 226 MiB free under the 7.28 GiB ceiling).
 
 For faster single-stream speed and 32k context under the same 8 GiB cap, see the companion [8 GiB 1×32k recipe](../gpt-oss-20b-mxfp4-8gib/).
 
@@ -10,24 +10,24 @@ For faster single-stream speed and 32k context under the same 8 GiB cap, see the
 | System | Ubuntu 26.04.1, NVIDIA driver 620.70.10, CUDA 13.5 |
 | Engine | llama.cpp `llama-server` `1.1.1-dev`, commit `8b8662c`, `-DGGML_CUDA=ON` |
 | Model | [`ggml-org/gpt-oss-20b-GGUF`](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF) at `41e8a94d15d62070b36cf4553a0250717ecf46b8`, `gpt-oss-20b-MXFP4.gguf` (11.28 GiB) |
-| CapyCTL | `0.2.3` (`capyctl-0.2.3-linux-x86_64.tar.gz`), `capyctl start standalone` |
+| Keystone | `0.2.3` (`keystone-0.2.3-linux-x86_64.tar.gz`), `keystone start standalone` |
 | Measured | 2026-12-08 |
 
 ## Run it
 
 The manifest pins the GGUF at the commit above, so no manual download is needed: the host
 downloads and verifies it into its model store (`~/models/sources`) on the first start.
-`capyctl start deployment --wait` waits at most 900 s for that download; if it takes longer, the
+`keystone start deployment --wait` waits at most 900 s for that download; if it takes longer, the
 command exits with `model_source_pending` while the download continues, and running it again
 resumes the wait.
 
 ```bash
-capyctl engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
-capyctl deploy model --file deployment.yaml
-capyctl start deployment gpt-oss-20b-8gib-8x16k --wait
+keystone engine add /home/me/llama.cpp/build/bin/llama-server --name llamacpp
+keystone deploy model --file deployment.yaml
+keystone start deployment gpt-oss-20b-8gib-8x16k --wait
 ```
 
-## Measured through CapyCTL 0.2.3 (under 7.28 GiB free-VRAM cap)
+## Measured through Keystone 0.2.3 (under 7.28 GiB free-VRAM cap)
 
 All benchmarks use `temperature: 0` and `reasoning_effort: low`.
 
@@ -42,13 +42,13 @@ All benchmarks use `temperature: 0` and `reasoning_effort: low`.
 | TTFT p50 (1 / 2 / 4 / 8 streams) | 0.786 / 1.75 / 3.12 / 1.42 s |
 | Peak GPU memory (`llama-server`) | **7.05 GiB** (`7,222 MiB`, 226 MiB free under the 7.28 GiB cap), against 7 GiB GPU and 20 GiB RAM reserved |
 
-Full `capyctl-bench 0.3.1` output (2 runs/context point, 2 rounds/concurrency point): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
+Full `shardiolabs-bench 0.3.1` output (2 runs/context point, 2 rounds/concurrency point): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 
 ![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
 
 ## Serving contract
 
-Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the RTX 4090 Laptop GPU without the free-VRAM cap (the checks cover behavior, not memory fit).
+Checked 2026-12-09 through Keystone 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the RTX 4090 Laptop GPU without the free-VRAM cap (the checks cover behavior, not memory fit).
 
 | Manifest | Thinking on | Thinking off | Tool call | JSON schema | Cached prompt tokens, turn 2 / 3 | TTFT, cold → cached | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|---|

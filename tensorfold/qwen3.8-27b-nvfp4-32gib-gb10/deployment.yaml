@@ -1,10 +1,10 @@
 # Qwen3.8-27B NVFP4 on TensorFold 0.6.5 with the DFlash2 drafter, sized to fit
-# 32 GiB once ready; validated on one GB10 machine with CapyCTL's default limits.
-# capyctl deploy model --file deployment.yaml
+# 32 GiB once ready; validated on one GB10 machine with Keystone's default limits.
+# keystone deploy model --file deployment.yaml
 schema_version: 1
 kind: deployment
 name: qwen38-27b-tf
-# The profile `capyctl engine add <tensorfold venv> --approve-option=--drafter
+# The profile `keystone engine add <tensorfold venv> --approve-option=--drafter
 # --approve-path /home/me/drafters` registered.
 engine: tensorfold
 # Downloaded into <models>/sources on first deploy, pinned to this commit.
@@ -12,8 +12,8 @@ model: {hf: nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80}
 devices: [{id: gpu0}]
 # TensorFold cannot free its memory while it runs, so the model never parks.
 residency: restart_only
-# 32 GiB in every phase but `parked`. CapyCTL caps TensorFold at the `ready`
-# bytes (TENSORFOLD_CUDA_MEMORY_LIMIT_GB). With CapyCTL newer than 0.1.2 the
+# 32 GiB in every phase but `parked`. Keystone caps TensorFold at the `ready`
+# bytes (TENSORFOLD_CUDA_MEMORY_LIMIT_GB). With Keystone newer than 0.1.2 the
 # same is `resources: {gpu: 30GiB, ram: 2GiB}`, the form the benchmark ran with.
 resources:
   cold:
@@ -35,7 +35,7 @@ engine_config:
   context_length: 32768
   # Two requests decoded together.
   max_concurrent_requests: 2
-  # The drafter is z-lab/Qwen3.8-27B-DFlash2, downloaded by hand (CapyCTL does
+  # The drafter is z-lab/Qwen3.8-27B-DFlash2, downloaded by hand (Keystone does
   # not download drafters). Change the path to where yours is.
   accept_extra_args: true
   extra_args: [--drafter, /home/me/drafters/Qwen3.8-27B-DFlash2]

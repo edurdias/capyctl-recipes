@@ -7,7 +7,7 @@
 | Engine | llama.cpp `llama-server` built from tag `v0.7.0` (commit `620d222`) |
 | Model | [`nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF) at `e0fecb69cb3e5e4c5e8a056fa2aec98c78e91246` |
 | Drafter | none |
-| CapyCTL | 0.1.3 release (`345806a5`), `capyctl start standalone` |
+| Keystone | 0.1.3 release (`345806a5`), `keystone start standalone` |
 | Measured | 2026-10-16 |
 
 The same model as [the single-user recipe](../nemotron-3.5-bolt-74b-a9b-24gb-gb10/),
@@ -19,9 +19,9 @@ paying off (below), so this recipe spends the memory on slots instead. It holds
 ## Run it
 
 ```bash
-capyctl engine add ~/llamacpp-v0.7.0/build/bin/llama-server --name llamacpp
-capyctl deploy model --file deployment.yaml
-capyctl start deployment nemotron-bolt-shared --wait
+keystone engine add ~/llamacpp-v0.7.0/build/bin/llama-server --name llamacpp
+keystone deploy model --file deployment.yaml
+keystone start deployment nemotron-bolt-shared --wait
 ```
 
 The model directory is the single-user recipe's; no drafter is needed.
@@ -32,12 +32,12 @@ The model directory is the single-user recipe's; no drafter is needed.
 |---|---|
 | Ready time, cold | 5.7 s (checkpoint digest already recorded) |
 | Ready time, warm | 4.6 s |
-| Time to first token, one user | 0.30 s (median, capyctl-bench's prompt set) |
+| Time to first token, one user | 0.30 s (median, shardiolabs-bench's prompt set) |
 | Decode, one user | 37.8 tokens/s |
-| Peak memory | 27.8 GiB measured by CapyCTL against the 30 GiB it reserves |
+| Peak memory | 27.8 GiB measured by Keystone against the 30 GiB it reserves |
 
 Text, tool calls (`get_weather {"city":"Lisbon"}`), images ("Red") and
-streaming pass through CapyCTL, as in the single-user recipe.
+streaming pass through Keystone, as in the single-user recipe.
 
 ## Users at once
 

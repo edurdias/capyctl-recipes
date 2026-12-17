@@ -1,10 +1,10 @@
 # DeepSeek-V4.1-Flash-1017 GSQ-RCO IQ1_M on llama.cpp v1.1.0 (1× NVIDIA GB10)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with DeepSeek-V4.1-Flash-1017 GSQ-RCO IQ1_M (4×32k).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with DeepSeek-V4.1-Flash-1017 GSQ-RCO IQ1_M (4×32k).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| DeepSeek-V4.1-Flash-1017 GSQ-RCO IQ1_M (4×32k) | `deepseek-v41-flash-iq1m-gb10` | 2026-12-13 | hardware=1× NVIDIA GB10 (121.7 GiB usable unified memory), capyctl=0.2.3, engine=llama.cpp v1.1.0 (1715275) |
+| DeepSeek-V4.1-Flash-1017 GSQ-RCO IQ1_M (4×32k) | `deepseek-v41-flash-iq1m-gb10` | 2026-12-13 | hardware=1× NVIDIA GB10 (121.7 GiB usable unified memory), keystone=0.2.3, engine=llama.cpp v1.1.0 (1715275) |
 
 ## Context sweep
 
@@ -149,4 +149,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 2 | 121 |
 | 4 | 121 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Hardware | NVIDIA GeForce RTX 4090 Laptop GPU, 16 GB (CapyCTL card limit 14.7 GiB), 61 GiB RAM, Intel Core i9-14900HX, x86_64 |
+| Hardware | NVIDIA GeForce RTX 4090 Laptop GPU, 16 GB (Keystone card limit 14.7 GiB), 61 GiB RAM, Intel Core i9-14900HX, x86_64 |
 | System | Ubuntu 26.04.1, NVIDIA driver 620.70.10, CUDA 13.5 |
-| Engine | [Atomic Engine](https://github.com/AtomicBot-ai/Atomic-Engine) `0.1.66`, tag `atomic-v0.1.66-r5`: `strata-poly` built by the project's setup from that tag, behind its OpenAI-compatible server, run as a CapyCTL custom engine |
+| Engine | [Atomic Engine](https://github.com/AtomicBot-ai/Atomic-Engine) `0.1.66`, tag `atomic-v0.1.66-r5`: `strata-poly` built by the project's setup from that tag, behind its OpenAI-compatible server, run as a Keystone custom engine |
 | Model | [`unsloth/flint-v1.1-GGUF`](https://huggingface.co/unsloth/flint-v1.1-GGUF) at `3a53d35c54c9cc25c24d535df4d262e10ab04b33`: `flint-v1.1-UD-IQ3_XXS.gguf` (13.58 GiB), and `flint-v1.1-UD-Q3_K_XL.gguf` (17.27 GiB) for the `q3` variants |
-| CapyCTL | `0.2.3`, `capyctl start standalone` |
+| Keystone | `0.2.3`, `keystone start standalone` |
 | Measured | 2026-12-09 |
 
 [Flint 1.1](https://huggingface.co/RecursiveSI/flint-v1.1) is a 39.8B mixture-of-experts
@@ -19,8 +19,8 @@ checkpoint) and 6% ahead of llama.cpp on the same checkpoint at 16 GB, where lla
 the smaller `UD-IQ1_M` is as fast or faster. It serves one request at a time; for concurrent users on a 16 GB card use the
 [llama.cpp 8×16k recipe](../../llamacpp/flint-1.1-iq1m-16gib-8x16k/).
 
-CapyCTL has no built-in Atomic Engine integration. It runs here as a
-[custom engine](../basal-2.0-4.5b-gb10/): a manifest states the command, and CapyCTL keeps
+Keystone has no built-in Atomic Engine integration. It runs here as a
+[custom engine](../basal-2.0-4.5b-gb10/): a manifest states the command, and Keystone keeps
 the process, its memory accounting, the readiness check and the API key.
 
 | Manifest | Card | Checkpoint | Reserved GPU / RAM |
@@ -54,19 +54,19 @@ Edit the four paths in [manifest.yaml](manifest.yaml) (`ATOMIC_ENGINE_DIR`,
 deploy:
 
 ```bash
-capyctl engine add --custom capyctl-atomic-serve --name atomic --manifest manifest.yaml \
+keystone engine add --custom keystone-atomic-serve --name atomic --manifest manifest.yaml \
   --approve-env ATOMIC_VRAM_CAP_MIB --yes
-capyctl deploy model --file deployment-8gib.yaml
-capyctl start deployment flint-1.1-atomic-8gib --wait
+keystone deploy model --file deployment-8gib.yaml
+keystone start deployment flint-1.1-atomic-8gib --wait
 ```
 
 The manifest pins the GGUF, so no manual download is needed: the host downloads and verifies
-it into its model store on the first start. `capyctl start deployment --wait` waits at most
+it into its model store on the first start. `keystone start deployment --wait` waits at most
 900 s for that download; if it takes longer, the command exits with `model_source_pending`
 while the download continues, and running it again resumes the wait.
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 # The key goes to curl on stdin (-H @-), so it never appears in the process arguments.
 curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
   -H 'content-type: application/json' \
@@ -75,10 +75,10 @@ curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
 
 ### What the launcher does
 
-[capyctl-atomic-serve](capyctl-atomic-serve) is the program CapyCTL starts. It finds the
+[keystone-atomic-serve](keystone-atomic-serve) is the program Keystone starts. It finds the
 GGUF in the deployment's model directory, extracts the tokenizer from it once (cached under
-`~/.cache/capyctl-atomic/v2`, published with one rename so a partial extraction is never used), writes the server's run config and replaces itself with Atomic
-Engine's server on the port CapyCTL gave it, with the per-launch key CapyCTL made. The key travels in the `STRATA_API_KEY` environment
+`~/.cache/keystone-atomic/v2`, published with one rename so a partial extraction is never used), writes the server's run config and replaces itself with Atomic
+Engine's server on the port Keystone gave it, with the per-launch key Keystone made. The key travels in the `STRATA_API_KEY` environment
 variable, not in the process arguments, and the launcher exits if it is missing, an
 unfilled placeholder or `none` (which the server would read as "no key").
 
@@ -97,9 +97,9 @@ earlier pass that is not kept in `bench/`. The
 manifest also passes `--kv-whole` (attention caches allocated for the whole context at load)
 and `--prompt-batch 2048`.
 
-## Measured through CapyCTL 0.2.3
+## Measured through Keystone 0.2.3
 
-`capyctl-bench` 0.3.1, `temperature: 0`: 3 runs a context point with 128 output tokens, then
+`shardiolabs-bench` 0.3.1, `temperature: 0`: 3 runs a context point with 128 output tokens, then
 3 rounds of one stream on the benchmark's varied prompts with 512 output tokens. The 8 and
 12 GB tiers ran under an external `cudaMalloc` pin that left 7.05 GiB and 11.28 GiB of the
 card free.
@@ -125,7 +125,7 @@ card free.
 Full output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) ·
 [bench/data.csv](bench/data.csv) · [bench/results/](bench/results/). The ready times, the
 engine's resident host RAM, the free memory left by the pin and the load average quoted
-below were read from `capyctl`, `ps`, `nvidia-smi` and `uptime` during the runs and are not
+below were read from `keystone`, `ps`, `nvidia-smi` and `uptime` during the runs and are not
 in those files.
 
 ![Context decode speed](bench/charts/context-decode_tps.png)
@@ -140,7 +140,7 @@ Read these numbers with the following in mind:
   job on the machine held the one-minute load average between 10 and 19; expect those rows to be
   somewhat low.
 - **One request at a time.** The server queues concurrent requests. With 4 batch slots,
-  launched directly rather than through CapyCTL, the engine reached 210 tokens/s aggregate at
+  launched directly rather than through Keystone, the engine reached 210 tokens/s aggregate at
   4 streams on a 16 GB card (a first pass with no raw record); the llama.cpp recipe, with a
   smaller checkpoint, reaches 347 at 4 and 495 at 8.
 - The 8 and 12 GB figures come from a 16 GB card with part of its memory pinned, not from
@@ -148,7 +148,7 @@ Read these numbers with the following in mind:
 
 ## Serving contract
 
-Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/).
+Checked 2026-12-09 through Keystone 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/).
 
 | Manifest | Thinking | Tool call | JSON schema | Cached prompt tokens, turn 2 | Retrieval | Raw |
 |---|---|---|---|---|---|---|
@@ -166,13 +166,13 @@ Checked 2026-12-09 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../to
 - **Thinking cannot be turned off.** The runs in the table use the verifier's `always_on`
   mode, which sends no switch. In separate runs, neither
   `chat_template_kwargs: {"enable_thinking": false}` (direct launch) nor
-  `reasoning_effort: "none"` (16 GB manifest, through CapyCTL) emptied `reasoning_content`
+  `reasoning_effort: "none"` (16 GB manifest, through Keystone) emptied `reasoning_content`
   ([raw](../../comparisons/flint-1.1-engines-small-cards/bench/contract/thinking-off/)).
   Leave room for thinking in `max_tokens`.
 - **Structured output:** a strict `json_schema` `response_format` returned a matching object.
 - **Prefix caching:** on. The table shows the share of prompt tokens served from cache on
   turn 2 of a conversation with a 2k-token shared prefix.
-- A custom engine has no deep parking and no LMCache in CapyCTL, and a deployment cannot add
+- A custom engine has no deep parking and no LMCache in Keystone, and a deployment cannot add
   engine options: they are fixed in the manifest.
 
 ## Sampling
@@ -183,7 +183,7 @@ including reasoning. The measurements on this page use `temperature: 0`.
 
 ## Accuracy
 
-Through CapyCTL 0.2.3 with the repo's
+Through Keystone 0.2.3 with the repo's
 [chat comparison scorer](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/b18.py)
 and [pinned inputs](../../comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/accuracy/),
 `temperature: 0`:

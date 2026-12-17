@@ -32,15 +32,15 @@ recipes.
 | TensorFold | int4 (23.3 GiB) | ruled out: no checkpoint fits | ruled out | ruled out | ruled out |
 | Transformers | none | ruled out: the model card states that Transformers modeling code is not included yet | | | |
 
-"Direct launch" cells ran the engine's own server without CapyCTL, as a first pass to choose
+"Direct launch" cells ran the engine's own server without Keystone, as a first pass to choose
 what to measure properly. Their speed and memory figures were read from those runs as they
 happened and have no raw record in [bench/](bench/); they are not comparable digit for digit
-with the CapyCTL rows, and the "under CPU load" cells ran while another job used the CPU.
+with the Keystone rows, and the "under CPU load" cells ran while another job used the CPU.
 The direct-launch accuracy runs do have raw records ([bench/accuracy/](bench/accuracy/)).
 
-## One stream, through CapyCTL 0.2.3
+## One stream, through Keystone 0.2.3
 
-Decode speed in tokens/s by prompt size (`capyctl-bench` 0.3.1, 3 runs a point, 128 output
+Decode speed in tokens/s by prompt size (`shardiolabs-bench` 0.3.1, 3 runs a point, 128 output
 tokens, `temperature: 0`), then one stream on the benchmark's varied prompts (512 output
 tokens, median of 3 rounds). All six runs used a 32k context and ran back to back on a quiet
 machine. The 8 and 12 GB tiers ran under an external `cudaMalloc` pin that left 7.05 GiB and
@@ -85,7 +85,7 @@ Time to first token in seconds:
 
 ## Concurrency at 16 GB
 
-llama.cpp `UD-IQ1_M`, 8×16k, through CapyCTL, varied prompts, 512 output tokens:
+llama.cpp `UD-IQ1_M`, 8×16k, through Keystone, varied prompts, 512 output tokens:
 
 | Streams | 1 | 2 | 4 | 8 |
 |---|---|---|---|---|
@@ -106,15 +106,15 @@ GSM8K (250 pinned questions, 4,096-token cap) and 30 tool calls (2,048-token cap
 
 | Engine | Checkpoint | Launched | GSM8K | Truncated | Tool calls |
 |---|---|---|---|---|---|
-| Atomic Engine | `UD-IQ3_XXS` | through CapyCTL, 8 GB tier | **242/250 (96.8%)** | 0 | 29/30 |
-| Atomic Engine | `UD-Q3_K_XL` | through CapyCTL, 16 GB tier (GSM8K) and 8 GB tier (tool calls) | 239/250 (95.6%) | 0 | 29/30 |
-| llama.cpp | `UD-IQ1_M`, 8×16k | through CapyCTL, 8 streams | 234/250 (93.6%) | 6 | 29/30 |
+| Atomic Engine | `UD-IQ3_XXS` | through Keystone, 8 GB tier | **242/250 (96.8%)** | 0 | 29/30 |
+| Atomic Engine | `UD-Q3_K_XL` | through Keystone, 16 GB tier (GSM8K) and 8 GB tier (tool calls) | 239/250 (95.6%) | 0 | 29/30 |
+| llama.cpp | `UD-IQ1_M`, 8×16k | through Keystone, 8 streams | 234/250 (93.6%) | 6 | 29/30 |
 | Atomic Engine | `UD-IQ3_XXS` | directly | 242/250 (96.8%) | 0 | 29/30 |
 | llama.cpp | `UD-IQ3_XXS` | directly | 237/250 (94.8%) | 5 | 29/30 |
 | llama.cpp | `UD-Q2_K_XL` | directly | 235/250 (94.0%) | 7 | not run at this cap |
 | llama.cpp | `UD-IQ1_M` | directly | 234/250 (93.6%) | 8 | not run at this cap |
 
-Raw results for the direct launches are in [bench/accuracy/](bench/accuracy/); the CapyCTL
+Raw results for the direct launches are in [bench/accuracy/](bench/accuracy/); the Keystone
 runs are with [each](../../custom/flint-1.1-atomic/bench/accuracy/)
 [recipe](../../llamacpp/flint-1.1-iq1m-16gib-8x16k/bench/).
 
@@ -127,7 +127,7 @@ runs are with [each](../../custom/flint-1.1-atomic/bench/accuracy/)
 
 ## Serving contract
 
-Every deployment measured through CapyCTL passes the six
+Every deployment measured through Keystone passes the six
 [chat-contract](../../tools/chat-contract/) checks (llama.cpp single-stream cells in
 [bench/contract/](bench/contract/); the recipes carry their own): reasoning arrives in
 `reasoning_content`, a tool call returns `finish_reason: tool_calls`, a strict `json_schema`
@@ -139,13 +139,13 @@ Those runs use the verifier's `always_on` mode, which sends no switch. Thinking 
 turned off in the three runs that did send one
 ([bench/contract/thinking-off/](bench/contract/thinking-off/)): with
 `chat_template_kwargs: {"enable_thinking": false}` on both engines (direct launch) and with
-`reasoning_effort: "none"` on Atomic Engine through CapyCTL, `reasoning_content` came back
+`reasoning_effort: "none"` on Atomic Engine through Keystone, `reasoning_content` came back
 with the same 67 characters as with no switch. `reasoning_effort: "none"` was not tried on
 llama.cpp.
 
-## What running Atomic Engine through CapyCTL costs
+## What running Atomic Engine through Keystone costs
 
-CapyCTL has no built-in Atomic Engine integration; the recipe registers it as a custom
+Keystone has no built-in Atomic Engine integration; the recipe registers it as a custom
 engine with a launcher. Compared with the llama.cpp recipe that means: a separate install
 (checkout, binary, Python environment) and four paths to edit; engine options fixed in the
 manifest; no deep parking and no LMCache; a VRAM cap enforced through the launcher rather
@@ -154,10 +154,10 @@ lists Flint as experimental.
 
 ## Hardware and versions
 
-- NVIDIA GeForce RTX 4090 Laptop GPU 16 GB (CapyCTL card limit 14.7 GiB), 61 GiB RAM, Intel
+- NVIDIA GeForce RTX 4090 Laptop GPU 16 GB (Keystone card limit 14.7 GiB), 61 GiB RAM, Intel
   Core i9-14900HX, x86_64, Ubuntu 26.04.1, driver 620.70.10, CUDA 13.5. The 8 and 12 GB
   figures come from this card with part of its memory pinned, not from 8 and 12 GB cards.
-- CapyCTL 0.2.3. llama.cpp `llama-server` `1.1.1-dev`, commit `8b8662c`.
+- Keystone 0.2.3. llama.cpp `llama-server` `1.1.1-dev`, commit `8b8662c`.
 - Atomic Engine `0.1.66`, tag `atomic-v0.1.66-r5`, `strata-poly` built from that tag by the
   project's setup, served by its OpenAI-compatible server.
 - Checkpoints: `unsloth/flint-v1.1-GGUF` at `3a53d35c54c9cc25c24d535df4d262e10ab04b33`.

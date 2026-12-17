@@ -1,11 +1,11 @@
 # Qwen3.8-27B: TensorFold 0.6.2 vs 0.6.3
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.2.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.2.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| TensorFold 0.6.2 | `qwen38-tf062` | 2026-10-02 | gpu=GB10, engine=tensorfold, engine_version=0.6.2, capyctl=74a9b9b, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4, parallel=8, passes=2, interleaved 0.6.2, 0.6.3, 0.6.2, 0.6.3; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
-| TensorFold 0.6.3 | `qwen38-tf063` | 2026-10-02 | gpu=GB10, engine=tensorfold, engine_version=0.6.3, capyctl=74a9b9b, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4, parallel=8, passes=2, interleaved 0.6.2, 0.6.3, 0.6.2, 0.6.3; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
+| TensorFold 0.6.2 | `qwen38-tf062` | 2026-10-02 | gpu=GB10, engine=tensorfold, engine_version=0.6.2, keystone=74a9b9b, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4, parallel=8, passes=2, interleaved 0.6.2, 0.6.3, 0.6.2, 0.6.3; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
+| TensorFold 0.6.3 | `qwen38-tf063` | 2026-10-02 | gpu=GB10, engine=tensorfold, engine_version=0.6.3, keystone=74a9b9b, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4, parallel=8, passes=2, interleaved 0.6.2, 0.6.3, 0.6.2, 0.6.3; each a fresh warm start, context_sweep_deployment=context_length 262144, otherwise identical |
 
 ## Context sweep
 
@@ -123,4 +123,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 4 | 28.2 | 28.5 (+0.7%) |
 | 8 | 29.6 | 29.6 (+0.0%) |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

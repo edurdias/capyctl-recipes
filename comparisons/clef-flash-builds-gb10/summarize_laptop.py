@@ -7,8 +7,8 @@ import statistics
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "tools" / "capyctl-bench"))
-import capyctl_bench as bench
+sys.path.insert(0, str(HERE.parents[1] / "tools" / "shardiolabs-bench"))
+import shardiolabs_bench as bench
 
 
 def main():

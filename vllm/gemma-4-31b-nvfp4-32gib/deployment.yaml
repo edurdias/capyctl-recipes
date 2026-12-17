@@ -1,5 +1,5 @@
 # Gemma 4 31B NVFP4 (RedHatAI) on vLLM 0.34.0, sized for 32 GiB (64k ctx, C8)
-# capyctl deploy model --file vllm/gemma-4-31b-nvfp4-32gib/deployment.yaml
+# keystone deploy model --file vllm/gemma-4-31b-nvfp4-32gib/deployment.yaml
 schema_version: 1
 kind: deployment
 name: gemma4-31b-nvfp4-32gib
@@ -18,7 +18,7 @@ engine_config:
   max_concurrent_requests: 8
   # 8 GiB FP8 KV cache: 117,064 tokens (1.79x at 65,536 ctx; 8 concurrent streams).
   # Measured on GB10 (29.85 GiB VLLM::EngineCore allocation). On a discrete 32 GiB GPU,
-  # CapyCTL 0.2.3's derived default charge (33.08 GiB) exceeds the 8% standalone reserve
+  # Keystone 0.2.3's derived default charge (33.08 GiB) exceeds the 8% standalone reserve
   # (29.44 GiB managed); see README.md for the standalone policy / kv_cache override.
   memory: {kv_cache: 8GiB}
   vllm: {tool_call_parser: gemma4, reasoning_parser: gemma4}

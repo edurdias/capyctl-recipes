@@ -1,10 +1,10 @@
 # MiMo-V2.6-Flash MXFP4 on vLLM 0.34.0 + native MTP k=1 (2× NVIDIA GB10)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with vLLM 0.34.0 MXFP4 + native MTP k=1 (Marlin MoE, 2× NVIDIA GB10).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with vLLM 0.34.0 MXFP4 + native MTP k=1 (Marlin MoE, 2× NVIDIA GB10).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| vLLM 0.34.0 MXFP4 + native MTP k=1 (Marlin MoE, 2× NVIDIA GB10) | `mimo-v2.6-flash-mxfp4-2xgb10` | 2026-12-12 | capyctl=0.2.3, gpu=2xGB10 |
+| vLLM 0.34.0 MXFP4 + native MTP k=1 (Marlin MoE, 2× NVIDIA GB10) | `mimo-v2.6-flash-mxfp4-2xgb10` | 2026-12-12 | keystone=0.2.3, gpu=2xGB10 |
 
 ## Context sweep
 
@@ -109,4 +109,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 48.6 |
 | 8 | 70.7 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

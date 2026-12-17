@@ -3,7 +3,7 @@
 # request, print the reply, stop. Usage: [ENV=..] bisect.sh <label> [vllm args...]
 set -uo pipefail
 label=$1; shift
-M=~/models/qwen3.8-27b-capyctl-nvfp4
+M=~/models/qwen3.8-27b-keystone-nvfp4
 log=~/fanout/bisect-$label.log
 ~/vllm-0.32.0-venv/bin/vllm serve "$M" --served-model-name m --host 127.0.0.1 --port 18800 \
   --max-model-len 8192 --max-num-seqs 4 --language-model-only --gpu-memory-utilization 0.45 "$@" >"$log" 2>&1 &

@@ -9,7 +9,7 @@ Two-node `TP=2, PP=1` deployment of **GLM-5.3-Flash** (320B total / 18B active h
 
 | Field | Value |
 |---|---|
-| CapyCTL | `0.2.3` |
+| Keystone | `0.2.3` |
 | Engine | `vLLM 0.34.0` (`CUDA 13.0`, `FlashInfer 0.7.3`, `NCCL 2.30.7`, `FLASHINFER_MLA_SPARSE_SM120`, `FLASHINFER_CUTLASS` NVFP4 MoE) |
 | Checkpoint | `RedHatAI/GLM-5.3-Flash-NVFP4` @ `6550832d4233ac6159a42a851768349096d8f1ff` (184.26 GiB weights / 184.29 GiB pinned manifest, 10 weight shards + `model_mtp.safetensors`, zero `.py` files, MIT) |
 | Speculative decoding | Native `glm5_next_mtp`, `num_speculative_tokens: 3` (weights bundled in `model_mtp.safetensors`) |
@@ -19,21 +19,21 @@ Two-node `TP=2, PP=1` deployment of **GLM-5.3-Flash** (320B total / 18B active h
 
 ## Prerequisites & Quickstart
 
-1. Enroll two GB10 hosts with a CapyCTL `0.2.3+` server, with each host's unified `managed_limit` set to at least `112GiB` (`free_reserve: 4GiB`) and `resource_policy.groups.peer_address` set to the private 200GbE RoCE interface address.
+1. Enroll two GB10 hosts with a Keystone `0.2.3+` server, with each host's unified `managed_limit` set to at least `112GiB` (`free_reserve: 4GiB`) and `resource_policy.groups.peer_address` set to the private 200GbE RoCE interface address.
 2. Register `vLLM 0.34.0` on **both** hosts approving `--speculative-config`:
 
 ```bash
-capyctl engine add /path/to/vllm-0.34.0-venv --approve-option=--speculative-config
+keystone engine add /path/to/vllm-0.34.0-venv --approve-option=--speculative-config
 ```
 
-3. Copy `vllm/glm-5.3-flash-nvfp4-2xgb10/deployment.yaml` and replace `placement.hosts` (`host-a`, `host-b`) with your two enrolled GB10 host names. In CapyCTL `0.2.3`, omitting `placement.hosts` on `tensor_parallel: 2` requests two GPUs on a single host and is rejected on single-GPU unified-memory GB10 hosts.
+3. Copy `vllm/glm-5.3-flash-nvfp4-2xgb10/deployment.yaml` and replace `placement.hosts` (`host-a`, `host-b`) with your two enrolled GB10 host names. In Keystone `0.2.3`, omitting `placement.hosts` on `tensor_parallel: 2` requests two GPUs on a single host and is rejected on single-GPU unified-memory GB10 hosts.
 4. Deploy from your edited copy (both hosts download and verify the pinned 184.29 GiB manifest / 184.26 GiB weights on first start):
 
 ```bash
-capyctl deploy model --file /path/to/your-deployment.yaml --activate --wait
+keystone deploy model --file /path/to/your-deployment.yaml --activate --wait
 ```
 
-5. Query through the CapyCTL inference listener (API key passed on stdin so it never appears in process arguments):
+5. Query through the Keystone inference listener (API key passed on stdin so it never appears in process arguments):
 
 ```bash
 curl -sS http://127.0.0.1:8443/v1/chat/completions \
@@ -43,7 +43,7 @@ curl -sS http://127.0.0.1:8443/v1/chat/completions \
     "messages": [{"role": "user", "content": "What is 17 * 23? Reply with just the number."}],
     "temperature": 0
   }'
-Authorization: Bearer $CAPYCTL_API_KEY
+Authorization: Bearer $KEYSTONE_API_KEY
 EOF
 ```
 
@@ -52,9 +52,9 @@ EOF
 
 ## Memory & Interconnect
 
-Measured during the 2026-12-11 CapyCTL `0.2.3` qualification run (`nvidia-smi` compute-app snapshots and `/sys/class/infiniband/*/ports/1/counters/*`, recorded outside `bench/`):
+Measured during the 2026-12-11 Keystone `0.2.3` qualification run (`nvidia-smi` compute-app snapshots and `/sys/class/infiniband/*/ports/1/counters/*`, recorded outside `bench/`):
 
-- **CapyCTL admission bounds:** `memory: {request: 108GiB, kv_cache: 6GiB, startup: 110GiB}` (`109.2 GiB` ready charge, `111.2 GiB` startup charge per host).
+- **Keystone admission bounds:** `memory: {request: 108GiB, kv_cache: 6GiB, startup: 110GiB}` (`109.2 GiB` ready charge, `111.2 GiB` startup charge per host).
 - **Startup observed resident memory:** `106,584 MiB` (`104.1 GiB`) on both `Worker_TP0` and `Worker_TP1`.
 - **Max observed resident memory (post-qualification snapshot after C8 + GSM8K-250):** `106,614 MiB` (`104.1 GiB`) on both `Worker_TP0` and `Worker_TP1` (`+30 MiB` over startup).
 - **KV cache pool:** `398,998` tokens (`6.09×` 65,536-token context; shared KV pool across up to 8 active streams, from vLLM engine startup log).
@@ -62,7 +62,7 @@ Measured during the 2026-12-11 CapyCTL `0.2.3` qualification run (`nvidia-smi` c
 
 ## Performance
 
-### Context Sweep (`capyctl-bench 0.3.1`, C1)
+### Context Sweep (`shardiolabs-bench 0.3.1`, C1)
 
 From [bench/results.json](bench/results.json) and [bench/summary.md](bench/summary.md) (3 runs per context point, `128` output tokens, median reported; charts in [bench/report.html](bench/report.html)):
 
@@ -73,7 +73,7 @@ From [bench/results.json](bench/results.json) and [bench/summary.md](bench/summa
 | 24k | 33.6 | 1,833 | 13.2 | 29.7 |
 | 48k | 31.4 | 1,829 | 26.4 | 31.8 |
 
-### Short-Prompt Concurrency (`capyctl-bench 0.3.1`)
+### Short-Prompt Concurrency (`shardiolabs-bench 0.3.1`)
 
 From [bench/results.json](bench/results.json) (3 rounds per level, `128` output tokens, median reported):
 

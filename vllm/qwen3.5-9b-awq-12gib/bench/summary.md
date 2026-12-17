@@ -1,10 +1,10 @@
 # Qwen3.5-9B AWQ-4bit on vLLM 0.35.0 (projected 12 GiB fit, measured on RTX 4090 Laptop 16 GB)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen3.5-9B AWQ-4bit (vLLM 0.35.0, projected 12 GiB fit, measured on RTX 4090 Laptop 16 GB).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen3.5-9B AWQ-4bit (vLLM 0.35.0, projected 12 GiB fit, measured on RTX 4090 Laptop 16 GB).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Qwen3.5-9B AWQ-4bit (vLLM 0.35.0, projected 12 GiB fit, measured on RTX 4090 Laptop 16 GB) | `qwen35-9b-awq-vllm` | 2026-12-11 | capyctl=0.2.3, engine=vllm-0.35.0, gpu=RTX-4090-Laptop-16GB, model_revision=e4d2d39cede8c5d1716d824cd843e2889c648083 |
+| Qwen3.5-9B AWQ-4bit (vLLM 0.35.0, projected 12 GiB fit, measured on RTX 4090 Laptop 16 GB) | `qwen35-9b-awq-vllm` | 2026-12-11 | keystone=0.2.3, engine=vllm-0.35.0, gpu=RTX-4090-Laptop-16GB, model_revision=e4d2d39cede8c5d1716d824cd843e2889c648083 |
 
 ## Context sweep
 
@@ -148,4 +148,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 10.8 |
 | 8 | 10.8 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

@@ -11,7 +11,7 @@ p.add_argument('--credentials', required=True)
 p.add_argument('--model', required=True)
 p.add_argument('--out', type=Path, required=True)
 a = p.parse_args()
-helper = Path(__file__).resolve().parents[2]/'tools/capyctl-bench/capyctl_bench.py'
+helper = Path(__file__).resolve().parents[2]/'tools/shardiolabs-bench/shardiolabs_bench.py'
 spec = importlib.util.spec_from_file_location('bench', helper)
 bench = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bench)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure the published 4096-context recipe using shared capyctl-bench timings.
+"""Measure the published 4096-context recipe using shared shardiolabs-bench timings.
 
 No engine launches, retries, authentication, or background traffic. Output contains
 prompts, generated deltas, numeric usage, timings, and label-free metric snapshots;
@@ -258,7 +258,7 @@ def run(args, cb, prompts, prompt_digest):
                      "unrecorded_warmup_rounds_per_level": 1, "max_tokens": MAX_TOKENS,
                      "temperature": 0, "context_limit": CONTEXT_LIMIT, "prime_control_runs": 5},
         "definitions": {
-            "decode_tps": "shared capyctl-bench: (reported completion_tokens - 1) / (last text delta time - first text delta time); content and reasoning included",
+            "decode_tps": "shared shardiolabs-bench: (reported completion_tokens - 1) / (last text delta time - first text delta time); content and reasoning included",
             "decode_tps_level": "median per-request decode_tps over all recorded requests at this concurrency",
             "aggregate_tps_round": "sum(reported completion_tokens) / (max(sent_at + total_s) - min(sent_at)) across all requests in one round",
             "aggregate_tps_level": "median of the three recorded round aggregate_tps values",
@@ -341,13 +341,13 @@ def main():
     if (parsed.scheme not in ("http", "https") or not parsed.hostname or not parsed.path.endswith("/v1")
             or parsed.query or parsed.fragment or parsed.username or parsed.password):
         parser.error("--endpoint must be an HTTP(S) URL ending in /v1 without credentials, query, or fragment")
-    benchmark = args.recipes / "tools/capyctl-bench/capyctl_bench.py"
-    spec = importlib.util.spec_from_file_location("capyctl_bench", benchmark)
+    benchmark = args.recipes / "tools/shardiolabs-bench/shardiolabs_bench.py"
+    spec = importlib.util.spec_from_file_location("shardiolabs_bench", benchmark)
     cb = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = cb
     spec.loader.exec_module(cb)
     install_output_capture(cb)
-    prompt_file = args.recipes / "tools/capyctl-bench/prompts.json"
+    prompt_file = args.recipes / "tools/shardiolabs-bench/prompts.json"
     prompts = cb.load_prompts(prompt_file)
     run(args, cb, prompts, hashlib.sha256(prompt_file.read_bytes()).hexdigest())
     print(json.dumps({"status": "complete", "out": str(args.out)}))

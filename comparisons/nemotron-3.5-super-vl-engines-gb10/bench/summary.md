@@ -1,15 +1,15 @@
 # Nemotron 3.5 Super VL 120B-A12B on one GB10: vLLM 0.31.0 against llama.cpp v0.7.0
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with Super VL NVFP4, vLLM 0.31.0, LiLiCorr 7.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with Super VL NVFP4, vLLM 0.31.0, LiLiCorr 7.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 7 | `supervl-vllm` | 2026-10-16 | capyctl=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
-| Super VL NVFP4, vLLM 0.31.0, MTP 5 | `supervl-vllm-mtp5` | 2026-10-16 | capyctl=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
-| Super VL NVFP4, LiLiCorr 5, ubatch 2048 | `supervl-lc5-ub2048` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Super VL Q4_0, LiLiCorr 5, ubatch 2048 | `supervl-q4-lc5` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Super VL NVFP4, LiLiCorr 7 | `nemotron-super-vl` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
-| Super VL NVFP4, no drafter | `supervl-nodraft` | 2026-10-16 | capyctl=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Super VL NVFP4, vLLM 0.31.0, LiLiCorr 7 | `supervl-vllm` | 2026-10-16 | keystone=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
+| Super VL NVFP4, vLLM 0.31.0, MTP 5 | `supervl-vllm-mtp5` | 2026-10-16 | keystone=0.1.3, engine=vllm-0.31.0, gpu=GB10 |
+| Super VL NVFP4, LiLiCorr 5, ubatch 2048 | `supervl-lc5-ub2048` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Super VL Q4_0, LiLiCorr 5, ubatch 2048 | `supervl-q4-lc5` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Super VL NVFP4, LiLiCorr 7 | `nemotron-super-vl` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
+| Super VL NVFP4, no drafter | `supervl-nodraft` | 2026-10-16 | keystone=0.1.3, engine=llama.cpp-0.7.0+620d222, gpu=GB10 |
 
 ## Context sweep
 
@@ -162,4 +162,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 |---|---|---|---|---|---|---|
 | 1 | 99.9 | 95.0 (-4.9%) | 91.8 (-8.1%) | 84.1 (-15.8%) | 86.7 (-13.2%) | 84.1 (-15.8%) |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

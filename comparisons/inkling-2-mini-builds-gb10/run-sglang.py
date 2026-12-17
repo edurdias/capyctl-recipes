@@ -30,7 +30,7 @@ p.add_argument('--quality-only', action='store_true', help='Reuse completed spee
 p.add_argument('--context-prompts', type=Path, help='Reuse exact seeded prompts across tuning settings')
 p.add_argument('--resume-screen', type=Path, help='Extend this exact engine setting without rerunning screen cases')
 a = p.parse_args()
-checkpoint = Path.home()/'models'/('Inkling-2-Mini-capyctl-fp8attn' if 'fp8' in a.key else 'Inkling-2-Mini-ed40e7da')
+checkpoint = Path.home()/'models'/('Inkling-2-Mini-keystone-fp8attn' if 'fp8' in a.key else 'Inkling-2-Mini-ed40e7da')
 revision = 'ed40e7da625f594fc9c4990f5f66be24873c22d7'
 if gpu_pids():
     raise SystemExit('occupied GPU; no launch')
@@ -63,7 +63,7 @@ if a.key.endswith('dspark'):
     opt = {name: '1' for name in ('SGLANG_OPT_INKLING2_VERIFY_REL_BIAS_KERNEL',
            'SGLANG_OPT_DSV41_DSPARK_MID_FOLD', 'SGLANG_OPT_DSV41_DSPARK_PREPARE_INPUTS_ONCE',
            'SGLANG_OPT_DSV41_DSPARK_SKIP_PREFILLED_INPUTS')}
-result = {'key': a.key, 'checkpoint': ('capyctl-fp8-attention:' if 'fp8' in a.key else 'thinkingmachines/Inkling-2-Mini@')+revision,
+result = {'key': a.key, 'checkpoint': ('keystone-fp8-attention:' if 'fp8' in a.key else 'thinkingmachines/Inkling-2-Mini@')+revision,
           'argv': argv, 'environment': {'MAX_JOBS': '2', **opt}, 'status': 'started',
           'memory_before': memory_fields(), 'quality_scope': 'full' if a.full else 'screen-50',
           'completed_phases': []}

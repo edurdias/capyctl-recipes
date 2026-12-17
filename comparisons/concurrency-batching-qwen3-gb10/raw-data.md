@@ -1,6 +1,6 @@
 # Raw evidence
 
-The full per-request evidence behind every row of [`bench/results.json`](bench/results.json) is attached to the data-only release [`data/concurrency-batching-qwen3-gb10`](https://github.com/edurdias/capyctl-recipes/releases/tag/data/concurrency-batching-qwen3-gb10). It is kept out of Git history because it is about 434 MB compressed (7.5 GB uncompressed).
+The full per-request evidence behind every row of [`bench/results.json`](bench/results.json) is attached to the data-only release [`data/concurrency-batching-qwen3-gb10`](https://github.com/shardiolabs/recipes/releases/tag/data/concurrency-batching-qwen3-gb10). It is kept out of Git history because it is about 434 MB compressed (7.5 GB uncompressed).
 
 | Archive | Size | Contents |
 |---|---:|---|
@@ -16,7 +16,7 @@ The full per-request evidence behind every row of [`bench/results.json`](bench/r
 ## Download and verify
 
 ```bash
-gh release download data/concurrency-batching-qwen3-gb10 -R edurdias/capyctl-recipes -D raw
+gh release download data/concurrency-batching-qwen3-gb10 -R shardiolabs/recipes -D raw
 cd raw && sha256sum -c ../bench/SHA256SUMS
 zstd -dc --long=27 ceiling-vllm.tar.zst | tar -xf -
 ```
@@ -27,7 +27,7 @@ zstd -dc --long=27 ceiling-vllm.tar.zst | tar -xf -
 
 | File | Contents |
 |---|---|
-| `requests.jsonl` | One record per request: send/end times, HTTP status and headers, CapyCTL timing, usage, assembled content, chunk offsets and every SSE chunk as received (`raw_chunks`, base64) |
+| `requests.jsonl` | One record per request: send/end times, HTTP status and headers, Keystone timing, usage, assembled content, chunk offsets and every SSE chunk as received (`raw_chunks`, base64) |
 | `result.json` | The cohort summary that `bench/results.json` was built from |
 | `telemetry.jsonl` | Management load samples (router, engine running/waiting, KV use) and host memory, pressure and process samples |
 | `status-before.json`, `status-after.json` | Deployment status around the cohort, including the measured checkpoint identity |
@@ -44,4 +44,4 @@ The archives are the original files with only these substitutions:
 - every non-loopback IPv4 address became `192.0.2.1`;
 - the GPU's unique ID became `GPU-00000000-0000-0000-0000-000000000000`.
 
-The private harness files (host enrollment, SSH and address configuration) are not included. No engine key or other credential was ever recorded. CapyCTL's random host, deployment and request IDs, checkpoint digests and engine environment names are unchanged. Raw SSE chunks were checked for the same identifiers and needed no change, so their bytes are as received.
+The private harness files (host enrollment, SSH and address configuration) are not included. No engine key or other credential was ever recorded. Keystone's random host, deployment and request IDs, checkpoint digests and engine environment names are unchanged. Raw SSE chunks were checked for the same identifiers and needed no change, so their bytes are as received.

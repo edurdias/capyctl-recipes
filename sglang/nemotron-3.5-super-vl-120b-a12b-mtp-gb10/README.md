@@ -16,30 +16,30 @@ I elect NVIDIA's unchanged checkpoint on SGLang 0.5.22 with native MTP and the m
 | Context setting | 73,728 total tokens: the 65,536-token qualified input plus 8,192 output tokens (measured runs used 114,688; lowered so the engine rejects much longer inputs) |
 | Measured | Managed: 2026-11-30, main 678a5159; published native: 2026-11-23; greedy/default thinking |
 
-## Run through CapyCTL
+## Run through Keystone
 
-I tested ordinary managed deployments on CapyCTL main `678a5159da7a720c1c680a545f91dab0842f93b8` on 2026-11-30. Its version string is `0.2.0-rc.1`, but I measured that main build, **not the published candidate**. This recipe requires **0.2.0-rc.2 or later**, the first published version with fixed engine memory shares.
+I tested ordinary managed deployments on Keystone main `678a5159da7a720c1c680a545f91dab0842f93b8` on 2026-11-30. Its version string is `0.2.0-rc.1`, but I measured that main build, **not the published candidate**. This recipe requires **0.2.0-rc.2 or later**, the first published version with fixed engine memory shares.
 
-I served a local copy of the same pinned revision. The `model.hf` form in `deployment.yaml` is the portable source declaration, not a completed managed-download receipt. CapyCTL's Nemotron download started correctly, including the empty publisher file, but I cancelled it before completion. I did not qualify Inkling Hub provisioning.
+I served a local copy of the same pinned revision. The `model.hf` form in `deployment.yaml` is the portable source declaration, not a completed managed-download receipt. Keystone's Nemotron download started correctly, including the empty publisher file, but I cancelled it before completion. I did not qualify Inkling Hub provisioning.
 
 Run only this engine on an otherwise idle machine, without a tighter memory cgroup. Managed admission and startup-overrun enforcement are not allocator caps. I used independent memory/process guards; polling cannot guarantee prevention of a freeze. On the tested build, a stop during loading waits behind initialization: it was accepted but processes remained after 120 seconds. I do not rely on stop as an emergency memory-recovery control or promise different behavior in an untested candidate.
 
 Use the unpatched SGLang 0.5.22 installation. I keep share 0.78, declared startup 89 GiB, 73,728 context, two running slots, 262,144 pooled tokens and 32 BF16 Mamba states. FP8 KV, FlashInfer, 1,024/8,192 prefill, EAGLE steps 3/top-k 1/draft tokens 4 and both parsers are recorded in the YAML. The 89 GiB declaration rounds the published whole-host peak upward; the cold/Ready charge is 90.25 GiB. It requires 101 GiB managed and 20 GiB free reserve (at least 110.25 GiB available at admission).
 
 ```sh
-capyctl engine add /home/me/sglang-0.5.22-venv/bin/python \
+keystone engine add /home/me/sglang-0.5.22-venv/bin/python \
   --name sglang-super --deep-park disabled --drift refuse \
   --allow-remote-code --approve-env MAX_JOBS
-capyctl start standalone --set host.lifecycle.activation=explicit \
+keystone start standalone --set host.lifecycle.activation=explicit \
   --set host.lmcache=off --set host.resource_policy.queue.request_deadline=2400s \
   --set host.resource_policy.memory.system.managed_limit=101GiB \
   --set host.resource_policy.memory.system.free_reserve=20GiB
 # In another terminal:
-capyctl deploy model --file deployment.yaml
-capyctl start deployment nemotron-super --wait
+keystone deploy model --file deployment.yaml
+keystone start deployment nemotron-super --wait
 ```
 
-No extra option/path approval is needed. Remote-code approval and exact-name MAX_JOBS approval are required. CapyCTL owns PATH, bytecode policy, private listener, authentication and protected logging. I observed Ready, collected and streamed answers `42`, native usage/SSE completion and a structured Paris weather call. Stop/restart frees and reloads the engine; parking is not qualified.
+No extra option/path approval is needed. Remote-code approval and exact-name MAX_JOBS approval are required. Keystone owns PATH, bytecode policy, private listener, authentication and protected logging. I observed Ready, collected and streamed answers `42`, native usage/SSE completion and a structured Paris weather call. Stop/restart frees and reloads the engine; parking is not qualified.
 
 ## Managed against published
 
@@ -59,7 +59,7 @@ No extra option/path approval is needed. Remote-code approval and exact-name MAX
 |---|---:|---:|
 | Availability-derived peak host use, GiB | 88.077 | 87.881 |
 | Minimum MemAvailable, GiB | 33.612 | 33.809 |
-| CapyCTL reported startup peak, GiB | Not measured | 82.617 cold / 83.729 restart |
+| Keystone reported startup peak, GiB | Not measured | 82.617 cold / 83.729 restart |
 | Token / state / request slots; context | 262144 / 32 / 2; measured 114688 | 262144 / 32 / 2; 73728 |
 | Retrieval 32k / 64k | 5/6 / 6/6 published fixtures | 1/1 / 1/1 separate smoke fixtures; not equivalent accuracy evidence |
 
@@ -70,25 +70,25 @@ No extra option/path approval is needed. Remote-code approval and exact-name MAX
 | First-ever cold JIT | Not measured | Not measured |
 | Fixed charge | No managed charge | 90.25 GiB cold and Ready |
 
-Short throughput medians differ by at most 1.2%, but I do not claim uniform agreement: one-stream TTFT is **0.33 s versus 0.26 s**; eight-stream aggregate rounds **50.110–50.699 versus 50.771–51.018** do not overlap despite the 1.2% median difference. Published measured context was 114,688 versus managed 73,728. CapyCTL skips native warmup and performs its own readiness probe; seeds and protected launch policy also differ. I do not infer statistical equivalence.
+Short throughput medians differ by at most 1.2%, but I do not claim uniform agreement: one-stream TTFT is **0.33 s versus 0.26 s**; eight-stream aggregate rounds **50.110–50.699 versus 50.771–51.018** do not overlap despite the 1.2% median difference. Published measured context was 114,688 versus managed 73,728. Keystone skips native warmup and performs its own readiness probe; seeds and protected launch policy also differ. I do not infer statistical equivalence.
 
 I smoke-checked retrieval at 32k/64k (2/2 separate code fixtures); I did not re-measure published retrieval accuracy. Keep retrieval at or below 64k; 65,536 was a decode probe only. The historical 96k/111k freeze is not qualified by these results. Full task accuracy, vision and endurance were not re-run.
 
-After Ready, set `API` to the public CapyCTL inference base ending in `/v1` and load the owner credential into `CAPYCTL_API_KEY` without printing it:
+After Ready, set `API` to the public Keystone inference base ending in `/v1` and load the owner credential into `KEYSTONE_API_KEY` without printing it:
 
 ```bash
 curl --fail-with-body --silent --show-error "$API/chat/completions" \
   -H @- -H 'Content-Type: application/json' \
-  -d '{"model":"nemotron-super","messages":[{"role":"user","content":"What is 6 times 7?"}],"temperature":0,"max_tokens":512,"stream":true,"stream_options":{"include_usage":true}}' <<< "Authorization: Bearer $CAPYCTL_API_KEY"
+  -d '{"model":"nemotron-super","messages":[{"role":"user","content":"What is 6 times 7?"}],"temperature":0,"max_tokens":512,"stream":true,"stream_options":{"include_usage":true}}' <<< "Authorization: Bearer $KEYSTONE_API_KEY"
 ```
 
 ## Evidence and validation boundary
 
-[`bench/managed/`](bench/managed/) contains sanitised raw receipts and comparison data. `qualification.txt` records the complete live notes; `receipts.json` retains selected original evidence entries with their original relative names. The comparison tables above use the timing and memory sections of those notes, backed by `speed.json`, Ready/start receipts and guard timelines in `receipts.json`. Physical peak is MemTotal minus minimum MemAvailable, not isolated engine allocation and not CapyCTL's compiler-excluded baseline-drop startup measurement. I do not equate those metrics.
+[`bench/managed/`](bench/managed/) contains sanitised raw receipts and comparison data. `qualification.txt` records the complete live notes; `receipts.json` retains selected original evidence entries with their original relative names. The comparison tables above use the timing and memory sections of those notes, backed by `speed.json`, Ready/start receipts and guard timelines in `receipts.json`. Physical peak is MemTotal minus minimum MemAvailable, not isolated engine allocation and not Keystone's compiler-excluded baseline-drop startup measurement. I do not equate those metrics.
 
 The CI workflow `.github/workflows/validate.yml` explicitly installs published `v0.2.0-rc.2` and validates every deployment. The installer's unversioned latest-release lookup still selects 0.1.12, which does not understand this fixed-share document. I validated the document with the published rc.2 binary; the live measurements above remain from main `678a5159`, not rc.2. Offline document validation is not a live memory-fit check; capacity must come from the target observation, not an invented role field.
 
-## Run outside CapyCTL (alternative)
+## Run outside Keystone (alternative)
 
 Use an installed SGLang 0.5.22 environment with its compatible CUDA/FlashInfer stack. `huggingface_hub` is needed for download. The manifest pins the full Hub revision and lists every runtime file explicitly: all 88 weight shards, their index, tokenizer/chat files, processor configurations, and publisher Python modules. NVIDIA's checkpoint is used as is, including its pinned processor correction; there is no conversion or checkpoint upload. The [weight audit](../../comparisons/nemotron-3.5-super-vl-drafters-gb10/checkpoint-audit.json) matched all 88 weight hashes (75,010,188,240 bytes).
 

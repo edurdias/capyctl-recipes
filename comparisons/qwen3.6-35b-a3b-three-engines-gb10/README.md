@@ -2,7 +2,7 @@
 
 The three Qwen3.6-35B-A3B recipes sized for 32 GiB, each as its recipe ships
 it, on the same machine, prompts and request settings, measured through
-CapyCTL with capyctl-bench. No new runs were made for this page: it puts the
+Keystone with shardiolabs-bench. No new runs were made for this page: it puts the
 benchmarks of the three recipes side by side.
 
 **The engines do not serve the same checkpoint.** TensorFold runs TensorFold's
@@ -16,7 +16,7 @@ on one checkpoint.
 The full report is [bench/report.html](bench/report.html): download it and open
 it locally (GitHub shows the HTML source). [bench/summary.md](bench/summary.md)
 has every table, [bench/data.csv](bench/data.csv) every point, and
-[bench/results/](bench/results/) the capyctl-bench results files with every
+[bench/results/](bench/results/) the shardiolabs-bench results files with every
 request, the same files as in each recipe's `bench/`.
 
 ## Setup
@@ -25,13 +25,13 @@ request, the same files as in each recipe's `bench/`.
 |---|---|
 | Hardware | 1x NVIDIA GB10, unified memory, aarch64 |
 | System | Ubuntu 24.04, NVIDIA driver 580.173.02, CUDA 13.0 |
-| CapyCTL | `main` at `0c4ccb4` (prints `capyctl 0.1.2`), release build, `capyctl start standalone` with its default limits |
+| Keystone | `main` at `0c4ccb4` (prints `keystone 0.1.2`), release build, `keystone start standalone` with its default limits |
 | TensorFold | 0.6.5 (torch 2.13.0+cu130) |
 | vLLM | 0.30.0 (torch 2.13.0+cu130, FlashInfer 0.6.18.post1) |
 | SGLang | 0.5.21 (torch 2.13.0, FlashInfer 0.6.18, sglang-kernel 0.4.7) |
 | Model, TensorFold | [`TensorFold/Qwen3.6-35B-A3B-MLX-4bit-MTP`](https://huggingface.co/TensorFold/Qwen3.6-35B-A3B-MLX-4bit-MTP) at `f84b054c5677b6e59bdb969ae61915b0983d68bb`, MLX 4-bit (some layers 8-bit), 20.9 GB, MTP drafter in the checkpoint |
 | Model, vLLM and SGLang | [`nvidia/Qwen3.6-35B-A3B-NVFP4`](https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4) at `1355db6a052410cfd62085d94b58866fd0f2c3c5`, NVFP4 experts (weight-only) with FP8 linear-attention projections, 23.5 GB, no drafter |
-| Benchmark | capyctl-bench 0.1.0 from this repository |
+| Benchmark | shardiolabs-bench 0.1.0 from this repository |
 | Measured | 2026-10-07 |
 
 ## Deployments
@@ -48,11 +48,11 @@ Only one deployment ran at a time.
 
 | | TensorFold 0.6.5 | vLLM 0.30.0 | SGLang 0.5.21 |
 |---|---|---|---|
-| Running requests | 8 (CapyCTL's default) | 4 (`max_concurrent_requests: 4`) | 4 (`max_concurrent_requests: 4`) |
+| Running requests | 8 (Keystone's default) | 4 (`max_concurrent_requests: 4`) | 4 (`max_concurrent_requests: 4`) |
 | Drafter | MTP, in the checkpoint | none | none |
 | KV cache | bf16, no fixed pool, within the 32 GiB cap | `fp8`, `memory.kv_cache: 2GiB` | `fp8_e4m3`, `memory.kv_cache: 1536MiB` (141,100 tokens allocated) |
-| Memory | 32 GiB reserved in every phase but `parked`; CapyCTL caps TensorFold at it | derived by CapyCTL | derived by CapyCTL |
-| Residency | `restart_only` (TensorFold cannot free memory while it runs) | `restart_only`: with CapyCTL's default deep parking, vLLM holds over 41 GiB once ready, more than 32 GiB | `restart_only` (SGLang 0.5.21 cannot reload modelopt weights on wake) |
+| Memory | 32 GiB reserved in every phase but `parked`; Keystone caps TensorFold at it | derived by Keystone | derived by Keystone |
+| Residency | `restart_only` (TensorFold cannot free memory while it runs) | `restart_only`: with Keystone's default deep parking, vLLM holds over 41 GiB once ready, more than 32 GiB | `restart_only` (SGLang 0.5.21 cannot reload modelopt weights on wake) |
 | Context | 32,768 tokens | 32,768 tokens | 32,768 tokens |
 | Other | | `language_model_only: true` | `--moe-runner-backend marlin`, CUDA graphs capped at 4 decode requests and 512 prefill tokens, vision tower loaded |
 
@@ -63,11 +63,11 @@ restart-only for their own reasons above.
 
 ## Method
 
-- Every request went through the CapyCTL inference endpoint: OpenAI streaming
+- Every request went through the Keystone inference endpoint: OpenAI streaming
   chat completions, `temperature: 0`, thinking on (the model's default).
   Thinking and answer tokens are both counted.
 - **Concurrency**: 1 to 8 streams, `max_tokens: 512`, the eight prompts of
-  capyctl-bench's `prompts.json`, 5 rounds per stream count, one pass per
+  shardiolabs-bench's `prompts.json`, 5 rounds per stream count, one pass per
   engine.
 - **Context**: one stream, 0.5k to 32k prompt tokens (the deployments'
   context), 3 runs per size, `max_tokens: 128`.

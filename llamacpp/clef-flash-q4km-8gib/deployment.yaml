@@ -1,12 +1,12 @@
 # Clef-Flash (Q4_K_M GGUF, 6.27 GiB) on llama.cpp, sized for an 8 GiB discrete GPU:
-# a decision model (POST /v1/systemone), sized under CapyCTL standalone's 7.0 GiB managed limit.
+# a decision model (POST /v1/systemone), sized under Keystone standalone's 7.0 GiB managed limit.
 #
 # Offloads 5 of 32 backbone blocks to host RAM (--override-tensor "blk\.[0-4]\..*=CPU") so
 # the model weights and 1.52 GiB --ubatch-size 4096 decision-head compute buffer fit strictly
 # inside an 8 GiB discrete card's standalone managed limit (~7,164 MiB on an 8,188 MiB card;
 # 6.79 GiB / 6,948 MiB measured peak VRAM against resources.gpu: 7100MiB).
 #
-# Measured through CapyCTL 0.2.1 on an RTX 4090 Laptop 16 GB: 6.79 GiB peak VRAM,
+# Measured through Keystone 0.2.1 on an RTX 4090 Laptop 16 GB: 6.79 GiB peak VRAM,
 # 171 / 176 ms p50/p95 (1 question, 200-token state), 1.76-1.78 requests/s (5.28-5.33 questions/s)
 # across C1-C8 with zero errors.
 #
@@ -17,10 +17,10 @@
 #
 # Prerequisites:
 #   1. Register llama-server (commit 8b8662c or newer, or any llama.cpp v0.7.0+ CUDA build):
-#        capyctl engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#        keystone engine add <llama.cpp>/build/bin/llama-server --name llamacpp
 #   2. Deploy. The manifest pins the GGUF on Hugging Face; the host downloads and verifies
 #      it into its model store (~/models/sources) on the first start:
-#        capyctl deploy model --file llamacpp/clef-flash-q4km-8gib/deployment.yaml
+#        keystone deploy model --file llamacpp/clef-flash-q4km-8gib/deployment.yaml
 schema_version: 1
 kind: deployment
 name: clef-flash-q4km-8gib

@@ -7,7 +7,7 @@
 | Engine | vLLM 0.30.0 in a venv (torch 2.13.0+cu130, FlashInfer 0.6.18.post1, openai-harmony 0.0.8) |
 | Model | [`openai/gpt-oss-20b`](https://huggingface.co/openai/gpt-oss-20b) at `6cee5e81ee83917806bbde320786a8fb61efebee`, MXFP4 experts with the rest in BF16, 13.8 GB |
 | Drafter | none |
-| CapyCTL | `main` at `7e50aa9` (prints `capyctl 0.1.2`), release build; `capyctl start standalone` with its default limits. `capyctl engine add --env` is newer than the 0.1.2 release |
+| Keystone | `main` at `7e50aa9` (prints `keystone 0.1.2`), release build; `keystone start standalone` with its default limits. `keystone engine add --env` is newer than the 0.1.2 release |
 | Measured | 2026-10-07 |
 
 gpt-oss-20b for a GPU with 32 GB: the deployment is sized so the model, once
@@ -26,7 +26,7 @@ It excludes the unused `metal/` and `original/` weight copies.
 At this pinned revision, the fetched size falls from **41,301,465,516 bytes**
 to **13,789,256,009 bytes**; loaded checkpoint weights remain
 **13,761,316,904 bytes**. These are file-list totals, not a new runtime measurement.
-The corrected recipe still needs a live run with CapyCTL fetching the source;
+The corrected recipe still needs a live run with Keystone fetching the source;
 the campaign will do it. The separate `o200k_base` vocabulary requirement below
 is unchanged. See the [source audit](../../audits/source-files/).
 
@@ -36,8 +36,8 @@ vLLM serves gpt-oss through `openai-harmony`, which loads the `o200k_base`
 vocabulary when the server starts. It downloads the file unless
 `TIKTOKEN_ENCODINGS_BASE` names a directory holding it. On the GB10 the
 download failed (`openai_harmony.HarmonyError: error downloading or loading
-vocab file`; vLLM answered CapyCTL's first chat request with an error and the
-start failed), and CapyCTL
+vocab file`; vLLM answered Keystone's first chat request with an error and the
+start failed), and Keystone
 starts engines with a closed environment, so the recipe keeps the file in a
 directory and passes the variable through the vLLM profile's engine
 environment:
@@ -64,7 +64,7 @@ requests run together (`max_concurrent_requests: 8`).
 | | |
 |---|---|
 | Ready footprint | 23.1 GiB after a cold start, 23.2 GiB after a warm one and after the benchmark: machine memory in use once ready, less what was in use before the start. vLLM's own GPU allocations are 19.5 GiB at rest and peaked at 19.6 GiB during the benchmark |
-| Loading peak | 23.2 GiB during the cold start, 23.2 GiB during a warm one (`MemAvailable` drop); CapyCTL measured 23.2 GiB both times |
+| Loading peak | 23.2 GiB during the cold start, 23.2 GiB during a warm one (`MemAvailable` drop); Keystone measured 23.2 GiB both times |
 | Fits | 32 GiB: yes. 24 GiB: yes as measured, with 0.8 GiB to spare |
 
 On the GB10's unified memory the loading peak and the engine's CPU-side
@@ -74,30 +74,30 @@ with a card's VRAM.
 
 ### Restart instead of deep parking
 
-CapyCTL parks vLLM deep by default: vLLM sleeps, drops the weights, and
+Keystone parks vLLM deep by default: vLLM sleeps, drops the weights, and
 reloads them from disk on wake. vLLM 0.30.0 and 0.31.0 do not restore gpt-oss
 that way. The same file without `residency: restart_only`, measured on the same
 machine:
 
 - Start and park work: ready 23.6 GiB (loading peak 29.9 GiB, eager load);
   parked, vLLM held 1.7 GiB of GPU memory, machine memory in use fell from
-  27.2 to 8.9 GiB, and CapyCTL measured a 3.8 GiB parked charge.
+  27.2 to 8.9 GiB, and Keystone measured a 3.8 GiB parked charge.
 - On wake vLLM reloads the weights in place and logs
   `OAIAttention: Failed to load weights` for each of the 24 attention layers
-  (and once `YaRNScalingRotaryEmbedding: Failed to load weights`). CapyCTL's
+  (and once `YaRNScalingRotaryEmbedding: Failed to load weights`). Keystone's
   check request after the wake then gets broken output
   (`Harmony parser ended in a non-terminal state; returning the recovered raw
-  output`), so CapyCTL does not mark the model active. The request sent to the
+  output`), so Keystone does not mark the model active. The request sent to the
   parked model was answered after 778 s with
   `{"code":"engine_error","message":"backend completion unverified"}`.
-  On the earlier CapyCTL `0c4ccb4` the same wake failed the same way, three
+  On the earlier Keystone `0c4ccb4` the same wake failed the same way, three
   times out of three (`activation_failed`, `park_deadline`).
-- Rechecked on vLLM 0.31.0 (2026-10-16, vLLM alone, no CapyCTL): after
+- Rechecked on vLLM 0.31.0 (2026-10-16, vLLM alone, no Keystone): after
   `/sleep?level=2`, `/wake_up` and `reload_weights` the same 24
   `OAIAttention: Failed to load weights` warnings, then the engine failed on
   the first request and shut down.
 
-So this file sets `residency: restart_only`: CapyCTL stops the model and
+So this file sets `residency: restart_only`: Keystone stops the model and
 starts it again when it needs the memory.
 
 ## Run it
@@ -105,11 +105,11 @@ starts it again when it needs the memory.
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 ```bash
-capyctl engine add ~/vllm-0.30.0-venv --env TIKTOKEN_ENCODINGS_BASE=$HOME/tiktoken-encodings
+keystone engine add ~/vllm-0.30.0-venv --env TIKTOKEN_ENCODINGS_BASE=$HOME/tiktoken-encodings
 ```
 
 ```text
@@ -118,12 +118,12 @@ Registered vllm (vllm 0.30.0)
   Executable     /home/me/vllm-0.30.0-venv/bin/vllm
   Deep park      enabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 1)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 1)
   Published      yes
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -133,11 +133,11 @@ Deployment gpt-oss-20b-vllm created (revision 1)
   Deployment ID       01M4BCSF07PXB4VXWPTFEJP4Q1
   Operation           01M4BCSF07JSVHZEQ283C8EM90
   Checkpoint digest   being measured
-the checkpoint digest of gpt-oss-20b-vllm is being measured; `capyctl start deployment gpt-oss-20b-vllm --wait` waits for it and starts the deployment
+the checkpoint digest of gpt-oss-20b-vllm is being measured; `keystone start deployment gpt-oss-20b-vllm --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment gpt-oss-20b-vllm --wait
+keystone start deployment gpt-oss-20b-vllm --wait
 ```
 
 ```text
@@ -150,7 +150,7 @@ Started gpt-oss-20b-vllm: ready
   Operation   initialize succeeded
 ```
 
-`capyctl status deployment gpt-oss-20b-vllm`:
+`keystone status deployment gpt-oss-20b-vllm`:
 
 ```text
 NAME               STATE   READY   REVISION   STARTUP    INITIALIZE   LAST OPERATION
@@ -177,7 +177,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 Jupiter is the largest planet in our Solar System.
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -185,21 +185,21 @@ Jupiter is the largest planet in our Solar System.
 | Ready, warm | 119 s (`start` after `stop` finished, page cache dropped again; vLLM repeats its startup) |
 | Time to first token | 0.134 s median (0.131 to 0.285) |
 | Decode, one stream | 46.7 tokens/s median (46.6 to 46.7) |
-| Peak memory | 23.2 GiB measured by CapyCTL on the cold and the warm start; ready footprint in [Memory](#memory) |
+| Peak memory | 23.2 GiB measured by Keystone on the cold and the warm start; ready footprint in [Memory](#memory) |
 | Park | refused (`restart_only`); see [Restart instead of deep parking](#restart-instead-of-deep-parking) |
 | Concurrency | up to 8 requests together (`max_concurrent_requests: 8`) |
 | Context | 32,768 tokens, declared |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0.6`, reasoning on (the model's default
 effort; the first token counted is the first `reasoning` token). The three
-prompts are the first three of capyctl-bench's prompt set (`explain-tcp`,
+prompts are the first three of shardiolabs-bench's prompt set (`explain-tcp`,
 `python-lru`, `history-printing`); every request generated all 512 tokens.
 The same three requests after the warm start gave 0.133 s and 46.7 tokens/s.
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 8 streams, five rounds each,

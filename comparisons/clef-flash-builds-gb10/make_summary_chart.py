@@ -7,8 +7,8 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / 'tools/capyctl-bench'))
-import capyctl_bench as bench
+sys.path.insert(0, str(HERE.parents[1] / 'tools/shardiolabs-bench'))
+import shardiolabs_bench as bench
 
 
 def main():
@@ -20,9 +20,9 @@ def main():
              '<text x="65" y="140" font-size="34" font-weight="bold">Clef-Flash: only the GB10 mixed build is published</text>',
              '<text x="65" y="185" font-size="22" class="muted">Stock SGLang 0.5.22 · GB10 · 5,294 held-out questions</text>']
     specs = [('gb10-fp8', 'Published FP8', '#89939e'),
-             ('clef-flash-capyctl-fp8-r1', 'FP8 r1 (not published)', '#89939e'),
+             ('clef-flash-keystone-fp8-r1', 'FP8 r1 (not published)', '#89939e'),
              ('gb10-nvfp4', 'Published NVFP4', '#0369a1'),
-             ('clef-flash-capyctl-mixed-r1', 'CapyCTL mixed r1', '#0f766e')]
+             ('clef-flash-keystone-mixed-r1', 'Keystone mixed r1', '#0f766e')]
     def x(value):
         return 365 + (value - 96.8) / 2.6 * 800
     for tick in [97, 97.5, 98, 98.5, 99]:

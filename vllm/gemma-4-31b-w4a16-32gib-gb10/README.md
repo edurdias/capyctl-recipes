@@ -7,7 +7,7 @@
 | Engine | vLLM 0.30.0 in a venv (torch 2.13.0+cu130, FlashInfer 0.6.18.post1) |
 | Model | [`google/gemma-4-31B-it-qat-w4a16-ct`](https://huggingface.co/google/gemma-4-31B-it-qat-w4a16-ct) at `52f3f65bc7a02d555763bc923bd1d9094898219d`, Google's quantization-aware INT4 W4A16 checkpoint (compressed-tensors), 23.3 GB |
 | Drafter | none |
-| CapyCTL | `main` at `7e50aa9` (prints `capyctl 0.1.2`), release build; `capyctl start standalone` with its default limits |
+| Keystone | `main` at `7e50aa9` (prints `keystone 0.1.2`), release build; `keystone start standalone` with its default limits |
 | Measured | 2026-10-07 |
 
 Gemma 4 31B for a GPU with 32 GB: the deployment is sized so the model, once
@@ -49,7 +49,7 @@ Up to 2 requests run together (`max_concurrent_requests: 2`).
 | | |
 |---|---|
 | Ready footprint | 26.9 to 27.4 GiB after a cold start, 26.9 to 27.5 GiB after a warm one, 27.5 GiB after the benchmark: machine memory in use once ready, less what was in use before the start. vLLM's own GPU allocations are 23.2 GiB at rest and peaked at 23.7 GiB during the benchmark |
-| Loading peak | 46.6 GiB during the cold start and during a warm one (`MemAvailable` drop); CapyCTL measured 46.6 GiB both times |
+| Loading peak | 46.6 GiB during the cold start and during a warm one (`MemAvailable` drop); Keystone measured 46.6 GiB both times |
 | Fits | 32 GiB: yes, with 4.5 GiB to spare. 24 GiB: no |
 
 On the GB10's unified memory the loading peak and the engine's CPU-side
@@ -60,18 +60,18 @@ the ready footprint on the GB10.
 
 ### Restart instead of deep parking
 
-CapyCTL parks vLLM deep by default, which needs vLLM's sleep mode and eager
+Keystone parks vLLM deep by default, which needs vLLM's sleep mode and eager
 weight loading. The same file without `residency: restart_only`, measured on
 the same machine: ready footprint 33.0 GiB (32.3 after the first requests),
-which does not fit 32 GiB, and a loading peak of 69.4 GiB (CapyCTL measured
-69.0 GiB). Under CapyCTL's default limit on the GB10 (60.8 GiB, half the
+which does not fit 32 GiB, and a loading peak of 69.4 GiB (Keystone measured
+69.0 GiB). Under Keystone's default limit on the GB10 (60.8 GiB, half the
 machine) that deployment could not start a second time:
 `capacity_blocked: Capacity is unavailable: host ... needs 69.0 GiB of
 unified memory, 60.8 GiB free of its 60.8 GiB limit`. Park and wake were not
 measured.
 
-So this file sets `residency: restart_only`: CapyCTL stops the model and
-starts it again when it needs the memory, and `capyctl park` answers
+So this file sets `residency: restart_only`: Keystone stops the model and
+starts it again when it needs the memory, and `keystone park` answers
 `error [unsupported]: unsupported_capability`.
 
 ## Run it
@@ -79,11 +79,11 @@ starts it again when it needs the memory, and `capyctl park` answers
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 ```bash
-capyctl engine add ~/vllm-0.30.0-venv
+keystone engine add ~/vllm-0.30.0-venv
 ```
 
 ```text
@@ -92,12 +92,12 @@ Registered vllm (vllm 0.30.0)
   Executable     /home/me/vllm-0.30.0-venv/bin/vllm
   Deep park      enabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 1)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 1)
   Published      yes
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -107,11 +107,11 @@ Deployment gemma4-31b-vllm created (revision 1)
   Deployment ID       01M4BRAM8027YBC6ESG1D0ADCM
   Operation           01M4BRAM80SBHA12DQDHM34DP1
   Checkpoint digest   being measured
-the checkpoint digest of gemma4-31b-vllm is being measured; `capyctl start deployment gemma4-31b-vllm --wait` waits for it and starts the deployment
+the checkpoint digest of gemma4-31b-vllm is being measured; `keystone start deployment gemma4-31b-vllm --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment gemma4-31b-vllm --wait
+keystone start deployment gemma4-31b-vllm --wait
 ```
 
 ```text
@@ -124,7 +124,7 @@ Started gemma4-31b-vllm: ready
   Operation   initialize succeeded
 ```
 
-`capyctl status deployment gemma4-31b-vllm`:
+`keystone status deployment gemma4-31b-vllm`:
 
 ```text
 NAME              STATE   READY   REVISION   STARTUP    INITIALIZE   LAST OPERATION
@@ -151,7 +151,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 The largest planet in our solar system is Jupiter.
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -159,21 +159,21 @@ The largest planet in our solar system is Jupiter.
 | Ready, warm | 181 s (`start` after `stop` finished, page cache dropped again; vLLM repeats its startup) |
 | Time to first token | 0.124 s median (0.121 to 0.126) |
 | Decode, one stream | 10.8 tokens/s median (10.8 to 10.8) |
-| Peak memory | 46.6 GiB measured by CapyCTL on the cold and the warm start; ready footprint in [Memory](#memory) |
+| Peak memory | 46.6 GiB measured by Keystone on the cold and the warm start; ready footprint in [Memory](#memory) |
 | Park | refused (`restart_only`); see [Restart instead of deep parking](#restart-instead-of-deep-parking) |
 | Concurrency | up to 2 requests together (`max_concurrent_requests: 2`) |
 | Context | 32,768 tokens, declared |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0.6`, thinking off (the model's default).
-The three prompts are the first three of capyctl-bench's prompt set
+The three prompts are the first three of shardiolabs-bench's prompt set
 (`explain-tcp`, `python-lru`, `history-printing`); every request generated
 all 512 tokens. The same three requests after the warm start gave 0.123 s and
 10.8 tokens/s.
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 4 streams, five rounds each,

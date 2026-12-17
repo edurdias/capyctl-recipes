@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify Standard Recipe Contract checks against a live CapyCTL chat endpoint.
+"""Verify Standard Recipe Contract checks against a live Keystone chat endpoint.
 
 Tests:
   1. Thinking ON: reasoning_content separation & clean content

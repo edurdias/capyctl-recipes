@@ -9,7 +9,7 @@ Two-node `TP=2, PP=1` deployment of **MiMo-V2.6-Flash-RL** (309B total / 15B act
 
 | Field | Value |
 |---|---|
-| CapyCTL | `0.2.3` |
+| Keystone | `0.2.3` |
 | Engine | `vLLM 0.34.0` (`CUDA 13.0`, `NCCL 2.30.7`, `TRITON_ATTN_DIFFKV` attention, `MARLIN` MXFP4 MoE via `--moe-backend marlin`, `DeepGemmFp8BlockScaledMMKernel` for FP8 dense linears) |
 | Checkpoint | `XiaomiMiMo/MiMo-V2.6-Flash-RL` @ `9ab15d2b55a7c40b0886b26ca22ef3b52f1d9f92` (`161.08 GiB` pinned manifest / `161.06 GiB` weights: 64 main shards + `model_mtp.safetensors` + 9 config/tokenizer files + `configuration_mimo_v2.py`; `modeling_mimo_v2.py`, `dflash/`, and `audio_tokenizer/` excluded; MIT) |
 | Speculative decoding | Native `mtp`, `num_speculative_tokens: 1` (weights bundled in `model_mtp.safetensors`; `90.24%` cumulative acceptance = `1.902` tokens/step across the full qualification run) |
@@ -22,23 +22,23 @@ Two-node `TP=2, PP=1` deployment of **MiMo-V2.6-Flash-RL** (309B total / 15B act
 
 ## Prerequisites & Quickstart
 
-1. Enroll two GB10 hosts with a CapyCTL `0.2.3+` server, with each host's unified `managed_limit` set to at least `112GiB` (`free_reserve: 4GiB`) and `resource_policy.groups.peer_address` set to the private 200GbE RoCE interface address.
+1. Enroll two GB10 hosts with a Keystone `0.2.3+` server, with each host's unified `managed_limit` set to at least `112GiB` (`free_reserve: 4GiB`) and `resource_policy.groups.peer_address` set to the private 200GbE RoCE interface address.
 2. Register `vLLM 0.34.0` on **both** hosts allowing the remote config class and approving `--speculative-config`:
 
 ```bash
-capyctl engine add /path/to/vllm-0.34.0-venv \
+keystone engine add /path/to/vllm-0.34.0-venv \
   --allow-remote-code \
   --approve-option=--speculative-config
 ```
 
-3. Copy `vllm/mimo-v2.6-flash-mxfp4-2xgb10/deployment.yaml` and replace `placement.hosts` (`host-a`, `host-b`) with your two enrolled GB10 host names. In CapyCTL `0.2.3`, omitting `placement.hosts` on `tensor_parallel: 2` requests two GPUs on a single host and is rejected on single-GPU unified-memory GB10 hosts.
+3. Copy `vllm/mimo-v2.6-flash-mxfp4-2xgb10/deployment.yaml` and replace `placement.hosts` (`host-a`, `host-b`) with your two enrolled GB10 host names. In Keystone `0.2.3`, omitting `placement.hosts` on `tensor_parallel: 2` requests two GPUs on a single host and is rejected on single-GPU unified-memory GB10 hosts.
 4. Deploy from your edited copy (both hosts download and verify the pinned `161.08 GiB` manifest / `161.06 GiB` weights on first start):
 
 ```bash
-capyctl deploy model --file /path/to/your-deployment.yaml --activate --wait
+keystone deploy model --file /path/to/your-deployment.yaml --activate --wait
 ```
 
-5. Query through the CapyCTL inference listener (API key passed on stdin so it never appears in process arguments):
+5. Query through the Keystone inference listener (API key passed on stdin so it never appears in process arguments):
 
 ```bash
 curl -sS http://127.0.0.1:8443/v1/chat/completions \
@@ -48,25 +48,25 @@ curl -sS http://127.0.0.1:8443/v1/chat/completions \
     "messages": [{"role": "user", "content": "What is 17 * 23? Reply with just the number."}],
     "temperature": 0
   }'
-Authorization: Bearer $CAPYCTL_API_KEY
+Authorization: Bearer $KEYSTONE_API_KEY
 EOF
 ```
 
 ## Memory & Interconnect
 
-Operator observations recorded outside `bench/` during the 2026-12-12 CapyCTL `0.2.3` qualification run (`nvidia-smi` compute-app snapshots, `free -h`, engine startup logs, and `/sys/class/infiniband/*/ports/1/counters/*`):
+Operator observations recorded outside `bench/` during the 2026-12-12 Keystone `0.2.3` qualification run (`nvidia-smi` compute-app snapshots, `free -h`, engine startup logs, and `/sys/class/infiniband/*/ports/1/counters/*`):
 
-- **CapyCTL admission bounds:** `memory: {request: 104GiB, kv_cache: 10GiB, startup: 108GiB}` (`105.2 GiB` ready charge, `109.2 GiB` startup charge per host).
+- **Keystone admission bounds:** `memory: {request: 104GiB, kv_cache: 10GiB, startup: 108GiB}` (`105.2 GiB` ready charge, `109.2 GiB` startup charge per host).
 - **Warm ready wall time:** `261 s` (`4m21s`) end-to-end deploy + activate across both hosts (`161.2 s` weight load of `79.62 GiB`/rank).
 - **Startup observed resident memory:** `93,720 MiB` (`91.5 GiB`) on `Worker_TP0`.
-- **Max observed resident memory (post-qualification after 30k ladder + `capyctl-bench` + Tools-30 + GSM8K-250):** `94,004 MiB` (`91.8 GiB`) on both `Worker_TP0` and `Worker_TP1` (`+284 MiB` over startup; `19–20 GiB` host RAM available on each GB10).
+- **Max observed resident memory (post-qualification after 30k ladder + `shardiolabs-bench` + Tools-30 + GSM8K-250):** `94,004 MiB` (`91.8 GiB`) on both `Worker_TP0` and `Worker_TP1` (`+284 MiB` over startup; `19–20 GiB` host RAM available on each GB10).
 - **KV cache pool:** `702,233` tokens (`5.36×` 131,072-token context; shared KV pool across up to 8 active streams, from vLLM engine startup log).
 - **Dual-rail RoCE RDMA verification:** Both active ConnectX-7 RoCE interfaces carried symmetric collective traffic throughout the qualification run (`+229.3 GB` xmit on rail 1 and `+228.3 GB` xmit on rail 2 on rank 0, matching rcv bytes on rank 1).
 - **Cumulative MTP `k=1` acceptance (from `/metrics` post-qualification):** `44,685 / 49,516` draft tokens accepted (**`90.24%`**, mean `1.902` tokens/step across the entire qualification suite; `72.8%` on the 10.5k prose ladder).
 
 ## Performance
 
-### Context Sweep (`capyctl-bench 0.3.1`, C1)
+### Context Sweep (`shardiolabs-bench 0.3.1`, C1)
 
 From [bench/results.json](bench/results.json) and [bench/summary.md](bench/summary.md) (3 runs per context point, `128` output tokens, median reported; charts in [bench/report.html](bench/report.html)):
 
@@ -77,7 +77,7 @@ From [bench/results.json](bench/results.json) and [bench/summary.md](bench/summa
 | 24k | 36.9 | 1,985 | 12.2 | 27.1 |
 | 48k | 35.1 | 1,635 | 29.7 | 28.5 |
 
-### Short-Prompt Concurrency (`capyctl-bench 0.3.1`)
+### Short-Prompt Concurrency (`shardiolabs-bench 0.3.1`)
 
 From [bench/results.json](bench/results.json) (3 rounds per level, `128` output tokens, median reported):
 

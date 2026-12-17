@@ -7,13 +7,13 @@
 | Engine | vLLM 0.30.0 in a venv (torch 2.13.0+cu130, FlashInfer 0.6.18.post1) |
 | Model | [`nvidia/Qwen3.8-27B-NVFP4`](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4) at `482ca0f3832238542f8f5295dde86b5f22711d80`, NVFP4 with FP8 layers, 21.9 GB |
 | Drafter | [`z-lab/Qwen3.8-27B-DFlash2`](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2) at `50307d4c4cde6860d4eee73e2547cd786fe8e8a4`, 3.8 GB |
-| CapyCTL | `main` at `1f2cfc7` (prints `capyctl 0.1.1`), release build; `capyctl start standalone` |
+| Keystone | `main` at `1f2cfc7` (prints `keystone 0.1.1`), release build; `keystone start standalone` |
 | Measured | 2026-10-04 |
 
-This recipe needs CapyCTL newer than the 0.1.1 release (`main` at `1f2cfc7`
+This recipe needs Keystone newer than the 0.1.1 release (`main` at `1f2cfc7`
 or later, until the next release). It relies on changes made after 0.1.1:
-`capyctl engine add --approve-option/--approve-path`; the drafter counted in
-the memory, the context and the first-start timeout (CapyCTL now derives
+`keystone engine add --approve-option/--approve-path`; the drafter counted in
+the memory, the context and the first-start timeout (Keystone now derives
 860 s, so the file no longer sets `timeouts`); `--max-num-seqs 32` by default;
 and the reasoning parser picked from the model family. The deployment file
 itself validates with 0.1.1, which is what this repository's check runs.
@@ -38,7 +38,7 @@ tried.
 
 ## Run it
 
-CapyCTL does not download drafters. Download it into a directory of drafters:
+Keystone does not download drafters. Download it into a directory of drafters:
 
 ```bash
 hf download z-lab/Qwen3.8-27B-DFlash2 \
@@ -49,14 +49,14 @@ hf download z-lab/Qwen3.8-27B-DFlash2 \
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 Register the engine and allow `--speculative-config` for drafters inside that
 directory:
 
 ```bash
-capyctl engine add ~/vllm-0.30.0-venv \
+keystone engine add ~/vllm-0.30.0-venv \
   --approve-option=--speculative-config --approve-path /home/me/drafters
 ```
 
@@ -66,7 +66,7 @@ Registered vllm (vllm 0.30.0)
   Executable     /home/me/vllm-0.30.0-venv/bin/vllm
   Deep park      enabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 3)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 3)
   Published      yes
 ```
 
@@ -74,7 +74,7 @@ The revision is 3 because this ran after the [Qwen3-4B recipe](../qwen3-4b-gb10/
 profile was added and removed.
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -84,11 +84,11 @@ Deployment qwen38-27b-vllm created (revision 1)
   Deployment ID       01M43Y3VW75RN8FN52B2ZMQSAC
   Operation           01M43Y3VW7FH4VFXX5KJTQF1B8
   Checkpoint digest   being measured
-the checkpoint digest of qwen38-27b-vllm is being measured; `capyctl start deployment qwen38-27b-vllm --wait` waits for it and starts the deployment
+the checkpoint digest of qwen38-27b-vllm is being measured; `keystone start deployment qwen38-27b-vllm --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment qwen38-27b-vllm --wait
+keystone start deployment qwen38-27b-vllm --wait
 ```
 
 ```text
@@ -101,7 +101,7 @@ Started qwen38-27b-vllm: ready
   Operation   initialize succeeded
 ```
 
-Qwen3.8 thinks before it answers. CapyCTL picks the `qwen3` reasoning parser
+Qwen3.8 thinks before it answers. Keystone picks the `qwen3` reasoning parser
 for this model family (and `qwen3_coder` for tool calls), so vLLM returns the
 thinking in `reasoning` and the answer in `content`:
 
@@ -118,7 +118,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 Jupiter is the largest planet in our solar system.
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -126,14 +126,14 @@ Jupiter is the largest planet in our solar system.
 | Ready, warm | 102 s (`start` after `stop` finished; vLLM repeats its full startup) |
 | Time to first token | 0.240 s median (0.236 to 0.240) |
 | Decode, one stream | 23.7 tokens/s median (23.4 to 32.3), DFlash2 drafts on |
-| Peak memory | 51.5 GiB measured by CapyCTL, against a 63.3 GiB startup reservation (CapyCTL's default for the 48 GiB request, with room for the drafter and the CUDA graphs); `MemAvailable` fell by 51.7 GiB at most |
-| Concurrency | up to 32 requests (`--max-num-seqs 32`, CapyCTL's default) |
+| Peak memory | 51.5 GiB measured by Keystone, against a 63.3 GiB startup reservation (Keystone's default for the 48 GiB request, with room for the drafter and the CUDA graphs); `MemAvailable` fell by 51.7 GiB at most |
+| Concurrency | up to 32 requests (`--max-num-seqs 32`, Keystone's default) |
 | Context | 32,768 tokens, declared |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0.6`, thinking on (the model's default; the
 first token counted is the first `reasoning` token). The three prompts are the
-first three of capyctl-bench's prompt set (`explain-tcp`, `python-lru`,
+first three of shardiolabs-bench's prompt set (`explain-tcp`, `python-lru`,
 `history-printing`); every request generated all 512 tokens. The same three
 requests after the warm start gave 0.237 s and 29.2 tokens/s (26.5 to 37.4):
 with sampling on, the outputs differ from run to run, and so does how many
@@ -150,14 +150,14 @@ same machine, the same three requests:
 | Decode, one stream | 23.7 tokens/s (23.4 to 32.3) | 11.9 tokens/s (11.9 to 11.9) |
 | Time to first token | 0.240 s | 0.135 s |
 | Ready, first start of the deployment | 272 s | 112 s |
-| Peak memory (CapyCTL) | 51.5 GiB | 49.9 GiB |
+| Peak memory (Keystone) | 51.5 GiB | 49.9 GiB |
 
 Without the drafter, the 48 GiB request leaves vLLM a 19.6 GiB KV cache
 (`--kv-cache-memory-bytes 21027975680`).
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 8 streams, five rounds each,
@@ -191,8 +191,8 @@ streams decode 4.6 times as many tokens as one.
 
 ![Summary](bench/summary/summary-wide.png)
 
-The model runs with deep parking on (CapyCTL's default for vLLM), so
-`capyctl status deployment` warns that vLLM development mode is on.
+The model runs with deep parking on (Keystone's default for vLLM), so
+`keystone status deployment` warns that vLLM development mode is on.
 
 A downloaded copy needs about 21.9 GB in the model store and 3.8 GB for the
 drafter; with the download, the first start takes as long as the download plus

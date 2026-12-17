@@ -1,7 +1,7 @@
 # GLM-5.3-Flash NVFP4 on vLLM 0.34.0 across two GB10 unified-memory hosts
 # (TP=2, PP=1 over 200GbE dual-rail RoCE): native glm5_next_mtp (k=3), 64k context,
 # up to 8 concurrent streams, 399k shared KV tokens (6.09x 64k).
-# Measured through CapyCTL 0.2.3 on 2026-12-11:
+# Measured through Keystone 0.2.3 on 2026-12-11:
 #   - 10.6k shared-prompt ladder (slowest stream / aggregate): C1 29.9 (27.4), C2 18.0 (33.8),
 #     C4 13.9 (48.9), C8 8.8 (66.2) tok/s (+69% C1 over plain NVFP4 without MTP).
 #   - 30.3k shared-prompt ladder (91.2% cached): C1 28.1 (24.4), C2 19.4 (35.2),
@@ -11,14 +11,14 @@
 #
 # Prerequisites:
 #   1. Enroll two GB10 hosts (each with unified managed_limit >= 112GiB and peer_address on the
-#      private RoCE link) with a CapyCTL 0.2.3+ server.
+#      private RoCE link) with a Keystone 0.2.3+ server.
 #   2. Register vLLM 0.34.0 on both hosts approving --speculative-config:
-#        capyctl engine add <vllm-0.34.0-venv> --approve-option=--speculative-config
+#        keystone engine add <vllm-0.34.0-venv> --approve-option=--speculative-config
 #   3. Copy this manifest and replace placement.hosts with your two enrolled host names
-#      (CapyCTL 0.2.3 requires explicit placement.hosts for multi-host TP=2; omitting it
+#      (Keystone 0.2.3 requires explicit placement.hosts for multi-host TP=2; omitting it
 #      requests two GPUs on one host).
 #   4. Deploy (both hosts download and verify the pinned 184.29 GiB manifest / 184.26 GiB weights):
-#        capyctl deploy model --file <your-copy>/deployment.yaml --activate --wait
+#        keystone deploy model --file <your-copy>/deployment.yaml --activate --wait
 schema_version: 1
 kind: deployment
 name: glm-5.3-flash-nvfp4-2xgb10

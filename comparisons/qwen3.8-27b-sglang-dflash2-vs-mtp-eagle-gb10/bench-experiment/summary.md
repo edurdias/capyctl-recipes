@@ -1,13 +1,13 @@
 # Qwen3.8-27B on SGLang 0.5.21: direct SGLang, BF16 and NVFP4 heads, DFlash2 mix
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with MTP/EAGLE raw SGLang (SGLang 0.5.21).
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with MTP/EAGLE raw SGLang (SGLang 0.5.21).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| MTP/EAGLE raw SGLang (SGLang 0.5.21) | `qwen3.8-27b` | 2026-10-15 | gpu=GB10, engine=sglang, engine_version=0.5.21, capyctl=none, model=RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead@009632fef96dd349150baa780c984e62e70e91fe, drafter=none (the checkpoint's MTP layer) |
-| MTP/EAGLE bf16-deep (SGLang 0.5.21) | `qwen38-e-bf16-deep` | 2026-10-15 | gpu=GB10, engine=sglang, engine_version=0.5.21, capyctl=e6e5c92ae6b18fd4fdbe353709cc0c2795f93305, model=RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead@009632fef96dd349150baa780c984e62e70e91fe, drafter=none (the checkpoint's MTP layer) |
-| MTP/EAGLE bf16-restart (SGLang 0.5.21) | `qwen38-e-bf16` | 2026-10-15 | gpu=GB10, engine=sglang, engine_version=0.5.21, capyctl=e6e5c92ae6b18fd4fdbe353709cc0c2795f93305, model=RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead@009632fef96dd349150baa780c984e62e70e91fe, drafter=none (the checkpoint's MTP layer) |
-| MTP/EAGLE nvfp4-restart (SGLang 0.5.21) | `qwen38-e-nvfp4` | 2026-10-15 | gpu=GB10, engine=sglang, engine_version=0.5.21, capyctl=e6e5c92ae6b18fd4fdbe353709cc0c2795f93305, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=none (the checkpoint's MTP layer) |
+| MTP/EAGLE raw SGLang (SGLang 0.5.21) | `qwen3.8-27b` | 2026-10-15 | gpu=GB10, engine=sglang, engine_version=0.5.21, keystone=none, model=RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead@009632fef96dd349150baa780c984e62e70e91fe, drafter=none (the checkpoint's MTP layer) |
+| MTP/EAGLE bf16-deep (SGLang 0.5.21) | `qwen38-e-bf16-deep` | 2026-10-15 | gpu=GB10, engine=sglang, engine_version=0.5.21, keystone=e6e5c92ae6b18fd4fdbe353709cc0c2795f93305, model=RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead@009632fef96dd349150baa780c984e62e70e91fe, drafter=none (the checkpoint's MTP layer) |
+| MTP/EAGLE bf16-restart (SGLang 0.5.21) | `qwen38-e-bf16` | 2026-10-15 | gpu=GB10, engine=sglang, engine_version=0.5.21, keystone=e6e5c92ae6b18fd4fdbe353709cc0c2795f93305, model=RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead@009632fef96dd349150baa780c984e62e70e91fe, drafter=none (the checkpoint's MTP layer) |
+| MTP/EAGLE nvfp4-restart (SGLang 0.5.21) | `qwen38-e-nvfp4` | 2026-10-15 | gpu=GB10, engine=sglang, engine_version=0.5.21, keystone=e6e5c92ae6b18fd4fdbe353709cc0c2795f93305, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=none (the checkpoint's MTP layer) |
 
 ## Concurrency
 
@@ -59,4 +59,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 8 | 88.2 | 89.5 (+1.4%) | 85.2 (-3.4%) | 83.9 (-4.9%) |
 | 22 | 91.3 | 92.7 (+1.4%) | 88.4 (-3.2%) | 87.3 (-4.4%) |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

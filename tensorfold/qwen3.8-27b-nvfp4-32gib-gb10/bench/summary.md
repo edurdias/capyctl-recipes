@@ -1,10 +1,10 @@
 # Qwen3.8-27B NVFP4 on TensorFold 0.6.5, DFlash2 drafts, within 32 GiB
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.5.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.5.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| TensorFold 0.6.5 | `qwen38-27b-tf` | 2026-10-06 | gpu=GB10, engine=tensorfold, engine_version=0.6.5, capyctl=a6b2560, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4, managed_limit=32GiB |
+| TensorFold 0.6.5 | `qwen38-27b-tf` | 2026-10-06 | gpu=GB10, engine=tensorfold, engine_version=0.6.5, keystone=a6b2560, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=z-lab/Qwen3.8-27B-DFlash2@50307d4c4cde6860d4eee73e2547cd786fe8e8a4, managed_limit=32GiB |
 
 ## Context sweep
 
@@ -185,4 +185,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 7 | 35.3 |
 | 8 | 35.3 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

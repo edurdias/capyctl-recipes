@@ -1,11 +1,11 @@
 # Nemotron 3.5 Lightning 30B-A3B 4-bit: TensorFold 0.6.1 vs 0.6.2
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.1.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.1.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| TensorFold 0.6.1 | `nemotron-tf061` | 2026-10-02 | gpu=GB10, engine=tensorfold, capyctl=91bfca9, model=Vontra/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-MLX-4bit@d9d758fb83953437f7263256b0d96157e2a348b8, drafter=none (built-in MTP), parallel=8, source=converted from the 2026-10-02 Nemotron comparison's raw data, engine_version=0.6.1 |
-| TensorFold 0.6.2 | `nemotron-tf062` | 2026-10-02 | gpu=GB10, engine=tensorfold, capyctl=91bfca9, model=Vontra/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-MLX-4bit@d9d758fb83953437f7263256b0d96157e2a348b8, drafter=none (built-in MTP), parallel=8, source=converted from the 2026-10-02 Nemotron comparison's raw data, engine_version=0.6.2 |
+| TensorFold 0.6.1 | `nemotron-tf061` | 2026-10-02 | gpu=GB10, engine=tensorfold, keystone=91bfca9, model=Vontra/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-MLX-4bit@d9d758fb83953437f7263256b0d96157e2a348b8, drafter=none (built-in MTP), parallel=8, source=converted from the 2026-10-02 Nemotron comparison's raw data, engine_version=0.6.1 |
+| TensorFold 0.6.2 | `nemotron-tf062` | 2026-10-02 | gpu=GB10, engine=tensorfold, keystone=91bfca9, model=Vontra/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-MLX-4bit@d9d758fb83953437f7263256b0d96157e2a348b8, drafter=none (built-in MTP), parallel=8, source=converted from the 2026-10-02 Nemotron comparison's raw data, engine_version=0.6.2 |
 
 ## Context sweep
 
@@ -145,4 +145,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 |---|---|---|
 | 1 | 57.6% | 57.6% (+0.0%) |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

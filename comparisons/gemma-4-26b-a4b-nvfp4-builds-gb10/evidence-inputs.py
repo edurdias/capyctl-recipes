@@ -19,8 +19,8 @@ MANIFEST = HERE / 'bench/reference-data/input-manifest.json'
 
 
 def benchmark():
-    path = HERE.parents[1] / 'tools/capyctl-bench/capyctl_bench.py'
-    spec = importlib.util.spec_from_file_location('capyctl_bench_evidence', path)
+    path = HERE.parents[1] / 'tools/shardiolabs-bench/shardiolabs_bench.py'
+    spec = importlib.util.spec_from_file_location('shardiolabs_bench_evidence', path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)

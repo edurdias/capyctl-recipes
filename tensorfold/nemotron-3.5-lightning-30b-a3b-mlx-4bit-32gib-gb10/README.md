@@ -7,7 +7,7 @@
 | Engine | TensorFold 0.6.5 in a venv (torch 2.13.0+cu130) |
 | Model | [`TensorFold/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-MLX-4bit`](https://huggingface.co/TensorFold/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-MLX-4bit) at `d9d758fb83953437f7263256b0d96157e2a348b8`, MLX affine 4-bit, 18.5 GB |
 | Drafter | MTP, in the checkpoint |
-| CapyCTL | `main` at `7e50aa9` (prints `capyctl 0.1.2`), release build; `capyctl start standalone` with its default limits |
+| Keystone | `main` at `7e50aa9` (prints `keystone 0.1.2`), release build; `keystone start standalone` with its default limits |
 | Measured | 2026-10-07 |
 
 Nemotron 3.5 Lightning for a GPU with 32 GB: the deployment is sized so the
@@ -30,15 +30,15 @@ comparison.
 
 ### Memory
 
-The deployment reserves 32 GiB in every phase but `parked`, and CapyCTL caps
+The deployment reserves 32 GiB in every phase but `parked`, and Keystone caps
 TensorFold at it (`TENSORFOLD_CUDA_MEMORY_LIMIT_GB`). TensorFold 0.6.5 serves
-this model family one request at a time on CUDA, which CapyCTL states in the
+this model family one request at a time on CUDA, which Keystone states in the
 deployment's status; later requests wait their turn.
 
 | | |
 |---|---|
 | Ready footprint | 22.2 GiB after the first (cold) start (21.7 after the first requests), 18.7 to 19.9 GiB after later starts, 18.4 GiB after the benchmark: machine memory in use once ready, less what was in use before the start. TensorFold's own GPU allocations are 18.5 GiB at rest and peaked at 18.8 GiB during the benchmark |
-| Loading peak | 23.0 GiB during the cold start (`MemAvailable` drop; CapyCTL measured 22.6 GiB), 19.4 to 20.1 GiB during later starts |
+| Loading peak | 23.0 GiB during the cold start (`MemAvailable` drop; Keystone measured 22.6 GiB), 19.4 to 20.1 GiB during later starts |
 | Fits | 32 GiB: yes. 24 GiB: yes as measured, with 1.8 GiB to spare |
 
 On the GB10's unified memory the loading peak and the engine's CPU-side
@@ -46,13 +46,13 @@ memory come out of the same pool as the GPU's. On a discrete card most of
 that lands in system RAM, so the ready footprint is the number to compare
 with a card's VRAM.
 
-On CapyCTL newer than 0.1.2 the same reservation is written
+On Keystone newer than 0.1.2 the same reservation is written
 `resources: {gpu: 30GiB, ram: 2GiB}`. The file keeps the long form because
 this repository's check validates with the 0.1.2 release.
 
 TensorFold cannot free its memory while it runs, so the model does not park:
-`capyctl park deployment` refuses it (`error [unsupported]:
-unsupported_capability`), and CapyCTL stops it and starts it again when it
+`keystone park deployment` refuses it (`error [unsupported]:
+unsupported_capability`), and Keystone stops it and starts it again when it
 needs the memory (`residency: restart_only`).
 
 ## Run it
@@ -60,11 +60,11 @@ needs the memory (`residency: restart_only`).
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 ```bash
-capyctl engine add ~/tensorfold-0.6.5-venv
+keystone engine add ~/tensorfold-0.6.5-venv
 ```
 
 ```text
@@ -73,12 +73,12 @@ Registered tensorfold (tensorfold 0.6.5)
   Executable     /home/me/tensorfold-0.6.5-venv/bin/tensorfold
   Deep park      disabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 1)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 1)
   Published      yes
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -88,11 +88,11 @@ Deployment nemotron35-30b-tf created (revision 1)
   Deployment ID       01M4BY39ZKMN2N45RVTCBXV0QY
   Operation           01M4BY39ZKRPYSYEPBR04CAVFJ
   Checkpoint digest   being measured
-the checkpoint digest of nemotron35-30b-tf is being measured; `capyctl start deployment nemotron35-30b-tf --wait` waits for it and starts the deployment
+the checkpoint digest of nemotron35-30b-tf is being measured; `keystone start deployment nemotron35-30b-tf --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment nemotron35-30b-tf --wait
+keystone start deployment nemotron35-30b-tf --wait
 ```
 
 ```text
@@ -104,7 +104,7 @@ Started nemotron35-30b-tf: ready
   Operation   initialize succeeded
 ```
 
-`capyctl status deployment nemotron35-30b-tf`:
+`keystone status deployment nemotron35-30b-tf`:
 
 ```text
 NAME                STATE   READY   REVISION   STARTUP    INITIALIZE   LAST OPERATION
@@ -114,7 +114,7 @@ INSTANCE   HOST     STATE   LIFECYCLE   DEVICES   LAST ERROR
 0          host-a   ready   active      gpu0      -
 
 Engine  tensorfold 0.6.5 (/home/me/tensorfold-0.6.5-venv/bin/tensorfold)
-Streams 1 request at a time (CapyCTL default): TensorFold serves this model family (nemotron_h) one request at a time on CUDA
+Streams 1 request at a time (Keystone default): TensorFold serves this model family (nemotron_h) one request at a time on CUDA
 note: deployment nemotron35-30b-tf serves /v1, /health, /metrics without authentication on its loopback listener (inference; a known and accepted limitation)
 ```
 
@@ -132,7 +132,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 Jupiter is the largest planet in our solar system.
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -140,14 +140,14 @@ Jupiter is the largest planet in our solar system.
 | Ready, warm | 11.7 s (`start` after `stop` finished, page cache dropped again) |
 | Time to first token | 0.073 s median (0.072 to 0.074) |
 | Decode, one stream | 137 tokens/s median (126 to 151), with MTP drafts |
-| Peak memory | 22.6 GiB measured by CapyCTL; ready footprint in [Memory](#memory) |
+| Peak memory | 22.6 GiB measured by Keystone; ready footprint in [Memory](#memory) |
 | Park | refused (`unsupported_capability`); the model restarts instead |
 | Concurrency | one request at a time |
 | Context | 32,768 tokens, declared |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0.6`, reasoning on (the model's default).
-The three prompts are the first three of capyctl-bench's prompt set
+The three prompts are the first three of shardiolabs-bench's prompt set
 (`explain-tcp`, `python-lru`, `history-printing`); every request generated
 all 512 tokens. TensorFold accepted 40% to 51% of its MTP drafts on them, so
 decode varies from request to request. The same three requests after the
@@ -155,7 +155,7 @@ warm start gave 0.074 s and 138 tokens/s.
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 4 streams, five rounds each,

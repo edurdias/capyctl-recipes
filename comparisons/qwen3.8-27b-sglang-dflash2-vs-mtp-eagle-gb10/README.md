@@ -2,7 +2,7 @@
 
 ## Summary
 
-Three runs of Qwen3.8-27B (NVFP4) on SGLang 0.5.21 through CapyCTL, one GB10 machine per
+Three runs of Qwen3.8-27B (NVFP4) on SGLang 0.5.21 through Keystone, one GB10 machine per
 deployment:
 
 1. **Run 1, 2026-10-14: the two recipes.** The catalog DFlash2 recipe (8 running requests,
@@ -11,11 +11,11 @@ deployment:
    MTP/EAGLE at 16 and 22 (281 against 122 tokens/s at 22). Its mixed chunked prefill also
    held a long prompt's stall to 9 s against 57 s. MTP/EAGLE's one-stream decode, 17.9
    tokens/s, was well below the 26 to 27 reported for it.
-2. **[Run 2](#run-2-2026-10-15-sglang-direct-capyctl-residency-the-nvfp4-lm-head), 2026-10-15: why.**
-   SGLang launched directly decodes the same 17.5 tokens/s, so CapyCTL costs no throughput.
+2. **[Run 2](#run-2-2026-10-15-sglang-direct-keystone-residency-the-nvfp4-lm-head), 2026-10-15: why.**
+   SGLang launched directly decodes the same 17.5 tokens/s, so Keystone costs no throughput.
    The BF16 LM head does: the catalog checkpoint (NVFP4 head) with the same options is 41%
    faster at one stream (24.7 tokens/s) and 23% at 22 (337), with GSM8K at 93.2% against
-   93.6%. It became the catalog MTP/EAGLE recipe, at the 84 GiB CapyCTL 0.1.3 names.
+   93.6%. It became the catalog MTP/EAGLE recipe, at the 84 GiB Keystone 0.1.3 names.
 3. **[Run 3](#run-3-2026-10-15-the-sweet-spot), 2026-10-15: the sweet spot.** Five variants
    between the two, on the catalog checkpoint. There is no single sweet spot:
 
@@ -27,7 +27,7 @@ deployment:
 | 16 to 22 | MTP/EAGLE at 22 running: 344 tokens/s at 22 streams | [sglang/qwen3.8-27b-nvfp4-mtp-eagle-gb10](../../sglang/qwen3.8-27b-nvfp4-mtp-eagle-gb10/) (84 GiB) |
 
 DFlash2 does not scale to 22 running requests (9.5 tokens/s per stream at 22 and a 94 GiB
-request). With CapyCTL 0.1.3 every variant parks (`deep`, weights resident) in about 1.2 s
+request). With Keystone 0.1.3 every variant parks (`deep`, weights resident) in about 1.2 s
 to 34 to 36 GiB, above the default parked limit (about 30 GiB on a GB10; the runs used
 45 GiB), and wakes to a correct answer in 2.6 to 3.6 s.
 
@@ -36,8 +36,8 @@ The rest of this page: run 1 from here to [Checks](#checks), then run 2 and run 
 <!-- b18.py readme: run 1 begins -->
 ## Run 1, 2026-10-14: the two recipes
 
-Two SGLang 0.5.21 recipes for Qwen3.8-27B on the same machine, through CapyCTL,
-measured with capyctl-bench and interleaved pass by pass:
+Two SGLang 0.5.21 recipes for Qwen3.8-27B on the same machine, through Keystone,
+measured with shardiolabs-bench and interleaved pass by pass:
 
 - **DFlash2** (this repository's catalog recipe, [sglang/qwen3.8-27b-nvfp4-gb10](../../sglang/qwen3.8-27b-nvfp4-gb10/)):
   `nvidia/Qwen3.8-27B-NVFP4`, the DFlash2 drafter with 8 draft tokens, FP8 KV cache
@@ -52,7 +52,7 @@ measured with capyctl-bench and interleaved pass by pass:
 The full report is [bench/report.html](bench/report.html): download it and open
 it locally (GitHub shows the HTML source). [bench/summary.md](bench/summary.md)
 has every table, [bench/data.csv](bench/data.csv) every point, and
-[bench/results/](bench/results/) the capyctl-bench results files with every
+[bench/results/](bench/results/) the shardiolabs-bench results files with every
 request. [results/](results/) holds the lifecycle, check and stall-test records of the run.
 
 ## Setup
@@ -61,21 +61,21 @@ request. [results/](results/) holds the lifecycle, check and stall-test records 
 |---|---|
 | Hardware | 1x NVIDIA GB10, unified memory, aarch64 |
 | System | NVIDIA driver 580.173.02, CUDA 13.0, kernel 6.17.0-1031-nvidia |
-| CapyCTL | `main` at `e5219a7` plus the ReplaySSM state sizing fix (`d4b8684`, prints `capyctl 0.1.2`), release build, `capyctl start standalone` |
+| Keystone | `main` at `e5219a7` plus the ReplaySSM state sizing fix (`d4b8684`, prints `keystone 0.1.2`), release build, `keystone start standalone` |
 | SGLang | 0.5.21 (torch 2.13.0, flashinfer-python 0.6.18, sglang-kernel 0.4.7, transformers 5.12.1, torch-memory-saver 0.0.10), Python 3.12.14 |
 | DFlash2 model | [`nvidia/Qwen3.8-27B-NVFP4`](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4) at `482ca0f3832238542f8f5295dde86b5f22711d80` |
 | Drafter | [`z-lab/Qwen3.8-27B-DFlash2`](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2) at `50307d4c4cde6860d4eee73e2547cd786fe8e8a4` |
 | MTP/EAGLE model | [`RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead`](https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead) at `009632fef96dd349150baa780c984e62e70e91fe`, its own MTP layer, no separate drafter |
-| Benchmark | capyctl-bench from this repository at `b68d77d` |
+| Benchmark | shardiolabs-bench from this repository at `b68d77d` |
 | Measured | 2026-10-14 |
 
-CapyCTL ran standalone with its own state directory, the managed memory limit
+Keystone ran standalone with its own state directory, the managed memory limit
 raised to 100GiB, the free reserve lowered to
 10GiB (the limit and the reserve together must fit the
 machine's memory) and the parked limit raised to 45GiB:
 
 ```bash
-capyctl start standalone --listen 127.0.0.1:18543 \
+keystone start standalone --listen 127.0.0.1:18543 \
   --set host.resource_policy.memory.system.managed_limit=100GiB \
   --set host.resource_policy.memory.system.free_reserve=10GiB \
   --set host.resource_policy.memory.system.parked_limit=45GiB
@@ -87,9 +87,9 @@ FlashInfer, Triton, TVM-FFI, Inductor and CUDA cache variables in the profile's
 `env`); the DFlash2 profile approves the drafter path:
 
 ```bash
-capyctl engine add ~/sglang-0.5.21-venv --name b18a \
+keystone engine add ~/sglang-0.5.21-venv --name b18a \
   --approve-option=--speculative-draft-model-path --approve-path ~/drafters --env SGLANG_CACHE_DIR=<dir a> ...
-capyctl engine add ~/sglang-0.5.21-venv --name b18b --env SGLANG_CACHE_DIR=<dir b> ...
+keystone engine add ~/sglang-0.5.21-venv --name b18b --env SGLANG_CACHE_DIR=<dir b> ...
 ```
 
 ## Deployments
@@ -109,16 +109,16 @@ Only one deployment ran at a time.
 | Running requests | `max_concurrent_requests: 8`; engine `max_running_requests=8` | `max_concurrent_requests: 22`, `--max-mamba-cache-size 110`; engine `max_running_requests=22` |
 | KV cache | `fp8_e4m3`, 16 GiB; engine 399457 tokens | `fp8_e4m3` (the checkpoint's calibrated default, stated), 29 GiB; engine 776670 tokens |
 | Chunked prefill, max prefill | 8192, 16384 | 8192, 16384 |
-| State cache | sized by CapyCTL for 8 requests | 110 slots |
+| State cache | sized by Keystone for 8 requests | 110 slots |
 | Memory request | 65 GiB | 79 GiB |
-| Parsers | `qwen3_coder`, `qwen3` (CapyCTL's choice for the family) | `qwen3_coder`, `qwen3` (declared) |
-| Residency | CapyCTL default (`deep`, weights kept resident while parked) | the same |
+| Parsers | `qwen3_coder`, `qwen3` (Keystone's choice for the family) | `qwen3_coder`, `qwen3` (declared) |
+| Residency | Keystone default (`deep`, weights kept resident while parked) | the same |
 
 ## Method
 
-- Every request went through the CapyCTL inference endpoint: OpenAI streaming
+- Every request went through the Keystone inference endpoint: OpenAI streaming
   chat completions, `temperature: 0`, thinking on (the model's default).
-- **Short prompts**: 1, 4, 8, 16, 22 streams, `max_tokens: 512`, capyctl-bench's
+- **Short prompts**: 1, 4, 8, 16, 22 streams, `max_tokens: 512`, shardiolabs-bench's
   `prompts.json`, 5 measured rounds after one warm-up round per stream count, in
   2 passes interleaved DFlash2, MTP/EAGLE, DFlash2, MTP/EAGLE; each pass a fresh warm
   start. The DFlash2 recipe runs 8 requests at once, so at 16 and 22 streams the rest wait.
@@ -128,9 +128,9 @@ Only one deployment ran at a time.
   chunks on the running streams while that prompt is prefilled, 2 trials per variant.
 - **Lifecycle**: a first start with empty kernel caches (cold), warm starts after `stop`,
   the ready footprint (drop in `MemAvailable` from before the start to Ready),
-  one park and wake (a request wakes it) with CapyCTL's parked charge, and stop.
-- Engine figures come from the engine's own log, which CapyCTL keeps redacted
-  (`<state dir>/logs/<deployment>/<launch>.log`), and CapyCTL's load read.
+  one park and wake (a request wakes it) with Keystone's parked charge, and stop.
+- Engine figures come from the engine's own log, which Keystone keeps redacted
+  (`<state dir>/logs/<deployment>/<launch>.log`), and Keystone's load read.
 
 ## Results
 
@@ -139,22 +139,22 @@ Only one deployment ran at a time.
 | | DFlash2 | MTP/EAGLE |
 |---|---|---|
 | First start, empty kernel caches | 726 s | 604 s |
-| `MAX_JOBS` CapyCTL derived for that start | 6 | 4 |
+| `MAX_JOBS` Keystone derived for that start | 6 | 4 |
 | Kernel caches after the first start | 344M | 313M |
 | Warm start (`start` after `stop`) | 260 to 279 s | 263 to 295 s |
 | Ready footprint (`MemAvailable` drop) | 67.8 GiB | 81.5 GiB |
-| CapyCTL measured startup peak | 70.3 GiB | 81.9 GiB |
+| Keystone measured startup peak | 70.3 GiB | 81.9 GiB |
 | Park, parked charge, parked footprint | n/a (the park was refused) | n/a (the park was refused) |
 | Wake by request, to the answer | n/a | n/a |
 | Engine KV tokens / running requests | 399457 / 8 | 776670 / 22 |
-| CapyCTL load read `max_running` | 8 (engine) | 22 (engine) |
+| Keystone load read `max_running` | 8 (engine) | 22 (engine) |
 | Mean accept length (engine log, short-prompt passes) | 3.29 | 2.60 |
 
 Neither park happened. Both were refused at once as "the engine is not quiescent":
 the run's state directory put SGLang's saver observation socket over the 107 bytes a
 Unix socket address holds, so the engine served without the saver observation every
-park needs. That is a CapyCTL bug, fixed on `main` in
-[capyctl#119](https://github.com/edurdias/capyctl/pull/119); the park and wake
+park needs. That is a Keystone bug, fixed on `main` in
+[keystone#119](https://github.com/shardiolabs/keystone/pull/119); the park and wake
 figures are therefore n/a here.
 
 ### Short prompts
@@ -195,21 +195,21 @@ is prefilled, per trial (the gap before it arrives in brackets):
 
 <!-- b18.py readme: run 1 ends -->
 
-## Run 2, 2026-10-15: SGLang direct, CapyCTL residency, the NVFP4 LM head
+## Run 2, 2026-10-15: SGLang direct, Keystone residency, the NVFP4 LM head
 
-`run.sh --experiment`, CapyCTL `e6e5c92` (0.1.3 development), capyctl-bench `2a602dc`,
+`run.sh --experiment`, Keystone `e6e5c92` (0.1.3 development), shardiolabs-bench `2a602dc`,
 standalone with `managed_limit: 100GiB` and `free_reserve: 10GiB`. One pass, 3 rounds
 at 1, 8 and 22 streams, `max_tokens: 512`, thinking on, all with the MTP/EAGLE flags
 (EAGLE 3 steps, top-1, 4 draft tokens, ReplaySSM, 110 state slots, mixed chunks, 22 running):
 
 - **raw**: `RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead` launched directly with SGLang's
-  `launch_server`, no CapyCTL, `--mem-fraction-static 0.65`, before CapyCTL started.
-- **bf16-deep** and **bf16-restart**: the same checkpoint through CapyCTL with
+  `launch_server`, no Keystone, `--mem-fraction-static 0.65`, before Keystone started.
+- **bf16-deep** and **bf16-restart**: the same checkpoint through Keystone with
   `residency` left default (`deep`, SGLang's memory saver on) and `restart_only`.
 - **nvfp4-restart**: `nvidia/Qwen3.8-27B-NVFP4` (the catalog checkpoint, NVFP4 LM head,
   `quantization: modelopt`) with the same flags, `restart_only`.
 
-Every CapyCTL variant asks for `memory.request: 84GiB`: CapyCTL 0.1.3 refuses the 79 GiB
+Every Keystone variant asks for `memory.request: 84GiB`: Keystone 0.1.3 refuses the 79 GiB
 of [deployment-mtp-eagle.yaml](deployment-mtp-eagle.yaml) before launch and names 84 GiB.
 
 ![Summary](bench-experiment/summary/summary-wide.png)
@@ -217,7 +217,7 @@ of [deployment-mtp-eagle.yaml](deployment-mtp-eagle.yaml) before launch and name
 [bench-experiment/report.html](bench-experiment/report.html) is the report (download it),
 [bench-experiment/summary.md](bench-experiment/summary.md) its tables,
 [bench-experiment/data.csv](bench-experiment/data.csv) every point and
-[bench-experiment/results/](bench-experiment/results/) the capyctl-bench results files.
+[bench-experiment/results/](bench-experiment/results/) the shardiolabs-bench results files.
 [results/experiment/](results/experiment/) holds the run's summary
 ([experiment.md](results/experiment/experiment.md)), the resolved server arguments
 ([experiment.json](results/experiment/experiment.json)) and the accuracy records.
@@ -233,7 +233,7 @@ of [deployment-mtp-eagle.yaml](deployment-mtp-eagle.yaml) before launch and name
 
 ### Sizing
 
-| Variant | Memory request | Static pool (CapyCTL) | `--max-total-tokens` rendered | Ready footprint (`MemAvailable` drop) | CapyCTL Ready charge | Start |
+| Variant | Memory request | Static pool (Keystone) | `--max-total-tokens` rendered | Ready footprint (`MemAvailable` drop) | Keystone Ready charge | Start |
 |---|---|---|---|---|---|---|
 | raw | none | n/a | n/a | 83.9 GiB | n/a | 614 s (empty kernel caches) |
 | bf16-deep | 84 GiB | 76.0 GiB | 894373 | 82.9 GiB | 85.2 GiB | 370 s |
@@ -250,7 +250,7 @@ Mixed chunked prefill keeps the stall at the 9 s the BF16-head recipe showed abo
 
 ### Accuracy: BF16 LM head against NVFP4 LM head
 
-Both through CapyCTL, `restart_only`, the same EAGLE MTP flags, greedy (temperature 0),
+Both through Keystone, `restart_only`, the same EAGLE MTP flags, greedy (temperature 0),
 thinking on. The checkpoints may differ beyond the head (the BF16-head one also carries
 calibrated FP8 KV scales; the NVFP4-head one has none and runs FP8 KV unscaled).
 
@@ -266,9 +266,9 @@ calibrated FP8 KV scales; the NVFP4-head one has none and runs FP8 KV unscaled).
 
 ### Conclusions
 
-- **CapyCTL and the memory saver cost no throughput.** SGLang launched directly decodes
-  17.5 tokens/s at one stream; through CapyCTL, 17.3 (`deep`, memory saver on) and 17.5
-  (`restart_only`). At 8 and 22 streams the CapyCTL variants are within 5% of raw, both ways.
+- **Keystone and the memory saver cost no throughput.** SGLang launched directly decodes
+  17.5 tokens/s at one stream; through Keystone, 17.3 (`deep`, memory saver on) and 17.5
+  (`restart_only`). At 8 and 22 streams the Keystone variants are within 5% of raw, both ways.
 - **The NVFP4 LM head is faster at every concurrency**: against the BF16 head
   (`restart_only`) +41% at one stream (24.7 against 17.5 tokens/s), +30% at 8 (156.5
   against 120.1) and +23% at 22 (336.6 against 273.9; +21% against raw).
@@ -281,7 +281,7 @@ calibrated FP8 KV scales; the NVFP4-head one has none and runs FP8 KV unscaled).
 - **DFlash2 with 22 running requests and mixed chunks does not fit.** SGLang's DFLASH keeps
   intermediate states for every slot (ReplaySSM applies only to EAGLE and MTP), so 110 slots
   hold 42.3 GiB of recurrent state beside 24.0 GiB of weights and the 16 GiB KV pool:
-  CapyCTL refused the launch before any effect and named a 94 GiB request (about 100 GB with
+  Keystone refused the launch before any effect and named a 94 GiB request (about 100 GB with
   its margin). The retry at 94 GiB never started (see the next point), so there is no figure.
 - **The draft-depth sweep did not run.** After the DFlash2 refusal the refused deployment
   stayed queued and the previous one was only stopped, so the retry's redeploy was refused
@@ -291,11 +291,11 @@ calibrated FP8 KV scales; the NVFP4-head one has none and runs FP8 KV unscaled).
 
 ## Run 3, 2026-10-15: the sweet spot
 
-`run.sh --sweetspot`, CapyCTL `52e264c` (0.1.3 development), capyctl-bench from this
+`run.sh --sweetspot`, Keystone `52e264c` (0.1.3 development), shardiolabs-bench from this
 repository, standalone with `managed_limit: 100GiB`, `free_reserve: 10GiB` and
 `parked_limit: 45GiB`. Five variants between the two catalog recipes, all on the catalog
 checkpoint `nvidia/Qwen3.8-27B-NVFP4` at `482ca0f3` (NVFP4 LM head), FP8 KV, a
-262,144-token context, the `qwen3_coder` and `qwen3` parsers and CapyCTL's default
+262,144-token context, the `qwen3_coder` and `qwen3` parsers and Keystone's default
 residency (`deep`: SGLang's memory saver on, so each variant parks). One variant ran at a
 time and was deleted before the next. Short prompts at 1, 4, 8, 16 and 22 streams, 3 rounds,
 one pass, `max_tokens: 512`; one stream at 2k, 32k and 128k prompt tokens, 2 runs,
@@ -305,7 +305,7 @@ tokens); one park and a wake by request; `temperature: 0`, thinking on.
 The variants were split across two GB10 machines: host a ran the MTP/EAGLE variants and the
 depth sweep, host b the DFlash2 variants and, first, eagle-22 again as a calibration of the
 two hosts. eagle-12 ran a second time on host a: its first start was refused at the 65 GiB
-probe with CapyCTL's reason cut short before the request it names, so the rerun asked for
+probe with Keystone's reason cut short before the request it names, so the rerun asked for
 75 GiB directly (`--request eagle-12=75GiB`).
 
 ![Summary](bench-sweetspot/summary/summary-wide.png)
@@ -339,7 +339,7 @@ the same as data; [host-a/](results/sweetspot/host-a/), [host-a-2/](results/swee
 | eagle-22 | a | 24.2 | 150.4 | 343.7 | 24.8 / 17.2 | 0.46 s | 25.5 tok/s | 8.5 s | 1.2 s | 3.19 s, correct |
 | eagle-12 | a | 24.1 | 163.0 | 209.9 | 24.7 / 20.8 | 0.32 s | 30.5 tok/s | 8.5 s | 1.1 s | 2.85 s, correct |
 
-A variant with 8 or 12 running requests holds the rest of 22 streams in CapyCTL's queue:
+A variant with 8 or 12 running requests holds the rest of 22 streams in Keystone's queue:
 dflash-8's 29.5 s time to first token at 22 streams is that wait.
 
 ### Draft depth on eagle-22
@@ -385,7 +385,7 @@ favours DFlash2, so the MTP/EAGLE leads below hold.
   the same one-stream speed, a 9 s stall and a 262,144-token context in 75 GiB. Up to about
   12 users it is the best all-rounder, and it is the catalog recipe
   [sglang/qwen3.8-27b-nvfp4-dflash2-mix-gb10](../../sglang/qwen3.8-27b-nvfp4-dflash2-mix-gb10/).
-- **Parking works for every variant**: with CapyCTL 0.1.3 speculative SGLang deployments
+- **Parking works for every variant**: with Keystone 0.1.3 speculative SGLang deployments
   resolve `deep` (weights resident) and park. About 1.2 s to park, 34 to 36 GiB parked, 2.6
   to 3.6 s from a request to the first token of the wake, and a correct answer each time.
   34 to 36 GiB is above a standalone's default parked limit (a quarter of memory, about
@@ -400,11 +400,11 @@ favours DFlash2, so the MTP/EAGLE leads below hold.
   and carries the MTP layer), drafter, KV pool, running requests and context: this
   compares recipes, not one setting.
 - The kernel caches started empty for each recipe's first start; later starts reused them.
-- CapyCTL passed the MTP/EAGLE recipe's 29 GiB KV cache to SGLang as 950,272 tokens
+- Keystone passed the MTP/EAGLE recipe's 29 GiB KV cache to SGLang as 950,272 tokens
   (`--max-total-tokens`, 32 KiB a token in FP8); the engine held 776,670.
 - The MTP/EAGLE configuration has been reported at about 26 to 27 tokens/s per stream at
   one stream, about 387 tokens/s at 22, with an accept length of 2.8 to 2.9. Here, through
-  CapyCTL, it decoded 17.9 tokens/s per stream at one stream and 280.7 tokens/s at 22,
+  Keystone, it decoded 17.9 tokens/s per stream at one stream and 280.7 tokens/s at 22,
   with an accept length of 2.60. The 2026-10-15 experiment above shows that SGLang launched
-  directly, without CapyCTL, decodes the same 17.5 tokens/s at one stream on this machine:
-  CapyCTL is not the cause.
+  directly, without Keystone, decodes the same 17.5 tokens/s at one stream on this machine:
+  Keystone is not the cause.

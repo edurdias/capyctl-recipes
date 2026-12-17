@@ -6,8 +6,8 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "tools" / "capyctl-bench"))
-import capyctl_bench as cb
+sys.path.insert(0, str(ROOT / "tools" / "shardiolabs-bench"))
+import shardiolabs_bench as cb
 
 
 def render_card(plt, image, path: Path, dark: bool = False):
@@ -190,7 +190,7 @@ def render_card(plt, image, path: Path, dark: bool = False):
     fig.text(
         0.055,
         0.028,
-        "24 GiB / GB10 (UD-IQ4_XS 8×16k): llama.cpp --spec-type draft-mtp --spec-draft-n-max 2 lifts C1 58.5 → 91.4 tok/s (+56%) & C8 190.8 → 210.9 (+11%) for +1.13 GiB · github.com/edurdias/capyctl-recipes",
+        "24 GiB / GB10 (UD-IQ4_XS 8×16k): llama.cpp --spec-type draft-mtp --spec-draft-n-max 2 lifts C1 58.5 → 91.4 tok/s (+56%) & C8 190.8 → 210.9 (+11%) for +1.13 GiB · labs.shardio.ai/recipes",
         fontsize=9.3,
         color=muted,
     )

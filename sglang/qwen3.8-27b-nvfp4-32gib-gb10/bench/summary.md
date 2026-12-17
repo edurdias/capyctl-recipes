@@ -1,10 +1,10 @@
 # Qwen3.8-27B NVFP4 on SGLang 0.5.21, sized for 32 GiB
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with SGLang 0.5.21.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with SGLang 0.5.21.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| SGLang 0.5.21 | `qwen38-27b-sglang` | 2026-10-06 | gpu=GB10, engine=sglang, engine_version=0.5.21, capyctl=0c4ccb4, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=none, managed_limit=auto |
+| SGLang 0.5.21 | `qwen38-27b-sglang` | 2026-10-06 | gpu=GB10, engine=sglang, engine_version=0.5.21, keystone=0c4ccb4, model=nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80, drafter=none, managed_limit=auto |
 
 ## Context sweep
 
@@ -136,4 +136,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 1 | 34.9 |
 | 2 | 36.4 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

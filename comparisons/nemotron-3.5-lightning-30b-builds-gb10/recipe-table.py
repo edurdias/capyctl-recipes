@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 
 def main():
     matrix = json.loads((HERE / 'bench/final-matrix.json').read_text())
-    logo = HERE.parents[1] / 'tools/capyctl-bench/assets/capyctl-header-light.webp'
+    logo = HERE.parents[1] / 'tools/shardiolabs-bench/assets/keystone-header-light.webp'
     encoded = base64.b64encode(logo.read_bytes()).decode()
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="960" viewBox="0 0 1400 960">',
              '<rect width="1400" height="960" fill="#fafaf9"/>',

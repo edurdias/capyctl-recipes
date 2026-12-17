@@ -13,7 +13,7 @@ import shutil
 import sys
 
 HERE = Path(__file__).resolve().parent
-ARCHIVE = Path('/var/tmp/capyctl-webui/qwen35/comparison-archive')
+ARCHIVE = Path('/var/tmp/keystone-webui/qwen35/comparison-archive')
 ORIGINAL = ARCHIVE / 'comparison-original'
 
 
@@ -39,7 +39,7 @@ def numbers(value):
 
 
 def input_manifest():
-    path = HERE.parents[1] / 'tools/capyctl-bench/capyctl_bench.py'
+    path = HERE.parents[1] / 'tools/shardiolabs-bench/shardiolabs_bench.py'
     spec = importlib.util.spec_from_file_location('input_bench', path)
     helper = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = helper
@@ -53,7 +53,7 @@ def input_manifest():
                 content = helper.context_messages(point['sentences'], seed)[0]['content']
                 entries.append({'evidence': 'bench/' + filename, 'target_prompt_tokens': point['target_prompt_tokens'],
                                 'actual_prompt_tokens': request['prompt_tokens'], 'sentences': point['sentences'],
-                                'seed': seed, 'generator': 'tools/capyctl-bench/capyctl_bench.py:context_messages',
+                                'seed': seed, 'generator': 'tools/shardiolabs-bench/shardiolabs_bench.py:context_messages',
                                 'utf8_bytes': len(content.encode()), 'content_sha256': sha(content.encode())})
     return {'schema_version': 1, 'gb10': entries,
             'laptop': {'manifest': 'bench/laptop-input-manifest.json',

@@ -1,10 +1,10 @@
 # gpt-oss-20b on vLLM 0.30.0, sized for 32 GiB
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with vLLM 0.30.0.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with vLLM 0.30.0.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| vLLM 0.30.0 | `gpt-oss-20b-vllm` | 2026-10-07 | gpu=GB10, engine=vllm, engine_version=0.30.0, capyctl=7e50aa9, model=openai/gpt-oss-20b@6cee5e81ee83917806bbde320786a8fb61efebee, drafter=none, managed_limit=auto |
+| vLLM 0.30.0 | `gpt-oss-20b-vllm` | 2026-10-07 | gpu=GB10, engine=vllm, engine_version=0.30.0, keystone=7e50aa9, model=openai/gpt-oss-20b@6cee5e81ee83917806bbde320786a8fb61efebee, drafter=none, managed_limit=auto |
 
 ## Context sweep
 
@@ -172,4 +172,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 7 | 26.9 |
 | 8 | 26.9 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

@@ -1,6 +1,6 @@
 # Qwen3.5-9B UD-Q4_K_XL 8 GiB (4x16k Q8 KV) vs Qwen3.5-9B UD-Q4_K_XL 12 GiB (8x16k Q8 KV) vs Qwen3.5-9B UD-Q4_K_XL 12 GiB (8x32k Q8 KV)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen3.5-9B UD-Q4_K_XL 8 GiB (4x16k Q8 KV).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen3.5-9B UD-Q4_K_XL 8 GiB (4x16k Q8 KV).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
@@ -143,4 +143,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 6.90 | 8.41 (+21.8%) | 11.1 (+60.1%) |
 | 8 | – | 8.41 | 11.1 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

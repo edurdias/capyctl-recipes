@@ -7,7 +7,7 @@
 | Engine | SGLang 0.5.21 in a venv (torch 2.13.0, FlashInfer 0.6.18, sglang-kernel 0.4.7) |
 | Model | [`nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4) at `bee7596271d1495f6992ae224aefde4410e816b8`, ModelOpt mixed precision (NVFP4 weight-only experts, FP8 mixer projections), 21.6 GB |
 | Drafter | none |
-| CapyCTL | `main` at `7e50aa9` (prints `capyctl 0.1.2`), release build; `capyctl start standalone` with its default limits |
+| Keystone | `main` at `7e50aa9` (prints `keystone 0.1.2`), release build; `keystone start standalone` with its default limits |
 | Measured | 2026-10-07 |
 
 Nemotron 3.5 Lightning for a GPU with 32 GB: the deployment is sized so the
@@ -34,7 +34,7 @@ one serves TensorFold's MLX 4-bit export.
   (`'FusedMoE' object has no attribute 'g1_scale_c'`). The default path was
   not tried again for this model.
 - `--cuda-graph-max-bs-decode 4`: decode graphs up to the 4 requests.
-- `memory.kv_cache: 3GiB`: CapyCTL sizes SGLang's static pool from it
+- `memory.kv_cache: 3GiB`: Keystone sizes SGLang's static pool from it
   (fraction 0.1966). SGLang allocated an FP8 KV cache of 125,013 to 150,763
   tokens for the attention layers (it varied from start to start) and 20
   Mamba state slots (0.5 GB).
@@ -46,7 +46,7 @@ Up to 4 requests run together (`max_concurrent_requests: 4`).
 | | |
 |---|---|
 | Ready footprint | 26.7 to 26.9 GiB after each start, 29.4 GiB after the benchmark: machine memory in use once ready, less what was in use before the start. SGLang's own GPU allocations are 22.1 to 22.2 GiB at rest and peaked at 24.6 GiB during the benchmark |
-| Loading peak | 38.5 GiB during the cold start, 35.6 to 37.9 GiB during later starts (`MemAvailable` drop); CapyCTL measured 37.2 GiB |
+| Loading peak | 38.5 GiB during the cold start, 35.6 to 37.9 GiB during later starts (`MemAvailable` drop); Keystone measured 37.2 GiB |
 | Fits | 32 GiB: yes, with 2.6 GiB to spare after the benchmark. 24 GiB: no |
 
 On the GB10's unified memory the loading peak and the engine's CPU-side
@@ -56,9 +56,9 @@ with a card's VRAM. During one start SGLang's own GPU allocations peaked at
 31.7 GiB.
 
 SGLang 0.5.21 cannot reload modelopt weights from disk, which a deep park's
-wake does, so CapyCTL refuses deep parking for this checkpoint and the file
-sets `residency: restart_only`: CapyCTL stops the model and starts it again
-when it needs the memory, and `capyctl park` answers
+wake does, so Keystone refuses deep parking for this checkpoint and the file
+sets `residency: restart_only`: Keystone stops the model and starts it again
+when it needs the memory, and `keystone park` answers
 `error [unsupported]: unsupported_capability`.
 
 ## Run it
@@ -66,11 +66,11 @@ when it needs the memory, and `capyctl park` answers
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 ```bash
-capyctl engine add ~/sglang-0.5.21-venv
+keystone engine add ~/sglang-0.5.21-venv
 ```
 
 ```text
@@ -79,12 +79,12 @@ Registered sglang (sglang 0.5.21)
   Executable     /home/me/sglang-0.5.21-venv/bin/python3
   Deep park      enabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 1)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 1)
   Published      yes
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -94,11 +94,11 @@ Deployment nemotron35-30b-sglang created (revision 1)
   Deployment ID       01M4BYMDSZFWEXMZYKFS5JX9HF
   Operation           01M4BYMDSZWYV5HJ8GEV1VV693
   Checkpoint digest   being measured
-the checkpoint digest of nemotron35-30b-sglang is being measured; `capyctl start deployment nemotron35-30b-sglang --wait` waits for it and starts the deployment
+the checkpoint digest of nemotron35-30b-sglang is being measured; `keystone start deployment nemotron35-30b-sglang --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment nemotron35-30b-sglang --wait
+keystone start deployment nemotron35-30b-sglang --wait
 ```
 
 ```text
@@ -111,7 +111,7 @@ Started nemotron35-30b-sglang: ready
   Operation   initialize succeeded
 ```
 
-`capyctl status deployment nemotron35-30b-sglang`:
+`keystone status deployment nemotron35-30b-sglang`:
 
 ```text
 NAME                    STATE   READY   REVISION   STARTUP    INITIALIZE   LAST OPERATION
@@ -140,7 +140,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 Jupiter is the largest planet in the solar system.
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -148,21 +148,21 @@ Jupiter is the largest planet in the solar system.
 | Ready, warm | 141 s (`start` after `stop` finished, page cache dropped again; SGLang repeats its startup) |
 | Time to first token | 0.088 s median (0.088 to 0.096) |
 | Decode, one stream | 69.9 tokens/s median (69.9 to 70.1) |
-| Peak memory | 37.2 GiB measured by CapyCTL; ready footprint in [Memory](#memory) |
+| Peak memory | 37.2 GiB measured by Keystone; ready footprint in [Memory](#memory) |
 | Park | refused (`restart_only`) |
 | Concurrency | up to 4 requests together (`max_concurrent_requests: 4`) |
 | Context | 32,768 tokens, declared |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0.6`, reasoning on (the model's default; the
 first token counted is the first `reasoning_content` token). The three prompts
-are the first three of capyctl-bench's prompt set (`explain-tcp`,
+are the first three of shardiolabs-bench's prompt set (`explain-tcp`,
 `python-lru`, `history-printing`); every request generated all 512 tokens. The
 same three requests after the warm start gave 0.090 s and 69.8 tokens/s.
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 8 streams, five rounds each,

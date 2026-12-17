@@ -6,12 +6,12 @@
 
 Inputs (paths relative to comparisons/decision-models-gb10/):
 
-- bench/results/*.json: the eight deployments, capyctl-bench 0.3.0 results files.
-- bench/summary.md: the series table's `engine_peak_gib`, CapyCTL's measured peak of each engine
-  process (`startup.measured`), passed to `capyctl-bench report` as series meta.
-- bench/overhead/results/*.json: CapyCTL's per-request cost before #152 (llama-server directly and
-  through CapyCTL, same launch).
-- bench/overhead2/results/*.json: the same overhead test on CapyCTL main 07ee2ea6 (after #152).
+- bench/results/*.json: the eight deployments, shardiolabs-bench 0.3.0 results files.
+- bench/summary.md: the series table's `engine_peak_gib`, Keystone's measured peak of each engine
+  process (`startup.measured`), passed to `shardiolabs-bench report` as series meta.
+- bench/overhead/results/*.json: Keystone's per-request cost before #152 (llama-server directly and
+  through Keystone, same launch).
+- bench/overhead2/results/*.json: the same overhead test on Keystone main 07ee2ea6 (after #152).
 - READY_S below: ready times from the six recipes' READMEs and this run's ready_s meta.
 
 Writes analysis/*.png, light theme, 2000 px wide.
@@ -28,8 +28,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 COMP = HERE.parent
 REPO = COMP.parent.parent
-sys.path.insert(0, str(REPO / "tools" / "capyctl-bench"))
-import capyctl_bench as cb  # noqa: E402  theme, logo, tick and label-placement helpers
+sys.path.insert(0, str(REPO / "tools" / "shardiolabs-bench"))
+import shardiolabs_bench as cb  # noqa: E402  theme, logo, tick and label-placement helpers
 
 import matplotlib  # noqa: E402
 
@@ -41,7 +41,7 @@ from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator  # noqa: 
 T = cb.mpl_theme(plt, "light")
 DPI = 250
 WIDTH_IN = 8.0  # 2000 px
-URL = "github.com/edurdias/capyctl-recipes"
+URL = "labs.shardio.ai/recipes"
 
 DEPLOYMENTS = [  # results file, model, engine
     ("clef-sgl", "Clef", "SGLang"),
@@ -63,12 +63,12 @@ READY_S = {
     "clef-sgl": (423.6, 385.8), "clefflash-sgl": (179.8, 127.4),
 }
 # Chat models to set the decision models beside, from their recipes in this repository
-# (peak memory measured by CapyCTL on the cold start).
+# (peak memory measured by Keystone on the cold start).
 CHAT_MODELS = [
     ("Qwen3.6 35B-A3B NVFP4 on SGLang", 34.6),  # sglang/qwen3.6-35b-a3b-nvfp4-32gib-gb10
     ("gpt-oss-120b on vLLM", 93.9),             # vllm/gpt-oss-120b-gb10
 ]
-MANAGED_LIMIT_GIB = 108  # this run's `capyctl start standalone` managed limit
+MANAGED_LIMIT_GIB = 108  # this run's `keystone start standalone` managed limit
 MIN_BIN = 10  # reliability diagrams draw confidence bins with at least this many answers
 
 MODEL_COLOR = {
@@ -160,7 +160,7 @@ def load_overhead(which: str) -> dict:
     d = OVERHEAD[which]
     out: dict = {}
     for model, stem in (("Julia-1", "julia1-oh"), ("Clef-Flash", "clefflash-oh")):
-        for path in ("capyctl", "direct"):
+        for path in ("keystone", "direct"):
             dec = json.loads((d / f"{stem}-{path}.json").read_text())["decisions"]
             out.setdefault(model, {})[path] = {p["label"]: p["summary"]["latency_p50_s"] * 1000
                                                for p in dec["latency"]["points"]}
@@ -194,7 +194,7 @@ def tok_tick(v: float, _=None) -> str:
 
 
 class Frame:
-    """A figure with the CapyCTL logo, a title, a subtitle and a footer; `box` is what is left."""
+    """A figure with the Keystone logo, a title, a subtitle and a footer; `box` is what is left."""
 
     def __init__(self, height_in: float, title: str, subtitle: str, foot: str):
         self.fig = plt.figure(figsize=(WIDTH_IN, height_in), dpi=DPI)
@@ -319,7 +319,7 @@ def end_labels(fig, ax, items: list[tuple[float, float, str, str]], size: float 
 
 
 def place_point_labels(fig, ax, points: list[tuple[Run, float, float]], size: float = 11) -> None:
-    """Each point labelled beside its own marker, by capyctl-bench's place_labels."""
+    """Each point labelled beside its own marker, by shardiolabs-bench's place_labels."""
     fig.canvas.draw()
     r = fig.canvas.get_renderer()
     texts, sizes = [], []
@@ -344,8 +344,8 @@ def bar_label(ax, x: float, v: float, text: str, size: float = 10.5, color: str 
                 fontsize=size, fontweight="bold", color=color or T["text"])
 
 
-SOURCE = ("One NVIDIA GB10, 128 GB unified memory. CapyCTL main 075023d7 (Julia-1 and Laya: the build merged as "
-          "8824b622), llama.cpp v0.7.0, SGLang 0.5.22, capyctl-bench 0.3.0.")
+SOURCE = ("One NVIDIA GB10, 128 GB unified memory. Keystone main 075023d7 (Julia-1 and Laya: the build merged as "
+          "8824b622), llama.cpp v0.7.0, SGLang 0.5.22, shardiolabs-bench 0.3.0.")
 
 
 # ---------------------------------------------------------------------------
@@ -530,7 +530,7 @@ def chart_engines(runs: list[Run]) -> None:
                "Clef (27B) and Clef-Flash: llama.cpp runs the Q8_0 GGUF, SGLang the BF16 checkpoint. "
                "SGLang reads long texts about twice as fast; llama.cpp starts in seconds and holds a "
                "fraction of the memory; the answers are the same within sampling noise.",
-               SOURCE + " Peak memory: CapyCTL's measured peak of the engine process; SGLang sizes its cache "
+               SOURCE + " Peak memory: Keystone's measured peak of the engine process; SGLang sizes its cache "
                         "from the memory it is given, so its peak follows the reservation. Ready times from the "
                         "recipes.")
     H = fr.h
@@ -631,7 +631,7 @@ def chart_memory(runs: list[Run]) -> None:
     fr = Frame(8.4, "What fits beside a chat model",
                f"Peak memory of each decision deployment (GiB). The vertical lines are what is left of a "
                f"{MANAGED_LIMIT_GIB} GiB managed limit (this run's, on a 128 GB GB10) once a chat model is running.",
-               SOURCE + " Peak: CapyCTL's measured peak of the engine process. Chat model peaks from their recipes "
+               SOURCE + " Peak: Keystone's measured peak of the engine process. Chat model peaks from their recipes "
                         "in this repository. SGLang's peak follows the memory it is given, so it is not a minimum.")
     ax = fr.fig.add_axes((fr.left + 0.25, fr.bottom + 0.06, fr.right - fr.left - 0.27, fr.top - fr.bottom - 0.1))
     style(ax, grid="")
@@ -672,10 +672,10 @@ POINTS = [("1q 200", "1 question\n200 tokens"), ("1q 2k", "1 question\n2k tokens
 
 def chart_overhead() -> None:
     before, after = load_overhead("before"), load_overhead("after")
-    fr = Frame(10.2, "What CapyCTL adds to each request",
-               "p50 latency through CapyCTL minus the same llama-server launched directly, one request at a "
+    fr = Frame(10.2, "What Keystone adds to each request",
+               "p50 latency through Keystone minus the same llama-server launched directly, one request at a "
                "time, 100 requests per point. Before: the build used for this run. After: main 07ee2ea6, with #152.",
-               "One NVIDIA GB10. llama.cpp v0.7.0, capyctl-bench 0.3.0. Under each point: its p50 without CapyCTL, "
+               "One NVIDIA GB10. llama.cpp v0.7.0, shardiolabs-bench 0.3.0. Under each point: its p50 without Keystone, "
                "before / after.")
     gs = fr.fig.add_gridspec(2, 1, left=fr.left + 0.02, right=fr.right, top=fr.below(0.95), bottom=fr.bottom + 0.1,
                              hspace=0.75)
@@ -683,7 +683,7 @@ def chart_overhead() -> None:
     top, low = 0, 0
     data = {"before": before, "after": after}
     for d in data.values():
-        added = [d[m]["capyctl"][p] - d[m]["direct"][p] for m in d for p, _ in POINTS]
+        added = [d[m]["keystone"][p] - d[m]["direct"][p] for m in d for p, _ in POINTS]
         top, low = max(top, max(added)), min(low, min(added))
     for row, model in enumerate(("Julia-1", "Clef-Flash")):
         ax = fr.fig.add_subplot(gs[row, 0])
@@ -692,7 +692,7 @@ def chart_overhead() -> None:
             for k, which in enumerate(("before", "after")):
                 x = gi + (k - 0.5) * 0.38
                 d = data[which]
-                v = d[model]["capyctl"][p] - d[model]["direct"][p]
+                v = d[model]["keystone"][p] - d[model]["direct"][p]
                 ax.bar(x, v, width=0.34, color=colors[which], zorder=2)
                 if v >= 0:
                     bar_label(ax, x, v, f"{v:+.1f}", size=10.5)

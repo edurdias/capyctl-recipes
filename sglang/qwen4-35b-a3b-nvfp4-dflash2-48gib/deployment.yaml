@@ -1,5 +1,5 @@
 # Qwen4-35B-A3B NVFP4 + DFlash2 on SGLang with PLE offload, sized for 48 GiB, 8 streams, one GB10.
-# Measured through CapyCTL 0.2.3 on 2026-12-08 (SGLang GPU allocation 41.5 GiB; 60.2 tok/s C1 -> 162 tok/s C8).
+# Measured through Keystone 0.2.3 on 2026-12-08 (SGLang GPU allocation 41.5 GiB; 60.2 tok/s C1 -> 162 tok/s C8).
 #
 # Note on --ple-offload-backend:
 #   - On unified-memory GB10 (DGX Spark), use `file` (keeps the 19.1 GiB FP8 PLE table on NVMe
@@ -13,10 +13,10 @@
 #          --revision 162f0a55c9d0649a91eaf7d4514df15f6c5c95c8 \
 #          --local-dir /home/me/drafters/Qwen4-35B-A3B-Dflash2
 #   2. Register SGLang (PR #55182 / commit b69214f35 or newer with PR #55681):
-#        capyctl engine add <sglang venv> --allow-remote-code --env MAX_JOBS=2 \
+#        keystone engine add <sglang venv> --allow-remote-code --env MAX_JOBS=2 \
 #          --approve-option=--speculative-draft-model-path --approve-path /home/me/drafters
 #   3. Deploy:
-#        capyctl deploy model --file sglang/qwen4-35b-a3b-nvfp4-dflash2-48gib/deployment.yaml
+#        keystone deploy model --file sglang/qwen4-35b-a3b-nvfp4-dflash2-48gib/deployment.yaml
 schema_version: 1
 kind: deployment
 name: qwen4-35b-a3b-48gib
@@ -51,7 +51,7 @@ engine_config:
     - --speculative-algorithm
     - DFLASH
     # Local snapshot of RadixArk/Qwen4-35B-A3B-Dflash2@162f0a55c9d0649a91eaf7d4514df15f6c5c95c8
-    # (CapyCTL does not download drafters). Change the path to where yours is.
+    # (Keystone does not download drafters). Change the path to where yours is.
     - --speculative-draft-model-path
     - /home/me/drafters/Qwen4-35B-A3B-Dflash2
     - --speculative-dflash-block-size

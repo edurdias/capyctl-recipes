@@ -1,6 +1,6 @@
 # Gemma 4 26B-A4B QAT INT4 on vLLM 0.34.0, projected 24 GiB non-Blackwell Ada fit
 
-Measured through published CapyCTL 0.2.3 on a discrete NVIDIA RTX 6000 Ada Generation (SM89, 48 GiB GDDR6; no 24 GiB runtime cap enforced); the **24 GiB fit is projected** from the measured **20.63 GiB** (`21,128 MiB`) sampled peak VRAM. Declaring `memory: {kv_cache: 4GiB, request: 21200MiB, startup: 21200MiB}` keeps CapyCTL `0.2.3`'s total device charge (`21.95 GiB` including the `1.25 GiB` discrete allowance, vs. `22.86 GiB` default) inside a 24 GiB card's `22.08 GiB` default standalone managed limit while staying above the measured `21,128 MiB` peak. On the RTX 6000 Ada 48 GB it reached **162 tok/s** single-stream median decode (135 tok/s at 30k) and **694 tok/s** median aggregate at 8 concurrent streams while clearing **GSM8K 241/250 (96.4%)** and **Tools-30 30/30 (100%)** with zero truncations.
+Measured through published Keystone 0.2.3 on a discrete NVIDIA RTX 6000 Ada Generation (SM89, 48 GiB GDDR6; no 24 GiB runtime cap enforced); the **24 GiB fit is projected** from the measured **20.63 GiB** (`21,128 MiB`) sampled peak VRAM. Declaring `memory: {kv_cache: 4GiB, request: 21200MiB, startup: 21200MiB}` keeps Keystone `0.2.3`'s total device charge (`21.95 GiB` including the `1.25 GiB` discrete allowance, vs. `22.86 GiB` default) inside a 24 GiB card's `22.08 GiB` default standalone managed limit while staying above the measured `21,128 MiB` peak. On the RTX 6000 Ada 48 GB it reached **162 tok/s** single-stream median decode (135 tok/s at 30k) and **694 tok/s** median aggregate at 8 concurrent streams while clearing **GSM8K 241/250 (96.4%)** and **Tools-30 30/30 (100%)** with zero truncations.
 
 Compared against [Gemma 4 26B-A4B FP8 (48 GiB)](../gemma-4-26b-a4b-fp8-48gib/) on the same GPU, QAT INT4 is **1.15× faster** at C1 (`162` vs. `141 tok/s`), **1.38× faster** at C8 (`694` vs. `504 tok/s`), and uses **13.4 GiB less VRAM** (`20.6` vs. `34.0 GiB`).
 
@@ -11,26 +11,26 @@ Compared against [Gemma 4 26B-A4B FP8 (48 GiB)](../gemma-4-26b-a4b-fp8-48gib/) o
 | Engine | vLLM 0.34.0 in a `uv` venv (`torch 2.14.0+cu130`, `transformers 5.22.2`) |
 | Model | [`cyankiwi/gemma-4-26B-A4B-it-qat-AWQ-INT4`](https://huggingface.co/cyankiwi/gemma-4-26B-A4B-it-qat-AWQ-INT4) at `76373001e106330a6815f237ef00838c7fed9356` (`compressed-tensors` QAT W4A16, 16.0 GiB) |
 | KV cache | FP8 (`kv_cache_dtype: fp8`); 4 GiB grant reported **162,402 KV tokens** (4.96× full 32k context) in engine startup logs *(recorded outside `bench/`)* |
-| CapyCTL | `0.2.3` (official `capyctl-0.2.3-linux-x86_64.tar.gz`), `capyctl start standalone` |
+| Keystone | `0.2.3` (official `keystone-0.2.3-linux-x86_64.tar.gz`), `keystone start standalone` |
 | Measured | 2026-12-11 |
 
 ## Run it
 
 ```bash
-capyctl engine add ~/vllm-0.34.0-venv --name vllm \
+keystone engine add ~/vllm-0.34.0-venv --name vllm \
   --approve-option=--enable-prefix-caching
-capyctl deploy model --file deployment.yaml
-capyctl start deployment gemma-4-26b-a4b-int4-24gib --wait
+keystone deploy model --file deployment.yaml
+keystone start deployment gemma-4-26b-a4b-int4-24gib --wait
 ```
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
   -H 'content-type: application/json' \
   -d '{"model":"gemma-4-26b-a4b-int4-24gib","messages":[{"role":"user","content":"What is 17*23? Answer with the number only."}],"max_tokens":256,"temperature":0}' <<< "Authorization: Bearer $KEY"
 ```
 
-## Measured through CapyCTL 0.2.3 (on NVIDIA RTX 6000 Ada 48 GB)
+## Measured through Keystone 0.2.3 (on NVIDIA RTX 6000 Ada 48 GB)
 
 All throughput, latency, and VRAM figures below were measured on the NVIDIA RTX 6000 Ada 48 GB with `temperature: 0` (throughput on a 24 GiB Ada card will scale with that card's memory bandwidth and was not directly measured). Ready times and engine KV token capacity were recorded outside the attached `bench/` files.
 
@@ -46,7 +46,7 @@ All throughput, latency, and VRAM figures below were measured on the NVIDIA RTX 
 | TTFT p50 (1 / 2 / 4 / 8 streams) | 0.047 / 0.083 / 0.086 / 0.093 s |
 | Peak sampled GPU memory (`bench/results.json`) | **20.6 GiB** (`21,128 MiB`); `162,402` FP8 KV tokens observed outside `bench/` |
 
-Full `capyctl-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
+Full `shardiolabs-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 
 ![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
 
@@ -54,7 +54,7 @@ Full `capyctl-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 ro
 
 ## Serving contract
 
-Checked 2026-12-11 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the NVIDIA RTX 6000 Ada Generation.
+Checked 2026-12-11 through Keystone 0.2.3 with [verify_chat_contract.py](../../tools/chat-contract/) on the NVIDIA RTX 6000 Ada Generation.
 
 | Manifest | Thinking on | Thinking off (`enable_thinking: false`) | Tool call | JSON schema | Prefix cache TTFT (turn 1 → 2 / 3) | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|
@@ -65,7 +65,7 @@ Checked 2026-12-11 through CapyCTL 0.2.3 with [verify_chat_contract.py](../../to
 
 ## Accuracy
 
-Run through published CapyCTL 0.2.3 at **8 concurrent streams** (`temperature: 0`, default non-thinking, `max_tokens: 8192`) using the repo's pinned GSM8K-250 and Tools-30 suites:
+Run through published Keystone 0.2.3 at **8 concurrent streams** (`temperature: 0`, default non-thinking, `max_tokens: 8192`) using the repo's pinned GSM8K-250 and Tools-30 suites:
 
 - **GSM8K-250:** **241/250 (96.4%)**, **0 truncated**, **0 errors** ([bench/gsm8k.json](bench/gsm8k.json)).
 - **Tools-30:** **30/30 (100%)**, **0 truncated**, **0 errors** ([bench/tools.json](bench/tools.json)).

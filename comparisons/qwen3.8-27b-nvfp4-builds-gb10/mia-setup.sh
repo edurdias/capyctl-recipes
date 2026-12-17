@@ -1,6 +1,6 @@
 #!/bin/bash
 # Owner-approved (2026-11-03): MiaAI-Lab's exllamav3 fork on host A, for comparing their
-# EXL3 Qwen3.8-27B checkpoint through CapyCTL as a custom engine. Home directory only.
+# EXL3 Qwen3.8-27B checkpoint through Keystone as a custom engine. Home directory only.
 # Mirrors the kit's own start.sh install (steps 1-5), with every version pinned.
 set -euo pipefail
 V=$HOME/exllamav3-mia-venv
@@ -20,12 +20,12 @@ export TORCH_CUDA_ARCH_LIST="12.0;12.1" CUDA_HOME=/usr/local/cuda MAX_JOBS=${MAX
 "$V/bin/pip" install --quiet aiohttp huggingface_hub
 "$V/bin/pip" freeze > "$HOME/q38-requant/exllamav3-venv-freeze.txt"
 "$V/bin/python" -c 'import torch, exllamav3; print("torch", torch.__version__, "exllamav3", getattr(exllamav3, "__version__", "?"))'
-# CapyCTL refuses a custom engine whose executable is a symlink, and the venv's python is one:
+# Keystone refuses a custom engine whose executable is a symlink, and the venv's python is one:
 # the kit's server as one executable file in this environment.
 cat >"$V/bin/mia-serve" <<EOF
 #!$V/bin/python -u
 # MiaAI-Lab kit server ($KIT/tools/serve_openai.py) as one executable in this
-# environment, for a CapyCTL custom engine (the executable may not be a symlink).
+# environment, for a Keystone custom engine (the executable may not be a symlink).
 import runpy, sys
 sys.argv[0] = "$KIT/tools/serve_openai.py"
 runpy.run_path(sys.argv[0], run_name="__main__")

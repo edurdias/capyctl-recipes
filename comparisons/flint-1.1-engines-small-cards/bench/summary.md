@@ -1,15 +1,15 @@
 # flint-1.1-atomic-8gib vs flint-1.1-8gib vs flint-1.1-atomic-12gib vs flint-1.1-12gib vs flint-1.1-atomic-16gib vs flint-1.1-16gib
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with flint-1.1-atomic-8gib.
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with flint-1.1-atomic-8gib.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| flint-1.1-atomic-8gib | `flint-1.1-atomic-8gib` | 2026-12-10 | capyctl=0.2.3, gpu=RTX-4090-Laptop-16GB |
-| flint-1.1-8gib | `flint-1.1-8gib` | 2026-12-10 | capyctl=0.2.3, gpu=RTX-4090-Laptop-16GB |
-| flint-1.1-atomic-12gib | `flint-1.1-atomic-12gib` | 2026-12-10 | capyctl=0.2.3, gpu=RTX-4090-Laptop-16GB |
-| flint-1.1-12gib | `flint-1.1-12gib` | 2026-12-10 | capyctl=0.2.3, gpu=RTX-4090-Laptop-16GB |
-| flint-1.1-atomic-16gib | `flint-1.1-atomic-16gib` | 2026-12-10 | capyctl=0.2.3, gpu=RTX-4090-Laptop-16GB |
-| flint-1.1-16gib | `flint-1.1-16gib` | 2026-12-10 | capyctl=0.2.3, gpu=RTX-4090-Laptop-16GB |
+| flint-1.1-atomic-8gib | `flint-1.1-atomic-8gib` | 2026-12-10 | keystone=0.2.3, gpu=RTX-4090-Laptop-16GB |
+| flint-1.1-8gib | `flint-1.1-8gib` | 2026-12-10 | keystone=0.2.3, gpu=RTX-4090-Laptop-16GB |
+| flint-1.1-atomic-12gib | `flint-1.1-atomic-12gib` | 2026-12-10 | keystone=0.2.3, gpu=RTX-4090-Laptop-16GB |
+| flint-1.1-12gib | `flint-1.1-12gib` | 2026-12-10 | keystone=0.2.3, gpu=RTX-4090-Laptop-16GB |
+| flint-1.1-atomic-16gib | `flint-1.1-atomic-16gib` | 2026-12-10 | keystone=0.2.3, gpu=RTX-4090-Laptop-16GB |
+| flint-1.1-16gib | `flint-1.1-16gib` | 2026-12-10 | keystone=0.2.3, gpu=RTX-4090-Laptop-16GB |
 
 ## Context sweep
 
@@ -127,4 +127,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 |---|---|---|---|---|---|---|
 | 1 | 6.57 | 6.87 (+4.5%) | 10.4 (+59.0%) | 10.8 (+64.6%) | 13.8 (+110.6%) | 14.3 (+117.8%) |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

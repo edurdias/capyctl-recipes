@@ -25,7 +25,7 @@ if __name__ == '__main__':
     a = p.parse_args()
     from transformers import AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(a.checkpoint, local_files_only=True)
-    cb = load('capyctl_bench', ROOT/'tools/capyctl-bench/capyctl_bench.py')
+    cb = load('shardiolabs_bench', ROOT/'tools/shardiolabs-bench/shardiolabs_bench.py')
     depth = load('canonical_long_depth', HERE.parent/'gemma-4-26b-a4b-nvfp4-builds-gb10/long-depth.py')
     result = {'tokenizer': 'nvidia/Qwen3.6-35B-A3B-NVFP4@1355db6a052410cfd62085d94b58866fd0f2c3c5',
               'thinking': 'chat-template default', 'levels': {}, 'long': {}}

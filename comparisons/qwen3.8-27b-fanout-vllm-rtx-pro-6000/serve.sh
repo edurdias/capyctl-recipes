@@ -5,12 +5,12 @@ set -uo pipefail
 export PATH=~/.local/bin:$PATH
 F=~/fanout
 SD=$F/state
-c() { capyctl --state-dir "$SD" "$@"; }
+c() { keystone --state-dir "$SD" "$@"; }
 case ${1:-} in
 up)
   mkdir -m 700 -p "$SD"
   if ! pgrep -f -- "--state-dir $SD start standalone" >/dev/null; then
-    setsid nohup capyctl --state-dir "$SD" start standalone --listen 127.0.0.1:18743 \
+    setsid nohup keystone --state-dir "$SD" start standalone --listen 127.0.0.1:18743 \
       --management-listen 127.0.0.1:18744 --models-root ~/models --json >"$F/role.log" 2>&1 </dev/null &
     for _ in $(seq 120); do grep -q '"ready":true' "$F/role.log" 2>/dev/null && break; sleep 1; done
   fi

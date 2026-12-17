@@ -1,7 +1,7 @@
 # Nemotron 3.5 Super VL 120B-A12B on one GB10: vLLM, llama.cpp, SGLang
 
 NVIDIA's Super VL ([`nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4)),
-released 2026-10-15, on every engine we could run it on, through CapyCTL 0.1.3 on
+released 2026-10-15, on every engine we could run it on, through Keystone 0.1.3 on
 one GB10, with every drafter it ships with, measured 2026-10-16.
 
 **vLLM 0.31.0 wins: 34 to 45 tokens/s decoding for one user (1k to 32k-token
@@ -22,12 +22,12 @@ as they ran are in [deployments/](deployments/).
 | | |
 |---|---|
 | Hardware | 1x NVIDIA GB10, 128 GB unified memory, aarch64; driver 580.173.02, CUDA 13.0 |
-| CapyCTL | 0.1.3 release (`345806a5`), `capyctl start standalone`, managed limit 108 GiB, free reserve 8 GiB |
+| Keystone | 0.1.3 release (`345806a5`), `keystone start standalone`, managed limit 108 GiB, free reserve 8 GiB |
 | vLLM | 0.31.0 (torch 2.13.0+cu130), `VLLM_USE_V2_MODEL_RUNNER=1` for LiLiCorr |
 | llama.cpp | `llama-server` v0.7.0 (`620d222`), CUDA, `121a-real` |
 | SGLang | 0.5.21 |
 | Checkpoints | vLLM and SGLang: `nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4` at `579ffa0b659bc681b89e649fa7c2d5089399602e` and the drafter `nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4-LiLiCorr` at `7c7221aeb4cb3139307aa457f7dce11a8fb6ceb2`. llama.cpp: `ggml-org/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF` at `3c91ad1be60865386af92e8147dafb32470b097d` (NVFP4 76.9 GB, Q4_0 71.8 GB, its LiLiCorr and MTP drafter GGUFs) |
-| Benchmark | capyctl-bench: context sweep, the prompt set at one stream, 1 to 4 streams |
+| Benchmark | shardiolabs-bench: context sweep, the prompt set at one stream, 1 to 4 streams |
 
 ## Engines
 
@@ -62,17 +62,17 @@ as they ran are in [deployments/](deployments/).
 
 ## Parking
 
-CapyCTL parks a vLLM model deeply by default (weights and KV cache released,
+Keystone parks a vLLM model deeply by default (weights and KV cache released,
 a canary checked on wake). Super VL parked in 4 s and released 81 GiB (13 GiB
-used in total afterwards), but every wake failed CapyCTL's wake canary
+used in total afterwards), but every wake failed Keystone's wake canary
 (`wake_mismatch`: after reloading the weights for about 100 s the model's
 greedy answer to the canary prompt differed from its first one), with LiLiCorr,
 without any drafter, without vLLM's stochastic rounding of the Mamba cache and
-without its shared prefix checkpoints. CapyCTL then stops the model rather than
+without its shared prefix checkpoints. Keystone then stops the model rather than
 serve it, as designed. The fault is vLLM's: served directly with sleep mode,
 the model answered a greedy prompt in prose before `/sleep?level=2`, and after
 `/wake_up` and `reload_weights` it repeated `</think>` to the token limit. The
-recipe declares `residency: restart_only`: when CapyCTL needs the memory it
+recipe declares `residency: restart_only`: when Keystone needs the memory it
 stops the model, and the next request starts it again.
 
 ## Other engines

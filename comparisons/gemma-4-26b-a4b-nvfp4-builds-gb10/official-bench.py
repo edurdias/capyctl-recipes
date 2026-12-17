@@ -56,7 +56,7 @@ def run(args):
         "reproduction": {
             "classification": "deterministic historical reconstruction, not an exact public-row claim",
             "limitation": "Exact public row selection and sampling method were not published.",
-            "harness_difference": "stdlib shared capyctl-bench streaming timer, not AIPerf 0.13.0",
+            "harness_difference": "stdlib shared shardiolabs-bench streaming timer, not AIPerf 0.13.0",
             "source_sampling": "unspecified",
         },
         "settings": {
@@ -66,7 +66,7 @@ def run(args):
             "sampling": "native model defaults; temperature, top_p, seed and chat_template_kwargs omitted",
         },
         "definitions": {
-            "decode_tps": "(reported completion_tokens - 1) / (last text delta time - first text delta time), shared capyctl-bench timer",
+            "decode_tps": "(reported completion_tokens - 1) / (last text delta time - first text delta time), shared shardiolabs-bench timer",
             "decode_tokens_per_second_mean": "arithmetic mean of the ten measured per-request decode_tps values; warmups excluded",
             "decode_tokens_per_second_stddev": "population standard deviation (ddof=0) of the ten measured rates",
             "usage": "reported streaming usage only; no chunk-count speed estimates",
@@ -94,7 +94,7 @@ def run(args):
                     or not isinstance(row.get("turns"), list) or not row["turns"]
                     or not isinstance(row["turns"][0], str) or not row["turns"][0]):
                 raise ValueError("each stored coding row requires row_index, src_id and first user turn")
-        cb = load_module("official_capyctl_bench", args.recipes / "tools/capyctl-bench/capyctl_bench.py")
+        cb = load_module("official_shardiolabs_bench", args.recipes / "tools/shardiolabs-bench/shardiolabs_bench.py")
         helpers = load_module("official_published_bench", Path(__file__).resolve().with_name("published-bench.py"))
         helpers.install_output_capture(cb)
         endpoint = cb.Endpoint(args.endpoint)

@@ -1,6 +1,6 @@
 # Fish Audio Realtime1-Mini-Thinker on llama.cpp 1.1.1-dev (1× NVIDIA GB10 & 32 GiB tier)
 
-Single-node CapyCTL `0.3.2` recipes for **[`fishaudio/realtime1-mini-thinker`](https://huggingface.co/fishaudio/realtime1-mini-thinker)** (`36.2B` total / `3B` active hybrid Gated DeltaNet + GQA MoE + 32-layer causal streaming audio encoder, speech-in → text/tool-call-out, Fish Audio Community License 1.1) using official **`ggml-org/Realtime1-Mini-Thinker-GGUF`** conversions on **`llama.cpp 1.1.1-dev`** (commit `557d166`, including [PR #34738](https://github.com/ggml-org/llama.cpp/pull/34738)).
+Single-node Keystone `0.3.2` recipes for **[`fishaudio/realtime1-mini-thinker`](https://huggingface.co/fishaudio/realtime1-mini-thinker)** (`36.2B` total / `3B` active hybrid Gated DeltaNet + GQA MoE + 32-layer causal streaming audio encoder, speech-in → text/tool-call-out, Fish Audio Community License 1.1) using official **`ggml-org/Realtime1-Mini-Thinker-GGUF`** conversions on **`llama.cpp 1.1.1-dev`** (commit `557d166`, including [PR #34738](https://github.com/ggml-org/llama.cpp/pull/34738)).
 
 Four measured deployment variants are included:
 
@@ -13,7 +13,7 @@ Four measured deployment variants are included:
 
 | Field | Value |
 |---|---|
-| CapyCTL | `0.3.2` (built-in `engine: llamacpp`) |
+| Keystone | `0.3.2` (built-in `engine: llamacpp`) |
 | Engine | `llama.cpp 1.1.1-dev` (commit `557d166`, CUDA `13.0`, SM121a; includes [PR #34738](https://github.com/ggml-org/llama.cpp/pull/34738)) |
 | Checkpoint | `ggml-org/Realtime1-Mini-Thinker-GGUF` @ `06902aba731361f593257b4497de1952aa096f28` (converted from `fishaudio/realtime1-mini-thinker` @ `ef956067ef3ec89fc59d9391719b5472854d8a59`) |
 | Weight files | `Realtime1-Mini-Thinker-Q4_K_M.gguf` (`19.14 GiB` / `20,556,053,376` B), `Realtime1-Mini-Thinker-Q8_0.gguf` (`34.39 GiB` / `36,920,523,648` B), `mmproj-Realtime1-Mini-Thinker-BF16.gguf` (`1.21 GiB` / `1,296,964,768` B), `mmproj-Realtime1-Mini-Thinker-Q8_0.gguf` (`0.65 GiB` / `703,147,168` B) |
@@ -33,13 +33,13 @@ cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=121 \
 cmake --build build --target llama-server -j$(nproc)
 ```
 
-### 2. Register with CapyCTL & Deploy
+### 2. Register with Keystone & Deploy
 
 **Option A — 1-command plain `Q4_K_M` (`4×32k`, `29.2 GiB` startup):**
 
 ```bash
-capyctl engine add /path/to/llama.cpp-fish-rt/build/bin/llama-server
-capyctl deploy model --file llamacpp/fish-realtime1-mini-thinker-gb10/deployment.yaml --activate --wait
+keystone engine add /path/to/llama.cpp-fish-rt/build/bin/llama-server
+keystone deploy model --file llamacpp/fish-realtime1-mini-thinker-gb10/deployment.yaml --activate --wait
 ```
 
 **Option B — Recommended `Q4_K_M` + `mtp-Q4_0` (`k=1`, `4×32k`, `32.2 GiB` startup, `95–98 tok/s` C1 / `186.8 tok/s` C4):**
@@ -48,25 +48,25 @@ capyctl deploy model --file llamacpp/fish-realtime1-mini-thinker-gb10/deployment
 hf download ggml-org/Realtime1-Mini-Thinker-GGUF mtp-Realtime1-Mini-Thinker-Q4_0.gguf \
   --revision 06902aba731361f593257b4497de1952aa096f28 --local-dir "$HOME/drafters"
 
-capyctl engine add /path/to/llama.cpp-fish-rt/build/bin/llama-server \
+keystone engine add /path/to/llama.cpp-fish-rt/build/bin/llama-server \
   --name llamacpp-mtp \
   --approve-option=--spec-draft-model --approve-path "$HOME/drafters"
 
 # Update /home/me/drafters in deployment-mtp-q4-k1.yaml to "$HOME/drafters", then:
-capyctl deploy model --file llamacpp/fish-realtime1-mini-thinker-gb10/deployment-mtp-q4-k1.yaml --activate --wait
+keystone deploy model --file llamacpp/fish-realtime1-mini-thinker-gb10/deployment-mtp-q4-k1.yaml --activate --wait
 ```
 
 ## Audio & Realtime Verification
 
-Both OpenAI-compatible audio chat (`POST /v1/chat/completions` with `input_audio` WAV parts through CapyCTL) and streaming WebSocket audio (`ws://127.0.0.1:8100/v1/realtime` direct to `llama-server`, 16 kHz mono PCM16 in 1-second blocks) were verified live:
+Both OpenAI-compatible audio chat (`POST /v1/chat/completions` with `input_audio` WAV parts through Keystone) and streaming WebSocket audio (`ws://127.0.0.1:8100/v1/realtime` direct to `llama-server`, 16 kHz mono PCM16 in 1-second blocks) were verified live:
 
 | Test | Endpoint | Audio Clip | TTFT | Total | Result | Source |
 |---|---|---|---:|---:|---|---|
-| Chat `input_audio` | CapyCTL `/v1/chat/completions` | `agent_16k.wav` (`7.99 s`) | `0.354 s` | `1.646 s` | Exact summary of customer-support greeting, clean `reasoning_content` separation | [audio-agent.json](bench/audio-agent.json) |
-| Chat `input_audio` | CapyCTL `/v1/chat/completions` | `sample_speech.wav` (`8.58 s`) | `0.235 s` | `2.889 s` | Verbatim quote of LibriSpeech narration + correctly identified no caller question | [audio-sample.json](bench/audio-sample.json) |
+| Chat `input_audio` | Keystone `/v1/chat/completions` | `agent_16k.wav` (`7.99 s`) | `0.354 s` | `1.646 s` | Exact summary of customer-support greeting, clean `reasoning_content` separation | [audio-agent.json](bench/audio-agent.json) |
+| Chat `input_audio` | Keystone `/v1/chat/completions` | `sample_speech.wav` (`8.58 s`) | `0.235 s` | `2.889 s` | Verbatim quote of LibriSpeech narration + correctly identified no caller question | [audio-sample.json](bench/audio-sample.json) |
 | Realtime WebSocket | `llama-server /v1/realtime` | `agent_16k.wav` (1 s PCM16 chunks) | `0.502 s` *(after commit)* | `1.794 s` | Full GA lifecycle (`session.created` → `input_audio_buffer.committed` → `response.output_text.delta` → `response.done`) | [realtime-ws.json](bench/realtime-ws.json) |
 
-## Benchmark Results (1× NVIDIA GB10, CapyCTL `0.3.2`)
+## Benchmark Results (1× NVIDIA GB10, Keystone `0.3.2`)
 
 Full interactive report and PNG charts: [bench/report.html](bench/report.html) · [bench/summary.md](bench/summary.md) · [bench/data.csv](bench/data.csv).
 

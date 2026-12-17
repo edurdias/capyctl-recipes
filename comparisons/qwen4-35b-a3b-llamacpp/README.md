@@ -25,13 +25,13 @@ At four streams, IQ1_S/F16 reached 247.6 tok/s at 12.34 GiB, versus 232.1 tok/s 
 
 [Per-configuration JSON and engine failure excerpts](bench/runs/) · [Baseline chart](bench/charts/concurrency-baseline.png). All 85 measured requests completed. A dash means the engine ran out of GPU memory before serving, not zero throughput.
 
-CapyCTL 0.2.3, llama.cpp `8b8662c`, Unsloth GGUF `400b9113`. Each deployment reserved 32,768 tokens per slot. The benchmark used short prompts from the same eight-prompt pool, one warmup round and five measured rounds with 512 generated tokens per request. Repeated prompts can hit the prefix cache. Throughput is the median across rounds; memory is the largest sampled whole-card reading. Four slots do not imply four full windows were prefilled. The IQ1_S four-stream run exceeded 12 GiB; IQ2_S/Q8 exceeded its 14.5 GiB reservation on this dedicated 16 GB card.
+Keystone 0.2.3, llama.cpp `8b8662c`, Unsloth GGUF `400b9113`. Each deployment reserved 32,768 tokens per slot. The benchmark used short prompts from the same eight-prompt pool, one warmup round and five measured rounds with 512 generated tokens per request. Repeated prompts can hit the prefix cache. Throughput is the median across rounds; memory is the largest sampled whole-card reading. Four slots do not imply four full windows were prefilled. The IQ1_S four-stream run exceeded 12 GiB; IQ2_S/Q8 exceeded its 14.5 GiB reservation on this dedicated 16 GB card.
 
 **Quality:** single-stream F16 KV scored 244/250 GSM8K for IQ1_S and 242/250 for IQ2_S; both passed 29/30 tool-call checks.
 
 ## Follow-up C8 screening with Q8 KV (2026-12-08)
 
-Using `kv_cache_dtype: q8_0` (`q4_0` KV failed engine init under Qwen4 FlashAttention), **both 12 GiB (hard-capped to 11.28 GiB free VRAM via external 4,334 MiB CUDA pin) and 16 GiB sustained C8** (2 rounds, 512 output tokens, CapyCTL 0.2.3):
+Using `kv_cache_dtype: q8_0` (`q4_0` KV failed engine init under Qwen4 FlashAttention), **both 12 GiB (hard-capped to 11.28 GiB free VRAM via external 4,334 MiB CUDA pin) and 16 GiB sustained C8** (2 rounds, 512 output tokens, Keystone 0.2.3):
 
 | Target | Weights / Slots / KV | C1 / C2 / C4 / **C8** aggregate (tok/s) | Per stream @ max | Peak `llama-server` GiB | GSM8K (C8, Q8 KV) | Tool calls |
 |---|---|---:|---:|---:|---:|---:|

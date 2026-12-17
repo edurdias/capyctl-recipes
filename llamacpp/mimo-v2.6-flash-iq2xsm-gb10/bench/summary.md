@@ -1,10 +1,10 @@
 # MiMo-V2.6-Flash IQ2_XS_M-v2.1 on llama.cpp v1.1.0 (1× NVIDIA GB10)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with llama.cpp v1.1.0 IQ2_XS_M-v2.1 (1× NVIDIA GB10).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with llama.cpp v1.1.0 IQ2_XS_M-v2.1 (1× NVIDIA GB10).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| llama.cpp v1.1.0 IQ2_XS_M-v2.1 (1× NVIDIA GB10) | `mimo-v2.6-flash-iq2xsm-gb10` | 2026-12-12 | capyctl=0.2.3, gpu=1xGB10 |
+| llama.cpp v1.1.0 IQ2_XS_M-v2.1 (1× NVIDIA GB10) | `mimo-v2.6-flash-iq2xsm-gb10` | 2026-12-12 | keystone=0.2.3, gpu=1xGB10 |
 
 ## Context sweep
 
@@ -98,4 +98,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 2 | 65.4 |
 | 4 | 74.1 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

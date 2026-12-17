@@ -6,10 +6,10 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / 'tools/capyctl-bench'))
-import capyctl_bench as cb
+sys.path.insert(0, str(HERE.parents[1] / 'tools/shardiolabs-bench'))
+import shardiolabs_bench as cb
 
-SERIES = [('capyctl-vl032', 'CapyCTL · vLLM 0.32', 0),
+SERIES = [('keystone-vl032', 'Keystone · vLLM 0.32', 0),
           ('openai-vl032', 'OpenAI · vLLM 0.32', 2),
           ('published-vl030', 'Published OpenAI · vLLM 0.30', 1)]
 
@@ -48,7 +48,7 @@ def render(plt, matrix, path, theme):
     fig.legend(handles, labels, loc='lower center', bbox_to_anchor=(.5, .15), ncol=3,
                frameon=False, labelcolor=palette['text'], fontsize=9)
     fig.text(.04, .12, 'Matched 0.32: GSM8K 239/250 · tools 30/30 · HumanEval 157/164, both checkpoints.', fontsize=10, color=palette['text'])
-    fig.text(.04, .085, 'Retrieval: CapyCTL 47/48 vs OpenAI 48/48; one 111k one-line miss. Both strict copy 100/100.', fontsize=10, color=palette['text'])
+    fig.text(.04, .085, 'Retrieval: Keystone 47/48 vs OpenAI 48/48; one 111k one-line miss. Both strict copy 100/100.', fontsize=10, color=palette['text'])
     fig.text(.04, .045, 'Retained evidence: bench/final-matrix.json · vLLM 0.30 uses prefix caching and auto KV; quality is screen-only.', fontsize=8, color=palette['muted'])
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, facecolor=palette['bg'])

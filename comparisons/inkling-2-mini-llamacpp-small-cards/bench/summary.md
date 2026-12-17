@@ -1,6 +1,6 @@
 # inkling-2-mini-16gib vs inkling-ora-12gib-1x32k vs inkling-ora-12gib-8x16k vs inkling-ora-8gib-1x32k vs inkling-ora-8gib-4x16k
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with inkling-2-mini-16gib.
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with inkling-2-mini-16gib.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
@@ -145,4 +145,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 4 | 14.0 | – | 10.9 (-21.6%) | – | 6.67 (-52.2%) |
 | 8 | 14.0 | – | 10.9 (-21.6%) | – | – |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

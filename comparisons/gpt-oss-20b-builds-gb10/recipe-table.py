@@ -19,11 +19,11 @@ LABELS = {
     "sg522-dflash16": "OpenAI, SGLang DFlash16 (screen)",
 }
 EXTRA = (
-    ("capyctl", "CapyCTL, vLLM 0.32.0, no drafter (recipe)", "full"),
-    ("capyctl-triton", "CapyCTL, vLLM Triton attention, no drafter", "triton-baseline"),
-    ("capyctl-dflash8", "CapyCTL, vLLM Triton + DFlash8", "tri-dflash8"),
-    ("capyctl-nebius3", "CapyCTL, vLLM Triton + Nebius3 (rejected)", "tri-nebius3"),
-    ("capyctl-nebius5", "CapyCTL, vLLM Triton + Nebius5 (rejected)", "tri-nebius5"),
+    ("keystone", "Keystone, vLLM 0.32.0, no drafter (recipe)", "full"),
+    ("keystone-triton", "Keystone, vLLM Triton attention, no drafter", "triton-baseline"),
+    ("keystone-dflash8", "Keystone, vLLM Triton + DFlash8", "tri-dflash8"),
+    ("keystone-nebius3", "Keystone, vLLM Triton + Nebius3 (rejected)", "tri-nebius3"),
+    ("keystone-nebius5", "Keystone, vLLM Triton + Nebius5 (rejected)", "tri-nebius5"),
 )
 
 

@@ -1,6 +1,6 @@
-# Qwen3.8-27B on SGLang 0.5.21: checkpoint, drafter and depth variants, direct and through CapyCTL
+# Qwen3.8-27B on SGLang 0.5.21: checkpoint, drafter and depth variants, direct and through Keystone
 
-The CapyCTL variants ask for `memory.request: 84GiB` (the committed recipe's 79 GiB is
+The Keystone variants ask for `memory.request: 84GiB` (the committed recipe's 79 GiB is
 refused; see the check below).
 
 | Variant | C1 aggregate / per stream, tok/s | C8 aggregate / per stream, tok/s | C22 aggregate / per stream, tok/s | TTFT p50 C1 | Accept length | Memory saver | Saver preload | `mem_fraction_static` | KV dtype | KV tokens passed / engine, running | CUDA graph decode bs |
@@ -12,7 +12,7 @@ refused; see the check below).
 
 ## Sizing
 
-| Variant | Memory request | Static pool (CapyCTL) | `--max-total-tokens` rendered | `mem_fraction_static` | Engine `max_total_num_tokens` | Engine `max_running_requests` | Ready footprint (`MemAvailable` drop) | CapyCTL Ready charge | Start |
+| Variant | Memory request | Static pool (Keystone) | `--max-total-tokens` rendered | `mem_fraction_static` | Engine `max_total_num_tokens` | Engine `max_running_requests` | Ready footprint (`MemAvailable` drop) | Keystone Ready charge | Start |
 |---|---|---|---|---|---|---|---|---|---|
 | raw | none (raw) | n/a | n/a | 0.65 | 884688 | 22 | 83.9 GiB | n/a | 614 s |
 | bf16-deep | 84.0 GiB | 76.0 GiB | 894373 | 0.6502 | 894373 | 22 | 82.9 GiB | 85.2 GiB | 370 s |
@@ -24,7 +24,7 @@ refused; see the check below).
 - exit code n/a, request named: n/a
 - message: n/a
 
-## CapyCTL launch settings that differ between the CapyCTL variants
+## Keystone launch settings that differ between the Keystone variants
 
 - `memory_saver`: bf16-deep `True`, bf16-restart `False`, nvfp4-restart `False`
 - `weight_restore`: bf16-deep `resident`, bf16-restart `disk_reload`, nvfp4-restart `disk_reload`
@@ -57,7 +57,7 @@ refused; see the check below).
 
 ## Accuracy: BF16 LM head against NVFP4 LM head
 
-Both through CapyCTL with `residency: restart_only` and the same EAGLE MTP flags, greedy (temperature 0),
+Both through Keystone with `residency: restart_only` and the same EAGLE MTP flags, greedy (temperature 0),
 thinking as the model's default. The checkpoints may differ beyond the head (the BF16-head checkpoint also
 carries calibrated FP8 KV scales; the NVFP4-head one has none and runs FP8 KV unscaled), so a difference is
 the checkpoints', not the head's alone. SGLang's greedy decoding is not batch-invariant: the BF16 repeat row

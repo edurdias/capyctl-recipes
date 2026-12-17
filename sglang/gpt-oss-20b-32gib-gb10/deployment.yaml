@@ -1,10 +1,10 @@
 # gpt-oss-20b on SGLang 0.5.21, sized to fit 32 GiB once ready; validated on
-# one GB10 machine with CapyCTL's default limits.
-# capyctl deploy model --file deployment.yaml
+# one GB10 machine with Keystone's default limits.
+# keystone deploy model --file deployment.yaml
 schema_version: 1
 kind: deployment
 name: gpt-oss-20b-sglang
-# The profile `capyctl engine add <sglang venv>` registered.
+# The profile `keystone engine add <sglang venv>` registered.
 engine: sglang
 # Downloaded into <models>/sources on first deploy, pinned to this commit.
 model:
@@ -32,7 +32,7 @@ residency: restart_only
 engine_config:
   context_length: 32768
   max_concurrent_requests: 8
-  # SGLang loads the MXFP4 checkpoint as 17.1 GB of weights; CapyCTL gives
+  # SGLang loads the MXFP4 checkpoint as 17.1 GB of weights; Keystone gives
   # SGLang a 24 GiB static pool out of this request on unified memory, and
   # the rest of the pool holds the KV cache (README).
   memory: {request: 32GiB}

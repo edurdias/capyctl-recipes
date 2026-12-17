@@ -18,7 +18,7 @@ ROOT = Path.home()/'models'
 class PrecisionContract(unittest.TestCase):
     def setUp(self):
         self.original = json.loads((ROOT/'Inkling-2-Mini-ed40e7da/hf_quant_config.json').read_text())
-        self.exported = json.loads((ROOT/'Inkling-2-Mini-capyctl-fp8attn/hf_quant_config.json').read_text())
+        self.exported = json.loads((ROOT/'Inkling-2-Mini-keystone-fp8attn/hf_quant_config.json').read_text())
 
     def test_native_precision_is_unchanged(self):
         before = Inkling2QuantConfig(self.original)
@@ -61,7 +61,7 @@ class PrecisionContract(unittest.TestCase):
 
     def test_model_config_cannot_shadow_precision_file(self):
         from sglang.srt.model_loader.checkpoint_quantization import resolve_checkpoint_quant_spec
-        config = json.loads((ROOT/'Inkling-2-Mini-capyctl-fp8attn/config.json').read_text())
+        config = json.loads((ROOT/'Inkling-2-Mini-keystone-fp8attn/config.json').read_text())
         self.assertIsNone(resolve_checkpoint_quant_spec(config))
         self.assertEqual(Inkling2QuantConfig.get_config_filenames(), ['hf_quant_config.json'])
 

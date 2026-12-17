@@ -1,10 +1,10 @@
 # GLM-5.3-Flash UD-Q2_K_XL (llama.cpp v1.1.0, 1x GB10)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with glm-5.3-flash-q2kxl-gb10.
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with glm-5.3-flash-q2kxl-gb10.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| glm-5.3-flash-q2kxl-gb10 | `glm-5.3-flash-llamacpp-q2kxl` | 2026-12-11 | capyctl=0.2.3, gpu=GB10 |
+| glm-5.3-flash-q2kxl-gb10 | `glm-5.3-flash-llamacpp-q2kxl` | 2026-12-11 | keystone=0.2.3, gpu=GB10 |
 
 ## Context sweep
 
@@ -98,4 +98,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 2 | 68.7 |
 | 4 | 104 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

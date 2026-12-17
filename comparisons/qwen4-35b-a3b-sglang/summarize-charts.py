@@ -6,8 +6,8 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "tools" / "capyctl-bench"))
-import capyctl_bench as cb
+sys.path.insert(0, str(HERE.parents[1] / "tools" / "shardiolabs-bench"))
+import shardiolabs_bench as cb
 
 SERIES = (
     ("gb10-dflash2-resident.json", "SGLang NVFP4 + DFlash2 (resident PLE)", "#ed782f", 3.2),
@@ -50,7 +50,7 @@ def render(plt, image, data, path: Path, dark: bool = False):
     fig.subplots_adjust(left=0.075, right=0.955, top=0.655, bottom=0.235, wspace=0.22)
     fig.text(0.055, 0.875, "Qwen4-35B-A3B NVFP4 on SGLang", fontsize=27, weight="bold", color=fg)
     fig.text(0.055, 0.812, "DFlash2 gives +122% at C1 and +15% at C8; PLE offload fits in 41.5 GiB GPU", fontsize=19, color=fg)
-    fig.text(0.055, 0.758, "CapyCTL 0.2.3 · SGLang b69214f35 · RadixArk NVFP4 + DFlash2 block 8 · tested on 1x GB10", fontsize=13, color=muted)
+    fig.text(0.055, 0.758, "Keystone 0.2.3 · SGLang b69214f35 · RadixArk NVFP4 + DFlash2 block 8 · tested on 1x GB10", fontsize=13, color=muted)
 
     # Left: concurrency aggregate throughput
     ax0 = axes[0]
@@ -100,7 +100,7 @@ def render(plt, image, data, path: Path, dark: bool = False):
     handles, labels = ax0.get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 0.115), ncol=3, frameon=False, fontsize=11.5, labelcolor=fg)
     fig.text(0.055, 0.068, "Median of 3 concurrency rounds (512 tok) / 2 context runs (128 tok) · temperature 0 · thinking on · 48 GiB PLE offload capped at 32k", fontsize=10.8, color=muted)
-    fig.text(0.055, 0.032, "Quality (C8): GSM8K 244/250 (97.6%, resident) · 245/250 (98.0%, 48 GiB PLE) · tools 29/30 · github.com/edurdias/capyctl-recipes", fontsize=10.8, color=muted)
+    fig.text(0.055, 0.032, "Quality (C8): GSM8K 244/250 (97.6%, resident) · 245/250 (98.0%, 48 GiB PLE) · tools 29/30 · labs.shardio.ai/recipes", fontsize=10.8, color=muted)
 
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, facecolor=bg)

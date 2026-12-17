@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sequential GPT-OSS-120B qualification using released CapyCTL and existing clients."""
+"""Sequential GPT-OSS-120B qualification using released Keystone and existing clients."""
 import argparse
 import json
 import os
@@ -30,7 +30,7 @@ def mem_available():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('row', choices=('capyctl-vl032', 'openai-vl032', 'published-vl030'))
+    parser.add_argument('row', choices=('keystone-vl032', 'openai-vl032', 'published-vl030'))
     parser.add_argument('--work', type=Path, required=True)
     parser.add_argument('--fixtures', type=Path, required=True)
     parser.add_argument('--load-only', action='store_true')
@@ -45,12 +45,12 @@ def main():
     if gpu_pids():
         raise SystemExit('GPU occupied; no launch')
     a.work.mkdir(parents=True, exist_ok=False)
-    candidate = a.row == 'capyctl-vl032'
+    candidate = a.row == 'keystone-vl032'
     published = a.row == 'published-vl030'
     executable = Path.home()/('[private identity removed]' if published else 'vllm-0.32.0-lmcache-venv')
     python = executable/'bin/python'
-    capyctl = Path.home()/'gptoss120-work/capyctl-0.1.12-linux-aarch64/bin/capyctl'
-    checkpoint = Path.home()/'models'/('gpt-oss-120b-capyctl-fp8attn' if candidate else 'gpt-oss-120b')
+    keystone = Path.home()/'gptoss120-work/keystone-0.1.12-linux-aarch64/bin/keystone'
+    checkpoint = Path.home()/'models'/('gpt-oss-120b-keystone-fp8attn' if candidate else 'gpt-oss-120b')
     recipe_original_model = None
     if a.recipe_file:
         if published or a.load_strategy or a.expandable_segments:
@@ -82,7 +82,7 @@ def main():
            'HF_HOME': str(Path.home()/'gptoss120-work/hf-cache'),
            'XDG_CONFIG_HOME': str(a.work/'config'), 'XDG_STATE_HOME': str(a.work/'xdg-state')}
     state = a.work/'state'
-    cli = [str(capyctl), '--state-dir', str(state)]
+    cli = [str(keystone), '--state-dir', str(state)]
     result = {'row': a.row, 'settings': recipe, 'status': 'starting', 'quality_cap': 32768,
               'client_timeout_s': 2400, 'cold_definition': 'fresh process; file/JIT caches not cleared'}
     result['engine_environment'] = {'MAX_JOBS': '2', **recipe['engine_config'].get('env', {})}
@@ -105,7 +105,7 @@ def main():
     deployed = False
     with (a.work/'cli.log').open('wb') as log, (a.work/'standalone.log').open('wb') as rolelog:
         def command(args, timeout=3600, cpu=False):
-            if engine_pids and str(args[0]) != str(capyctl):
+            if engine_pids and str(args[0]) != str(keystone):
                 foreign = set(gpu_pids())-engine_pids
                 if foreign:
                     raise RuntimeError('foreign GPU workload detected at phase boundary; no new measurement started')
@@ -136,10 +136,10 @@ def main():
         watcher = threading.Thread(target=watch, daemon=True)
         watcher.start()
         try:
-            version = subprocess.check_output([str(capyctl), '--version'], text=True).strip()
-            if version != 'capyctl 0.1.12':
-                raise RuntimeError('requires released CapyCTL 0.1.12')
-            result['capyctl_version'] = version
+            version = subprocess.check_output([str(keystone), '--version'], text=True).strip()
+            if version != 'keystone 0.1.12':
+                raise RuntimeError('requires released Keystone 0.1.12')
+            result['keystone_version'] = version
             declaration_env = recipe['engine_config'].get('env', {})
             profile_env_args = [part for key, value in result['engine_environment'].items() if key not in declaration_env for part in ('--env', key+'='+value)]
             profile_env_args += [part for key in declaration_env for part in ('--approve-env', key)]

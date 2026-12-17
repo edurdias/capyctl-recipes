@@ -1,6 +1,6 @@
 # Companion 128 GiB interactive profile with DSpark Q8_0 speculative decoding (k=3) for
 # DeepSeek-V4.1-Flash-1214 Spark-110G on built-in `engine: llamacpp` (llama.cpp 1.1.1-dev,
-# commit 0da2b84) with CapyCTL 0.4.0+.
+# commit 0da2b84) with Keystone 0.4.0+.
 #
 # Trades a small MoE LRU cache margin (--moe-cache-mib 86000) to host the 7.43 GiB DSpark
 # Q8_0 drafter entirely on GPU alongside 2 x 32k Q8_0 KV cache, leaving ~12.5 GiB free RAM
@@ -12,12 +12,12 @@
 #   - Warm C1 decode (256-tok non-thinking probes): 23.87 tok/s mean (21.48-28.46 tok/s;
 #     76.0% acceptance on code, 46.5% overall across prose/code/reasoning)
 #
-# Prerequisites (CapyCTL 0.4.0+):
+# Prerequisites (Keystone 0.4.0+):
 #   1. Register llama-server approving LLAMA_MOE_CACHE_DIRECT_IO:
-#        capyctl engine add /path/to/llama.cpp/build/bin/llama-server \
+#        keystone engine add /path/to/llama.cpp/build/bin/llama-server \
 #          --approve-env LLAMA_MOE_CACHE_DIRECT_IO
 #   2. Deploy:
-#        capyctl deploy model --file llamacpp/deepseek-v4.1-flash-1214-spark-gb10/deployment-128gib-dspark.yaml --activate --wait
+#        keystone deploy model --file llamacpp/deepseek-v4.1-flash-1214-spark-gb10/deployment-128gib-dspark.yaml --activate --wait
 schema_version: 1
 kind: deployment
 name: deepseek-v41-flash-1214-spark-128gib-dspark
@@ -25,7 +25,7 @@ engine: llamacpp
 model:
   source:
     type: huggingface
-    repo: capyctl/DeepSeek-V4.1-Flash-1214-GGUF
+    repo: shardiolabs/DeepSeek-V4.1-Flash-1214-GGUF
     revision: 74d78cf7f12c135fc323bbf94360bf5ae1657b5a
     files:
       - DeepSeek-V4.1-Flash-1214-Spark-110G-00001-of-00009.gguf

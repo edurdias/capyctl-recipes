@@ -73,7 +73,7 @@ def main():
     if a.screen:
         gsm, human = gsm[:50], human[:50]
     key = None
-    # CapyCTL credential files may be simple KEY=value text rather than JSON.
+    # Keystone credential files may be simple KEY=value text rather than JSON.
     if a.api_key_file:
         key = helper.credential(str(a.api_key_file), 'api_key')
     method = {'temperature': 0, 'thinking': 'model default; no disabling template override',

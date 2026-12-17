@@ -3,14 +3,14 @@
 # 1 stream x 64k context, MoE/attention layers on GPU, Engram table in unified CPU RAM,
 # Q8_0 KV cache.
 #
-# Why max_concurrent_requests: 1 on CapyCTL 0.2.3:
+# Why max_concurrent_requests: 1 on Keystone 0.2.3:
 #   llama.cpp v1.1.0 forces kv_unified=true for hy_v4_flash whenever n_seq_max > 1
 #   (src/llama-context.cpp), causing /v1/models meta.n_ctx to report the full pool
-#   (N * context_length) rather than context_length per slot, which CapyCTL 0.2.3
-#   rejects with effective_args_mismatch. Single-stream 1x64k passes CapyCTL 0.2.3
+#   (N * context_length) rather than context_length per slot, which Keystone 0.2.3
+#   rejects with effective_args_mismatch. Single-stream 1x64k passes Keystone 0.2.3
 #   validation cleanly and leaves ~11.6 GiB OS headroom.
 #
-# Measured through CapyCTL 0.2.3 on 2026-12-12:
+# Measured through Keystone 0.2.3 on 2026-12-12:
 #   - Context sweep medians (0.5k / 1k / 4k / 8k / 16k / 30k):
 #     17.9 / 17.6 / 16.5 / 15.3 / 13.5 / 10.9 tok/s (prefill 475-659 tok/s).
 #   - C1 512-tok: 17.9 tok/s aggregate / 18.1 tok/s per stream, 0.397 s TTFT p50.
@@ -23,10 +23,10 @@
 #
 # Prerequisites:
 #   1. Register llama-server built from llama.cpp v1.1.0 (commit 1715275) with CUDA:
-#        capyctl engine add <llama.cpp v1.1.0>/build/bin/llama-server
+#        keystone engine add <llama.cpp v1.1.0>/build/bin/llama-server
 #   2. Ensure unified managed_limit >= 112GiB (free_reserve: 4GiB) on the host.
 #   3. Deploy (downloads and verifies the two pinned IQ3_M-E4 shards, 100.70 GiB):
-#        capyctl deploy model --file llamacpp/hy4-flash-iq3me4-gb10/deployment.yaml --activate --wait
+#        keystone deploy model --file llamacpp/hy4-flash-iq3me4-gb10/deployment.yaml --activate --wait
 schema_version: 1
 kind: deployment
 name: hy4-flash-iq3me4-gb10

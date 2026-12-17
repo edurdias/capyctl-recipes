@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Render measured GPT-OSS summaries and light/dark post cards; never run inference.
 
-python3 summarize-charts.py --x-card /var/tmp/capyctl-webui/gptoss/x-card.png \
-  --x-card-dark /var/tmp/capyctl-webui/gptoss/x-card-dark.png
+python3 summarize-charts.py --x-card /var/tmp/keystone-webui/gptoss/x-card.png \
+  --x-card-dark /var/tmp/keystone-webui/gptoss/x-card-dark.png
 """
 import argparse
 import importlib.util
@@ -11,8 +11,8 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "tools/capyctl-bench"))
-import capyctl_bench as cb
+sys.path.insert(0, str(HERE.parents[1] / "tools/shardiolabs-bench"))
+import shardiolabs_bench as cb
 
 spec = importlib.util.spec_from_file_location("recipe_table", HERE / "recipe-table.py")
 recipe_table = importlib.util.module_from_spec(spec)
@@ -20,7 +20,7 @@ spec.loader.exec_module(recipe_table)
 WIDTH, HEIGHT = cb.SUMMARY_SIZES["wide"]
 # Four measured no-drafter setups; hero orange, reference grey.
 SERIES = (
-    ("capyctl", "CapyCTL · vLLM 0.32", 0),
+    ("keystone", "Keystone · vLLM 0.32", 0),
     ("vl032-auto", "OpenAI · vLLM 0.32", 2),
     ("sg522-default", "Reference · OpenAI, SGLang", 1),
     ("llama-b12242", "ggml-org GGUF · llama.cpp", 5),
@@ -46,7 +46,7 @@ def card(plt, Image, matrix, path, theme):
                             logo_h * logo.width / logo.height / WIDTH, logo_h / HEIGHT))
     ax_logo.imshow(logo)
     ax_logo.axis("off")
-    label(fig, 44, 94, "CapyCTL's gpt-oss-20b recipe:\nfaster than OpenAI's checkpoint at every load and context",
+    label(fig, 44, 94, "Keystone's gpt-oss-20b recipe:\nfaster than OpenAI's checkpoint at every load and context",
           fontsize=23, fontweight="bold", color=text, va="top", linespacing=1.12)
     label(fig, 44, 178, "One GB10 · no drafters · tested at 1/2/4/8 streams and 8k–110k input · FP8 KV · LMCache off",
           fontsize=11.3, color=muted, va="top")
@@ -66,8 +66,8 @@ def card(plt, Image, matrix, path, theme):
             y = group * (count + gap) + i
             ax.barh(y, value, height=0.8, color=color_for(palette, color_index))
             ax.text(value + 2.5, y, f"{value:.1f}", va="center", fontsize=10.5,
-                    fontweight="bold" if key == "capyctl" else "normal", color=text)
-        hero = measured["capyctl"]["concurrency"][str(n)]["aggregate_tps"]
+                    fontweight="bold" if key == "keystone" else "normal", color=text)
+        hero = measured["keystone"]["concurrency"][str(n)]["aggregate_tps"]
         reference = measured["sg522-default"]["concurrency"][str(n)]["aggregate_tps"]
         same_engine = measured["vl032-auto"]["concurrency"][str(n)]["aggregate_tps"]
         gains = ((f"{n} stream{'s' if n > 1 else ''}", 11.5, "bold"),
@@ -92,7 +92,7 @@ def card(plt, Image, matrix, path, theme):
     long_data = json.loads((HERE / "bench/fp8-attention/long-context-comparison.json").read_text())["decode"]
     la = fig.add_axes((770 / WIDTH, 1 - 382 / HEIGHT, 372 / WIDTH, 111 / HEIGHT))
     cb.mpl_panel_style(la, palette, "wide")
-    for field, name, index in (("candidate_tps", "CapyCTL", 0),
+    for field, name, index in (("candidate_tps", "Keystone", 0),
                                 ("vllm_baseline_tps", "OpenAI · vLLM", 2),
                                 ("sglang_production_tps", "Reference", 1)):
         values = [p[field] for p in long_data]
@@ -121,7 +121,7 @@ def card(plt, Image, matrix, path, theme):
         y = 484 + i * 34
         label(fig, 735, y, "■", fontsize=10, color=color_for(palette, index))
         label(fig, 750, y, name, fontsize=9.5, color=text,
-              fontweight="bold" if key == "capyctl" else "normal")
+              fontweight="bold" if key == "keystone" else "normal")
         for n, x in zip(recipe_table.LEVELS, short_rights):
             value = measured[key]["concurrency"][str(n)]["ttft_s"] * 1000
             label(fig, x, y + 15, f"{value:.0f}", fontsize=10, ha="right", color=text)
@@ -132,7 +132,7 @@ def card(plt, Image, matrix, path, theme):
           fontsize=8.4, color=muted)
     label(fig, 44, 639, "GSM8K 237/250 vs reference 232/250 · tools 30/30 · retrieval 48/48 · next-token agreement 98.15%; OpenAI self-consistency 98.39% (different targets)",
           fontsize=8.6, color=muted)
-    label(fig, 44, 657, "github.com/edurdias/capyctl-recipes · comparisons/gpt-oss-20b-builds-gb10 · bench/final-matrix.json · 2026-11-19",
+    label(fig, 44, 657, "labs.shardio.ai/recipes · comparisons/gpt-oss-20b-builds-gb10 · bench/final-matrix.json · 2026-11-19",
           fontsize=8.8, color=muted)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, facecolor=palette["bg"])

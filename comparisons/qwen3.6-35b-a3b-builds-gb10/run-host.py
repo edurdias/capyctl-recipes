@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One host, one owned CapyCTL session. Refuse any occupied GPU."""
+"""One host, one owned Keystone session. Refuse any occupied GPU."""
 import argparse
 import json
 import os
@@ -28,7 +28,7 @@ def memory():
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('key')
-    p.add_argument('--capyctl', type=Path, required=True)
+    p.add_argument('--keystone', type=Path, required=True)
     p.add_argument('--work', type=Path, required=True)
     p.add_argument('--checkpoint')
     p.add_argument('--phase', choices=('all', 'speed', 'long', 'accuracy', 'probes'), default='all')
@@ -58,8 +58,8 @@ def main():
     (a.work/'deployment.yaml').write_text(json.dumps(recipe, indent=2)+'\n')
     here = Path(__file__).resolve().parent
     root = here.parents[1]
-    c = [str(a.capyctl), '--state-dir', str(state)]
-    result = {'key': a.key, 'checkpoint': recipe['model'], 'phase': a.phase, 'lmcache': 'off', 'capyctl_version': '0.1.12',
+    c = [str(a.keystone), '--state-dir', str(state)]
+    result = {'key': a.key, 'checkpoint': recipe['model'], 'phase': a.phase, 'lmcache': 'off', 'keystone_version': '0.1.12',
               'settings': recipe['engine_config'], 'status': 'started',
               'cold_definition': 'fresh engine process; OS file and compiled-kernel caches retained',
               'memory_before_bytes': memory()}
@@ -75,8 +75,8 @@ def main():
             subprocess.run(list(map(str, argv)), stdout=log, stderr=log, env=env, check=True, timeout=timeout)
         watcher.start()
         try:
-            if subprocess.check_output([a.capyctl, '--version'], text=True).strip() != 'capyctl 0.1.12':
-                raise RuntimeError('requires released CapyCTL 0.1.12')
+            if subprocess.check_output([a.keystone, '--version'], text=True).strip() != 'keystone 0.1.12':
+                raise RuntimeError('requires released Keystone 0.1.12')
             for tag, venv in [('sglang', a.sglang_venv), ('vllm', a.vllm_venv)]:
                 with (a.work/(tag+'-fingerprint.json')).open('wb') as fingerprint:
                     subprocess.run([venv/'bin/python', here/'inspect-engine.py'], stdout=fingerprint,

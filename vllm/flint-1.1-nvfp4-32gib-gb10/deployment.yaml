@@ -1,15 +1,15 @@
 # Flint 1.1 NVFP4 on vLLM 0.34.0, sized for 32 GiB on one GB10: 8 streams, 32k context each request,
 # 8 GiB BF16 KV cache shared by all requests.
-# Measured through CapyCTL 0.2.3 on 2026-12-10: 111 / 82.4 / 62.7 / 42.4 tokens/s per stream at
+# Measured through Keystone 0.2.3 on 2026-12-10: 111 / 82.4 / 62.7 / 42.4 tokens/s per stream at
 # 1 / 2 / 4 / 8 streams (334 tokens/s aggregate at 8), 30.94 GiB peak, GSM8K 237/250, tools 27/30.
 # Prerequisites:
 #   1. Register a vLLM 0.34.0 installation:
-#        capyctl engine add <vllm 0.34.0 venv>
+#        keystone engine add <vllm 0.34.0 venv>
 #   2. Deploy. The host downloads and verifies the pinned checkpoint (21.3 GiB) into its
 #      model store on the first start:
-#        capyctl deploy model --file vllm/flint-1.1-nvfp4-32gib-gb10/deployment.yaml
+#        keystone deploy model --file vllm/flint-1.1-nvfp4-32gib-gb10/deployment.yaml
 # Notes:
-#   - files: the checkpoint has 378 weight shards and CapyCTL accepts at most 256 `files`
+#   - files: the checkpoint has 378 weight shards and Keystone accepts at most 256 `files`
 #     entries, so one pattern names the shards. The pinned commit keeps the set immutable.
 #   - reasoning_parser: deepseek_r1 instead of vLLM's glm47 reasoning parser. With glm47,
 #     a request with reasoning_effort="none" returned raw <think>...</think> text in `content`
@@ -32,7 +32,7 @@ model:
       - embedding-head.safetensors
       - generation_config.json
       - hf_quant_config.json
-      # 378 weight shards (CapyCTL accepts at most 256 entries, so one pattern names them).
+      # 378 weight shards (Keystone accepts at most 256 entries, so one pattern names them).
       - "layer-*-rank-*.safetensors"
       - model.safetensors.index.json
       - tokenizer_config.json

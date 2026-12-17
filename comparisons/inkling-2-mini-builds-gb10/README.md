@@ -1,8 +1,8 @@
 # Inkling 2 Mini builds and recipes on GB10
 
-**The elected setup is CapyCTL's FP8-attention checkpoint on patched SGLang PR #51926, DSpark gamma 7 / block 8, memory share 0.80.** It wins 2/4/8-stream throughput and 8k/64k/110k decode against the published community standard recipe, but loses one stream (about −3%) and 32k (about −1%). This is a balanced-workload choice, not blanket superiority.
+**The elected setup is Keystone's FP8-attention checkpoint on patched SGLang PR #51926, DSpark gamma 7 / block 8, memory share 0.80.** It wins 2/4/8-stream throughput and 8k/64k/110k decode against the published community standard recipe, but loses one stream (about −3%) and 32k (about −1%). This is a balanced-workload choice, not blanket superiority.
 
-[Native recipe](../../sglang/inkling-2-mini-capyctl-fp8-gb10/) · [Model card](../../sglang/inkling-2-mini-capyctl-fp8-gb10/convert/MODEL_CARD.md) · [Matrix](bench/final-matrix.json) · [HumanEval attribution](bench/humaneval-attribution.json) · [Publication audit](bench/publication-audit.json)
+[Native recipe](../../sglang/inkling-2-mini-shardiolabs-fp8-gb10/) · [Model card](../../sglang/inkling-2-mini-shardiolabs-fp8-gb10/convert/MODEL_CARD.md) · [Matrix](bench/final-matrix.json) · [HumanEval attribution](bench/humaneval-attribution.json) · [Publication audit](bench/publication-audit.json)
 
 ![Measured GB10 recipe comparison](bench/summary/summary-wide.png)
 
@@ -16,7 +16,7 @@ vllm/vllm-openai@sha256:c2dc759f5984f69c1e2418c6af7c26eb756f5ed2a8934c768ae12536
 
 It reports vLLM `0.1.dev25855+g7cb5dae22`, an unreleased 0.35-era build. Operational deviations are immutable image/weight pins, a uniquely owned container, local-only port publication, and omission of the privileged cache-drop step (no sudo). Engine flags were not retuned. Source weights are `thinkingmachines/Inkling-2-Mini@ed40e7da625f594fc9c4990f5f66be24873c22d7`.
 
-SGLang uses [PR #51926](https://github.com/sgl-project/sglang/pull/51926) at `92e894ef904bfdb5c0cf2f2a541cbd4eec023573`, isolated Python 3.12.3, torch 2.14.1+cu130, FlashInfer 0.7.4 and the recorded dependency freeze. The FP8 path adds the approved three-file loader patch (+81/−13), not a different engine release. All ranking rows use native launches, not CapyCTL-managed launches. Baseline and original-plain measurements retain their earlier GB10 machine assignment; later SGLang/FP8 rows and original-vs-FP8 code attribution share the later machine. No hardware-normalized causal engine claim is made.
+SGLang uses [PR #51926](https://github.com/sgl-project/sglang/pull/51926) at `92e894ef904bfdb5c0cf2f2a541cbd4eec023573`, isolated Python 3.12.3, torch 2.14.1+cu130, FlashInfer 0.7.4 and the recorded dependency freeze. The FP8 path adds the approved three-file loader patch (+81/−13), not a different engine release. All ranking rows use native launches, not Keystone-managed launches. Baseline and original-plain measurements retain their earlier GB10 machine assignment; later SGLang/FP8 rows and original-vs-FP8 code attribution share the later machine. No hardware-normalized causal engine claim is made.
 
 Short throughput uses fixed chat/code prompts, default high effort (0.9), temperature zero, normal EOS and a 512-total-completion-token cap including reasoning: one warm-up and three measured rounds at 1/2/4/8 streams. Aggregate is native completion-token usage / round wall span, even at one stream. TTFT includes reasoning. Exact-24k TTFT at 1/4 streams uses 128 output tokens. Context decode uses three requests per exact native 8k/32k/64k/110k full-chat input with 512 output tokens and fresh seeded content; it excludes first-token time. Do not mix aggregate and decode.
 
@@ -33,7 +33,7 @@ These are **published**, not this comparison's measurements. Hardware, model qua
 
 ## Election and limits
 
-Weights: [capyctl/Inkling-2-Mini-NVFP4-FP8](https://huggingface.co/capyctl/Inkling-2-Mini-NVFP4-FP8) at `f3a7d6f69777e2713adaffbda1460581b1dabf60`. The native experts, head, DSpark draft and tokenizer are byte-identical to Thinking Machines' source. Exactly 144 attention projections become FP8 E4M3 with per-output-channel FP32 scales. The corrected index includes all 1,388 tensors and the 144 new scales; its separate load-only check passed without replacing any speed or quality observation.
+Weights: [shardiolabs/Inkling-2-Mini-NVFP4-FP8](https://huggingface.co/shardiolabs/Inkling-2-Mini-NVFP4-FP8) at `f3a7d6f69777e2713adaffbda1460581b1dabf60`. The native experts, head, DSpark draft and tokenizer are byte-identical to Thinking Machines' source. Exactly 144 attention projections become FP8 E4M3 with per-output-channel FP32 scales. The corrected index includes all 1,388 tensors and the 144 new scales; its separate load-only check passed without replacing any speed or quality observation.
 
 The election uses the **equal-weight geometric mean of eight throughput ratios versus `tv-std`**: four short aggregate loads and four exact-context decode points. FP8 DSpark scores **1.0431**; FP8 plain scores **0.9339** and also fails the new-tool-failure-type screen. The elected setup passes the full baseline-relative quality gates, but is worse on full HumanEval and fails strict retrieval completeness. TTFT is reported separately, not mixed into the score.
 
@@ -132,7 +132,7 @@ Strict copy passes **100/100** on the same 100 seeded 2000-token documents for b
 
 The elected FP8 DSpark gamma-7 setup passed **one fresh-JIT start at 0.80**, retaining **MAX_JOBS=2**: **881.58 s (about 882 s)** to ready, **4.36 GiB minimum observed MemAvailable** across 444 two-second samples, and 22.50 GiB at ready. The 3 GiB safety floor did not fire. No benchmark or quality request was sent. The entire isolated compilation cache was moved aside (not deleted), then the warm cache restored; new cold-created caches were retained separately. Filesystem page cache was not dropped. This is a cold-JIT finding, not cold-machine/download qualification and not a pass for the earlier plain-mode failure.
 
-The user-facing recipe is **native SGLang**, with the measured command and no context override. CapyCTL 0.1.12 accepted the candidate's schema but explicitly did not resolve the host/runtime or qualify the engine. Its managed policy reserves the static memory fraction and derives it from a byte grant; generic fitting also requires absent `max_position_embeddings` and does not model Inkling's loop visits/local-global/convolution state correctly. Selecting the PR venv through `local_engine.sglang` does not fix those gaps. No managed-controller measurement, parking/waking or controller/native equivalence is claimed.
+The user-facing recipe is **native SGLang**, with the measured command and no context override. Keystone 0.1.12 accepted the candidate's schema but explicitly did not resolve the host/runtime or qualify the engine. Its managed policy reserves the static memory fraction and derives it from a byte grant; generic fitting also requires absent `max_position_embeddings` and does not model Inkling's loop visits/local-global/convolution state correctly. Selecting the PR venv through `local_engine.sglang` does not fix those gaps. No managed-controller measurement, parking/waking or controller/native equivalence is claimed.
 
 ## Preparation-only evidence, excluded from election
 
@@ -153,7 +153,7 @@ python3 -B recipe-table.py
 uv run --no-project --with matplotlib --with pillow python3 -B summarize-charts.py
 ```
 
-Both scripts read retained evidence only; neither runs inference or mutates the matrix. The table includes every final-matrix launch; the charts select the six complete speed configurations, not failed or preparation-only rows. The CapyCTL logo sits top-left and the footer uses plain text. Light and dark images are retained under `bench/summary/`.
+Both scripts read retained evidence only; neither runs inference or mutates the matrix. The table includes every final-matrix launch; the charts select the six complete speed configurations, not failed or preparation-only rows. The Keystone logo sits top-left and the footer uses plain text. Light and dark images are retained under `bench/summary/`.
 
 [Measured converter](convert-fp8-attention.py), [measured per-tensor manifest](bench/fp8-host-a/checkpoint/fp8-attention-manifest.json), [loader patch](patches/sglang-inkling-fp8-attention.diff) and [installer](install.sh) are the retained evidence copies. The recipe's `convert/`, `install.sh` and `patches/` hold byte-identical user-facing copies. [Publication audit](bench/publication-audit.json) records the evidence boundary and redactions; full generated documents are not published, but seeds, hashes, count manifests, API outputs and reviews remain. Last cleanup receipts record no owned engine remaining.
 

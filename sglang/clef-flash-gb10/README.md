@@ -6,7 +6,7 @@
 | System | Ubuntu 24.04, NVIDIA driver 580.173.02, CUDA 13.0 toolkit in `/usr/local/cuda` |
 | Engine | SGLang 0.5.22 (`pip install sglang==0.5.22` in a virtual environment; it pulls `smg-grpc-servicer` 0.14.0) |
 | Model | [`Cloudflare/clef-flash`](https://huggingface.co/Cloudflare/clef-flash) at `8b2e5fd17c09fd49bc2880b805d5323ec7ff4ff3` (safetensors, BF16) |
-| CapyCTL | `main` at `8824b622` for the commands below; `main` at `075023d7` for the capyctl-bench run; `capyctl start standalone` |
+| Keystone | `main` at `8824b622` for the commands below; `main` at `075023d7` for the shardiolabs-bench run; `keystone start standalone` |
 | Measured | 2026-10-18 |
 
 Clef-Flash is Cloudflare's 9B decision model (Qwen3.5-9B). This recipe serves its BF16 checkpoint (19.1 GB) on SGLang 0.5.22, the first SGLang release that serves decision models. It is a decision model: it does not generate text, it answers typed
@@ -16,12 +16,12 @@ It answers one question about a 200-token text in **155 ms**, the fastest Clef i
 
 ## Run it
 
-Decision models need CapyCTL 0.1.5 or later (`api: decisions`).
+Decision models need Keystone 0.1.5 or later (`api: decisions`).
 Download the model into the models directory (the pinned command is in
 `deployment.yaml`) and register the engine:
 
 ```bash
-capyctl engine add ~/sglang-0.5.22-venv --name sglang
+keystone engine add ~/sglang-0.5.22-venv --name sglang
 ```
 
 ```text
@@ -30,12 +30,12 @@ Registered sglang (sglang 0.5.22)
   Executable     /home/me/sglang-0.5.22-venv/bin/python3
   Deep park      enabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 2)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 2)
   Published      yes
 ```
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -45,11 +45,11 @@ Deployment clef-flash created (revision 1)
   Deployment ID       01M57B94R0NAW60YZV9K3NHYJN
   Operation           01M57B94R0A0S1BBQKEMHX5GBG
   Checkpoint digest   being measured
-the checkpoint digest of clef-flash is being measured; `capyctl start deployment clef-flash --wait` waits for it and starts the deployment
+the checkpoint digest of clef-flash is being measured; `keystone start deployment clef-flash --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment clef-flash --wait
+keystone start deployment clef-flash --wait
 ```
 
 ```text
@@ -65,7 +65,7 @@ Started clef-flash: ready
 Ask it something:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/systemone \
   -H @- -H 'Content-Type: application/json' \
   -d '{"model": "clef-flash", "state": "The ticket says: my card was charged twice for one order.", "questions": {"team": {"type": "choice", "instructions": "Which team should handle this ticket?", "criteria": {"billing": "charges, refunds, invoices", "shipping": "deliveries and tracking", "technical": "bugs and errors"}}, "urgent": {"type": "noul", "instructions": "Is the customer losing money right now?"}}}' \
@@ -111,9 +111,9 @@ HTTP 400
 | Number | Value |
 |---|---|
 | Ready time, cold | 179.8 s (first deploy, including the checkpoint digest) |
-| Ready time, warm | 127.4 s after `capyctl stop deployment clef-flash` |
+| Ready time, warm | 127.4 s after `keystone stop deployment clef-flash` |
 | First decision | 140 ms after a cold start, 125 ms after a warm one (the request above) |
-| Peak memory | 51.8 GiB measured by CapyCTL (`startup.measured`) against the 52 GiB it reserves |
+| Peak memory | 51.8 GiB measured by Keystone (`startup.measured`) against the 52 GiB it reserves |
 | Decisions/s, 1 / 2 / 4 / 8 users | 1.62 / 1.70 / 1.88 / 1.91 (3 questions, a 2k-token text each) |
 | Questions/s, 1 / 2 / 4 / 8 users | 4.86 / 5.11 / 5.63 / 5.74 |
 | Repeated text | 626 ms p50 against 626 ms for new texts (3 questions, 2k tokens) |
@@ -138,7 +138,7 @@ so no cache helps.
 
 ![Summary](bench/summary/summary-wide.png)
 
-The capyctl-bench run was `capyctl_bench.py run --decisions --accuracy
+The shardiolabs-bench run was `shardiolabs_bench.py run --decisions --accuracy
 --accuracy-sets all --concurrency 1,2,4,8`. Its README defines every metric,
 and the report lists the pinned dataset revisions and row hashes. The same run
 for seven more deployments is in the
@@ -147,8 +147,8 @@ for seven more deployments is in the
 ## Notes
 
 - **Memory.** SGLang sizes its cache from the memory it is given, so the peak follows the reservation: the 48 GiB here is what was measured, not a minimum. The weights are 19 GB.
-- **Start time.** SGLang compiles and captures CUDA graphs at every start: 180 s cold, 127 s warm. `capyctl start deployment --wait` waits for the first decision to answer (SGLang's `/health` answers 503 while decisions already work).
-- **SGLang 0.5.22 needs CapyCTL 0.1.5 or later.** Earlier releases refused its launch (`plugin_closure_failed`): SGLang 0.5.22 installs plugins of its own.
+- **Start time.** SGLang compiles and captures CUDA graphs at every start: 180 s cold, 127 s warm. `keystone start deployment --wait` waits for the first decision to answer (SGLang's `/health` answers 503 while decisions already work).
+- **SGLang 0.5.22 needs Keystone 0.1.5 or later.** Earlier releases refused its launch (`plugin_closure_failed`): SGLang 0.5.22 installs plugins of its own.
 - **No parking.** Decision models start and stop (`residency: restart_only`);
-  when CapyCTL needs the memory it stops the model, and the next request starts
+  when Keystone needs the memory it stops the model, and the next request starts
   it again in about 127 seconds.

@@ -1,10 +1,10 @@
 # Qwen3.8-Flash-Next MLX 4-bit on TensorFold 0.6.5, one GB10
 
-Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.5.
+Measured through Keystone with shardiolabs-bench 0.1.0. Each cell is the median of the runs at that point; percentages compare with TensorFold 0.6.5.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| TensorFold 0.6.5 | `qwen38-flash-next-tf` | 2026-10-09 | gpu=GB10, engine=tensorfold, engine_version=0.6.5, capyctl=eb214aad5e7a5e07e58d6c246f13f189cc844820, model=TensorFold/Qwen3.8-Flash-Next-MLX-4bit-MTP@2b170fa6309d5d1ee380b35636075fac7945f286, drafter=built-in MTP, managed_limit=110GiB 11GiB |
+| TensorFold 0.6.5 | `qwen38-flash-next-tf` | 2026-10-09 | gpu=GB10, engine=tensorfold, engine_version=0.6.5, keystone=eb214aad5e7a5e07e58d6c246f13f189cc844820, model=TensorFold/Qwen3.8-Flash-Next-MLX-4bit-MTP@2b170fa6309d5d1ee380b35636075fac7945f286, drafter=built-in MTP, managed_limit=110GiB 11GiB |
 
 ## Context sweep
 
@@ -192,4 +192,4 @@ Measured through CapyCTL with capyctl-bench 0.1.0. Each cell is the median of th
 | 7 | 99.0 |
 | 8 | 99.7 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

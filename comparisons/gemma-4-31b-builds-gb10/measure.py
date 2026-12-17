@@ -31,14 +31,14 @@ def main():
     args = parser.parse_args()
     from transformers import AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(args.checkpoint, local_files_only=True)
-    cb = load('canonical_bench', ROOT / 'tools/capyctl-bench/capyctl_bench.py')
+    cb = load('canonical_bench', ROOT / 'tools/shardiolabs-bench/shardiolabs_bench.py')
     depth = load('canonical_depth', HERE.parent / 'gemma-4-26b-a4b-nvfp4-builds-gb10/long-depth.py')
     key = cb.read_api_key(str(args.api_key_file)) if args.api_key_file else None
     runner = cb.Runner(argparse.Namespace(model=args.model, temperature=0., extra_body=None, record_chunks=False),
                        cb.Endpoint(args.endpoint, key, timeout=2400), None)
     result = {'method': 'Three measured rounds after one short warmup per concurrency. Native usage tokens; 512 output-token cap. Default thinking. Decode excludes TTFT; aggregate includes prefill and queueing.',
               'client_timeout_s': 2400, 'levels': []}
-    prompts = cb.load_prompts(ROOT / 'tools/capyctl-bench/prompts.json')
+    prompts = cb.load_prompts(ROOT / 'tools/shardiolabs-bench/prompts.json')
 
     def group(label, concurrency, inputs, target=None):
         rounds = [runner.round_(concurrency, rows, 0, 512) for rows in inputs]

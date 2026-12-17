@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Qwen3.8-27B on SGLang 0.5.21: the DFlash2 recipe against the MTP/EAGLE recipe on
-# one GB10 host, through CapyCTL, with capyctl-bench, passes interleaved. Modelled
-# on capyctl's scripts/live/engine-quick-check.sh, whose matrix helpers it uses.
+# one GB10 host, through Keystone, with shardiolabs-bench, passes interleaved. Modelled
+# on keystone's scripts/live/engine-quick-check.sh, whose matrix helpers it uses.
 #
 # usage: run.sh [options]
 #
-#   --capyctl DIR      capyctl checkout to build CapyCTL from ($CAPYCTL_REPO, else
-#                      ../capyctl beside this repository's main checkout)
+#   --keystone DIR      keystone checkout to build Keystone from ($KEYSTONE_REPO, else
+#                      ../keystone beside this repository's main checkout)
 #   --host a|b         lab host (a)
 #   --port N           inference port of the run's own standalone role (18543); the
 #                      management API takes N+1 and engines --engine-ports (8300-8319)
@@ -19,24 +19,24 @@
 #   --stall-streams N  streams decoding while it is prefilled (4)
 #   --stall-trials N   trials per variant (2)
 #   --b-source S       MTP/EAGLE weights: `cache`, the host's Hugging Face cache snapshot
-#                      (default), or `hf`, downloaded by CapyCTL into its sources store
+#                      (default), or `hf`, downloaded by Keystone into its sources store
 #   --phases L         cold,life,conc,ctx,stall (all)
 #   --managed-limit S  standalone managed memory limit (100GiB)
 #   --parked-limit S   standalone parked limit (45GiB)
-#   --out DIR          local results (<capyctl main checkout>/target/live/0.1.3-backlog/B18/<run>)
-#   --skip-build       use the CapyCTL binary already built on the host
+#   --out DIR          local results (<keystone main checkout>/target/live/0.1.3-backlog/B18/<run>)
+#   --skip-build       use the Keystone binary already built on the host
 #   --no-readme        leave this directory's README.md and bench/ as they are
 #   --variants         only the MTP/EAGLE variants: first `raw`, the same venv and SGLang options
-#                      launched directly (no CapyCTL, --mem-fraction-static 0.65); then one
+#                      launched directly (no Keystone, --mem-fraction-static 0.65); then one
 #                      standalone with profile b18b: a check that the committed 79 GiB file is
 #                      refused at start naming 84 GiB, and with `memory.request: 84GiB`: deep
-#                      (CapyCTL's default), residency restart_only, and restart_only without
+#                      (Keystone's default), residency restart_only, and restart_only without
 #                      kv_cache_dtype; C1,C8,C22, 3 rounds, one pass; writes variants.md
 #                      (tok/s, accept length, rendered and resolved sizing, Ready footprint
-#                      against CapyCTL's charge) under --out, never the README
+#                      against Keystone's charge) under --out, never the README
 #   --experiment       the catalog decision: raw SGLang (BF16-head checkpoint) first, then one
 #                      standalone with profiles b18a/b18b sharing the raw start's kernel caches,
-#                      all CapyCTL variants restart_only but one: BF16 head deep and restart_only,
+#                      all Keystone variants restart_only but one: BF16 head deep and restart_only,
 #                      the catalog NVFP4-head checkpoint with the same EAGLE MTP flags, the catalog
 #                      DFlash2 recipe with mixed chunks, 110 slots and 22 running; then the faster
 #                      EAGLE MTP checkpoint at depths 2/1/3, 5/1/6, 4/4/8 (C1, C8). A start refused
@@ -52,7 +52,7 @@
 #                      to compare hosts), dflash-8, dflash-mix-22, dflash-mix-12, eagle-22,
 #                      eagle-12, sweep (eagle-22 at depths 2/1/3 and 5/1/6, C1 and C8). Each main
 #                      variant: C1,C4,C8,C16,C22 (3 rounds), context 2k/32k/128k (2 runs), one
-#                      stall trial, one park and wake by request. Requests CapyCTL names are
+#                      stall trial, one park and wake by request. Requests Keystone names are
 #                      found with a refused probe and one redeploy. Writes sweetspot.md under --out.
 #   --only L           the sweet-spot variants this run takes (all), so two hosts can split them
 #   --ckpt M           the catalog checkpoint: auto (default: ~/models/qwen3.8-27b-nvfp4 when it is
@@ -66,8 +66,8 @@
 #                      contacts no host
 #   --dry-run          print every step, local and on the host, and contact no host
 #
-# Hosts come from the matrix harness's hosts.local.env ($CAPYCTL_MATRIX_HOSTS_ENV,
-# else the capyctl main checkout's scripts/live/matrix/hosts.local.env); output
+# Hosts come from the matrix harness's hosts.local.env ($KEYSTONE_MATRIX_HOSTS_ENV,
+# else the keystone main checkout's scripts/live/matrix/hosts.local.env); output
 # never names a host. One live session at a time: the host phases refuse to start
 # while any engine runs there.
 set -euo pipefail
@@ -78,10 +78,10 @@ set -euo pipefail
 
 CMP=$(cd "$(dirname "$0")" && pwd)
 RECIPES=$(git -C "$CMP" rev-parse --show-toplevel)
-BENCH=$RECIPES/tools/capyctl-bench
+BENCH=$RECIPES/tools/shardiolabs-bench
 usage() { sed -n '2,72p' "$0"; exit 2; }
 
-CAPYCTL=${CAPYCTL_REPO:-} HOST_CODE=a PORT=18543 ENGINE_PORTS=8300-8319 ROUNDS="" PASSES="" RUNS=3
+KEYSTONE=${KEYSTONE_REPO:-} HOST_CODE=a PORT=18543 ENGINE_PORTS=8300-8319 ROUNDS="" PASSES="" RUNS=3
 CONC="" SWEEP=2k,32k,128k STALL_TOKENS=80000 STALL_STREAMS=4 STALL_TRIALS=""
 STALL_MAX_TOKENS=3072 B_SOURCE=cache PHASES=cold,life,conc,ctx,stall MANAGED_LIMIT=100GiB
 PARKED_LIMIT=45GiB FREE_RESERVE=10GiB OUT="" SKIP_BUILD=0 README=1 DRY=0 MODE=full
@@ -92,7 +92,7 @@ B_COMMIT=009632fef96dd349150baa780c984e62e70e91fe
 ARGS=("$@")
 while [ $# -gt 0 ]; do
   case $1 in
-    --capyctl) CAPYCTL=$2; shift ;;
+    --keystone) KEYSTONE=$2; shift ;;
     --host) HOST_CODE=$2; shift ;;
     --port) PORT=$2; shift ;;
     --rounds) ROUNDS=$2; shift ;;
@@ -180,31 +180,31 @@ if [ "$MODE" = merge ]; then
   done
   shopt -s nullglob
   series=("$dest"/series/*.json)
-  [ ${#series[@]} -eq 0 ] || uv run --quiet --with matplotlib python3 "$BENCH/capyctl_bench.py" report "${series[@]}" \
+  [ ${#series[@]} -eq 0 ] || uv run --quiet --with matplotlib python3 "$BENCH/shardiolabs_bench.py" report "${series[@]}" \
     --out "$CMP/bench-sweetspot" --summary --no-zip \
-    --title "Qwen3.8-27B on SGLang 0.5.21 through CapyCTL: DFlash2 and MTP/EAGLE variants" || echo "report failed"
+    --title "Qwen3.8-27B on SGLang 0.5.21 through Keystone: DFlash2 and MTP/EAGLE variants" || echo "report failed"
   echo "merged: $dest/sweetspot.md (and sweetspot.json, series/, host-*/; report in $CMP/bench-sweetspot)"
   exit 0
 fi
 
-# The capyctl checkout to build from, and its main checkout (hosts file, output root).
-if [ -z "$CAPYCTL" ]; then
-  CAPYCTL=$(dirname "$(git -C "$RECIPES" rev-parse --path-format=absolute --git-common-dir)")/../capyctl
+# The keystone checkout to build from, and its main checkout (hosts file, output root).
+if [ -z "$KEYSTONE" ]; then
+  KEYSTONE=$(dirname "$(git -C "$RECIPES" rev-parse --path-format=absolute --git-common-dir)")/../keystone
 fi
-CAPYCTL=$(cd "$CAPYCTL" && pwd)
-CAPYCTL_MAIN=$(dirname "$(git -C "$CAPYCTL" rev-parse --path-format=absolute --git-common-dir)")
-LIVE_DIR=$CAPYCTL/scripts/live
-[ -f "$LIVE_DIR/matrix/lib.sh" ] || { echo "no scripts/live/matrix/lib.sh in $CAPYCTL (--capyctl)" >&2; exit 2; }
-[ -f "$BENCH/capyctl_bench.py" ] || { echo "capyctl-bench not found in $BENCH" >&2; exit 2; }
-export CAPYCTL_MATRIX_HOSTS_ENV=${CAPYCTL_MATRIX_HOSTS_ENV:-$CAPYCTL_MAIN/scripts/live/matrix/hosts.local.env}
-if [ "$DRY" = 1 ] && [ ! -f "$CAPYCTL_MATRIX_HOSTS_ENV" ]; then
-  echo "dry run: $CAPYCTL_MATRIX_HOSTS_ENV missing, using hosts.example.env" >&2
-  export CAPYCTL_MATRIX_HOSTS_ENV=$LIVE_DIR/matrix/hosts.example.env
+KEYSTONE=$(cd "$KEYSTONE" && pwd)
+KEYSTONE_MAIN=$(dirname "$(git -C "$KEYSTONE" rev-parse --path-format=absolute --git-common-dir)")
+LIVE_DIR=$KEYSTONE/scripts/live
+[ -f "$LIVE_DIR/matrix/lib.sh" ] || { echo "no scripts/live/matrix/lib.sh in $KEYSTONE (--keystone)" >&2; exit 2; }
+[ -f "$BENCH/shardiolabs_bench.py" ] || { echo "shardiolabs-bench not found in $BENCH" >&2; exit 2; }
+export KEYSTONE_MATRIX_HOSTS_ENV=${KEYSTONE_MATRIX_HOSTS_ENV:-$KEYSTONE_MAIN/scripts/live/matrix/hosts.local.env}
+if [ "$DRY" = 1 ] && [ ! -f "$KEYSTONE_MATRIX_HOSTS_ENV" ]; then
+  echo "dry run: $KEYSTONE_MATRIX_HOSTS_ENV missing, using hosts.example.env" >&2
+  export KEYSTONE_MATRIX_HOSTS_ENV=$LIVE_DIR/matrix/hosts.example.env
 fi
 export DRY_RUN=$DRY
 # Each sweet-spot half keeps its own snapshot and run state, so both can run at once.
 if [ "$MODE" = sweetspot ]; then
-  export CAPYCTL_MATRIX_LIVE=${CAPYCTL_MATRIX_LIVE:-$CAPYCTL/target/live/matrix-sweetspot-$HOST_CODE}
+  export KEYSTONE_MATRIX_LIVE=${KEYSTONE_MATRIX_LIVE:-$KEYSTONE/target/live/matrix-sweetspot-$HOST_CODE}
 fi
 
 # Hosts, sync and remote helpers of the matrix harness.
@@ -220,22 +220,22 @@ exec > >(redact) 2>&1
 # The backlog's tree for 0.1.3 live work. The run's work directory is short,
 # ~/c13b/<id>, because the role's state directory (<work>/s) holds SGLang's
 # saver observation socket and a Unix socket path holds at most 107 bytes.
-export CAPYCTL_REMOTE_TREE=${CAPYCTL_REMOTE_TREE:-$REMOTE_HOME/capyctl-0.1.3-live}
+export KEYSTONE_REMOTE_TREE=${KEYSTONE_REMOTE_TREE:-$REMOTE_HOME/keystone-0.1.3-live}
 case $MODE in variants) RUN_ID=b18v ;; experiment) RUN_ID=b18x ;; sweetspot) RUN_ID=b18w$HOST_CODE ;; *) RUN_ID=b18 ;; esac
 RUN_ID=$RUN_ID-$(date +%m%d%H%M)
-OUT=${OUT:-$CAPYCTL_MAIN/target/live/0.1.3-backlog/B18/$(date +%F-%H%M)-$(case $MODE in full) echo b18 ;; sweetspot) echo "sweetspot-host-$HOST_CODE" ;; *) echo "$MODE" ;; esac)}
+OUT=${OUT:-$KEYSTONE_MAIN/target/live/0.1.3-backlog/B18/$(date +%F-%H%M)-$(case $MODE in full) echo b18 ;; sweetspot) echo "sweetspot-host-$HOST_CODE" ;; *) echo "$MODE" ;; esac)}
 WORK=$REMOTE_HOME/c13b/$RUN_ID
 step() { printf '\n== %s\n' "$*"; }
 estimate() { # minutes, from the settings (GB10 figures of earlier runs)
   local levels=0 slow=0 c
   for c in ${CONC//,/ }; do levels=$((levels + 1)); [ "$c" -gt 8 ] && slow=$((slow + (c + 7) / 8 - 1)); done
   local build=$(( SKIP_BUILD ? 0 : 20 ))
-  # Per CapyCTL start: a warm start (~5), one warm-up and the measured rounds
+  # Per Keystone start: a warm start (~5), one warm-up and the measured rounds
   # at ~30 s a round per stream count, a stop (~1). The raw SGLang start
   # builds the kernels (~10 with MAX_JOBS=4) and stops (~2).
   local per=$(( 6 + (ROUNDS + 1) * levels * 30 / 60 ))
   if [ "$MODE" = variants ]; then
-    echo "about $((build + 7 + 2 + 4 * per + 5)) minutes: build $build, raw SGLang ~$((7 + per)) (kernel build included), 79 GiB refusal check ~2, 3 CapyCTL variants ~$per each, cleanup ~5"
+    echo "about $((build + 7 + 2 + 4 * per + 5)) minutes: build $build, raw SGLang ~$((7 + per)) (kernel build included), 79 GiB refusal check ~2, 3 Keystone variants ~$per each, cleanup ~5"
     return
   fi
   if [ "$MODE" = experiment ]; then
@@ -260,7 +260,7 @@ estimate() { # minutes, from the settings (GB10 figures of earlier runs)
       m=$((m + first)) first=0
       total=$((total + m)) parts="$parts, $n ~$m"
     done
-    echo "about $total minutes: build $build, setup and checkpoint check ~3$parts, results and cleanup ~5 (+10 if the local checkpoint differs and CapyCTL downloads it)"
+    echo "about $total minutes: build $build, setup and checkpoint check ~3$parts, results and cleanup ~5 (+10 if the local checkpoint differs and Keystone downloads it)"
     return
   fi
   local conc=$(( PASSES * ( 2 * 5 + (ROUNDS + 1) * (levels * 2 * 25 + slow * 25) / 60 ) ))
@@ -273,41 +273,41 @@ case $MODE in
   sweetspot) step "B18 sweet spot on host $HOST_CODE: ${ONLY//,/, } -> $OUT" ;;
   *) step "B18: DFlash2 vs MTP/EAGLE on SGLang 0.5.21, host $HOST_CODE -> $OUT" ;;
 esac
-echo "capyctl $(git -C "$CAPYCTL" rev-parse --short HEAD) from $CAPYCTL; origin/main is $(git -C "$CAPYCTL" rev-parse --short origin/main 2>/dev/null || echo unknown)"
+echo "keystone $(git -C "$KEYSTONE" rev-parse --short HEAD) from $KEYSTONE; origin/main is $(git -C "$KEYSTONE" rev-parse --short origin/main 2>/dev/null || echo unknown)"
 echo "estimated duration: $(estimate)"
 [ "$DRY" = 1 ] || mkdir -p "$OUT"
 
-# 1. CapyCTL from the checkout, built on the host.
+# 1. Keystone from the checkout, built on the host.
 if [ "$SKIP_BUILD" = 1 ]; then
-  rsh "$HOST" "test -x $CAPYCTL_REMOTE_TREE/target/release/capyctl" || die "no binary on host $HOST_CODE; drop --skip-build"
-  COMMIT=$(git -C "$CAPYCTL" rev-parse HEAD)
+  rsh "$HOST" "test -x $KEYSTONE_REMOTE_TREE/target/release/keystone" || die "no binary on host $HOST_CODE; drop --skip-build"
+  COMMIT=$(git -C "$KEYSTONE" rev-parse HEAD)
 elif [ "$MODE" = sweetspot ]; then
   # Only the host's binary: two halves can build at once from one checkout
-  # (each in its own CAPYCTL_MATRIX_LIVE) without two control-host builds.
-  step "build CapyCTL $(git -C "$CAPYCTL" rev-parse --short HEAD) on host $HOST_CODE"
+  # (each in its own KEYSTONE_MATRIX_LIVE) without two control-host builds.
+  step "build Keystone $(git -C "$KEYSTONE" rev-parse --short HEAD) on host $HOST_CODE"
   "$LIVE_DIR/matrix/sync.sh" snapshot
   "$LIVE_DIR/matrix/sync.sh" push "$HOST"
-  rsh "$HOST" "export PATH=\$HOME/.cargo/bin:\$HOME/.local/bin:\$PATH PROTOC=\$HOME/.local/bin/protoc; cd $CAPYCTL_REMOTE_TREE && cargo build --release --locked --bin capyctl && bash scripts/check-release-clean.sh && sha256sum target/release/capyctl"
-  if [ "$DRY" = 1 ]; then COMMIT=$(git -C "$CAPYCTL" rev-parse HEAD); else COMMIT=$(cat "$SNAPSHOT/commit"); fi
+  rsh "$HOST" "export PATH=\$HOME/.cargo/bin:\$HOME/.local/bin:\$PATH PROTOC=\$HOME/.local/bin/protoc; cd $KEYSTONE_REMOTE_TREE && cargo build --release --locked --bin keystone && bash scripts/check-release-clean.sh && sha256sum target/release/keystone"
+  if [ "$DRY" = 1 ]; then COMMIT=$(git -C "$KEYSTONE" rev-parse HEAD); else COMMIT=$(cat "$SNAPSHOT/commit"); fi
 else
-  step "build CapyCTL $(git -C "$CAPYCTL" rev-parse --short HEAD) on host $HOST_CODE"
+  step "build Keystone $(git -C "$KEYSTONE" rev-parse --short HEAD) on host $HOST_CODE"
   "$LIVE_DIR/matrix/sync.sh" snapshot
   "$LIVE_DIR/matrix/sync.sh" push "$HOST"
   "$LIVE_DIR/matrix/sync.sh" build "$HOST"
-  if [ "$DRY" = 1 ]; then COMMIT=$(git -C "$CAPYCTL" rev-parse HEAD); else COMMIT=$(cat "$SNAPSHOT/commit"); fi
+  if [ "$DRY" = 1 ]; then COMMIT=$(git -C "$KEYSTONE" rev-parse HEAD); else COMMIT=$(cat "$SNAPSHOT/commit"); fi
 fi
 
-# 2. Helpers, deployment files, capyctl-bench and settings to the host's work directory.
+# 2. Helpers, deployment files, shardiolabs-bench and settings to the host's work directory.
 step "prepare the host work directory"
 ENVFILE=$(mktemp)
 {
   printf '%s=%q\n' PORT "$PORT" MPORT "$MPORT" ENGINE_PORTS "$ENGINE_PORTS" ROUNDS "$ROUNDS" PASSES "$PASSES" \
     RUNS "$RUNS" CONC "$CONC" SWEEP "$SWEEP" STALL_TOKENS "$STALL_TOKENS" STALL_STREAMS "$STALL_STREAMS" \
     STALL_TRIALS "$STALL_TRIALS" STALL_MAX_TOKENS "$STALL_MAX_TOKENS" B_SOURCE "$B_SOURCE" B_COMMIT "$B_COMMIT" \
-    MANAGED_LIMIT "$MANAGED_LIMIT" FREE_RESERVE "$FREE_RESERVE" PARKED_LIMIT "$PARKED_LIMIT" PHASES "$PHASES" CAPYCTL_COMMIT "$COMMIT" \
+    MANAGED_LIMIT "$MANAGED_LIMIT" FREE_RESERVE "$FREE_RESERVE" PARKED_LIMIT "$PARKED_LIMIT" PHASES "$PHASES" KEYSTONE_COMMIT "$COMMIT" \
     MODE "$MODE" GSM_N "$GSM_N" GSM_MAX_TOKENS "$GSM_MAX_TOKENS" SWEEP_ROUNDS "$SWEEP_ROUNDS" \
     HOST_CODE "$HOST_CODE" ONLY "$ONLY" CKPT "$CKPT" SWEET_RUNS "$SWEET_RUNS" REQUESTS "$REQUESTS" \
-    CAPYCTL_BIN "$CAPYCTL_REMOTE_TREE/target/release/capyctl"
+    KEYSTONE_BIN "$KEYSTONE_REMOTE_TREE/target/release/keystone"
 } >"$ENVFILE"
 rsh "$HOST" "rm -rf $WORK && mkdir -m 700 -p $WORK/cmp"
 x rsync -rlpz --chmod=Dgo-w,Fgo-w "$CMP/remote.sh" "$CMP/b18.py" "$HOST:$WORK/"
@@ -315,7 +315,7 @@ x rsync -rlpz --chmod=Dgo-w,Fgo-w "$CMP"/deployment-*.yaml "$CMP/accuracy" "$HOS
 # The sweet spot starts from the catalog recipes themselves.
 x rsync -pz --chmod=Fgo-w "$RECIPES/sglang/qwen3.8-27b-nvfp4-gb10/deployment.yaml" "$HOST:$WORK/cmp/catalog-dflash2.yaml"
 x rsync -pz --chmod=Fgo-w "$RECIPES/sglang/qwen3.8-27b-nvfp4-mtp-eagle-gb10/deployment.yaml" "$HOST:$WORK/cmp/catalog-mtp-eagle.yaml"
-x rsync -rlpz --chmod=Dgo-w,Fgo-w --exclude __pycache__ --exclude tests "$BENCH/" "$HOST:$WORK/capyctl-bench/"
+x rsync -rlpz --chmod=Dgo-w,Fgo-w --exclude __pycache__ --exclude tests "$BENCH/" "$HOST:$WORK/shardiolabs-bench/"
 x rsync -z "$ENVFILE" "$HOST:$WORK/b18.env"
 
 # 3. The phases run detached on the host (setsid), so a dropped connection does
@@ -325,7 +325,7 @@ if [ "$DRY" = 1 ]; then
   log_cmd "$HOST" "cd $WORK && WORK=$WORK setsid nohup bash remote.sh run >run.log 2>&1 </dev/null &"
   PLANDIR=$(mktemp -d)
   cp "$CMP/remote.sh" "$CMP/b18.py" "$PLANDIR/"
-  sed -e "s#^CAPYCTL_BIN=.*#CAPYCTL_BIN=capyctl#" "$ENVFILE" >"$PLANDIR/b18.env"
+  sed -e "s#^KEYSTONE_BIN=.*#KEYSTONE_BIN=keystone#" "$ENVFILE" >"$PLANDIR/b18.env"
   WORK=$PLANDIR bash "$PLANDIR/remote.sh" plan | sed -e "s#$PLANDIR#$WORK#g"
   rm -rf "$PLANDIR"
   rc=0
@@ -363,7 +363,7 @@ step "$(case $MODE in variants) echo "variant table, report" ;; sweetspot) echo 
 BENCH_COMMIT=$(git -C "$RECIPES" rev-parse HEAD 2>/dev/null || echo unknown)
 SETTINGS=$(python3 -c 'import json, sys
 v = sys.argv[1:]
-print(json.dumps(dict(zip(v[0::2], v[1::2])), indent=1))' date "$(date +%F)" capyctl_commit "$COMMIT" \
+print(json.dumps(dict(zip(v[0::2], v[1::2])), indent=1))' date "$(date +%F)" keystone_commit "$COMMIT" \
   bench_commit "$BENCH_COMMIT" port "$PORT" managed_limit "$MANAGED_LIMIT" free_reserve "$FREE_RESERVE" parked_limit "$PARKED_LIMIT" \
   concurrency "$CONC" rounds "$ROUNDS" passes "$PASSES" sweep "$SWEEP" runs "$RUNS" \
   stall_tokens "$STALL_TOKENS" stall_streams "$STALL_STREAMS" stall_trials "$STALL_TRIALS" \
@@ -380,11 +380,11 @@ if [ "$MODE" = sweetspot ]; then
   # This host's half; run.sh --merge-sweetspot puts both halves in one report.
   x python3 "$CMP/b18.py" sweetspot "$OUT/sweetspot.md" --run "$HOST_CODE=$OUT/raw" --ref "$CMP"
   if [ "$DRY" = 1 ]; then
-    log_cmd control-host "capyctl-bench report over $OUT/series/*.json -> $OUT/report"
+    log_cmd control-host "shardiolabs-bench report over $OUT/series/*.json -> $OUT/report"
   else
     shopt -s nullglob
     series=("$OUT"/series/*.json)
-    [ ${#series[@]} -eq 0 ] || uv run --quiet --with matplotlib python3 "$BENCH/capyctl_bench.py" report "${series[@]}" \
+    [ ${#series[@]} -eq 0 ] || uv run --quiet --with matplotlib python3 "$BENCH/shardiolabs_bench.py" report "${series[@]}" \
       --out "$OUT/report" --summary --no-zip --title "Qwen3.8-27B on SGLang 0.5.21, sweet spot, host $HOST_CODE" ||
       echo "report failed"
   fi
@@ -402,7 +402,7 @@ if [ "$MODE" = experiment ]; then
     fi
   done
   x python3 "$CMP/b18.py" experiment "$OUT/raw" "$OUT/experiment.md" --names "$names"
-  x uv run --quiet --with matplotlib python3 "$BENCH/capyctl_bench.py" report "${files[@]}" \
+  x uv run --quiet --with matplotlib python3 "$BENCH/shardiolabs_bench.py" report "${files[@]}" \
     --out "$OUT/report" --summary --no-zip \
     --title "Qwen3.8-27B on SGLang 0.5.21: direct SGLang, BF16 and NVFP4 heads, DFlash2 mix" ||
     echo "report failed"
@@ -413,17 +413,17 @@ fi
 if [ "$MODE" = variants ]; then
   # Rebuilt here from the redacted copies; the host printed the same table.
   x python3 "$CMP/b18.py" variants "$OUT/raw" "$OUT/variants.md"
-  x uv run --quiet --with matplotlib python3 "$BENCH/capyctl_bench.py" report \
+  x uv run --quiet --with matplotlib python3 "$BENCH/shardiolabs_bench.py" report \
     "$OUT/raw/var-raw.json" "$OUT/raw/var-deep.json" "$OUT/raw/var-restart.json" "$OUT/raw/var-restart-autokv.json" \
     --out "$OUT/report" --summary --no-zip \
-    --title "Qwen3.8-27B MTP/EAGLE on SGLang 0.5.21: direct SGLang and CapyCTL variants" ||
+    --title "Qwen3.8-27B MTP/EAGLE on SGLang 0.5.21: direct SGLang and Keystone variants" ||
     echo "report failed"
   step "done: $OUT (variants.md, variants.json, raw/, report/, settings.json)"
   [ "$rc" = 0 ]
   exit
 fi
 x python3 "$CMP/b18.py" --bench "$BENCH" merge "$OUT/raw" "$OUT/results"
-x uv run --quiet --with matplotlib python3 "$BENCH/capyctl_bench.py" report \
+x uv run --quiet --with matplotlib python3 "$BENCH/shardiolabs_bench.py" report \
   "$OUT/results/dflash2.json" "$OUT/results/mtp-eagle.json" --out "$OUT/report" --summary \
   --title "Qwen3.8-27B on SGLang 0.5.21: DFlash2 vs MTP/EAGLE, one GB10" || echo "report failed"
 if [ "$README" = 1 ]; then

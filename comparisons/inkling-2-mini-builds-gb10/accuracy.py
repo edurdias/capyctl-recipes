@@ -89,7 +89,7 @@ def main():
     if a.humaneval_only:
         gsm, tools = [], []
     key = None
-    # CapyCTL credential files may be simple KEY=value text rather than JSON.
+    # Keystone credential files may be simple KEY=value text rather than JSON.
     if a.api_key_file:
         key = helper.credential(str(a.api_key_file), 'api_key')
     method = {'temperature': 0, 'thinking': 'model default high (0.9)' if a.reasoning_effort is None else a.reasoning_effort,

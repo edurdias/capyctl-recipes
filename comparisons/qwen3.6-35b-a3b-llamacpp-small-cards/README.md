@@ -1,6 +1,6 @@
 # Qwen3.6-35B-A3B `UD-IQ2_M` on llama.cpp: small-card negative finding (no recipe published)
 
-Tested through published **CapyCTL 0.2.3** and **llama.cpp `8b8662c`** on a 16 GB RTX 4090 Laptop GPU to check whether Unsloth's dynamic 2-bit GGUF ([`unsloth/Qwen3.6-35B-A3B-GGUF`](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF) at `a483e9e6cbd595906af30beda3187c2663a1118c`, `Qwen3.6-35B-A3B-UD-IQ2_M.gguf`, 10.72 GiB) could unlock 8–16 GiB recipes after earlier `MXFP4_MOE` and `MTP` GGUFs failed HumanEval screens in [qwen3.6-35b-a3b-builds-gb10](../qwen3.6-35b-a3b-builds-gb10/).
+Tested through published **Keystone 0.2.3** and **llama.cpp `8b8662c`** on a 16 GB RTX 4090 Laptop GPU to check whether Unsloth's dynamic 2-bit GGUF ([`unsloth/Qwen3.6-35B-A3B-GGUF`](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF) at `a483e9e6cbd595906af30beda3187c2663a1118c`, `Qwen3.6-35B-A3B-UD-IQ2_M.gguf`, 10.72 GiB) could unlock 8–16 GiB recipes after earlier `MXFP4_MOE` and `MTP` GGUFs failed HumanEval screens in [qwen3.6-35b-a3b-builds-gb10](../qwen3.6-35b-a3b-builds-gb10/).
 
 ## Finding: fits 16 GiB full-GPU cleanly, but fails Tools and HumanEval gates
 

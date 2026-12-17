@@ -1,16 +1,16 @@
-# Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10)
+# Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10) | `qwen4-35b-a3b-48gib` | 2026-12-08 | capyctl=0.2.3, engine=sglang-0.0.0.dev1+gb69214f35, gpu=NVIDIA GB10 128GB (PLE file offload, 48 GiB target), quant=NVFP4, drafter=RadixArk/Qwen4-35B-A3B-Dflash2@162f0a55c9d0649a91eaf7d4514df15f6c5c95c8, revision=b5e5f103d0413640b83981af5b9cb932fd0e6d53 |
+| Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10) | `qwen4-35b-a3b-48gib` | 2026-12-08 | keystone=0.2.3, engine=sglang-0.0.0.dev1+gb69214f35, gpu=NVIDIA GB10 128GB (PLE file offload, 48 GiB target), quant=NVFP4, drafter=RadixArk/Qwen4-35B-A3B-Dflash2@162f0a55c9d0649a91eaf7d4514df15f6c5c95c8, revision=b5e5f103d0413640b83981af5b9cb932fd0e6d53 |
 
 ## Context sweep
 
 ### Generation (tok/s, higher is better)
 
-| Context | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
+| Context | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
 |---|---|
 | 0.5k | 44.8 |
 | 2k | 46.4 |
@@ -20,7 +20,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
+| Context | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
 |---|---|
 | 0.5k | 1,293 |
 | 2k | 2,394 |
@@ -30,7 +30,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time to first token (s, lower is better)
 
-| Context | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
+| Context | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
 |---|---|
 | 0.5k | 0.433 |
 | 2k | 0.849 |
@@ -40,7 +40,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time per output token (ms, lower is better)
 
-| Context | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
+| Context | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
 |---|---|
 | 0.5k | 22.3 |
 | 2k | 21.6 |
@@ -50,7 +50,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Total time (s, lower is better)
 
-| Context | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
+| Context | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
 |---|---|
 | 0.5k | 3.27 |
 | 2k | 3.59 |
@@ -60,7 +60,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB, lower is better)
 
-| Context | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
+| Context | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
 |---|---|
 | 0.5k | 53.6 |
 | 2k | 53.6 |
@@ -70,7 +70,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
+| Context | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
 |---|---|
 | 0.5k | 218 |
 | 2k | 230 |
@@ -82,7 +82,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Aggregate (tok/s)
 
-| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
+| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
 |---|---|
 | 1 | 60.2 |
 | 2 | 79.5 |
@@ -91,7 +91,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Per stream (tok/s)
 
-| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
+| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
 |---|---|
 | 1 | 62.1 |
 | 2 | 40.5 |
@@ -100,7 +100,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p50 (s)
 
-| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
+| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
 |---|---|
 | 1 | 0.219 |
 | 2 | 0.169 |
@@ -109,7 +109,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p95 (s)
 
-| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
+| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
 |---|---|
 | 1 | 0.276 |
 | 2 | 0.183 |
@@ -118,7 +118,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TPOT (ms)
 
-| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
+| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
 |---|---|
 | 1 | 16.1 |
 | 2 | 24.7 |
@@ -127,11 +127,11 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB)
 
-| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (CapyCTL 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
+| Streams | Qwen4-35B-A3B NVFP4 + DFlash2 + PLE offload (Keystone 0.2.3, SGLang b69214f35, 48 GiB target on GB10) |
 |---|---|
 | 1 | 54.0 |
 | 2 | 54.1 |
 | 4 | 54.0 |
 | 8 | 54.1 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

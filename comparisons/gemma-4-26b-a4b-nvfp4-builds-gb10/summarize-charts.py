@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Plot the measured Gemma recipes using capyctl-bench's summary theme.
+"""Plot the measured Gemma recipes using shardiolabs-bench's summary theme.
 
 python3 summarize-charts.py
 uv run --with matplotlib --with pillow python3 summarize-charts.py
 
 Reads bench/final-matrix.json and tensors/results/summary.json; never runs a benchmark.
-PNG support is optional, as in capyctl-bench. --x-card writes an additional post card.
+PNG support is optional, as in shardiolabs-bench. --x-card writes an additional post card.
 """
 
 import argparse
@@ -15,14 +15,14 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "tools" / "capyctl-bench"))
-import capyctl_bench as cb
+sys.path.insert(0, str(HERE.parents[1] / "tools" / "shardiolabs-bench"))
+import shardiolabs_bench as cb
 
 # Exact measured configurations, not the recommendations list (which may lag the rows).
 RECIPES = (
-    ("r3", "vLLM 0.32.0", "MTP 3", "CapyCTL r3 · vLLM MTP3"),
-    ("r3", "SGLang 0.5.22", "DFlash 8", "CapyCTL r3 · SGLang DFlash8"),
-    ("r3", "SGLang 0.5.22", "MTP 3", "CapyCTL r3 · SGLang MTP3"),
+    ("r3", "vLLM 0.32.0", "MTP 3", "Keystone r3 · vLLM MTP3"),
+    ("r3", "SGLang 0.5.22", "DFlash 8", "Keystone r3 · SGLang DFlash8"),
+    ("r3", "SGLang 0.5.22", "MTP 3", "Keystone r3 · SGLang MTP3"),
     ("NVIDIA", "SGLang 0.5.22", "none", "Reference · NVIDIA, SGLang"),
 )
 
@@ -93,7 +93,7 @@ def bars(ax, values, labels, colors, palette, kind, title, unit):
 def summary(plt, image, matrix, path, theme, kind):
     fig, palette = base_figure(
         plt, image, theme, kind, "Gemma 4 26B-A4B: measured recipes",
-        "One GB10 · CapyCTL 0.1.12 · temperature 0 · search medians of 3 rounds · 2026-11-17")
+        "One GB10 · Keystone 0.1.12 · temperature 0 · search medians of 3 rounds · 2026-11-17")
     rows = [select(matrix["rows"], *recipe[:3]) for recipe in RECIPES]
     labels = [recipe[3] for recipe in RECIPES]
     colors = [palette["palette"][i] for i in range(len(rows))]
@@ -120,7 +120,7 @@ def summary(plt, image, matrix, path, theme, kind):
                  fontsize=10.5, color=colors[index])
     foot = ["Reference: NVIDIA's NVFP4 build on SGLang 0.5.22 with its 131k-context serving settings, no drafter.",
             "512-token cap, normal EOS. TTFT: exactly 24,000 input tokens. One math answer is 0.4 percentage points.",
-            "Source: bench/final-matrix.json · github.com/edurdias/capyctl-recipes"]
+            "Source: bench/final-matrix.json · labs.shardio.ai/recipes"]
     for index, line in enumerate(foot):
         fig.text(44 / width, (50 - index * 15) / height, line, fontsize=9.5,
                  color=palette["muted"])
@@ -143,7 +143,7 @@ recipe_table = load_sibling("recipe_table", "recipe-table.py")
 # The recipe card's series: (build, engine, drafter, label, short name, palette index). The hero first
 # in the brand orange (palette index 0), the reference setup last in grey; the rest calm and distinct.
 CARD_SERIES = (
-    ("r3", "vLLM 0.32.0", "MTP 3", "CapyCTL · vLLM + MTP 3", "CapyCTL", 0),
+    ("r3", "vLLM 0.32.0", "MTP 3", "Keystone · vLLM + MTP 3", "Keystone", 0),
     ("RedHat", "vLLM 0.32.0", "MTP 3", "RedHat NVFP4 · vLLM + MTP 3", "RedHat", 2),
     ("Unsloth", "vLLM 0.32.0", "MTP 3", "Unsloth NVFP4 · vLLM + MTP 3", "Unsloth", 3),
     ("NVIDIA", "vLLM 0.32.0", "MTP 3", "NVIDIA NVFP4 · vLLM + MTP 3", "NVIDIA", 4),
@@ -340,7 +340,7 @@ def recipe_card(plt, image, matrix, agreement, theme, path):
     setup at 1, 2, 4 and 8 streams, with its lead per level; time to first token as a table."""
     series = card_series(matrix)
     fig, palette = base_figure(
-        plt, image, theme, "wide", "CapyCTL's Gemma 4 recipe: fastest at every concurrency",
+        plt, image, theme, "wide", "Keystone's Gemma 4 recipe: fastest at every concurrency",
         "One GB10 · Gemma 4 26B A4B · same prompts · temperature 0")
     text, muted = palette["text"], palette["muted"]
 
@@ -354,7 +354,7 @@ def recipe_card(plt, image, matrix, agreement, theme, path):
     y = ttft_table(fig, palette, series, 724, 192, 432)
     note = (f"Lower is better; bold is the lowest in its column. Short prompts are about 50 tokens. "
             f"The reference answers first soonest: "
-            f"CapyCTL's first token comes {min(costs):.0f}–{max(costs):.0f}% later at 1–8 streams and "
+            f"Keystone's first token comes {min(costs):.0f}–{max(costs):.0f}% later at 1–8 streams and "
             f"{min(costs_24k):.0f}–{max(costs_24k):.0f}% later with a 24,000-token prompt.")
     for line in wrap(fig, note, 9.5, 432):
         y += 14
@@ -373,7 +373,7 @@ def recipe_card(plt, image, matrix, agreement, theme, path):
             agree.append(f"{spec[4]} {100 * agreement[AGREEMENT_KEYS[spec[0]]]['summary']['agreement']:.2f}%")
     scored = [(spec[4].removeprefix("today's "), scores(row)) for spec, row, _, _ in series if scores(row)]
     foot = ["Same next token as BF16: " + ", ".join(agree) + " · GSM8K/tools: " + "; ".join(f"{name} {score}" for name, score in scored),
-            "github.com/edurdias/capyctl-recipes · comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10 · "
+            "labs.shardio.ai/recipes · comparisons/gemma-4-26b-a4b-nvfp4-builds-gb10 · "
             "bench/final-matrix.json · 2026-11-17"]
     for index, line in enumerate(foot):
         card_text(fig, 44, CARD_HEIGHT - 40 + index * 16, line, CARD_WIDTH - 88, fontsize=9.5, color=muted, va="baseline")

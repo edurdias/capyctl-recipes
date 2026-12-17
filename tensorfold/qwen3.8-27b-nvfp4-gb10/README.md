@@ -7,12 +7,12 @@
 | Engine | TensorFold 0.6.5 in a venv (tag `v0.6.5`, torch 2.13.0+cu130) |
 | Model | [`nvidia/Qwen3.8-27B-NVFP4`](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4) at `482ca0f3832238542f8f5295dde86b5f22711d80`, NVFP4 with FP8 layers, 21.9 GB |
 | Drafter | [`z-lab/Qwen3.8-27B-DFlash2`](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2) at `50307d4c4cde6860d4eee73e2547cd786fe8e8a4`, 3.8 GB |
-| CapyCTL | `main` at `1f2cfc7` (prints `capyctl 0.1.1`), release build; `capyctl start standalone` |
+| Keystone | `main` at `1f2cfc7` (prints `keystone 0.1.1`), release build; `keystone start standalone` |
 | Measured | 2026-10-04 |
 
-This recipe needs CapyCTL newer than the 0.1.1 release: `main` at `1f2cfc7`
+This recipe needs Keystone newer than the 0.1.1 release: `main` at `1f2cfc7`
 or later, until the next release. It uses changes made after 0.1.1:
-`capyctl engine add --approve-option/--approve-path`, which allows the
+`keystone engine add --approve-option/--approve-path`, which allows the
 `--drafter` option; the first-request kernel build; `--parallel 8` by default,
 so TensorFold decodes up to 8 requests together (before, it served them one at
 a time); the memory cap, which holds TensorFold to the `ready` allocation the
@@ -20,10 +20,10 @@ file declares (`TENSORFOLD_CUDA_MEMORY_LIMIT_GB`); and the verification of
 TensorFold 0.6.5. The deployment file itself validates with the 0.1.1 release,
 which is what this repository's check runs.
 
-`capyctl status deployment` shows the streams:
+`keystone status deployment` shows the streams:
 
 ```text
-Streams up to 8 requests decoded together (CapyCTL default)
+Streams up to 8 requests decoded together (Keystone default)
 ```
 
 TensorFold runs the checkpoint in its own precision on compute
@@ -35,7 +35,7 @@ capability 12.x; the engine log said so at every start on 0.6.1:
 
 ## Run it
 
-CapyCTL does not download drafters. Download it into a directory of drafters:
+Keystone does not download drafters. Download it into a directory of drafters:
 
 ```bash
 hf download z-lab/Qwen3.8-27B-DFlash2 \
@@ -46,14 +46,14 @@ hf download z-lab/Qwen3.8-27B-DFlash2 \
 The API key comes from the credentials file the start banner names:
 
 ```bash
-KEY=$(sed -n 's/^api_key: //p' ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
 Register the engine and allow the drafter option for paths inside that
 directory:
 
 ```bash
-capyctl engine add ~/tensorfold-0.6.5-venv \
+keystone engine add ~/tensorfold-0.6.5-venv \
   --approve-option=--drafter --approve-path /home/me/drafters
 ```
 
@@ -63,7 +63,7 @@ Registered tensorfold (tensorfold 0.6.5)
   Executable     /home/me/tensorfold-0.6.5-venv/bin/tensorfold
   Deep park      disabled
   CUDA           /usr/local/cuda
-  Engines file   /home/me/.config/capyctl/engines.yaml (revision 7)
+  Engines file   /home/me/.config/keystone/engines.yaml (revision 7)
   Published      yes
 ```
 
@@ -72,7 +72,7 @@ The revision is 7 because this ran after the vLLM recipes' and the
 added and removed.
 
 ```bash
-capyctl deploy model --file deployment.yaml
+keystone deploy model --file deployment.yaml
 ```
 
 ```text
@@ -82,11 +82,11 @@ Deployment qwen38-27b created (revision 1)
   Deployment ID       01M4412645TZ58YQ3NE9TJM3QG
   Operation           01M4412645PHCXPCAW4ZGVQEPH
   Checkpoint digest   being measured
-the checkpoint digest of qwen38-27b is being measured; `capyctl start deployment qwen38-27b --wait` waits for it and starts the deployment
+the checkpoint digest of qwen38-27b is being measured; `keystone start deployment qwen38-27b --wait` waits for it and starts the deployment
 ```
 
 ```bash
-capyctl start deployment qwen38-27b --wait
+keystone start deployment qwen38-27b --wait
 ```
 
 ```text
@@ -118,7 +118,7 @@ The response's `tensorfold` record counts the drafts:
 {"accepted": 53, "cached": 0, "decode_s": 0.7854, "drafted": 120, "drafts": true, "min_rows": 16, "prefill_s": 0.1144, "rounds": 8, "token_sha": "18388734e4b6"}
 ```
 
-## Measured through CapyCTL
+## Measured through Keystone
 
 | | |
 |---|---|
@@ -126,14 +126,14 @@ The response's `tensorfold` record counts the drafts:
 | Ready, warm | 14 s (`start` after `stop` finished; the kernels are reused) |
 | Time to first token | 0.115 s median (0.115 to 0.118) |
 | Decode, one stream | 38.9 tokens/s median (38.3 to 44.1), DFlash2 drafts on |
-| Peak memory | 30.3 GiB measured by CapyCTL, against the declared 36 GiB `cold` and 34 GiB `ready` reservations; CapyCTL caps TensorFold at the 34 GiB `ready` allocation |
-| Concurrency | up to 8 requests decoded together (`--parallel 8`, CapyCTL's default) |
+| Peak memory | 30.3 GiB measured by Keystone, against the declared 36 GiB `cold` and 34 GiB `ready` reservations; Keystone caps TensorFold at the 34 GiB `ready` allocation |
+| Concurrency | up to 8 requests decoded together (`--parallel 8`, Keystone's default) |
 | Context | 32,768 tokens, declared |
 
-Three streaming chat completions through the CapyCTL endpoint, one at a time,
+Three streaming chat completions through the Keystone endpoint, one at a time,
 `max_tokens: 512`, `temperature: 0.6`, thinking on (the model's default; the
 first token counted is the first `reasoning_content` token). The three prompts
-are the first three of capyctl-bench's prompt set (`explain-tcp`,
+are the first three of shardiolabs-bench's prompt set (`explain-tcp`,
 `python-lru`, `history-printing`); every request generated all 512 tokens. The
 same three requests after the warm start gave the same numbers (0.117 s, 38.9
 tokens/s). The 2026-10-02 measurement on TensorFold 0.6.1 (48.2 tokens/s) used
@@ -151,7 +151,7 @@ three requests:
 | Decode, one stream | 38.9 tokens/s (38.3 to 44.1) | 11.7 tokens/s (11.6 to 11.7) |
 | Time to first token | 0.115 s | 0.115 s |
 | Ready, first start of the deployment | 62 s | 12 s |
-| Peak memory (CapyCTL) | 30.3 GiB | 20.8 GiB |
+| Peak memory (Keystone) | 30.3 GiB | 20.8 GiB |
 
 Drafts make decode about 3.3 times faster and cost about 9.5 GiB. The outputs
 were identical token for token (the same `token_sha` in each pair). Accepted
@@ -159,7 +159,7 @@ of drafted, per request: 377 of 2,010, 393 of 1,770 and 375 of 2,040, in 134,
 118 and 136 rounds.
 
 Leaving the drafter out of the deployment does not give you the no-drafts
-numbers: CapyCTL then starts TensorFold with `--drafter none`, and TensorFold
+numbers: Keystone then starts TensorFold with `--drafter none`, and TensorFold
 refuses to start this model that way, naming the drafter it wants. To run
 without drafts, turn them off in place of the drafter; `--no-drafts` needs no
 approval when you add the engine:
@@ -171,7 +171,7 @@ approval when you add the engine:
 
 ## Benchmark
 
-[`bench/`](bench/) has the capyctl-bench results and report
+[`bench/`](bench/) has the shardiolabs-bench results and report
 ([`report.html`](bench/report.html), [`summary.md`](bench/summary.md),
 [`data.csv`](bench/data.csv)). Context sweep 0.5k to 32k tokens, three runs per
 point, `max_tokens: 128`; concurrency 1 to 8 streams, five rounds each,

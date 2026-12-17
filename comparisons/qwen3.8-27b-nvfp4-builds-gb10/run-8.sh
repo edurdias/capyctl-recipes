@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run 8: the checkpoint's second revision (block scales searched, ../../vllm/qwen3.8-27b-capyctl-nvfp4-gb10/
+# Run 8: the checkpoint's second revision (block scales searched, ../../vllm/qwen3.8-27b-shardiolabs-nvfp4-gb10/
 # convert/requant_scales.py) through the vLLM recipe's settings: run 3's variant vl-full-df-mbf16 (DFlash2, 7
 # tokens, DeltaNet state cache bf16) at run 3's shape (1, 4 and 8 streams, 8 rounds, a 2k context sweep, 2
 # runs), then run 4's accuracy set (agreement with BF16, GSM8K 250, 30 tool calls). Weights from the local

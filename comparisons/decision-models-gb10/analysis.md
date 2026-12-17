@@ -6,7 +6,7 @@ a word. That makes it a small, fast, checkable part of a home AI setup: it can
 route a request, triage a ticket or decide whether an agent may go on.
 
 We ran six open decision models, eight deployments, on one NVIDIA GB10 through
-CapyCTL, with the same benchmark for each: how often they are right, whether
+Keystone, with the same benchmark for each: how often they are right, whether
 their confidence means anything, how fast they answer, how they behave with
 several users, and how much memory they take. This article is what we learned,
 including where the numbers are weak.
@@ -36,10 +36,10 @@ from those files. The full tables are in the [comparison](README.md) and its
   in 1.2 times the time of one; the other four models take 2.2 to 6.7 times.
 - **SGLang reads long texts about twice as fast as llama.cpp**, gives the same
   answers, and costs 2.4 to 3.4 times the memory and minutes to start.
-- **CapyCTL now adds about 1 to 2.5 ms per decision request**, within the
+- **Keystone now adds about 1 to 2.5 ms per decision request**, within the
   noise for Clef-Flash. In this run it added 12 to 25 ms, most of it two
   synchronous SQLite commits per request at 4.6 ms each, which
-  [#152](https://github.com/edurdias/capyctl/pull/152) changed.
+  [#152](https://github.com/shardiolabs/keystone/pull/152) changed.
 
 ![Quality against speed](analysis/quality-speed.png)
 
@@ -95,9 +95,9 @@ accuracy.
 |---|---|
 | Machine | One NVIDIA GB10 (DGX Spark class), 128 GB unified memory, Ubuntu 24.04 |
 | Engines | llama.cpp `llama-server` v0.7.0 (`620d222`), Q8_0 GGUF checkpoints; SGLang 0.5.22, BF16 checkpoints |
-| CapyCTL | `main` at `075023d7` (Julia-1 and Laya: the build merged as `8824b622`), standalone, managed limit 108 GiB |
-| Benchmark | capyctl-bench 0.3.0, about 4,200 requests per deployment |
-| Measured | 2026-10-17 to 2026-10-18; CapyCTL overhead after #152 on 2026-10-19 |
+| Keystone | `main` at `075023d7` (Julia-1 and Laya: the build merged as `8824b622`), standalone, managed limit 108 GiB |
+| Benchmark | shardiolabs-bench 0.3.0, about 4,200 requests per deployment |
+| Measured | 2026-10-17 to 2026-10-18; Keystone overhead after #152 on 2026-10-19 |
 
 | Model | Parameters | Engines run |
 |---|---|---|
@@ -246,15 +246,15 @@ Clef-Flash's 0.018 to 0.041 ([tables](bench/summary.md#ag-news-and-boolq)).
 | Julia-1 · llama.cpp | 20 ms | 56 ms | 392 ms* |
 | Laya · llama.cpp | 28 ms | 141 ms | 1,004 ms* |
 
-One question per request, p50, request sent to answer read, through CapyCTL.
+One question per request, p50, request sent to answer read, through Keystone.
 \* Julia-1 and Laya run an 8,192-token context; 8 of the 100 inputs at that
 point ran just over it and were refused, and are left out.
 The rows were measured before
-[#152](https://github.com/edurdias/capyctl/pull/152), when CapyCTL added 12 to
-25 ms to each request (see [What CapyCTL itself costs](#what-capyctl-itself-costs)).
-On current CapyCTL the short-text numbers are lower by about that much: in the
+[#152](https://github.com/shardiolabs/keystone/pull/152), when Keystone added 12 to
+25 ms to each request (see [What Keystone itself costs](#what-keystone-itself-costs)).
+On current Keystone the short-text numbers are lower by about that much: in the
 overhead test after #152, Julia-1 answered a question about a 200-token text
-in 8.74 ms through CapyCTL.
+in 8.74 ms through Keystone.
 
 A decision is all reading, so the time follows the length of the text. From a
 200-token text to an 8k-token one (about 20 times the tokens) Clef-Flash on
@@ -311,11 +311,11 @@ request of the level was done: up to 147 s for Clef-Flash and 465 s for Clef,
 the whole length of the level. lev, Julia-1 and Laya had smaller stalls
 (5 to 14 s). SGLang had none.
 
-This is llama.cpp, not CapyCTL: it happens the same way without CapyCTL. In
+This is llama.cpp, not Keystone: it happens the same way without Keystone. In
 the overhead test, Clef-Flash with 8 users had a p50 of 3.75 s and a slowest
 request of 149.9 s talking to llama-server directly, and 3.73 s and 149.4 s
-through CapyCTL, with three requests over three times the p50 in both. Julia-1
-with 8 users: slowest request 4.7 s directly, 4.6 s through CapyCTL
+through Keystone, with three requests over three times the p50 in both. Julia-1
+with 8 users: slowest request 4.7 s directly, 4.6 s through Keystone
 ([results](bench/overhead/results/)). Our reading is that llama.cpp v0.7.0,
 running 4 slots here, leaves a few slots starved while the others keep taking
 new requests; that is an inference from the timings, we did not trace it
@@ -354,7 +354,7 @@ with the BF16 checkpoint.
   how low it can go.
 - **llama.cpp starts in seconds, SGLang in minutes.** Warm restart: 3.6 against
   127 s for Clef-Flash, 6.1 against 386 s for Clef. SGLang compiles and
-  captures CUDA graphs on every start. Decision models in CapyCTL are stopped,
+  captures CUDA graphs on every start. Decision models in Keystone are stopped,
   not parked, when their memory is needed, so this is paid on every return.
 
 On a home machine shared with a chat model, llama.cpp is the better default.
@@ -364,7 +364,7 @@ SGLang pays off when long texts are common and the decision model stays up.
 
 ![Memory](analysis/memory.png)
 
-The GB10 has 128 GB of unified memory; this run gave CapyCTL a managed limit of
+The GB10 has 128 GB of unified memory; this run gave Keystone a managed limit of
 108 GiB. Two chat models from this repository's recipes set the scene: Qwen3.6
 35B-A3B NVFP4 on SGLang peaks at 34.6 GiB
 ([recipe](../../sglang/qwen3.6-35b-a3b-nvfp4-32gib-gb10/)), gpt-oss-120b on
@@ -376,18 +376,18 @@ vLLM at 93.9 GiB ([recipe](../../vllm/gpt-oss-120b-gb10/)).
   lev (11.6 GiB) fit. Clef-Flash on llama.cpp (15.2 GiB) misses by about a
   gigabyte.
 
-These peaks are CapyCTL's measurement of the engine process during this run.
+These peaks are Keystone's measurement of the engine process during this run.
 The recipes, measured separately, report slightly higher peaks for some (for
 example 15.8 GiB for Clef-Flash on llama.cpp), so leave a margin.
 
-## What CapyCTL itself costs
+## What Keystone itself costs
 
-![CapyCTL overhead](analysis/overhead.png)
+![Keystone overhead](analysis/overhead.png)
 
-We launched llama-server with the same arguments directly and through CapyCTL,
-one after the other, 100 requests per point, twice: with the CapyCTL build
+We launched llama-server with the same arguments directly and through Keystone,
+one after the other, 100 requests per point, twice: with the Shardio Labs build
 used for this run ([report](bench/overhead/summary.md)), and again with
-`main` at `07ee2ea6`, after [#152](https://github.com/edurdias/capyctl/pull/152)
+`main` at `07ee2ea6`, after [#152](https://github.com/shardiolabs/keystone/pull/152)
 ([results](bench/overhead2/results/)).
 
 | Point, p50 | Julia-1 added, before | Julia-1 added, after | Clef-Flash added, before | Clef-Flash added, after |
@@ -397,36 +397,36 @@ used for this run ([report](bench/overhead/summary.md)), and again with
 | 3 questions, 200 tokens | 11.7 ms | 1.5 ms | 22.8 ms | 1.4 ms |
 | 3 questions, 2k tokens | 25.4 ms | 2.5 ms | 20.8 ms | 2.2 ms |
 
-Before, CapyCTL added 11.6 to 25.4 ms per request: Julia-1 took 19.1 ms for
-a question about a 200-token text through CapyCTL against 7.5 ms directly, most
+Before, Keystone added 11.6 to 25.4 ms per request: Julia-1 took 19.1 ms for
+a question about a 200-token text through Keystone against 7.5 ms directly, most
 of the answer. Clef-Flash took 206 ms against 184 ms, about a tenth.
 
-Most of it was bookkeeping: CapyCTL made two synchronous SQLite commits per
+Most of it was bookkeeping: Keystone made two synchronous SQLite commits per
 request, each 4.6 ms on the GB10's NVMe drive. #152 changes that: the
 standalone's ledger commits with `synchronous=NORMAL`, the request's lease is
 closed after the reply is sent, and the request history has indexes.
 
-After #152, CapyCTL adds 1.0 to 2.5 ms to a Julia-1 request (8.74 ms against
+After #152, Keystone adds 1.0 to 2.5 ms to a Julia-1 request (8.74 ms against
 7.74 ms directly on a 200-token text). For Clef-Flash the difference is −2.3 to
 +2.2 ms, smaller than the run-to-run spread of a request that takes 0.2 to
 0.8 s. Throughput with one user is the same either way (Julia-1 4.86 requests/s
-through CapyCTL, 4.84 directly; Clef-Flash 1.32 and 1.31), and with 8 users the
+through Keystone, 4.84 directly; Clef-Flash 1.32 and 1.31), and with 8 users the
 two paths are within about 1% of each other, before and after.
 
-## What the run fixed in CapyCTL
+## What the run fixed in Keystone
 
 - **SGLang 0.5.22 could not start.** It installs plugins of its own, which
-  CapyCTL's launch guard refused. Fixed in
-  [#147](https://github.com/edurdias/capyctl/pull/147).
+  Keystone's launch guard refused. Fixed in
+  [#147](https://github.com/shardiolabs/keystone/pull/147).
 - **Engine errors could lock a deployment.** llama.cpp answers an input longer
-  than its batch with HTTP 500. CapyCTL kept each such request counted against
+  than its batch with HTTP 500. Keystone kept each such request counted against
   the deployment's 32 outstanding requests, and after 32 of them refused
   everything. Now a complete engine error frees its slot and the client gets
   the engine's message. Fixed in
-  [#148](https://github.com/edurdias/capyctl/pull/148).
+  [#148](https://github.com/shardiolabs/keystone/pull/148).
 - **Per-request cost.** Two synchronous SQLite commits per request, 4.6 ms
-  each, made CapyCTL add 12 to 25 ms to every decision. Changed in
-  [#152](https://github.com/edurdias/capyctl/pull/152); it now adds 1 to 2.5 ms.
+  each, made Keystone add 12 to 25 ms to every decision. Changed in
+  [#152](https://github.com/shardiolabs/keystone/pull/152); it now adds 1 to 2.5 ms.
 
 ## Which model for which job
 
@@ -459,7 +459,7 @@ on llama.cpp is better on four of six tests in less memory (15.2 GiB).
   The quality match says the quantization costs nothing measurable here; it
   does not separate engine from checkpoint.
 - **Laya's API-Bank** (2.0% against a published 11.5%) is unexplained.
-- **The llama.cpp stalls** with 4 and 8 users reproduce without CapyCTL; that
+- **The llama.cpp stalls** with 4 and 8 users reproduce without Keystone; that
   they come from starved slots is our inference, not traced inside llama.cpp,
   and the one-slot setting we advise was not measured in this run.
 - **Memory on SGLang** follows what it is given; smaller reservations were not
@@ -467,7 +467,7 @@ on llama.cpp is better on four of six tests in less memory (15.2 GiB).
 - **The speed and throughput tables predate #152.** The eight
   deployments ran on a build that added 12 to 25 ms per request; on `main`
   after #152 the short-text latencies are lower by about that much (Julia-1's
-  19.1 ms through CapyCTL in the overhead test became 8.74 ms). The long-text
+  19.1 ms through Keystone in the overhead test became 8.74 ms). The long-text
   numbers and the throughput are not visibly affected.
 - **Not run:** vLLM (no release serves `/v1/systemone` yet), the full Decision
   Index, and models that need more than one machine.
@@ -476,22 +476,22 @@ on llama.cpp is better on four of six tests in less memory (15.2 GiB).
 
 Pins: llama.cpp `v0.7.0` (`620d222`, built with `-DGGML_CUDA=ON
 -DCMAKE_CUDA_ARCHITECTURES=121a-real`), SGLang 0.5.22,
-CapyCTL 0.1.5 or later, capyctl-bench 0.3.0 from this repository. Checkpoint
+Keystone 0.1.5 or later, shardiolabs-bench 0.3.0 from this repository. Checkpoint
 revisions are in the [comparison](README.md#method) and in each
 [deployment file](deployments/).
 
 ```bash
-# CapyCTL with room for the largest deployment
-capyctl start standalone --set host.resource_policy.memory.system.managed_limit=108GiB
-capyctl engine add ~/llamacpp-v0.7.0/build/bin/llama-server --name llamacpp
+# Keystone with room for the largest deployment
+keystone start standalone --set host.resource_policy.memory.system.managed_limit=108GiB
+keystone engine add ~/llamacpp-v0.7.0/build/bin/llama-server --name llamacpp
 
 # one deployment at a time
-capyctl deploy model --file comparisons/decision-models-gb10/deployments/clefflash-lc.yaml
-capyctl start deployment clefflash-lc --wait
+keystone deploy model --file comparisons/decision-models-gb10/deployments/clefflash-lc.yaml
+keystone start deployment clefflash-lc --wait
 
-python3 tools/capyctl-bench/capyctl_bench.py run --decisions \
+python3 tools/shardiolabs-bench/shardiolabs_bench.py run --decisions \
   --accuracy --accuracy-sets all --concurrency 1,2,4,8 \
-  --api-key-file ~/.local/state/capyctl/identity/credentials \
+  --api-key-file ~/.local/state/keystone/identity/credentials \
   --model clefflash-lc --label clefflash-lc \
   --memory-cmd "free -b | awk '/^Mem:/ {print \$3 / 2^30}'" \
   --meta gpu=GB10 --out comparisons/decision-models-gb10/bench/results/clefflash-lc.json

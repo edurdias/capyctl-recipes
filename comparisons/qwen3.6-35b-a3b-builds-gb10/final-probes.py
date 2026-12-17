@@ -21,7 +21,7 @@ def save(path, value):
 def prepare(a):
     from transformers import AutoTokenizer
     tok = AutoTokenizer.from_pretrained(a.checkpoint, local_files_only=True)
-    cb = load('probe_bench', HERE.parents[1] / 'tools/capyctl-bench/capyctl_bench.py')
+    cb = load('probe_bench', HERE.parents[1] / 'tools/shardiolabs-bench/shardiolabs_bench.py')
     def count(messages):
         ids = tok.apply_chat_template(messages, tokenize=True, add_generation_prompt=True)
         return len(ids['input_ids'] if hasattr(ids, 'keys') else ids)

@@ -1,16 +1,16 @@
-# Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop)
+# Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) | `qwen4-35b-a3b-8gib` | 2026-12-08 | capyctl=0.2.3, engine=llamacpp-1.1.1-dev+8b8662c, gpu=RTX 4090 Laptop GPU 16GB (8.00 GiB pinned, 7.28 GiB available), quant=UD-IQ1_S, cpu_moe_layers=26, kv_cache_dtype=q8_0, revision=400b9113d44de8dfb8541a690aebbeaf8f597d3b |
+| Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) | `qwen4-35b-a3b-8gib` | 2026-12-08 | keystone=0.2.3, engine=llamacpp-1.1.1-dev+8b8662c, gpu=RTX 4090 Laptop GPU 16GB (8.00 GiB pinned, 7.28 GiB available), quant=UD-IQ1_S, cpu_moe_layers=26, kv_cache_dtype=q8_0, revision=400b9113d44de8dfb8541a690aebbeaf8f597d3b |
 
 ## Context sweep
 
 ### Generation (tok/s, higher is better)
 
-| Context | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Context | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
 |---|---|
 | 0.5k | 31.2 |
 | 2k | 29.8 |
@@ -19,7 +19,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Context | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
 |---|---|
 | 0.5k | 590 |
 | 2k | 1,078 |
@@ -28,7 +28,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time to first token (s, lower is better)
 
-| Context | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Context | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
 |---|---|
 | 0.5k | 0.852 |
 | 2k | 1.89 |
@@ -37,7 +37,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Time per output token (ms, lower is better)
 
-| Context | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Context | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
 |---|---|
 | 0.5k | 32.1 |
 | 2k | 33.6 |
@@ -46,7 +46,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Total time (s, lower is better)
 
-| Context | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Context | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
 |---|---|
 | 0.5k | 4.93 |
 | 2k | 6.15 |
@@ -55,7 +55,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB, lower is better)
 
-| Context | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Context | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
 |---|---|
 | 0.5k | 7.02 |
 | 2k | 7.02 |
@@ -64,7 +64,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Context | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
 |---|---|
 | 0.5k | 139 |
 | 2k | 145 |
@@ -75,7 +75,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Aggregate (tok/s)
 
-| Streams | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Streams | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
 |---|---|
 | 1 | 29.2 |
 | 2 | 35.6 |
@@ -84,7 +84,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Per stream (tok/s)
 
-| Streams | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Streams | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
 |---|---|
 | 1 | 30.4 |
 | 2 | 18.8 |
@@ -93,7 +93,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p50 (s)
 
-| Streams | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Streams | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
 |---|---|
 | 1 | 0.403 |
 | 2 | 0.805 |
@@ -102,7 +102,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TTFT p95 (s)
 
-| Streams | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Streams | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
 |---|---|
 | 1 | 0.408 |
 | 2 | 0.895 |
@@ -111,7 +111,7 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### TPOT (ms)
 
-| Streams | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Streams | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
 |---|---|
 | 1 | 32.8 |
 | 2 | 53.3 |
@@ -120,11 +120,11 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 
 ### Peak memory (GiB)
 
-| Streams | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (CapyCTL 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Streams | Qwen4-35B-A3B UD-IQ1_S --n-cpu-moe 26 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
 |---|---|
 | 1 | 7.02 |
 | 2 | 7.02 |
 | 4 | 7.02 |
 | 8 | 7.02 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

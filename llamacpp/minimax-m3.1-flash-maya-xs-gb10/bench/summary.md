@@ -1,10 +1,10 @@
 # MiniMax-M3.1-Flash Maya-XS on llama.cpp v1.1.0 (1x GB10)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with MiniMax-M3.1-Flash Maya-XS (4x32k plain).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with MiniMax-M3.1-Flash Maya-XS (4x32k plain).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| MiniMax-M3.1-Flash Maya-XS (4x32k plain) | `minimax-m3.1-flash-maya-xs-gb10` | 2026-12-12 | hardware=1x NVIDIA GB10 (128 GB unified memory), capyctl=0.2.3, engine=llama.cpp v1.1.0 (1715275) |
+| MiniMax-M3.1-Flash Maya-XS (4x32k plain) | `minimax-m3.1-flash-maya-xs-gb10` | 2026-12-12 | hardware=1x NVIDIA GB10 (128 GB unified memory), keystone=0.2.3, engine=llama.cpp v1.1.0 (1715275) |
 
 ## Context sweep
 
@@ -149,4 +149,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 2 | 119 |
 | 4 | 119 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

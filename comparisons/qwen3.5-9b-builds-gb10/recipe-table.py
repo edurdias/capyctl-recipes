@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 def rows():
     summary = json.loads((HERE / 'bench/laptop-summary.json').read_text())
     result = []
-    for key, label in [('incumbent', 'cyankiwi AWQ @ e4d2d39c'), ('candidate-c', 'CapyCTL C (unpublished)')]:
+    for key, label in [('incumbent', 'cyankiwi AWQ @ e4d2d39c'), ('candidate-c', 'Keystone C (unpublished)')]:
         row = summary[key]
         speed = [statistics.median(r['aggregate_tps'] for r in level['rounds'])
                  for level in row['speed']['levels']]
@@ -26,7 +26,7 @@ def rows():
 
 
 def chart(data):
-    path = HERE.parents[1] / 'tools/capyctl-bench/capyctl_bench.py'
+    path = HERE.parents[1] / 'tools/shardiolabs-bench/shardiolabs_bench.py'
     spec = importlib.util.spec_from_file_location('chart_bench', path)
     helper = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = helper

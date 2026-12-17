@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Qwen3.8-27B: capyctl/Qwen3.8-27B-NVFP4 against nvidia/Qwen3.8-27B-NVFP4 and other published
-# builds on one GB10, through CapyCTL, on SGLang 0.5.22 and vLLM 0.32.0 (with and without the
+# Qwen3.8-27B: shardiolabs/Qwen3.8-27B-NVFP4 against nvidia/Qwen3.8-27B-NVFP4 and other published
+# builds on one GB10, through Keystone, on SGLang 0.5.22 and vLLM 0.32.0 (with and without the
 # DFlash2 drafter) and MiaAI-Lab's exllamav3 server as a custom engine, plus the accuracy
 # checks against the BF16 source. Runs on the host itself, one deployment at a time; each is
 # deleted before the next starts.
@@ -15,7 +15,7 @@
 #
 # Environment (defaults in brackets):
 #   WORK       run directory [~/q38-requant/run-<UTC time>]
-#   CAPYCTL    CapyCTL binary [~/q38-requant/capyctl-0.1.10/capyctl-0.1.10-linux-aarch64/bin/capyctl]
+#   KEYSTONE    Keystone binary [~/q38-requant/keystone-0.1.10/keystone-0.1.10-linux-aarch64/bin/keystone]
 #   RECIPES    this repository's checkout on the host [~/q38-requant/recipes]
 #   FULL       the converted checkpoint [~/models/Qwen3.8-27B-NVFP4-Full]
 #   NVIDIA     nvidia/Qwen3.8-27B-NVFP4 at 482ca0f3 [~/models/sources/huggingface/nvidia--...@482ca0f3...]
@@ -28,7 +28,7 @@
 set -euo pipefail
 {
 WORK=${WORK:-$HOME/q38-requant/run-$(date -u +%Y%m%dT%H%M%SZ)}
-CAPYCTL=${CAPYCTL:-$HOME/q38-requant/capyctl-0.1.10/capyctl-0.1.10-linux-aarch64/bin/capyctl}
+KEYSTONE=${KEYSTONE:-$HOME/q38-requant/keystone-0.1.10/keystone-0.1.10-linux-aarch64/bin/keystone}
 RECIPES=${RECIPES:-$HOME/q38-requant/recipes}
 FULL=${FULL:-$HOME/models/Qwen3.8-27B-NVFP4-Full}
 NVIDIA=${NVIDIA:-$HOME/models/sources/huggingface/nvidia--Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80}
@@ -42,7 +42,7 @@ VLLM_VENV=${VLLM_VENV:-$HOME/vllm-0.32.0-venv}
 ROUNDS=${ROUNDS:-3} CONC=${CONC:-1,4,8} SWEEP=${SWEEP:-2k,32k} SWEEP_RUNS=${SWEEP_RUNS:-2}
 GSM_N=${GSM_N:-250} GSM_MAX_TOKENS=${GSM_MAX_TOKENS:-2048}
 PORT=18543 MPORT=18544 ENGINE_PORTS=8300-8319
-BENCH=$RECIPES/tools/capyctl-bench/capyctl_bench.py
+BENCH=$RECIPES/tools/shardiolabs-bench/shardiolabs_bench.py
 HELPER=$RECIPES/comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/b18.py
 ACC=$RECIPES/comparisons/qwen3.8-27b-sglang-dflash2-vs-mtp-eagle-gb10/accuracy
 SD=$WORK/state RES=$WORK/results
@@ -54,7 +54,7 @@ ACCURACY=${ACCURACY-"sg-nv sg-full sg-bf16 sg-gt sg-qs sg-rh sg-un vl-gt vl-qs v
 
 mkdir -p "$SD" "$RES" "$WORK/deployments" "$XDG_CONFIG_HOME" "$XDG_STATE_HOME"
 say() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" | tee -a "$RES/progress.log"; }
-c() { "$CAPYCTL" --state-dir "$SD" "$@"; }
+c() { "$KEYSTONE" --state-dir "$SD" "$@"; }
 memavail() { awk '/^MemAvailable:/ {printf "%.2f", $2 / 1048576}' /proc/meminfo; }
 
 # The GPU's process list, not a command-line match: an SSH session whose command text names an
@@ -90,14 +90,14 @@ render() { # key -> deployment YAML
     # vLLM's KV cache to HI_VL_KV, which holds its DeltaNet state blocks) to find where
     # throughput saturates.
     local dir hi=()
-    dir=$RECIPES/$(case $k in rcp-vl*) echo vllm ;; *) echo sglang ;; esac)/qwen3.8-27b-capyctl-nvfp4-gb10
+    dir=$RECIPES/$(case $k in rcp-vl*) echo vllm ;; *) echo sglang ;; esac)/qwen3.8-27b-shardiolabs-nvfp4-gb10
     case $k in *-hi)
       hi=(-e "s|^  max_concurrent_requests: 8$|  max_concurrent_requests: ${HI_CAP:-48}|"
           -e "s|request: 65GiB|request: ${HI_SG_REQUEST:-85GiB}|"
           -e "s|memory: {kv_cache: 16GiB}|memory: {kv_cache: ${HI_VL_KV:-16GiB}}|") ;;
     esac
     sed -e "s|^name: .*|name: $name|" -e "s|^engine: vllm$|engine: vl032|" -e "s|^engine: sglang$|engine: sg522|" \
-        -e "s|^model: {hf: capyctl/Qwen3.8-27B-NVFP4@[^}]*}|model: $FULL|" \
+        -e "s|^model: {hf: shardiolabs/Qwen3.8-27B-NVFP4@[^}]*}|model: $FULL|" \
         -e "s|/home/me/drafters/Qwen3.8-27B-DFlash2|$DRAFTER|" "${hi[@]}" "$dir/deployment.yaml"
     return ;;
   esac
@@ -133,7 +133,7 @@ render() { # key -> deployment YAML
       # A production Qwen3.8-27B recipe, r13 (SGLang 0.5.22): EAGLE drafts
       # from the checkpoint's MTP head, and decode rounds between prefill chunks. Its 262k context,
       # --max-mamba-cache-size 110 and LMCache are left out: this measures drafting and weights at
-      # the context and concurrency of the other variants (CapyCTL sizes the state pool).
+      # the context and concurrency of the other variants (Keystone sizes the state pool).
       printf '  accept_extra_args: true\n  extra_args:\n'
       printf '    - --speculative-algorithm\n    - EAGLE\n    - --speculative-num-steps\n    - "3"\n'
       printf '    - --speculative-eagle-topk\n    - "1"\n    - --speculative-num-draft-tokens\n    - "4"\n'
@@ -161,7 +161,7 @@ render() { # key -> deployment YAML
 }
 
 setup() {
-  say "setup: standalone CapyCTL $("$CAPYCTL" --version), work $WORK"
+  say "setup: standalone Keystone $("$KEYSTONE" --version), work $WORK"
   c engine add "$SGLANG_VENV" --name sg522 \
     --approve-option=--speculative-draft-model-path --approve-path "$(dirname "$DRAFTER")" >>"$RES/cli.log" 2>&1
   c engine add "$VLLM_VENV" --name vl032 \
@@ -173,7 +173,7 @@ setup() {
         --yes >>"$RES/cli.log" 2>&1
     done ;;
   esac
-  setsid nohup "$CAPYCTL" --state-dir "$SD" start standalone --listen "127.0.0.1:$PORT" \
+  setsid nohup "$KEYSTONE" --state-dir "$SD" start standalone --listen "127.0.0.1:$PORT" \
     --management-listen "127.0.0.1:$MPORT" --engine-ports "$ENGINE_PORTS" \
     --set host.resource_policy.memory.system.managed_limit=100GiB \
     --set host.resource_policy.memory.system.free_reserve=10GiB \
@@ -186,7 +186,7 @@ setup() {
   [ -n "$CRED" ] || { say "no credentials file under the state dir"; exit 1; }
   say "standalone ready; credentials $CRED"
   {
-    echo "capyctl=$("$CAPYCTL" --version)"
+    echo "keystone=$("$KEYSTONE" --version)"
     echo "sglang=$("$SGLANG_VENV/bin/python" -c 'import sglang; print(sglang.__version__)' 2>/dev/null)"
     echo "vllm=$("$VLLM_VENV/bin/python" -c 'import vllm; print(vllm.__version__)' 2>/dev/null)"
     "$SGLANG_VENV/bin/python" -c 'import torch; print("torch_sglang=" + torch.__version__)'
@@ -245,7 +245,7 @@ variant() {
     python3 "$BENCH" run --endpoint "http://127.0.0.1:$PORT/v1" --api-key-file "$CRED" --model "$n" --label "$k" \
       --concurrency "$CONC" --rounds "$ROUNDS" \
       --memory-cmd "free -b | awk '/^Mem:/ {print \$3 / 2^30}'" \
-      --meta capyctl="$("$CAPYCTL" --version)" --meta variant="$k" --meta gpu=GB10 \
+      --meta keystone="$("$KEYSTONE" --version)" --meta variant="$k" --meta gpu=GB10 \
       --out "$RES/bench-$k.json" >>"$RES/bench.log" 2>&1 || say "$k: bench exited non-zero; see bench.log"
     local hid
     hid=$(grep -oE '01[0-9A-HJKMNP-TV-Z]{24}' "$RES/status-$k.json" 2>/dev/null | head -1 || true)
@@ -255,11 +255,11 @@ variant() {
     return 0 ;;
   esac
   if [ "${k#rcp-}" != "$k" ]; then
-    # A recipe: the full capyctl-bench sweeps, then a warm start (`start` after `stop`).
+    # A recipe: the full shardiolabs-bench sweeps, then a warm start (`start` after `stop`).
     python3 "$BENCH" run --endpoint "http://127.0.0.1:$PORT/v1" --api-key-file "$CRED" --model "$n" --label "$k" \
       --concurrency 1-8 --rounds 5 --context-sweep 0.5k,1k,2k,4k,8k,16k,32k --runs 3 \
       --memory-cmd "free -b | awk '/^Mem:/ {print \$3 / 2^30}'" \
-      --meta capyctl="$("$CAPYCTL" --version)" --meta variant="$k" --meta gpu=GB10 \
+      --meta keystone="$("$KEYSTONE" --version)" --meta variant="$k" --meta gpu=GB10 \
       --out "$RES/bench-$k.json" >>"$RES/bench.log" 2>&1 || say "$k: bench exited non-zero; see bench.log"
     c stop deployment "$n" >>"$RES/cli.log" 2>&1
     for _ in $(seq 60); do
@@ -293,18 +293,18 @@ variant() {
     return 0
   fi
   if [ "${k#cu-}" != "$k" ]; then
-    # The exllamav3 server streams without a token count, which capyctl-bench needs; mia_speed.py
+    # The exllamav3 server streams without a token count, which shardiolabs-bench needs; mia_speed.py
     # counts with the checkpoint's tokenizer, so it runs with that environment's Python.
     "$MIA_VENV/bin/python" "$RECIPES/comparisons/qwen3.8-27b-nvfp4-builds-gb10/mia_speed.py" \
       --endpoint "http://127.0.0.1:$PORT/v1" --cred "$CRED" --model "$n" \
-      --prompts "$RECIPES/tools/capyctl-bench/prompts.json" --tokenizer "$MIA/tokenizer.json" \
+      --prompts "$RECIPES/tools/shardiolabs-bench/prompts.json" --tokenizer "$MIA/tokenizer.json" \
       --concurrency "$CONC" --rounds "$ROUNDS" \
       --out "$RES/speed-$k.json" >>"$RES/bench.log" 2>&1 || say "$k: mia_speed exited non-zero; see bench.log"
   else
     python3 "$BENCH" run --endpoint "http://127.0.0.1:$PORT/v1" --api-key-file "$CRED" --model "$n" --label "$k" \
       --concurrency "$CONC" --rounds "$ROUNDS" --context-sweep "$SWEEP" --runs "$SWEEP_RUNS" \
       --memory-cmd "free -b | awk '/^Mem:/ {print \$3 / 2^30}'" \
-      --meta capyctl="$("$CAPYCTL" --version)" --meta variant="$k" --meta gpu=GB10 \
+      --meta keystone="$("$KEYSTONE" --version)" --meta variant="$k" --meta gpu=GB10 \
       --out "$RES/bench-$k.json" >>"$RES/bench.log" 2>&1 || say "$k: bench exited non-zero; see bench.log"
   fi
   case " $ACCURACY " in *" $k "*)

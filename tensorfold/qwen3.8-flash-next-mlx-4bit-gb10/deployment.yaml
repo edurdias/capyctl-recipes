@@ -3,15 +3,15 @@
 # table from the checkpoint's files on disk at each lookup (`--ple-on-ssd`)
 # instead of holding it in memory.
 # The 94 GiB reservation is above the standalone's default managed limit;
-# validated with CapyCTL started as
-#   capyctl start standalone \
+# validated with Keystone started as
+#   keystone start standalone \
 #     --set host.resource_policy.memory.system.managed_limit=110GiB \
 #     --set host.resource_policy.memory.system.free_reserve=11GiB
-# capyctl deploy model --file deployment.yaml
+# keystone deploy model --file deployment.yaml
 schema_version: 1
 kind: deployment
 name: qwen38-flash-next-tf
-# The profile `capyctl engine add <tensorfold venv>` registered.
+# The profile `keystone engine add <tensorfold venv>` registered.
 engine: tensorfold
 # Downloaded into <models>/sources on first deploy, pinned to this commit.
 # TensorFold reads the n-gram table from disk only from its MLX export, not
@@ -20,8 +20,8 @@ model: {hf: TensorFold/Qwen3.8-Flash-Next-MLX-4bit-MTP@2b170fa6309d5d1ee380b3563
 devices: [{id: gpu0}]
 # TensorFold cannot free its memory while it runs, so the model never parks.
 residency: restart_only
-# 94 GiB in every phase but `parked`. CapyCTL caps TensorFold at the `ready`
-# bytes (TENSORFOLD_CUDA_MEMORY_LIMIT_GB). With CapyCTL newer than 0.1.2 the
+# 94 GiB in every phase but `parked`. Keystone caps TensorFold at the `ready`
+# bytes (TENSORFOLD_CUDA_MEMORY_LIMIT_GB). With Keystone newer than 0.1.2 the
 # same is `resources: {gpu: 90GiB, ram: 4GiB}`, the form it was measured with.
 resources:
   cold:

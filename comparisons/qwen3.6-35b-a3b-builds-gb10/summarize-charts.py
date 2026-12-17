@@ -7,13 +7,13 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / 'tools/capyctl-bench'))
-import capyctl_bench as cb
+sys.path.insert(0, str(HERE.parents[1] / 'tools/shardiolabs-bench'))
+import shardiolabs_bench as cb
 
 spec = importlib.util.spec_from_file_location('recipe_table', HERE / 'recipe-table.py')
 table = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(table)
-SERIES = [('cd', 'CapyCTL · vLLM DFlash2', '#ed782f'),
+SERIES = [('cd', 'Keystone · vLLM DFlash2', '#ed782f'),
           ('n1', 'NVIDIA published · vLLM MTP4', '#89939e'),
           ('pv1', 'Published vLLM-site · MTP3', '#4c91d5'),
           ('ps', 'Published SGLang cookbook', '#59aa8a'),
@@ -35,7 +35,7 @@ def render(plt, matrix, path, dark=False):
     ax_logo.imshow(logo)
     ax_logo.axis('off')
     fig.subplots_adjust(left=.075, right=.97, top=.66, bottom=.24, wspace=.24)
-    fig.text(.055, .87, "CapyCTL's Qwen3.6-35B-A3B recipe", fontsize=27, weight='bold', color=fg)
+    fig.text(.055, .87, "Keystone's Qwen3.6-35B-A3B recipe", fontsize=27, weight='bold', color=fg)
     fig.text(.055, .81, 'Faster than the published GB10 recipes tested here', fontsize=21, color=fg)
     fig.text(.055, .755, 'One GB10 · vLLM 0.32 · DeltaNet NVFP4 · DFlash2 block 8', fontsize=14, color=muted)
     data = {r['run']: r for r in table.rows(matrix)}
@@ -58,7 +58,7 @@ def render(plt, matrix, path, dark=False):
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc='lower center', bbox_to_anchor=(.5, .105), ncol=3, frameon=False, fontsize=11, labelcolor=fg)
     fig.text(.055, .061, 'Median of 3 rounds · same prompts on one GB10 · decode excludes time to first token', fontsize=11, color=muted)
-    fig.text(.055, .026, 'CapyCTL: GSM8K 234/250 · tools 30/30 · HumanEval 159/164 · retrieval 60/60 · published rows include failed screens', fontsize=11, color=muted)
+    fig.text(.055, .026, 'Keystone: GSM8K 234/250 · tools 30/30 · HumanEval 159/164 · retrieval 60/60 · published rows include failed screens', fontsize=11, color=muted)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, facecolor=bg)
     plt.close(fig)
@@ -68,8 +68,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--matrix', type=Path, default=HERE / 'bench/final-matrix.json')
     ap.add_argument('--out', type=Path, default=HERE / 'bench/summary')
-    ap.add_argument('--x-card', type=Path, default=Path('/var/tmp/capyctl-webui/qwen36/x-card.png'))
-    ap.add_argument('--x-card-dark', type=Path, default=Path('/var/tmp/capyctl-webui/qwen36/x-card-dark.png'))
+    ap.add_argument('--x-card', type=Path, default=Path('/var/tmp/keystone-webui/qwen36/x-card.png'))
+    ap.add_argument('--x-card-dark', type=Path, default=Path('/var/tmp/keystone-webui/qwen36/x-card-dark.png'))
     args = ap.parse_args()
     plt = cb.load_matplotlib('Qwen3.6 summary PNGs')
     if plt is None:

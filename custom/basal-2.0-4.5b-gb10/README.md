@@ -4,14 +4,14 @@
 |---|---|
 | Hardware | 1x NVIDIA GB10 (DGX Spark class), compute capability 12.1, 128 GB unified memory, aarch64 |
 | System | Ubuntu 24.04, CUDA 13.0 |
-| Engine | basal 2.2.0 ([github.com/rkinas/basal](https://github.com/rkinas/basal)) with its `media` extra and PyTorch 2.11.0 for CUDA 13.0, in a virtual environment (`~/basal-2.2.0-venv`), run as a CapyCTL custom engine: `basal-serve --mode fast --template-prefix off` |
+| Engine | basal 2.2.0 ([github.com/rkinas/basal](https://github.com/rkinas/basal)) with its `media` extra and PyTorch 2.11.0 for CUDA 13.0, in a virtual environment (`~/basal-2.2.0-venv`), run as a Keystone custom engine: `basal-serve --mode fast --template-prefix off` |
 | Model | [`Remek/basal-2.0-4.5B`](https://huggingface.co/Remek/basal-2.0-4.5B) at `e5ba9149760d99b73b1963d8e0ccf948b58afacb`, bf16 |
-| CapyCTL | 0.1.6: a build of `main` equal to the release, reporting `0.1.6-dev`, for the benchmark; the 0.1.6 release for the run of this recipe as committed. `capyctl start standalone` |
+| Keystone | 0.1.6: a build of `main` equal to the release, reporting `0.1.6-dev`, for the benchmark; the 0.1.6 release for the run of this recipe as committed. `keystone start standalone` |
 | Measured | 2026-10-21 (benchmark), 2026-10-22 (this recipe as committed) |
 
 basal-2.0-4.5B is a 4.5B decision model served by basal's own server,
-`basal-serve`. No engine CapyCTL supports serves it, so it runs as a custom
-engine: you state the command in a manifest and CapyCTL keeps the rest (the
+`basal-serve`. No engine Keystone supports serves it, so it runs as a custom
+engine: you state the command in a manifest and Keystone keeps the rest (the
 process, its memory, the readiness check, the API key on its own endpoint). It
 is a decision model: it does not generate text, it answers typed questions
 about a text (`POST /v1/systemone`) with a probability for each answer.
@@ -25,7 +25,7 @@ the start: `--mode fast` compiles the model each time, so it is ready after
 
 ## Run it
 
-Custom engines need CapyCTL 0.1.6 or later. Install basal 2.2.0 and PyTorch
+Custom engines need Keystone 0.1.6 or later. Install basal 2.2.0 and PyTorch
 2.11.0 for CUDA 13.0 in a virtual environment:
 
 ```bash
@@ -50,7 +50,7 @@ health: /health
 ```
 
 ```bash
-capyctl engine add --custom ~/basal-2.2.0-venv/bin/basal-serve --name basal-serve \
+keystone engine add --custom ~/basal-2.2.0-venv/bin/basal-serve --name basal-serve \
   --manifest manifest.yaml
 ```
 
@@ -83,17 +83,17 @@ Registered basal-serve (custom 2.2.0)
   Idle signal    none
   Engine key     none
   Deep park      disabled
-  Engines file   /home/me/.config/capyctl/custom-engines.yaml (revision 1)
+  Engines file   /home/me/.config/keystone/custom-engines.yaml (revision 1)
   Published      yes
 ```
 
 The `installation` digest covers every file of the virtual environment and the
 Python interpreter it runs. Yours will differ unless your environment is
-identical; CapyCTL compares each later start with the digest you confirmed here
+identical; Keystone compares each later start with the digest you confirmed here
 and reports any change.
 
 ```bash
-capyctl engine list
+keystone engine list
 ```
 
 ```text
@@ -104,8 +104,8 @@ basal-serve   custom-engines.yaml   custom   2.2.0     yes      disabled    none
 Then deploy and start it:
 
 ```bash
-capyctl deploy model --file deployment.yaml
-capyctl start deployment basal-20 --wait
+keystone deploy model --file deployment.yaml
+keystone start deployment basal-20 --wait
 ```
 
 The run of this recipe as committed used the 0.1.6 release. `start deployment
@@ -120,11 +120,11 @@ LISTEN 0      2048                   127.0.0.1:8100       0.0.0.0:*    users:(("
 ```
 
 A one-question decision (route a ticket to `billing`, `shipping` or
-`technical`) through CapyCTL's endpoint. The run used port 38443 and its own
+`technical`) through Keystone's endpoint. The run used port 38443 and its own
 state directory; otherwise the command is as it was sent:
 
 ```bash
-KEY=$(sed -n "s/^api_key: //p" ~/.local/state/capyctl/identity/credentials)
+KEY=$(sed -n "s/^api_key: //p" ~/.local/state/keystone/identity/credentials)
 curl -s http://127.0.0.1:8443/v1/systemone \
   -H @- -H 'Content-Type: application/json' \
   -w '\nHTTP %{http_code} %{time_total}s\n' \
@@ -135,12 +135,12 @@ curl -s http://127.0.0.1:8443/v1/systemone \
 ```
 
 ```text
-{"answers":{"route":{"choice":"technical","confidence":0.9913217425346376,"probabilities":{"billing":0.0059620994143188,"shipping":0.002716204384341836,"technical":0.9913217425346376},"type":"choice"}},"capyctl":{"metrics":{"input_tokens":{"source":"engine","value":158},"time_to_response_ms":{"source":"router","value":83.219},"total_ms":{"source":"router","value":84.335}}},"model":"basal-20","usage":{"branches":1,"input_tokens":158,"latency_ms":82.48,"longest_prompt_tokens":158,"output_tokens":0,"questions":1}}
+{"answers":{"route":{"choice":"technical","confidence":0.9913217425346376,"probabilities":{"billing":0.0059620994143188,"shipping":0.002716204384341836,"technical":0.9913217425346376},"type":"choice"}},"keystone":{"metrics":{"input_tokens":{"source":"engine","value":158},"time_to_response_ms":{"source":"router","value":83.219},"total_ms":{"source":"router","value":84.335}}},"model":"basal-20","usage":{"branches":1,"input_tokens":158,"latency_ms":82.48,"longest_prompt_tokens":158,"output_tokens":0,"questions":1}}
 HTTP 200 0.085020s
 ```
 
-The request format is in CapyCTL's
-[requests guide](https://github.com/edurdias/capyctl/blob/main/docs/guide/requests.md).
+The request format is in Keystone's
+[requests guide](https://github.com/shardiolabs/keystone/blob/main/docs/guide/requests.md).
 `choice` questions come back with a probability for each option. A chat
 request is refused without reaching the engine:
 
@@ -163,12 +163,12 @@ So is a decision field basal does not take (from the benchmark run):
 HTTP 400 0.000292s
 ```
 
-After `capyctl stop deployment basal-20`, `capyctl start deployment basal-20
+After `keystone stop deployment basal-20`, `keystone start deployment basal-20
 --wait` was ready again in 690 s, and the same decision gave the same
 probabilities in 84 ms:
 
 ```text
-{"answers":{"route":{"choice":"technical","confidence":0.9913217425346376,"probabilities":{"billing":0.0059620994143188,"shipping":0.002716204384341836,"technical":0.9913217425346376},"type":"choice"}},"capyctl":{"metrics":{"input_tokens":{"source":"engine","value":158},"time_to_response_ms":{"source":"router","value":82.488},"total_ms":{"source":"router","value":83.343}}},"model":"basal-20","usage":{"branches":1,"input_tokens":158,"latency_ms":81.57,"longest_prompt_tokens":158,"output_tokens":0,"questions":1}}
+{"answers":{"route":{"choice":"technical","confidence":0.9913217425346376,"probabilities":{"billing":0.0059620994143188,"shipping":0.002716204384341836,"technical":0.9913217425346376},"type":"choice"}},"keystone":{"metrics":{"input_tokens":{"source":"engine","value":158},"time_to_response_ms":{"source":"router","value":82.488},"total_ms":{"source":"router","value":83.343}}},"model":"basal-20","usage":{"branches":1,"input_tokens":158,"latency_ms":81.57,"longest_prompt_tokens":158,"output_tokens":0,"questions":1}}
 HTTP 200 0.084087s
 ```
 
@@ -177,9 +177,9 @@ HTTP 200 0.084087s
 | Number | Value |
 |---|---|
 | Ready time, cold | 719 s (`start deployment --wait` right after `deploy model`, including the checkpoint digest; basal's compile cache already held this model). The first start on an empty compile cache took 843 s, measured with `basal-serve` alone |
-| Ready time, warm | 690 s after `capyctl stop deployment basal-20` |
+| Ready time, warm | 690 s after `keystone stop deployment basal-20` |
 | First decision | 85 ms after the first start, 84 ms after the restart (the request above, 158 input tokens) |
-| Peak memory | 28.5 GiB measured by CapyCTL (`startup.measured`: 30,549,008,384 bytes on the first start, 30,627,160,064 after the restart) against the 38 GiB this recipe reserves (`gpu: 30GiB` and `ram: 8GiB` on unified memory). The benchmark run reserved 32 GiB and peaked at 34.9 GiB |
+| Peak memory | 28.5 GiB measured by Keystone (`startup.measured`: 30,549,008,384 bytes on the first start, 30,627,160,064 after the restart) against the 38 GiB this recipe reserves (`gpu: 30GiB` and `ram: 8GiB` on unified memory). The benchmark run reserved 32 GiB and peaked at 34.9 GiB |
 | Decisions/s, 1 / 2 / 4 / 8 users | 1.15 / 1.17 / 1.52 / 2.06 (3 questions, a 2k-token text each) |
 | Questions/s, 1 / 2 / 4 / 8 users | 3.45 / 3.50 / 4.57 / 6.17 |
 | Repeated text | 795 ms p50 against 895 ms for new texts (3 questions, 2k tokens) |
@@ -204,7 +204,7 @@ new, except in the repeated-text row.
 
 ![Summary](bench/summary/summary-wide.png)
 
-The capyctl-bench run was `capyctl_bench.py run --decisions --accuracy
+The shardiolabs-bench run was `shardiolabs_bench.py run --decisions --accuracy
 --accuracy-sets all --concurrency 1,2,4,8`, with no `--extra-body`. Its README
 defines every metric, and the report lists the pinned dataset revisions and row
 hashes.
@@ -227,8 +227,8 @@ hashes.
 - **No parking.** Decision models start and stop (`residency: restart_only`).
   With this engine a start takes about 11 minutes, so stopping it is expensive.
 - **Unauthenticated loopback port.** basal has no key option, so the engine
-  listens on `127.0.0.1` without one; CapyCTL's endpoint still requires a key,
-  and CapyCTL stops the engine if it listens anywhere but loopback.
+  listens on `127.0.0.1` without one; Keystone's endpoint still requires a key,
+  and Keystone stops the engine if it listens anywhere but loopback.
 - **A request whose client hangs up is still computed.** basal finishes it, and
   the next request waits for it: after a client dropped a 12 s decision, the
   next short one took 9.6 s.

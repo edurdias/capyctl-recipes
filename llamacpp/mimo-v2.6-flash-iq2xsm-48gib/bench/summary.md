@@ -1,10 +1,10 @@
 # MiMo-V2.6-Flash IQ2_XS_M-v2.1 on native llamacpp 1.1.1-dev (48 GiB -cmoe)
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with MiMo-V2.6-Flash IQ2_XS_M-v2.1 llamacpp 0da2b84 (-cmoe 32000 MiB, 2x32k).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with MiMo-V2.6-Flash IQ2_XS_M-v2.1 llamacpp 0da2b84 (-cmoe 32000 MiB, 2x32k).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| MiMo-V2.6-Flash IQ2_XS_M-v2.1 llamacpp 0da2b84 (-cmoe 32000 MiB, 2x32k) | `mimo-v2.6-flash-48gib` | 2026-12-15 | capyctl=0.4.0, engine=llamacpp-1.1.1-dev+0da2b846c, gpu=A100-SXM4-80GB, model_repo=TrevorJS/MiMo-V2.6-Flash-RL-GGUF, model_revision=dce9d8c8e576159b1e21c849b494fd1e4e550da2 |
+| MiMo-V2.6-Flash IQ2_XS_M-v2.1 llamacpp 0da2b84 (-cmoe 32000 MiB, 2x32k) | `mimo-v2.6-flash-48gib` | 2026-12-15 | keystone=0.4.0, engine=llamacpp-1.1.1-dev+0da2b846c, gpu=A100-SXM4-80GB, model_repo=TrevorJS/MiMo-V2.6-Flash-RL-GGUF, model_revision=dce9d8c8e576159b1e21c849b494fd1e4e550da2 |
 
 ## Context sweep
 
@@ -136,4 +136,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 1 | 38.4 |
 | 2 | 38.4 |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

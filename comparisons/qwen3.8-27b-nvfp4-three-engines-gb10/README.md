@@ -1,8 +1,8 @@
 # TensorFold, vLLM and SGLang: Qwen3.8-27B NVFP4 with DFlash2 drafts, one GB10
 
 The same checkpoint, drafter, machine, prompts and request settings on three
-engines, each running 8 requests at once, measured through CapyCTL with
-capyctl-bench. This is a rerun of a first comparison on the same machine; the
+engines, each running 8 requests at once, measured through Keystone with
+shardiolabs-bench. This is a rerun of a first comparison on the same machine; the
 differences are listed under [What changed since the first run](#what-changed-since-the-first-run).
 
 ![Summary: Qwen3.8-27B NVFP4 on TensorFold 0.6.3, vLLM 0.30.0 and SGLang 0.5.21](bench/summary/summary-wide.png)
@@ -10,7 +10,7 @@ differences are listed under [What changed since the first run](#what-changed-si
 The full report is [bench/report.html](bench/report.html): download it and open
 it locally (GitHub shows the HTML source). [bench/summary.md](bench/summary.md)
 has every table, [bench/data.csv](bench/data.csv) every point, and
-[bench/results/](bench/results/) the capyctl-bench results files with every
+[bench/results/](bench/results/) the shardiolabs-bench results files with every
 request. The summary image is built from [bench/results-summary/](bench/results-summary/),
 the same files without the 0.5k and 1k context points (see [Caveats](#caveats)).
 
@@ -20,32 +20,32 @@ the same files without the 0.5k and 1k context points (see [Caveats](#caveats)).
 |---|---|
 | Hardware | 1x NVIDIA GB10, unified memory (121.7 GiB), aarch64 |
 | System | NVIDIA driver 580.173.02, CUDA 13.0 |
-| CapyCTL | `main` at `6a84457` (prints `capyctl 0.1.1`), release build, `capyctl start standalone` |
+| Keystone | `main` at `6a84457` (prints `keystone 0.1.1`), release build, `keystone start standalone` |
 | TensorFold | 0.6.3, tag `v0.6.3`, commit `9356df5c424b0c36b7737e37873a6f968b08de79` |
 | vLLM | 0.30.0 (torch 2.13.0+cu130, triton 3.7.1, flashinfer-python 0.6.18.post1, transformers 5.18.0) |
 | SGLang | 0.5.21 (torch 2.13.0 cu130, triton 3.7.1, flashinfer-python 0.6.18, sglang-kernel 0.4.7, transformers 5.12.1, torch-memory-saver 0.0.10) |
 | Python | 3.12.14 in all three venvs |
 | Model | [`nvidia/Qwen3.8-27B-NVFP4`](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4) at `482ca0f3832238542f8f5295dde86b5f22711d80` |
 | Drafter | [`z-lab/Qwen3.8-27B-DFlash2`](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2) at `50307d4c4cde6860d4eee73e2547cd786fe8e8a4` |
-| Benchmark | capyctl-bench 0.1.0 from this repository |
+| Benchmark | shardiolabs-bench 0.1.0 from this repository |
 | Measured | 2026-10-03 |
 
-CapyCTL ran standalone with the managed memory limit raised from the default
+Keystone ran standalone with the managed memory limit raised from the default
 50% to 80% (97.4 GiB) for all three engines:
 
 ```bash
-capyctl start standalone --listen 127.0.0.1:8443 \
+keystone start standalone --listen 127.0.0.1:8443 \
   --set host.resource_policy.memory.system.managed_limit=80%
 ```
 
 Each engine was registered as its own profile:
 
 ```bash
-capyctl engine add ~/tensorfold-0.6.3-venv --name tf063 \
+keystone engine add ~/tensorfold-0.6.3-venv --name tf063 \
   --approve-option=--drafter --approve-path /home/me/drafters
-capyctl engine add ~/vllm-0.30.0-venv --name vllm030 \
+keystone engine add ~/vllm-0.30.0-venv --name vllm030 \
   --approve-option=--speculative-config --approve-path /home/me/drafters
-capyctl engine add ~/sglang-0.5.21-venv --name sglang0521 \
+keystone engine add ~/sglang-0.5.21-venv --name sglang0521 \
   --approve-option=--speculative-draft-model-path --approve-path /home/me/drafters
 ```
 
@@ -67,9 +67,9 @@ requests. Only one deployment ran at a time.
 | Drafter | `--drafter`, TensorFold's draft tree | `--speculative-config`, `dflash`, 7 speculative tokens | `--speculative-algorithm DFLASH`, 8 draft tokens, drafter unquantized |
 | KV cache dtype | `bf16` (TensorFold has no FP8 KV) | `fp8` | `fp8_e4m3` |
 | KV cache size | no fixed pool; grows within the declared budget | `memory.kv_cache: 16GiB` | `memory.kv_cache: 16GiB`, passed as the KV pool (393,573 tokens) |
-| Recurrent state | model native | model native (float32), sized by vLLM inside its request | model native float32; CapyCTL sized 40 state slots for 8 requests and 8 draft tokens |
-| Memory | declared 84 GiB `cold`, 82 GiB `ready`; CapyCTL launches it with `TENSORFOLD_CUDA_MEMORY_LIMIT_GB=82` | `memory: {request: 48GiB, kv_cache: 16GiB}` | `memory: {request: 65GiB, kv_cache: 16GiB}` (at 48 GiB CapyCTL refused the start and named 64.2 GiB) |
-| Residency | `restart_only` | CapyCTL default | CapyCTL default; CUDA graphs on (CapyCTL default) |
+| Recurrent state | model native | model native (float32), sized by vLLM inside its request | model native float32; Keystone sized 40 state slots for 8 requests and 8 draft tokens |
+| Memory | declared 84 GiB `cold`, 82 GiB `ready`; Keystone launches it with `TENSORFOLD_CUDA_MEMORY_LIMIT_GB=82` | `memory: {request: 48GiB, kv_cache: 16GiB}` | `memory: {request: 65GiB, kv_cache: 16GiB}` (at 48 GiB Keystone refused the start and named 64.2 GiB) |
+| Residency | `restart_only` | Keystone default | Keystone default; CUDA graphs on (Keystone default) |
 | Other | `--temperature 0` engine default | `language_model_only: true`, `timeouts.initialize: 900s` | `quantization: modelopt`, `timeouts.initialize: 900s` |
 
 No idle timer was set (the standalone default), so nothing parked during the
@@ -77,11 +77,11 @@ runs.
 
 ## Method
 
-- Every request went through the CapyCTL inference endpoint: OpenAI streaming
+- Every request went through the Keystone inference endpoint: OpenAI streaming
   chat completions, `temperature: 0`, no `extra_body`, thinking on (the model's
   default). Thinking and answer tokens are both counted.
 - **Concurrency**: 1 to 8 streams, `max_tokens: 512`, the eight prompts of
-  capyctl-bench's `prompts.json`. Each pass was a fresh warm start, with one
+  shardiolabs-bench's `prompts.json`. Each pass was a fresh warm start, with one
   warm-up round and 5 measured rounds per stream count. Two passes per engine,
   interleaved TensorFold, vLLM, SGLang, TensorFold, vLLM, SGLang; each engine's
   results file pools its two passes (10 measured rounds per point).
@@ -89,20 +89,20 @@ runs.
   `max_tokens: 128`, one pass per engine, against the 262144-token deployments.
 - Every cell is the median. Memory is system memory in use on the machine
   (`MemTotal - MemAvailable`, about 3.6 GiB with nothing running), sampled
-  every 0.5 s, next to CapyCTL's own `startup.measured`.
+  every 0.5 s, next to Keystone's own `startup.measured`.
 
 The `run` commands for one engine:
 
 ```bash
-python3 tools/capyctl-bench/capyctl_bench.py run \
-  --api-key-file ~/.local/state/capyctl/identity/credentials \
+python3 tools/shardiolabs-bench/shardiolabs_bench.py run \
+  --api-key-file ~/.local/state/keystone/identity/credentials \
   --model qwen38-vllm --label "vLLM 0.30.0" \
   --concurrency 1-8 --rounds 5 --concurrency-max-tokens 512 --record-chunks \
   --memory-cmd "awk '/^MemTotal:/ {t=\$2} /^MemAvailable:/ {a=\$2} END {print (t-a)/1048576}' /proc/meminfo" \
   --out conc-vllm-pass1.json
 
-python3 tools/capyctl-bench/capyctl_bench.py run \
-  --api-key-file ~/.local/state/capyctl/identity/credentials \
+python3 tools/shardiolabs-bench/shardiolabs_bench.py run \
+  --api-key-file ~/.local/state/keystone/identity/credentials \
   --model qwen38-ctx-vllm --label "vLLM 0.30.0" --record-chunks \
   --context-sweep 0.5k,1k,2k,4k,8k,16k,32k,64k,128k,256k --runs 3 --max-tokens 128 \
   --memory-cmd "awk '/^MemTotal:/ {t=\$2} /^MemAvailable:/ {a=\$2} END {print (t-a)/1048576}' /proc/meminfo" \
@@ -130,7 +130,7 @@ streams (6%) and 5 streams (5%) and SGLang at 6 streams (3%).
 | Peak memory, 8 streams (highest sample) | **29.5 GiB** | 50.8 GiB | 76.6 GiB |
 | Peak memory, 128k / 256k (median of 3 runs) | 52.9 / 77.2 GiB | **50.7 / 50.8 GiB** | 73.6 / 73.6 GiB |
 | Peak memory over the whole sweep (highest sample) | 85.3 GiB | **51.3 GiB** | 73.7 GiB |
-| CapyCTL `startup.measured` | **30.9 GiB** | 50.2 GiB | 68.7 GiB |
+| Keystone `startup.measured` | **30.9 GiB** | 50.2 GiB | 68.7 GiB |
 | Ready, first start in a new state directory | 103.7 s | **63.2 s** | 270.2 s |
 | Ready, warm (`start` after `stop`) | **14.5 to 15.5 s** | 66.5 to 71.0 s | 251.6 to 261.0 s |
 
@@ -165,7 +165,7 @@ Startup times are single measurements per start.
   (twice the bytes per token); vLLM ran `fp8` and SGLang `fp8_e4m3`, both with
   16 GiB. TensorFold has no fixed KV pool and allocates within its declared
   budget.
-- **The managed limit was raised** from CapyCTL's default 50% to 80% for every
+- **The managed limit was raised** from Keystone's default 50% to 80% for every
   engine. SGLang needs it: with float32 state, 8 running requests and a 16 GiB
   KV cache, its 65 GiB request does not fit under the default limit.
 - **Memory requests differ**: vLLM 48 GiB, SGLang 65 GiB, TensorFold a declared
@@ -204,22 +204,22 @@ Startup times are single measurements per start.
 
 ## What changed since the first run
 
-The first run used CapyCTL `main` at `53a63e5` with the default 50% managed
-limit. Since then CapyCTL passes SGLang's `memory.kv_cache` as its KV pool and
+The first run used Keystone `main` at `53a63e5` with the default 50% managed
+limit. Since then Keystone passes SGLang's `memory.kv_cache` as its KV pool and
 sizes its recurrent state for the requested running requests
-([capyctl#45](https://github.com/edurdias/capyctl/pull/45)), so SGLang runs 8
+([keystone#45](https://github.com/shardiolabs/keystone/pull/45)), so SGLang runs 8
 requests and holds a 256k prompt; it relays SGLang's rejection of a prompt
 longer than its KV pool instead of cutting the stream
-([capyctl#43](https://github.com/edurdias/capyctl/pull/43)); and the
+([keystone#43](https://github.com/shardiolabs/keystone/pull/43)); and the
 standalone memory limit is settable, with TensorFold capped by its declaration
-([capyctl#46](https://github.com/edurdias/capyctl/pull/46)).
+([keystone#46](https://github.com/shardiolabs/keystone/pull/46)).
 
 | | First run | This run |
 |---|---|---|
 | Managed limit | 50% (60.8 GiB) | 80% (97.4 GiB), the same for all three |
 | SGLang running requests | 2 (capped by its state pool) | 8 |
 | SGLang memory | request 48 GiB, `kv_cache: 16GiB` as a lower bound | request 65 GiB, `kv_cache: 16GiB` as the KV pool, 40 float32 state slots |
-| SGLang CUDA graphs | off | on (CapyCTL default) |
+| SGLang CUDA graphs | off | on (Keystone default) |
 | SGLang, 8 streams: aggregate, time to first token p50 | 48.4 tok/s, 30.9 s | 121.6 tok/s, 0.27 s |
 | SGLang, 256k prompt | failed (prompt longer than its KV pool) | 20.2 tok/s, time to first token 376 s |
 | SGLang, memory at 8 streams and warm start | 49.2 GiB, 155 to 174 s | 76.6 GiB, 252 to 261 s |

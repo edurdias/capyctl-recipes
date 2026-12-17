@@ -1,12 +1,12 @@
 # Qwen3.8-27B recipes past 8 streams
 
-Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with vLLM, 16 GiB KV (recipe).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with vLLM, 16 GiB KV (recipe).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| vLLM, 16 GiB KV (recipe) | `q38-rcp-vl-hi` | 2026-11-04 | capyctl=capyctl 0.1.10, variant=rcp-vl-hi, gpu=GB10 |
-| vLLM, 32 GiB KV | `q38-rcp-vl-hi` | 2026-11-04 | capyctl=capyctl 0.1.10, variant=rcp-vl-hi, gpu=GB10 |
-| SGLang, 94 GiB | `q38-rcp-sg-hi` | 2026-11-04 | capyctl=capyctl 0.1.10, variant=rcp-sg-hi, gpu=GB10 |
+| vLLM, 16 GiB KV (recipe) | `q38-rcp-vl-hi` | 2026-11-04 | keystone=keystone 0.1.10, variant=rcp-vl-hi, gpu=GB10 |
+| vLLM, 32 GiB KV | `q38-rcp-vl-hi` | 2026-11-04 | keystone=keystone 0.1.10, variant=rcp-vl-hi, gpu=GB10 |
+| SGLang, 94 GiB | `q38-rcp-sg-hi` | 2026-11-04 | keystone=keystone 0.1.10, variant=rcp-sg-hi, gpu=GB10 |
 
 ## Concurrency
 
@@ -82,4 +82,4 @@ Measured through CapyCTL with capyctl-bench 0.3.1. Each cell is the median of th
 | 40 | – | 66.8 | – |
 | 48 | 52.7 | 66.8 (+26.7%) | 108 (+104.0%) |
 
-Produced by `capyctl-bench report`; settings and per-run spread are in report.html.
+Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.
