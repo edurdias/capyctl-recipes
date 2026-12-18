@@ -1,0 +1,44 @@
+# Measured on 1x NVIDIA RTX 4090 Laptop 16 GB (48-64 GB system RAM, 2026-12-17).
+# Zero-loss Q8Trunk-MXFP4 (PPL 6.081, GSM8K 245/250, Tools 30/30): puts the ~3.4B Q8_0 trunk +
+# 4x32k Q8_0 KV + 5 full MXFP4 MoE layers on GPU (12.95 GiB VRAM) and remaining 23 MoE layers in RAM
+# (--n-cpu-moe 33 --load-mode none). 20.13 tok/s C1 / 33.93 tok/s C4 agg, 6/6 contract PASS (28k needle).
+kind: custom_engine
+schema_version: 1
+api: chat
+version: "llamacpp-pr35025-c6d7b7c1b-16gib"
+args:
+  - -m
+  - "{model_dir}/NemoChonk-Nano-Q8Trunk-MXFP4.gguf"
+  - --alias
+  - "{served_name}"
+  - --host
+  - "{host}"
+  - --port
+  - "{port}"
+  - -ngl
+  - "999"
+  - --n-cpu-moe
+  - "33"
+  - --load-mode
+  - none
+  - -c
+  - "{context_length}"
+  - -np
+  - "4"
+  - --no-kv-unified
+  - --cache-type-k
+  - q8_0
+  - --cache-type-v
+  - q8_0
+  - --flash-attn
+  - "on"
+  - --jinja
+  - --reasoning-format
+  - auto
+  - --metrics
+health: /health
+idle:
+  url: /metrics
+  gauges: ["llamacpp:requests_processing", "llamacpp:requests_deferred"]
+env:
+  LLAMA_API_KEY: "{api_key}"

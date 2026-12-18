@@ -1,0 +1,19 @@
+# Mistral 5 Nano (NemoChonk 95B-A7B Preview) Q8Trunk-MXFP4 (zero quality loss, PPL 6.081)
+# on 8 GB discrete GPU + 64 GB system RAM, 4 streams x 16k context (65,536 total KV).
+# Measured on RTX 4090 Laptop (2026-12-17):
+#   - 6.15 GiB GPU VRAM (6,296 MiB) + 46.3 GiB host RAM (5.82 GiB VRAM at 1x32k)
+#   - 17.98 tok/s C1, 30.34 tok/s C4 aggregate (7.59 tok/s/stream)
+schema_version: 1
+kind: deployment
+name: nemochonk-nano-q8trunk-mxfp4-8gib
+engine: llamacpp-nemochonk-8gib
+model:
+  source:
+    type: local
+    path: /var/lib/keystone/models/nemochonk-nano-q8trunk-mxfp4
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 7GiB, ram: 48GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 65536

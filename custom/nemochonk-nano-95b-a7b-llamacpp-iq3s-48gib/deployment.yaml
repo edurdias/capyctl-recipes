@@ -1,0 +1,20 @@
+# Mistral 5 Nano (NemoChonk 95B-A7B Preview) Q8Trunk-IQ3S-imatrix + MTP-1 on llama.cpp PR #35025,
+# 48 GB discrete GPU target (100% resident in VRAM, 8 streams x 16k context = 131,072 total KV).
+# Measured on 1x GB10 (2026-12-17):
+#   - 44.71 GiB GPU VRAM (45,784 MiB), 42.4 tok/s C1 / 105.8 C4 / 156.6 tok/s C8 agg
+#   - Quality (within -2% margin): GSM8K-250 240/250 (96.0%, 1 truncated, 0 errors),
+#     Tools-30 30/30 (100.0%), WikiText-2 PPL 6.677 (vs 6.087 official)
+schema_version: 1
+kind: deployment
+name: nemochonk-nano-q8trunk-iq3s-mtp1-48gib
+engine: llamacpp-nemochonk-iq3s-48gib
+model:
+  source:
+    type: local
+    path: /var/lib/keystone/models/nemochonk-nano-q8trunk-iq3s
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 46GiB, ram: 4GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 131072
