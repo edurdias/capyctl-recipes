@@ -1,0 +1,38 @@
+# Arm 2: Stock SGLang + DFlash2 with GB10 (SM121) startup & NVFP4 kernel tuning.
+# Register engine profile with persistent cache env vars and MAX_JOBS=4:
+#   keystone engine add ~/sglang-venv --name sglang-sm121 \
+#     --approve-option=--speculative-draft-model-path --approve-path /home/me/drafters \
+#     --env FLASHINFER_WORKSPACE_BASE=/home/me/.cache/sglang-sm121/flashinfer \
+#     --env TRITON_CACHE_DIR=/home/me/.cache/sglang-sm121/triton \
+#     --env SGLANG_FLASHINFER_LOAD_EXISTING_JIT=1 \
+#     --env MAX_JOBS=4
+schema_version: 1
+kind: deployment
+name: qwen38-27b-sglang-sm121-exp
+engine: sglang-sm121
+model: {hf: nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80}
+residency: restart_only
+timeouts: {initialize: 1800s}
+engine_config:
+  quantization: modelopt
+  kv_cache_dtype: fp8_e4m3
+  context_length: 32768
+  max_concurrent_requests: 8
+  memory: {request: 65GiB, kv_cache: 16GiB}
+  accept_extra_args: true
+  extra_args:
+    - --speculative-algorithm
+    - DFLASH
+    - --speculative-draft-model-path
+    - /home/me/drafters/Qwen3.8-27B-DFlash2
+    - --speculative-num-draft-tokens
+    - "8"
+    - --speculative-draft-model-quantization
+    - unquant
+    - --weight-loader-disable-mmap
+    - --fp4-gemm-backend
+    - flashinfer_cutlass
+    - --prefill-attention-backend
+    - flashinfer
+    - --decode-attention-backend
+    - triton

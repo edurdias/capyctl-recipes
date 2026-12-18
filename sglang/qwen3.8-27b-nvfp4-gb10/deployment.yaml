@@ -36,3 +36,14 @@ engine_config:
     - "8"
     - --speculative-draft-model-quantization
     - unquant
+    # GB10 (SM121) startup & NVFP4 kernel tuning measured in
+    # comparisons/qwen3.8-27b-solospec-vs-dflash2-gb10: cuts cold startup 28.5%
+    # (1285 s -> 919 s) and warm startup 42.6% (270 s -> 155 s) with persistent
+    # FlashInfer/Triton caches and MAX_JOBS=4 on the engine profile.
+    - --weight-loader-disable-mmap
+    - --fp4-gemm-backend
+    - flashinfer_cutlass
+    - --prefill-attention-backend
+    - flashinfer
+    - --decode-attention-backend
+    - triton

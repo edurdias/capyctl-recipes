@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""Keystone custom-engine wrapper for NVIDIA SoloSpec (Qwen3.8-27B two-pass) and matched AR.
+
+Runs patched SGLang natively on the GB10 host (no Docker) via os.execve so Keystone owns
+the process group, startup.measured memory accounting, loopback listener verification, and
+clean SIGTERM teardown.
+
+Fixes every gap identified in the handoff review:
+  - Strict loopback-only binding (--host 127.0.0.1)
+  - Per-launch API key authentication (SOLOSPEC_API_KEY -> --api-key, never unauthenticated)
+  - Forwards --served-model-name and --context-length to SGLang
+  - Enables Qwen3.8 parsers (--reasoning-parser qwen3, --tool-call-parser qwen3_coder)
+  - Drops unleased --encoder-bootstrap-port (avoids Keystone port-range collisions)
+  - Respects Keystone's CUDA_VISIBLE_DEVICES
+  - Persists SOLOSPEC_CACHE_ROOT (prevents SM120 JIT recompiles) and stats.jsonl on disk
+  - Applies GB10 SM121 overrides (flashinfer_cutlass, MAX_JOBS=4, 32-wide D256 tiles)
+  - Supports SOLOSPEC_MODE=solospec (default) or SOLOSPEC_MODE=ar (matched plain-AR baseline)
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import time
+from pathlib import Path
+
+REQUIRED_DLLM_ENV = {
+    "SGLANG_TRITON_EXTEND_D256_TREE_VERIFY_STAGES": "3",
+    "SGLANG_DLLM_QWEN_REFERENCE_PREFILL_CONV": "1",
+    "SGLANG_DLLM_GDN_FUSED_RECURRENT_DRAFT": "0",
+    "SGLANG_DLLM_CHUNK_PROMPT_CACHE": "1",
+    "SGLANG_DLLM_TREE_LATTICE_K": "20",
+    "SGLANG_DLLM_TREE_LATTICE_BUILDER": "lazy",
+    "SGLANG_DLLM_STASH_HEAD_INPUT": "1",
+    "SGLANG_DLLM_HEDGE": "1",
+    "SGLANG_DLLM_HEDGE_W": "0.5",
+    "SGLANG_DLLM_HEDGE_SAMPLER_ONLY": "0",
+    "SGLANG_DLLM_NATIVE_DEVICE_MASK": "1",
+    "SGLANG_DLLM_CARRY": "1",
+    "SGLANG_DLLM_TREE": "1",
+    "SGLANG_DLLM_NUMBA_NGRAM_TREE": "0",
+    "SGLANG_DLLM_TREE_DEVICE_ACCEPT": "1",
+    "SGLANG_DLLM_TREE_HOST_TOKEN_REUSE": "1",
+    "SGLANG_DLLM_TREE_NARROW_DRAFT": "1",
+    "SGLANG_DLLM_TREE_SPARSE_MASK_WRITE": "1",
+    "SGLANG_DLLM_COMPACT_TREE_MASK": "1",
+    "SGLANG_DLLM_FUSED_ACCEPT_KV": "1",
+    "SGLANG_DLLM_FUSED_CARRY": "1",
+    "SGLANG_DLLM_TREE_ACCEPT_GATHER_KV": "0",
+    "SGLANG_DLLM_DIRECT_BS1_FREE": "1",
+    "SGLANG_DLLM_RECYCLE_BS1_KV": "0",
+    "SGLANG_DLLM_REUSE_SAMPLING_TENSORS": "1",
+    "SGLANG_DLLM_DIRECT_EXTEND_SLICE": "1",
+    "SGLANG_DLLM_REUSE_PREP_TENSORS": "1",
+    "SGLANG_DLLM_REUSE_FORWARD_TENSORS": "1",
+    "SGLANG_DLLM_INPLACE_PREFIX": "1",
+    "SGLANG_DLLM_REUSE_FRESH_PREFIX": "1",
+    "SGLANG_DLLM_PREFIX_VIEW_I32": "1",
+    "SGLANG_DLLM_SKIP_DECODE_PREFILL_STATS": "1",
+    "SGLANG_DLLM_REUSE_ALLOC_META": "1",
+    "SGLANG_FLASHINFER_GDN_VERIFY_SM120": "1",
+    "FLASHINFER_GDN_VERIFY_SM120": "1",
+    "FLASHINFER_GDN_MTP_TILE_V": "32",
+    "SGLANG_DLLM_DENSE_LINEAR_CONV_WINDOW": "1",
+    "SGLANG_DLLM_FUSED_GDN_DRAFT_PREP": "1",
+    "SGLANG_DLLM_FUSED_GDN_DRAFT_NORM": "0",
+    "SGLANG_DLLM_FUSED_QKVZBA_RATIO3": "1",
+    "SGLANG_DLLM_GDN_READ_ONLY_DRAFT": "1",
+    "SGLANG_DLLM_FUSED_VERIFY_CONV_QKV": "0",
+    "SGLANG_DLLM_LINEAR_FUSED_CARRY": "0",
+    "SGLANG_DLLM_DRAFT_NVFP4_ATTN": "1",
+    "SGLANG_DLLM_DRAFT_NVFP4_OPROJ": "1",
+    "SGLANG_DLLM_DRAFT_NVFP4_GATE_UP": "1",
+    "SGLANG_DLLM_DRAFT_NVFP4_BA": "0",
+    "SGLANG_DLLM_DRAFT_NVFP4_LMHEAD": "0",
+    "SGLANG_DLLM_DRAFT_NVFP4_MODELOPT_FP8": "1",
+    "SGLANG_DLLM_DRAFT_NVFP4_EXPECTED_LINEAR_COUNT": "",
+    "SGLANG_DLLM_DRAFT_NVFP4_FP8_BASE": "1",
+    "SGLANG_DLLM_DRAFT_NVFP4_FP8_BASE_SCOPE": "all",
+    "SGLANG_DLLM_DRAFT_NVFP4_AMAX_QKV": "2048",
+    "SGLANG_DLLM_DRAFT_NVFP4_AMAX_GATE_UP": "2048",
+    "SGLANG_DLLM_PIPELINE_DRAFT": "1",
+    "SGLANG_DLLM_TREE_DEVICE_BUILD": "1",
+    "SGLANG_DLLM_TREE_DEVICE_BEST_FIRST": "1",
+    "SGLANG_DLLM_TREE_DEVICE_NGRAM_POE": "0",
+    "SGLANG_DLLM_TREE_PINNED_IO": "1",
+    "SGLANG_DLLM_TREE_GPU_PACK": "1",
+    "SGLANG_DLLM_LEGACY_NONSPINE_TREE": "1",
+    "SGLANG_DLLM_TREE_DRAFT_BRIDGE_CAPTURE": "1",
+    "SGLANG_DLLM_PIPELINE_EARLY_MAPPING_RESTORE": "1",
+    "SGLANG_DLLM_SOLOSPEC_DEVICE_PIPELINE": "1",
+    "SGLANG_DLLM_SOLOSPEC_DEVICE_PIPELINE_ARENA": "1",
+    "SGLANG_DLLM_SOLOSPEC_DEVICE_PIPELINE_DIAGNOSTICS": "1",
+    "SGLANG_DLLM_SOLOSPEC_DEVICE_PREVERIFY": "0",
+    "SGLANG_DLLM_SOLOSPEC_DEVICE_PREVERIFY_ARENA": "0",
+    "SGLANG_DLLM_PERSISTENT_BS1_KV_ARENA": "1",
+    "SGLANG_DLLM_ASYNC_VERIFY_TREE_CARRY": "1",
+    "SGLANG_DLLM_OVERLAP_ACCEPT_D2H_KV_COMMIT": "1",
+    "SGLANG_DLLM_OVERLAP_ACCEPT_D2H_CARRY": "1",
+    "SGLANG_DLLM_DENSE_TREE_CONV_SCRATCH": "1",
+    "SGLANG_CONV_TREE_DIRECT_PARENT_LOAD": "1",
+    "SGLANG_GDN_TREE_DIRECT_PARENT_LOAD": "1",
+    "SGLANG_GDN_TREE_REUSE_PREVIOUS_PARENT": "1",
+    "SGLANG_GDN_TREE_BV": "8",
+    "SGLANG_GDN_TREE_NUM_WARPS": "1",
+    "SGLANG_GDN_TREE_NUM_STAGES": "3",
+    "SGLANG_DLLM_FP32_TREE_INTERMEDIATE_SSM": "0",
+    "SGLANG_TRITON_EXTEND_KV_SPLITS": "8",
+    "SGLANG_DLLM_FLASHINFER_CUSTOM_MASK": "1",
+    "SGLANG_DLLM_LINEAR_T1_FULL_Q_REJECTION": "0",
+    "SGLANG_DLLM_LINEAR_T1_Q_MODE": "full",
+    "SGLANG_DLLM_LINEAR_T1_SPARSE_EXACT": "0",
+    "SGLANG_DLLM_LINEAR_T1_DEVICE_RESIDUAL": "0",
+    "SGLANG_DLLM_LINEAR_T1_COMPACT_FULL_Q": "0",
+    "SGLANG_DLLM_LINEAR_T1_REUSE_Q_SURVIVAL": "0",
+    "SGLANG_DLLM_TREE_T1_TARGET_SAMPLE_BRIDGE": "1",
+    "SGLANG_DLLM_TREE_T1_TARGET_SAMPLE_DEVICE_PIPELINE": "1",
+    "SGLANG_DLLM_TREE_T1_FULL_Q_REJECTION": "0",
+    "SGLANG_DLLM_TREE_T1_DEVICE_TRAVERSE": "0",
+    "SGLANG_DLLM_TREE_T1_DEVICE_STATE": "0",
+    "SGLANG_DLLM_FULL_Q_ASSUME_FINITE_LOGITS": "1",
+    "SGLANG_DLLM_EAGER_BAKE": "1",
+    "SGLANG_GDN_CHUNK_SIZE": "64",
+    "SGLANG_DLLM_DRAFT_NVFP4_STANDALONE": "1",
+    "SGLANG_DLLM_DRAFT_W4A4_FROM_W4A16": "0",
+    "SGLANG_DLLM_DRAFT_NVFP4_AMAX_LMHEAD": "2048",
+    "SGLANG_DLLM_CARRY_EMB_ONLY_GRAPH": "0",
+    "SGLANG_DLLM_COMPACT_LOGITS_IN_MODEL": "0",
+    "SGLANG_DLLM_COMPACT_LOGITS_TOPK": "12",
+    "SGLANG_DLLM_COMPACT_LOGITS_MASK_ID": "248063",
+    "SGLANG_DLLM_COMPACT_LOGITS_SKIP_FP32_BUFFER": "0",
+    "SGLANG_DLLM_FAST_TEXT_PREP": "0",
+    "SGLANG_DLLM_FORCE_EAGER_DRAFT": "0",
+    "SGLANG_DLLM_PREP_PROF": "0",
+    "SGLANG_DLLM_SCHED_PROF": "0",
+    "SGLANG_DLLM_TREE_PROF": "0",
+    "SGLANG_Q36_SS_MROPE_FROM_POSITIONS": "1",
+    "SGLANG_DLLM_SOLOSPEC_DEVICE_PIPELINE_HYBRID": "1",
+    "SGLANG_DLLM_TREE_T1_FUSED_TARGET_SAMPLE": "1",
+    "SGLANG_Q36_DLLM_EXTEND_ON_DECODE_BACKEND": "1",
+    "SGLANG_DLLM_GDN_PRECOMPUTE_GATES": "1",
+    "SGLANG_TRITON_EXTEND_GQA_GROUP": "2",
+    # GB10 / SM121 shared memory limit (101,376 bytes): narrow query tiles from 64 to 32
+    "SGLANG_TRITON_EXTEND_D256_WIDTH_TABLE": "8:32:32:2,16:32:32:2,24:32:32:2,32:32:32:2",
+    "SGLANG_Q36_SPARSE_DRAFT": "",
+    "USE_TRITON_W8A8_FP8_KERNEL": "1",
+    "SGLANG_DLLM_DETERMINISTIC_SAMPLING": "1",
+    "SGLANG_USE_CUBLASLT": "0",
+    "SGLANG_FLASHINFER_LOAD_EXISTING_JIT": "1",
+    "SGLANG_DLLM_QWEN_REFERENCE_RMSNORM": "1",
+    "SGLANG_DLLM_QWEN_REFERENCE_GATING": "1",
+    "SGLANG_DLLM_QWEN_REFERENCE_GATED_RMSNORM": "1",
+    "SGLANG_DLLM_QWEN_FUSED_REFERENCE_GATED_RMSNORM": "1",
+    "SGLANG_DLLM_QWEN_FUSED_REFERENCE_GDN_PACK_NORM": "1",
+    "SGLANG_DLLM_QWEN_FUSED_TORCH_MEAN_RMSNORM": "1",
+    "SGLANG_DLLM_QWEN_FUSED_ADD_TORCH_MEAN_RMSNORM": "1",
+    "SGLANG_DLLM_QWEN_TORCH_MEAN_RMSNORM_CACHED": "1",
+    "SGLANG_DLLM_QWEN_TORCH_MEAN_RMSNORM_DISABLE_PDL": "1",
+    "SGLANG_DLLM_QWEN_TORCH_MEAN_RMSNORM_MULTIROW": "0",
+    "SGLANG_DLLM_QWEN_TORCH_MEAN_RMSNORM_THREADS": "64",
+    "SGLANG_DLLM_QWEN_TORCH_MEAN_RMSNORM_VEC4": "1",
+}
+
+
+def require_path(path: Path, label: str) -> Path:
+    if not path.exists():
+        sys.exit(f"keystone-solospec-serve: missing {label}: {path}")
+    return path
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--host", required=True)
+    p.add_argument("--port", required=True, type=int)
+    p.add_argument("--model-dir", required=True)
+    p.add_argument("--context", required=True, type=int)
+    p.add_argument("--name", required=True)
+    a = p.parse_args()
+
+    if a.host != "127.0.0.1":
+        sys.exit(f"keystone-solospec-serve: refusing non-loopback host {a.host!r}")
+    if not (1 <= a.port <= 65535):
+        sys.exit(f"keystone-solospec-serve: invalid port {a.port}")
+    if a.context <= 0:
+        sys.exit(f"keystone-solospec-serve: invalid context {a.context}")
+
+    api_key = os.environ.get("SOLOSPEC_API_KEY", "").strip()
+    if not api_key or "{" in api_key or api_key.lower() == "none":
+        sys.exit("keystone-solospec-serve: SOLOSPEC_API_KEY is not set to a real key")
+
+    mode = os.environ.get("SOLOSPEC_MODE", "solospec").strip().lower()
+    if mode not in ("solospec", "ar"):
+        sys.exit(f"keystone-solospec-serve: unsupported SOLOSPEC_MODE={mode!r} (expected solospec|ar)")
+
+    repo = require_path(Path(os.environ["SOLOSPEC_REPO"]).expanduser().resolve(), "SOLOSPEC_REPO")
+    runtime = require_path(Path(os.environ["SOLOSPEC_RUNTIME"]).expanduser().resolve(), "SOLOSPEC_RUNTIME")
+    python = require_path(Path(os.environ["SOLOSPEC_PYTHON"]).expanduser(), "SOLOSPEC_PYTHON")
+    model_dir = require_path(Path(a.model_dir).expanduser().resolve(), "model-dir")
+    require_path(model_dir / "config.json", "model config.json")
+
+    sglang_dir = require_path(runtime / "sglang", "patched sglang dir")
+    flashinfer_dir = require_path(runtime / "flashinfer_0615", "patched flashinfer_0615 dir")
+    serving_dir = require_path(repo / "serving" / "sglang_qwen38", "serving/sglang_qwen38")
+    cache_root = Path(os.environ.get("SOLOSPEC_CACHE_ROOT", "/opt/solospec-cache")).expanduser().resolve()
+    run_root = Path(os.environ.get("SOLOSPEC_RUN_DIR", "/var/tmp/keystone-solospec-runs")).expanduser().resolve()
+
+    cache_dir = cache_root / sglang_dir.name
+    for sub in ("flashinfer_workspace", "xdg", "inductor", "linear_spec_accept_ext", "triton"):
+        (cache_dir / sub).mkdir(parents=True, exist_ok=True)
+
+    run_dir = run_root / f"{a.name}-{a.port}-{int(time.time())}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    stats_file = run_dir / "stats.jsonl"
+    config_file = run_dir / "solospec_config.yaml"
+
+    env = dict(os.environ)
+    for k, v in REQUIRED_DLLM_ENV.items():
+        env.setdefault(k, v)
+
+    env.update({
+        "PATH": f"{python.parent}:/usr/local/cuda/bin:{env.get('PATH', '/usr/local/bin:/usr/bin:/bin')}",
+        "CUDA_HOME": env.get("CUDA_HOME", "/usr/local/cuda"),
+        "CPATH": f"/usr/include/python3.12:{env.get('CPATH', '')}".rstrip(":"),
+        "PYTHONPATH": f"{serving_dir / 'runtime_overrides'}:{flashinfer_dir}:{sglang_dir / 'python'}",
+        "SGLANG_ENABLE_JIT_DEEPGEMM": "0",
+        "SGLANG_SKIP_SGL_KERNEL_VERSION_CHECK": "1",
+        "FLASHINFER_WORKSPACE_BASE": str(cache_dir / "flashinfer_workspace"),
+        "XDG_CACHE_HOME": str(cache_dir / "xdg"),
+        "TORCHINDUCTOR_CACHE_DIR": str(cache_dir / "inductor"),
+        "SGLANG_LINEAR_SPEC_JIT_DIR": str(cache_dir / "linear_spec_accept_ext"),
+        "TRITON_CACHE_DIR": str(cache_dir / "triton"),
+        "MAX_JOBS": env.get("MAX_JOBS", "4"),
+        "SGLANG_DISTRIBUTED_INIT_METHOD_OVERRIDE": f"file://{run_dir / 'dist_store'}",
+        "NCCL_SOCKET_IFNAME": "lo",
+        "GLOO_SOCKET_IFNAME": "lo",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "CUDA_LAUNCH_BLOCKING": "0",
+    })
+
+    mem_frac = env.get("MEM_FRACTION_STATIC", "0.60")
+    fp4_backend = env.get("FP4_GEMM_BACKEND", "flashinfer_cutlass")
+    cmd = [
+        str(python), "-u", "-m", "sglang.launch_server",
+        "--host", a.host,
+        "--port", str(a.port),
+        "--api-key", api_key,
+        "--model-path", str(model_dir),
+        "--served-model-name", a.name,
+        "--context-length", str(a.context),
+        "--language-only",
+        "--trust-remote-code",
+        "--tp-size", "1",
+        "--random-seed", env.get("RANDOM_SEED", "1234"),
+        "--mem-fraction-static", mem_frac,
+        "--attention-backend", "flashinfer",
+        "--prefill-attention-backend", env.get("PREFILL_ATTENTION_BACKEND", "flashinfer"),
+        "--decode-attention-backend", env.get("DECODE_ATTENTION_BACKEND", "triton"),
+        "--fp4-gemm-backend", fp4_backend,
+        "--fp8-gemm-backend", env.get("FP8_GEMM_BACKEND", "auto"),
+        "--linear-attn-decode-backend", "flashinfer",
+        "--linear-attn-prefill-backend", "triton",
+        "--mamba-ssm-dtype", "bfloat16",
+        "--max-running-requests", "1",
+        "--chunked-prefill-size", env.get("CHUNKED_PREFILL_SIZE", "8192"),
+        "--sampling-backend", env.get("SAMPLING_BACKEND", "flashinfer"),
+        "--cuda-graph-bs-decode", "1",
+        "--cuda-graph-backend-decode", "full",
+        "--cuda-graph-backend-prefill", "disabled",
+        "--max-mamba-cache-size", "1",
+        "--disable-radix-cache",
+        "--page-size", "1",
+        "--disable-overlap-schedule",
+        "--reasoning-parser", "qwen3",
+        "--tool-call-parser", "qwen3_coder",
+        "--weight-loader-disable-mmap",
+    ]
+
+    if mode == "solospec":
+        pair_dir = require_path(Path(os.environ["SOLOSPEC_PAIR"]).expanduser().resolve(), "SOLOSPEC_PAIR")
+        for req_file in ("adapter_config.json", "adapter_model.safetensors", "litetree/config.json", "litetree/head.safetensors"):
+            require_path(pair_dir / req_file, f"pair/{req_file}")
+        config_file.write_text(
+            "block_size: 32\n"
+            "mask_id: 248063\n"
+            "causal_context: true\n"
+            f"lora_path: {pair_dir}\n"
+            "lora_mode: draft_only\n"
+            f"stats_file: {stats_file}\n"
+            "tree_draft_bl: 32\n"
+            "tree_branch_k: 8\n"
+            "out_k: 8\n"
+            "carry_temperature: 1.0\n"
+            "carry_source: verify\n"
+            "official_ngram: false\n"
+            "profile: false\n"
+        )
+        env["LORA"] = str(pair_dir)
+        env["SGLANG_DLLM_TREE_LATTICE"] = f"file:{serving_dir / 'litetree_provider.py'}"
+        cmd += [
+            "--dllm-algorithm", "LinearSpec",
+            "--dllm-algorithm-config", str(config_file),
+            "--no-dllm-fdfo",
+        ]
+
+    # Point latest stats symlink for easy post-run inspection.
+    latest_link = run_root / f"latest-{a.name}"
+    try:
+        if latest_link.is_symlink() or latest_link.exists():
+            latest_link.unlink()
+        latest_link.symlink_to(run_dir)
+    except OSError:
+        pass
+
+    os.execve(str(python), cmd, env)
+
+
+if __name__ == "__main__":
+    main()
