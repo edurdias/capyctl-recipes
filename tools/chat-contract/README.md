@@ -26,7 +26,7 @@ Run by default alongside the core checks (skip with `--skip-probes`):
 | Probe | Checks |
 |---|---|
 | `stop_clipping` | A stop sequence inside a generated block clips cleanly in both non-streaming and streaming responses without leaking trailing tokens, and respects a tight `max_tokens: 2` cap |
-| `prestream_error_survival` | Invalid streaming requests (`max_tokens: -1`, plus any repeatable `--negative-control JSON`) fail with HTTP 4xx before streaming starts, and an immediate follow-up valid request succeeds uncorrupted |
+| `prestream_error_survival` | Invalid streaming requests (`temperature: -5.0`, plus any repeatable `--negative-control JSON`) fail with HTTP 4xx before streaming starts, and an immediate follow-up valid request succeeds uncorrupted |
 
 ## Usage
 

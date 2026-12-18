@@ -62,8 +62,8 @@ class MockEndpoint:
                 if self.headers.get("Authorization") != "Bearer test-key":
                     return self.send_json(401, {"error": {"message": "unauthorized"}})
 
-                if body.get("max_tokens", 1) < 0:
-                    return self.send_json(400, {"error": {"message": "max_tokens must be positive"}})
+                if body.get("temperature", 0) < 0:
+                    return self.send_json(400, {"error": {"message": "temperature must be non-negative"}})
                 if cfg.reject_extra_key and cfg.reject_extra_key in body:
                     return self.send_json(400, {"error": {"message": f"SoloSpec does not support {cfg.reject_extra_key}"}})
 

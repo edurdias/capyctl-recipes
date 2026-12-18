@@ -349,7 +349,7 @@ def run_prestream_error_survival_probe(base_url, api_key, model, thinking_off_mo
     """Verify invalid/unsupported streaming requests return 4xx before streaming and leave worker healthy."""
     cases = []
     payloads = [
-        ("invalid_max_tokens", {"max_tokens": -1}),
+        ("invalid_temperature", {"temperature": -5.0}),
     ]
     for i, extra in enumerate(negative_payloads or []):
         payloads.append((f"negative_control_{i + 1}", extra))
