@@ -387,16 +387,20 @@ reference only. The output directory holds:
 |---|---|---|
 | `--decisions` | off | Measure a decision model through `POST /v1/systemone` (above) instead of chat completions. |
 | `--context-sweep` | | Chat: prompt sizes, `k` = 1000 tokens. One request at a time. |
+| `--context-workload` | `filler` | Chat: deterministic context generator (`filler`, `code`, `prose`, `agentic`) for `--context-sweep` and `--prefix-reuse`. |
 | `--runs` | 3 (100 with `--decisions`) | Requests per context or latency point. |
 | `--max-tokens` | 128 | `max_tokens` of each context sweep request. |
+| `--prefix-reuse` | off | Chat: run multi-turn prefix-reuse sessions (`--prefix-reuse-tokens`, default `8k`; `--prefix-reuse-turns`, default `3`) measuring cold vs. warm TTFT and cache hit rates. |
 | `--concurrency` | (`1,2,4,8` with `--decisions`) | Stream counts, `1-8` or `1,2,4,8`. |
 | `--rounds` | 5 | Chat: rounds per stream count. |
 | `--concurrency-max-tokens` | 512 | `max_tokens` of each concurrency request. |
-| `--prompts` | `prompts.json` | Prompt set for concurrency (8 prompts that ask for long answers). Every round, warm-up included, takes the next prompts of the set across all stream counts; the set repeats only when it runs out, and the tool says so (a repeated long prompt can hit the engine's prefix cache). |
+| `--prompts` | `prompts.json` | Prompt set for concurrency (`prompts.json` has 8 category-tagged prompts; `prompts-workloads.json` has 16 balanced prompts across `code`, `math`, `prose`, and `agentic`). Concurrency summaries include a `by_category` breakdown when prompts carry a `category`. |
 | `--warmup` | 1 (5 with `--decisions`) | Unrecorded requests (sweep) or rounds (each stream count) first. With `--decisions`: requests before every latency point and the cache test, `max(streams, N)` before each throughput level. |
 | `--temperature` | 0 | Sampling temperature. |
 | `--extra-body` | | JSON object merged into every request body, for example `'{"ignore_eos": true}'` or `'{"chat_template_kwargs": {"enable_thinking": false}}'`. |
 | `--memory-cmd` | | Shell command whose output's last number is the memory in use, in GiB. Sampled every `--memory-interval` seconds (0.5). |
+| `--temp-cmd` | | Shell command whose output's last number is GPU temperature in °C. Sampled every `--temp-interval` seconds (1.0). |
+| `--metrics-url` | | Optional Prometheus `/metrics` endpoint scraped before/after each sweep point and concurrency level to compute speculative draft acceptance when SSE chunks omit draft counts. |
 | `--record-chunks` | off | Keep the arrival time of every token chunk, for replays. |
 | `--meta KEY=VALUE` | | Run metadata (Keystone version, engine version, GPU, commit). Repeatable. |
 | `--label` | | The series name in reports. |

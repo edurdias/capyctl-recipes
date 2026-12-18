@@ -1376,5 +1376,104 @@ class DecisionsRunAndReportTest(unittest.TestCase):
         self.assertIn("report them separately", str(cm.exception))
 
 
+class SpeculativeUpgradesTest(unittest.TestCase):
+    def test_wide_block_first_chunk_bias_removed(self):
+        # 16-token chunks at 1ms/token -> 16ms per chunk. Over 128 tokens (8 chunks),
+        # chunk 1 arrives at TTFT and 7 subsequent chunks (112 tokens) take ~112ms -> ~1000 tok/s,
+        # NOT 127 / 0.112 = 1134 tok/s.
+        srv = fake_server.start(fake_server.FakeConfig(token_delay=0.001, chunk_tokens=16))
+        try:
+            rec = cb.stream_chat(
+                cb.Endpoint(srv.url),
+                {"model": "sample-model", "messages": [{"role": "user", "content": "hi"}],
+                 "max_tokens": 128, "stream": True, "stream_options": {"include_usage": True}},
+            )
+            self.assertIsNone(rec["error"])
+            self.assertEqual(rec["completion_tokens"], 128)
+            self.assertEqual(rec["token_chunks"], 8)
+            self.assertEqual(rec["mean_tokens_per_chunk"], 16.0)
+            self.assertGreaterEqual(rec["first_chunk_tokens_est"], 14)
+            self.assertLessEqual(rec["first_chunk_tokens_est"], 18)
+            self.assertIsNotNone(rec["inter_chunk_p95_ms"])
+            # Expected decode_tps should reflect (128 - ~16) / window, not 127 / window
+            expected_unbiased = (128 - rec["first_chunk_tokens_est"]) / rec["decode_s"]
+            self.assertAlmostEqual(rec["decode_tps"], expected_unbiased, delta=0.1)
+            self.assertLess(rec["decode_tps"], 127 / rec["decode_s"] - 50)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+    def test_error_aware_summarize_round_includes_failed_wall_time(self):
+        rnd = cb.summarize_round({
+            "requests": [
+                {"sent_at": 100.0, "total_s": 2.0, "completion_tokens": 100, "error": None, "finish_reason": "length"},
+                {"sent_at": 100.0, "total_s": 10.0, "completion_tokens": 0, "error": "HTTP 500: fail", "finish_reason": None},
+            ]
+        })
+        self.assertAlmostEqual(rnd["wall_s"], 10.0)
+        self.assertAlmostEqual(rnd["aggregate_tps"], 10.0)
+        self.assertEqual(rnd["ok_requests"], 1)
+        self.assertEqual(rnd["errors"], 1)
+        self.assertAlmostEqual(rnd["error_rate"], 0.5)
+        self.assertEqual(rnd["truncated"], 1)
+
+    def test_prometheus_spec_counters_parse_and_delta(self):
+        before_txt = (
+            "# HELP vllm:spec_decode_num_draft_tokens_total draft tokens\n"
+            'vllm:spec_decode_num_draft_tokens_total{model="qwen"} 100\n'
+            'vllm:spec_decode_num_accepted_tokens_total{model="qwen"} 60\n'
+            'vllm:spec_decode_num_drafts_total{model="qwen"} 10\n'
+        )
+        after_txt = (
+            'vllm:spec_decode_num_draft_tokens_total{model="qwen"} 300\n'
+            'vllm:spec_decode_num_accepted_tokens_total{model="qwen"} 210\n'
+            'vllm:spec_decode_num_drafts_total{model="qwen"} 35\n'
+        )
+        b = cb.parse_prometheus_spec_counters(before_txt)
+        a = cb.parse_prometheus_spec_counters(after_txt)
+        delta = cb.MetricsScraper.delta(b, a)
+        self.assertEqual(delta["drafted_tokens"], 200.0)
+        self.assertEqual(delta["accepted_tokens"], 150.0)
+        self.assertAlmostEqual(delta["acceptance_rate"], 0.75)
+        self.assertAlmostEqual(delta["mean_accepted_per_round"], 6.0)
+
+    def test_workloads_prefix_reuse_categories_and_temp(self):
+        srv = fake_server.start(fake_server.FakeConfig(token_delay=0.001, api_key="secret"))
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                key = Path(tmp) / "credentials"
+                key.write_text("api_key: secret\n")
+                out = Path(tmp) / "run.json"
+                temp_cmd = f"{shlex.quote(sys.executable)} -c 'print(68.5)'"
+                workloads_file = HERE.parent / "prompts-workloads.json"
+                rc = run_cli(
+                    "run", "--endpoint", srv.url, "--api-key-file", key,
+                    "--model", "sample-model", "--label", "SpecTest (sample)",
+                    "--context-sweep", "0.5k", "--context-workload", "code",
+                    "--runs", "1", "--max-tokens", "16", "--warmup", "0",
+                    "--prefix-reuse", "--prefix-reuse-tokens", "0.5k", "--prefix-reuse-turns", "3",
+                    "--concurrency", "2", "--rounds", "2", "--concurrency-max-tokens", "16",
+                    "--prompts", workloads_file,
+                    "--temp-cmd", temp_cmd, "--temp-interval", "0.05",
+                    "--out", out,
+                )
+                self.assertEqual(rc, 0)
+                data = json.loads(out.read_text())
+                self.assertEqual(data["context_sweep"]["settings"]["workload"], "code")
+                self.assertEqual(data["prefix_reuse"]["settings"]["turns"], 3)
+                self.assertEqual(len(data["prefix_reuse"]["by_turn"]), 3)
+                self.assertIsNotNone(data["prefix_reuse"]["summary"]["cold_ttft_s"])
+                self.assertIsNotNone(data["prefix_reuse"]["summary"]["warm_ttft_s"])
+                lv = data["concurrency"]["levels"][0]
+                self.assertIn("by_category", lv["summary"])
+                self.assertTrue(set(lv["summary"]["by_category"]).issubset({"code", "math", "prose", "agentic"}))
+                self.assertEqual(data["temperature"]["unit"], "C")
+                self.assertAlmostEqual(data["temperature"]["peak_c"], 68.5)
+                self.assertAlmostEqual(lv["summary"]["temp_peak_c"]["median"], 68.5)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+
 if __name__ == "__main__":
     unittest.main()

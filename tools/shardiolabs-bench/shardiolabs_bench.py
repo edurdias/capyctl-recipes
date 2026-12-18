@@ -150,18 +150,28 @@ def acceptance(requests) -> float | None:
 REQUEST_METRICS = (
     "ttft_s", "total_s", "decode_tps", "tpot_ms", "prompt_tps",
     "output_bytes_per_s", "output_chars_per_s", "completion_tokens", "prompt_tokens",
-    "memory_peak_gib",
+    "memory_peak_gib", "inter_chunk_p95_ms", "temp_peak_c",
 )
 
 
-def summarize_requests(requests) -> dict:
+def summarize_requests(requests, metrics_delta: dict | None = None) -> dict:
     ok = [r for r in requests if not r.get("error")]
     out = {m: spread(r.get(m) for r in ok) for m in REQUEST_METRICS}
-    out["requests"] = len(requests)
-    out["errors"] = len(requests) - len(ok)
+    n = len(requests)
+    errors = n - len(ok)
+    out["requests"] = n
+    out["ok_requests"] = len(ok)
+    out["errors"] = errors
+    out["error_rate"] = round(errors / n, 4) if n else 0.0
+    out["truncated"] = sum(r.get("finish_reason") == "length" for r in ok)
     out["ttft_p50_s"] = percentile([r.get("ttft_s") for r in ok], 50)
     out["ttft_p95_s"] = percentile([r.get("ttft_s") for r in ok], 95)
-    out["draft_acceptance"] = acceptance(ok)
+    acc = acceptance(ok)
+    if acc is None and metrics_delta and metrics_delta.get("acceptance_rate") is not None:
+        acc = metrics_delta["acceptance_rate"]
+    out["draft_acceptance"] = acc
+    if metrics_delta:
+        out["metrics_spec"] = metrics_delta
     return out
 
 
@@ -323,14 +333,22 @@ def stream_chat(ep: Endpoint, payload: dict, record_chunks: bool = False) -> dic
     if usage_missing:
         completion_tokens = len(token_times)
     prompt_tokens = usage.get("prompt_tokens")
+    pt_details = usage.get("prompt_tokens_details") or {}
+    cached_tokens = pt_details.get("cached_tokens")
+    if cached_tokens is None and isinstance(extras.get("timings"), dict):
+        cached_tokens = extras["timings"].get("cache_n")
     rec: dict = {
         "sent_at": round(sent_at, 6),
         "error": error,
         "finish_reason": finish_reason,
         "prompt_tokens": prompt_tokens,
+        "cached_tokens": cached_tokens,
         "completion_tokens": completion_tokens,
         "usage_missing": usage_missing,
         "token_chunks": len(token_times),
+        "first_chunk_tokens_est": None,
+        "mean_tokens_per_chunk": None,
+        "inter_chunk_p95_ms": None,
         "ttft_s": None,
         "total_s": round(total, 6),
         "decode_s": None,
@@ -343,6 +361,7 @@ def stream_chat(ep: Endpoint, payload: dict, record_chunks: bool = False) -> dic
         "output_chars_per_s": None,
         "extras": extras,
         "memory_peak_gib": None,
+        "temp_peak_c": None,
     }
     if not token_times and not error:
         rec["error"] = NO_TOKENS_ERROR
@@ -351,11 +370,28 @@ def stream_chat(ep: Endpoint, payload: dict, record_chunks: bool = False) -> dic
         rec["ttft_s"] = round(first, 6)
         window = last - first
         rec["decode_s"] = round(window, 6)
-        if completion_tokens and completion_tokens > 1 and window > 0:
-            rec["decode_tps"] = (completion_tokens - 1) / window
-            rec["tpot_ms"] = window / (completion_tokens - 1) * 1000.0
-            rec["output_bytes_per_s"] = rec["output_bytes"] / window
-            rec["output_chars_per_s"] = rec["output_chars"] / window
+        if completion_tokens:
+            rec["mean_tokens_per_chunk"] = round(completion_tokens / len(token_times), 3)
+        if len(token_times) >= 2:
+            gaps_ms = [(b - a) * 1000.0 for a, b in zip(token_times, token_times[1:])]
+            p95 = percentile(gaps_ms, 95)
+            rec["inter_chunk_p95_ms"] = round(p95, 3) if p95 is not None else None
+        # Subtract all tokens already delivered in chunk 1 (paid inside ttft_s).
+        # For 1-token streaming this is 1; for multi-token block drafters it avoids
+        # attributing chunk 1's extra tokens to the post-TTFT decode window.
+        if completion_tokens and completion_tokens > 1:
+            if len(token_times) < completion_tokens and parts and text:
+                first_toks = round(completion_tokens * len(parts[0]) / len(text))
+                first_toks = max(1, min(completion_tokens - 1, first_toks))
+            else:
+                first_toks = 1
+            rec["first_chunk_tokens_est"] = first_toks
+            decode_tokens = completion_tokens - first_toks
+            if decode_tokens > 0 and window > 0:
+                rec["decode_tps"] = decode_tokens / window
+                rec["tpot_ms"] = window / decode_tokens * 1000.0
+                rec["output_bytes_per_s"] = rec["output_bytes"] / window
+                rec["output_chars_per_s"] = rec["output_chars"] / window
         if prompt_tokens and first > 0:
             rec["prompt_tps"] = prompt_tokens / first
     if record_chunks:
@@ -500,6 +536,121 @@ class NoSampler:
         pass
 
 
+PROM_LINE = re.compile(r"^([a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{[^}]*\})?\s+([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)")
+
+
+def parse_prometheus_spec_counters(text: str) -> dict:
+    """Sum speculative decoding draft/accept counters from Prometheus text exposition."""
+    totals: dict[str, float] = {}
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        m = PROM_LINE.match(line)
+        if not m:
+            continue
+        name, val_s = m.group(1), m.group(2)
+        try:
+            val = float(val_s)
+        except ValueError:
+            continue
+        if math.isfinite(val):
+            totals[name] = totals.get(name, 0.0) + val
+
+    drafted = None
+    accepted = None
+    drafts = None
+    for key in (
+        "vllm:spec_decode_num_draft_tokens_total",
+        "vllm:spec_decode_num_draft_tokens",
+        "sglang:num_draft_tokens_total",
+        "sglang:num_draft_tokens",
+    ):
+        if key in totals:
+            drafted = totals[key]
+            break
+    for key in (
+        "vllm:spec_decode_num_accepted_tokens_total",
+        "vllm:spec_decode_num_accepted_tokens",
+        "sglang:num_accepted_tokens_total",
+        "sglang:num_accepted_tokens",
+    ):
+        if key in totals:
+            accepted = totals[key]
+            break
+    for key in (
+        "vllm:spec_decode_num_drafts_total",
+        "vllm:spec_decode_num_drafts",
+        "sglang:spec_verify_ct_total",
+        "sglang:spec_verify_ct",
+    ):
+        if key in totals:
+            drafts = totals[key]
+            break
+    if drafted is None or accepted is None:
+        for name, val in totals.items():
+            low = name.lower()
+            if "spec" not in low:
+                continue
+            if "rate" in low or "ratio" in low or "len" in low:
+                continue
+            if accepted is None and "accept" in low and "token" in low:
+                accepted = val
+            elif drafted is None and "draft" in low and "token" in low:
+                drafted = val
+    return {"drafted": drafted, "accepted": accepted, "drafts": drafts}
+
+
+class MetricsScraper:
+    """Optional Prometheus /metrics scraper for engine-level speculative counters."""
+
+    def __init__(self, url: str | None, api_key: str | None = None, timeout: float = 10.0):
+        self.url = url
+        self.api_key = api_key
+        self.timeout = timeout
+        self.errors = 0
+        self.last_error = None
+
+    def snapshot(self) -> dict | None:
+        if not self.url:
+            return None
+        headers = {"Accept": "text/plain"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        req = urllib.request.Request(self.url, headers=headers, method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                text = resp.read().decode("utf-8", errors="replace")
+            return parse_prometheus_spec_counters(text)
+        except Exception as exc:
+            self.errors += 1
+            self.last_error = str(exc)
+            return None
+
+    @staticmethod
+    def delta(before: dict | None, after: dict | None) -> dict | None:
+        if not before or not after:
+            return None
+        d0, d1 = before.get("drafted"), after.get("drafted")
+        a0, a1 = before.get("accepted"), after.get("accepted")
+        if d0 is None or d1 is None or a0 is None or a1 is None:
+            return None
+        dd = d1 - d0
+        da = a1 - a0
+        if dd <= 0 or da < 0:
+            return None
+        out = {
+            "drafted_tokens": round(dd, 3),
+            "accepted_tokens": round(da, 3),
+            "acceptance_rate": round(da / dd, 6),
+        }
+        r0, r1 = before.get("drafts"), after.get("drafts")
+        if r0 is not None and r1 is not None and (r1 - r0) > 0:
+            out["verify_rounds"] = round(r1 - r0, 3)
+            out["mean_accepted_per_round"] = round(da / (r1 - r0), 4)
+        return out
+
+
 # ---------------------------------------------------------------------------
 # Deterministic prompts
 # ---------------------------------------------------------------------------
@@ -535,7 +686,112 @@ def filler_text(sentences: int, seed: int) -> str:
     return " ".join(out)
 
 
-def context_messages(sentences: int, seed: int) -> list[dict]:
+CONTEXT_WORKLOADS = ("filler", "code", "prose", "agentic")
+
+
+def code_context_text(blocks: int, seed: int) -> str:
+    """Deterministic realistic Python module blocks for code-context sweeps."""
+    out = [f"# Repository snapshot {seed}\nfrom dataclasses import dataclass\nfrom typing import Dict, List, Optional\n"]
+    for i in range(max(1, blocks)):
+        tag = f"s{seed % 997}_{i:04d}"
+        cap = 16 + ((seed + i * 7) % 112)
+        out.append(
+            f"@dataclass\nclass QueueEntry_{tag}:\n"
+            f"    key: str\n    priority: int\n    payload_bytes: int = {cap * 8}\n\n"
+            f"class BufferPool_{tag}:\n"
+            f"    def __init__(self, limit: int = {cap}) -> None:\n"
+            f"        self.limit = limit\n"
+            f"        self._items: Dict[str, QueueEntry_{tag}] = {{}}\n\n"
+            f"    def put(self, entry: QueueEntry_{tag}) -> bool:\n"
+            f"        if len(self._items) >= self.limit and entry.key not in self._items:\n"
+            f"            oldest = min(self._items.values(), key=lambda e: e.priority)\n"
+            f"            del self._items[oldest.key]\n"
+            f"        self._items[entry.key] = entry\n"
+            f"        return True\n\n"
+            f"    def get(self, key: str) -> Optional[QueueEntry_{tag}]:\n"
+            f"        return self._items.get(key)\n"
+        )
+    return "\n".join(out)
+
+
+def prose_context_text(blocks: int, seed: int) -> str:
+    """Deterministic varied technical/editorial paragraphs for prose-context sweeps."""
+    topics = (
+        "municipal water reservoirs", "transcontinental rail timetables",
+        "coastal tide gauges", "alpine weather observatories",
+        "grid frequency regulation", "port customs telemetry",
+        "archival microfiche preservation", "subsea fiber cable routing",
+    )
+    verbs = ("calibrated", "audited", "documented", "consolidated", "benchmarked", "reconciled")
+    metrics = ("latency variance", "seasonal runoff", "thermal headroom", "queue depth", "packet loss", "utilization")
+    out = []
+    for i in range(max(1, blocks)):
+        t = topics[(seed + i) % len(topics)]
+        v = verbs[(seed * 3 + i) % len(verbs)]
+        m = metrics[(seed * 5 + i) % len(metrics)]
+        quarter = ((seed + i) % 4) + 1
+        year = 2021 + ((seed + i) % 6)
+        delta = 4 + ((seed * 7 + i * 11) % 37)
+        out.append(
+            f"Section {i + 1} ({year} Q{quarter}): Field engineers {v} {t} across three regional clusters, "
+            f"recording a {delta}% shift in {m} under peak load. Subsequent reviews compared cold-start recovery "
+            f"against steady-state throughput and noted that operator runbooks must distinguish transient spikes "
+            f"from sustained capacity ceilings before scaling hardware allocations."
+        )
+    return "\n\n".join(out)
+
+
+def agentic_context_text(blocks: int, seed: int) -> str:
+    """Deterministic tool-trace transcript for agentic long-context sweeps."""
+    out = [f"Session trace {seed}: diagnosing multi-worker inference regression.\n"]
+    for i in range(max(1, blocks)):
+        port = 8100 + (i % 64)
+        ttft = round(0.18 + ((seed + i * 13) % 90) / 100.0, 2)
+        mem = round(24.0 + ((seed + i * 5) % 48) * 0.5, 1)
+        out.append(
+            f"[tool:shell step={i + 1}] check worker port={port} -> status=200 ttft_s={ttft} mem_gib={mem} "
+            f"prefix_hit={(seed + i * 17) % 100}% queue_depth={(seed + i) % 8}\n"
+            f"[assistant note={i + 1}] Worker {port} stayed within budget; verifying scheduler batch limit and "
+            f"KV cache eviction trace in src/runtime/scheduler_{i % 12}.py before proposing a patch."
+        )
+    return "\n".join(out)
+
+
+def context_messages(sentences: int, seed: int, workload: str = "filler") -> list[dict]:
+    if workload == "code":
+        # ~95 tokens per class block vs ~13 tokens per filler sentence; scale blocks proportionally
+        blocks = max(1, round(sentences / 7.0))
+        text = code_context_text(blocks, seed)
+        return [{
+            "role": "user",
+            "content": (
+                f"Below is a Python codebase snapshot ({seed}).\n\n```python\n{text}\n```\n\n"
+                "Task: write a consolidated generic `BoundedBufferPool[T]` class with LRU+priority eviction, "
+                "thread safety, type hints, and unittest coverage that replaces the repetitive classes above."
+            ),
+        }]
+    if workload == "prose":
+        blocks = max(1, round(sentences / 4.0))
+        text = prose_context_text(blocks, seed)
+        return [{
+            "role": "user",
+            "content": (
+                f"Field dossier {seed}:\n\n{text}\n\n"
+                "Task: write a clear executive synthesis comparing operational patterns, bottlenecks, "
+                "and recommended capacity policies across the sections above."
+            ),
+        }]
+    if workload == "agentic":
+        blocks = max(1, round(sentences / 4.0))
+        text = agentic_context_text(blocks, seed)
+        return [{
+            "role": "user",
+            "content": (
+                f"Diagnostic transcript {seed}:\n\n{text}\n\n"
+                "Task: identify the three highest-risk anomalies in the trace above, propose concrete "
+                "remediation steps with exact validation commands, and outline a rollback checklist."
+            ),
+        }]
     text = filler_text(sentences, seed)
     return [{
         "role": "user",
@@ -593,11 +849,12 @@ def load_prompts(path: Path) -> list[dict]:
     prompts = []
     for i, item in enumerate(items):
         if isinstance(item, str):
-            prompts.append({"id": f"p{i}", "messages": [{"role": "user", "content": item}]})
+            prompts.append({"id": f"p{i}", "category": None, "messages": [{"role": "user", "content": item}]})
         elif "messages" in item:
-            prompts.append({"id": item.get("id", f"p{i}"), "messages": item["messages"]})
+            prompts.append({"id": item.get("id", f"p{i}"), "category": item.get("category"),
+                            "messages": item["messages"]})
         else:
-            prompts.append({"id": item.get("id", f"p{i}"),
+            prompts.append({"id": item.get("id", f"p{i}"), "category": item.get("category"),
                             "messages": [{"role": "user", "content": item["prompt"]}]})
     if not prompts:
         raise SystemExit(f"no prompts in {path}")
@@ -609,10 +866,11 @@ def load_prompts(path: Path) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 class Runner:
-    def __init__(self, args, ep: Endpoint, sampler):
+    def __init__(self, args, ep: Endpoint, sampler, metrics: MetricsScraper | None = None):
         self.args = args
         self.ep = ep
         self.sampler = sampler
+        self.metrics = metrics or MetricsScraper(None)
         self.extra_body = json.loads(args.extra_body) if args.extra_body else {}
         if not isinstance(self.extra_body, dict):
             raise SystemExit("--extra-body must be a JSON object")
@@ -634,12 +892,12 @@ class Runner:
 
     # -- context sweep -----------------------------------------------------
 
-    def calibrate(self) -> dict:
+    def calibrate(self, workload: str = "filler") -> dict:
         """Fit prompt tokens = overhead + per_sentence * sentences from two probes."""
         sizes = (20, 200)
         points = []
         for n in sizes:
-            rec = stream_chat(self.ep, self.payload(context_messages(n, 900000 + n), 1))
+            rec = stream_chat(self.ep, self.payload(context_messages(n, 900000 + n, workload=workload), 1))
             # Only the prompt token count matters here. The one generated token may be a format
             # token the engine's parser holds back (gpt-oss channel markers on SGLang), which
             # leaves the stream without content or reasoning text.
@@ -651,43 +909,99 @@ class Runner:
         per = (t2 - t1) / (n2 - n1)
         if per <= 0:
             raise SystemExit("calibration failed: prompt tokens did not grow with the prompt")
-        return {"per_sentence_tokens": per, "overhead_tokens": t1 - per * n1,
+        return {"per_sentence_tokens": per, "overhead_tokens": t1 - per * n1, "workload": workload,
                 "probes": [{"sentences": n, "prompt_tokens": t} for n, t in points]}
 
     def context_sweep(self) -> dict:
         a = self.args
-        cal = self.calibrate()
-        log(f"calibrated: {cal['per_sentence_tokens']:.2f} tokens per sentence, "
+        workload = getattr(a, "context_workload", "filler") or "filler"
+        cal = self.calibrate(workload=workload)
+        log(f"calibrated ({workload}): {cal['per_sentence_tokens']:.2f} tokens per unit, "
             f"{cal['overhead_tokens']:.0f} tokens of overhead")
 
         def sentences_for(target: int) -> int:
             return max(1, round((target - cal["overhead_tokens"]) / cal["per_sentence_tokens"]))
 
         for w in range(a.warmup):
-            self.one(context_messages(sentences_for(a.context_sweep[0]), 800000 + w), a.max_tokens)
+            self.one(context_messages(sentences_for(a.context_sweep[0]), 800000 + w, workload=workload), a.max_tokens)
         points = []
         for target in a.context_sweep:
             n = sentences_for(target)
             reqs = []
+            m_before = self.metrics.snapshot()
             for r in range(a.runs):
-                rec = self.one(context_messages(n, target * 100 + r + 1), a.max_tokens)
+                rec = self.one(context_messages(n, target * 100 + r + 1, workload=workload), a.max_tokens)
                 rec["run"] = r
+                rec["workload"] = workload
                 reqs.append(rec)
                 log(f"context {size_label(target):>6} run {r + 1}/{a.runs}: " + describe(rec))
+            m_delta = self.metrics.delta(m_before, self.metrics.snapshot())
             points.append({
                 "label": size_label(target),
                 "target_prompt_tokens": target,
                 "sentences": n,
                 "requests": reqs,
-                "summary": summarize_requests(reqs),
+                "metrics_spec": m_delta,
+                "summary": summarize_requests(reqs, metrics_delta=m_delta),
             })
             log(f"context {size_label(target):>6}: " + describe_summary(points[-1]["summary"]))
         return {
             "settings": {"targets": a.context_sweep, "runs": a.runs, "max_tokens": a.max_tokens,
-                         "warmup": a.warmup, "unit": "k = 1000 prompt tokens"},
+                         "warmup": a.warmup, "workload": workload, "unit": "k = 1000 prompt tokens"},
             "calibration": cal,
             "points": points,
         }
+
+    # -- multi-turn prefix reuse ------------------------------------------
+
+    def prefix_reuse(self) -> dict:
+        """Measure cold turn 1 vs warm turns 2..N TTFT and cache hit rates over unique sessions."""
+        a = self.args
+        workload = getattr(a, "context_workload", "filler") or "filler"
+        target = a.prefix_reuse_tokens
+        turns = a.prefix_reuse_turns
+        cal = self.calibrate(workload=workload)
+        n_units = max(1, round((target - cal["overhead_tokens"]) / cal["per_sentence_tokens"]))
+        followups = (
+            "Summarize the three most important constraints mentioned above in two bullet points.",
+            "List the exact risks or failure modes implied by those notes, briefly.",
+            "Provide a concise 3-step checklist based strictly on the context above.",
+            "Compare the earliest and latest sections in one short paragraph.",
+        )
+
+        sessions = []
+        for r in range(a.runs):
+            seed = 500000 + target * 10 + r + 1
+            base_msg = context_messages(n_units, seed, workload=workload)[0]["content"]
+            msgs = [
+                {"role": "system", "content": base_msg},
+                {"role": "user", "content": "Acknowledge the context above and state its primary subject in one sentence."},
+            ]
+            turn_recs = []
+            for t_idx in range(turns):
+                rec = self.one(list(msgs), a.max_tokens)
+                rec["run"] = r
+                rec["turn"] = t_idx + 1
+                pt = rec.get("prompt_tokens") or 0
+                ct = rec.get("cached_tokens")
+                rec["cache_hit_rate"] = round(ct / pt, 4) if (ct is not None and pt > 0) else None
+                turn_recs.append(rec)
+                log(f"prefix-reuse run {r + 1}/{a.runs} turn {t_idx + 1}/{turns}: " + describe(rec))
+                msgs.append({"role": "assistant", "content": f"Acknowledged turn {t_idx + 1}."})
+                msgs.append({"role": "user", "content": followups[t_idx % len(followups)]})
+            sessions.append({"run": r, "seed": seed, "turns": turn_recs})
+
+        return summarize_prefix_reuse({
+            "settings": {
+                "target_prefix_tokens": target,
+                "turns": turns,
+                "runs": a.runs,
+                "max_tokens": a.max_tokens,
+                "workload": workload,
+            },
+            "calibration": cal,
+            "sessions": sessions,
+        })
 
     # -- concurrency ------------------------------------------------------
 
@@ -703,6 +1017,8 @@ class Runner:
                 pass
             rec = stream_chat(self.ep, self.payload(p["messages"], max_tokens), self.args.record_chunks)
             rec["prompt_id"] = p["id"]
+            if p.get("category"):
+                rec["category"] = p["category"]
             rec["stream"] = i
             results[i] = rec
 
@@ -731,6 +1047,7 @@ class Runner:
                 self.round_(c, prompts, offset, a.concurrency_max_tokens)
                 offset += c
             rounds = []
+            m_before = self.metrics.snapshot()
             for r in range(a.rounds):
                 rnd = self.round_(c, prompts, offset, a.concurrency_max_tokens)
                 offset += c
@@ -740,32 +1057,75 @@ class Runner:
                 log(f"concurrency {c} round {r + 1}/{a.rounds}: "
                     f"{agg:.1f} tok/s aggregate" if agg else
                     f"concurrency {c} round {r + 1}/{a.rounds}: all requests failed")
-            levels.append(summarize_level({"concurrency": c, "rounds": rounds}))
+            m_delta = self.metrics.delta(m_before, self.metrics.snapshot())
+            levels.append(summarize_level({"concurrency": c, "rounds": rounds, "metrics_spec": m_delta}))
         return {
             "settings": {"levels": a.concurrency, "rounds": a.rounds, "warmup": a.warmup,
                          "max_tokens": a.concurrency_max_tokens,
-                         "prompt_set": str(Path(a.prompts).name), "prompts": [p["id"] for p in prompts]},
+                         "prompt_set": str(Path(a.prompts).name), "prompts": [p["id"] for p in prompts],
+                         "categories": sorted({p["category"] for p in prompts if p.get("category")})},
             "levels": levels,
         }
 
 
+def summarize_prefix_reuse(pr: dict) -> dict:
+    sessions = pr["sessions"]
+    n_turns = pr["settings"]["turns"]
+    by_turn = []
+    for t_idx in range(n_turns):
+        t_reqs = [s["turns"][t_idx] for s in sessions if t_idx < len(s["turns"])]
+        sm = summarize_requests(t_reqs)
+        rates = [r.get("cache_hit_rate") for r in t_reqs if not r.get("error") and r.get("cache_hit_rate") is not None]
+        sm["cache_hit_rate"] = spread(rates)
+        by_turn.append({"turn": t_idx + 1, "summary": sm})
+    cold_ttft = by_turn[0]["summary"]["ttft_s"]["median"] if by_turn else None
+    warm_reqs = [r for s in sessions for r in s["turns"][1:] if not r.get("error")]
+    warm_ttft = spread(r.get("ttft_s") for r in warm_reqs)["median"]
+    warm_rates = [r.get("cache_hit_rate") for r in warm_reqs if r.get("cache_hit_rate") is not None]
+    session_totals = [
+        sum(r["total_s"] for r in s["turns"])
+        for s in sessions
+        if s["turns"] and all(not r.get("error") for r in s["turns"])
+    ]
+    pr["by_turn"] = by_turn
+    pr["summary"] = {
+        "cold_ttft_s": cold_ttft,
+        "warm_ttft_s": warm_ttft,
+        "ttft_speedup": round(cold_ttft / warm_ttft, 2) if (cold_ttft and warm_ttft and warm_ttft > 0) else None,
+        "warm_cache_hit_rate": spread(warm_rates),
+        "best_cache_hit_rate": max(warm_rates) if warm_rates else None,
+        "session_total_s": spread(session_totals),
+    }
+    return pr
+
+
 def summarize_round(rnd: dict) -> dict:
-    """Fill a round's totals from its requests (all started together)."""
+    """Fill a round's totals from its requests (all started together).
+
+    Wall time spans all requests in the round (including errors) so failed/timed-out
+    streams cannot inflate effective aggregate throughput.
+    """
     results = rnd["requests"]
     ok = [r for r in results if not r["error"]]
     wall = None
-    if ok:
-        first = min(r["sent_at"] for r in ok)
-        last = max(r["sent_at"] + r["total_s"] for r in ok)
+    if results:
+        first = min(r["sent_at"] for r in results)
+        last = max(r["sent_at"] + r["total_s"] for r in results)
         wall = last - first
     tokens = sum(r["completion_tokens"] or 0 for r in ok)
+    errors = len(results) - len(ok)
     rnd.update({
         "wall_s": wall,
         "completion_tokens": tokens,
-        "aggregate_tps": tokens / wall if wall else None,
-        "errors": len(results) - len(ok),
+        "aggregate_tps": tokens / wall if (ok and wall and wall > 0) else None,
+        "ok_requests": len(ok),
+        "errors": errors,
+        "error_rate": round(errors / len(results), 4) if results else 0.0,
+        "truncated": sum(r.get("finish_reason") == "length" for r in ok),
         "memory_peak_gib": max((r["memory_peak_gib"] for r in results
                                 if r.get("memory_peak_gib") is not None), default=None),
+        "temp_peak_c": max((r["temp_peak_c"] for r in results
+                            if r.get("temp_peak_c") is not None), default=None),
     })
     return rnd
 
@@ -773,10 +1133,17 @@ def summarize_round(rnd: dict) -> dict:
 def summarize_level(level: dict) -> dict:
     rounds = level["rounds"]
     reqs = [q for rnd in rounds for q in rnd["requests"]]
-    summary = summarize_requests(reqs)
+    summary = summarize_requests(reqs, metrics_delta=level.get("metrics_spec"))
     summary["aggregate_tps"] = spread(rnd["aggregate_tps"] for rnd in rounds)
     summary["per_stream_tps"] = summary["decode_tps"]
     summary["memory_peak_gib"] = spread(rnd["memory_peak_gib"] for rnd in rounds)
+    summary["temp_peak_c"] = spread(rnd["temp_peak_c"] for rnd in rounds)
+    cats = sorted({r["category"] for r in reqs if r.get("category")})
+    if cats:
+        summary["by_category"] = {
+            cat: summarize_requests([r for r in reqs if r.get("category") == cat])
+            for cat in cats
+        }
     level["summary"] = summary
     return level
 
@@ -790,7 +1157,7 @@ def apply_memory(result: dict, sampler) -> None:
     for p in (result.get("context_sweep") or {}).get("points") or []:
         for r in p["requests"]:
             r["memory_peak_gib"] = sampler.peak(r["sent_at"], r["sent_at"] + r["total_s"])
-        p["summary"] = summarize_requests(p["requests"])
+        p["summary"] = summarize_requests(p["requests"], metrics_delta=p.get("metrics_spec"))
     for lv in (result.get("concurrency") or {}).get("levels") or []:
         for rnd in lv["rounds"]:
             reqs = rnd["requests"]
@@ -801,6 +1168,36 @@ def apply_memory(result: dict, sampler) -> None:
                 r["memory_peak_gib"] = peak
             summarize_round(rnd)
         summarize_level(lv)
+    pr = result.get("prefix_reuse")
+    if pr:
+        for s in pr.get("sessions") or []:
+            for r in s.get("turns") or []:
+                r["memory_peak_gib"] = sampler.peak(r["sent_at"], r["sent_at"] + r["total_s"])
+        summarize_prefix_reuse(pr)
+
+
+def apply_temperature(result: dict, sampler) -> None:
+    """Set temp_peak_c on every request from GPU temperature samples, then re-summarize."""
+    for p in (result.get("context_sweep") or {}).get("points") or []:
+        for r in p["requests"]:
+            r["temp_peak_c"] = sampler.peak(r["sent_at"], r["sent_at"] + r["total_s"])
+        p["summary"] = summarize_requests(p["requests"], metrics_delta=p.get("metrics_spec"))
+    for lv in (result.get("concurrency") or {}).get("levels") or []:
+        for rnd in lv["rounds"]:
+            reqs = rnd["requests"]
+            start = min(r["sent_at"] for r in reqs)
+            end = max(r["sent_at"] + r["total_s"] for r in reqs)
+            peak = sampler.peak(start, end)
+            for r in reqs:
+                r["temp_peak_c"] = peak
+            summarize_round(rnd)
+        summarize_level(lv)
+    pr = result.get("prefix_reuse")
+    if pr:
+        for s in pr.get("sessions") or []:
+            for r in s.get("turns") or []:
+                r["temp_peak_c"] = sampler.peak(r["sent_at"], r["sent_at"] + r["total_s"])
+        summarize_prefix_reuse(pr)
 
 
 def describe_summary(sm: dict) -> str:
@@ -1933,6 +2330,8 @@ def all_requests(result: dict):
     for lv in (result.get("concurrency") or {}).get("levels") or []:
         for rnd in lv["rounds"]:
             yield from rnd["requests"]
+    for s in (result.get("prefix_reuse") or {}).get("sessions") or []:
+        yield from s.get("turns") or []
     dec = result.get("decisions") or {}
     for p in (dec.get("latency") or {}).get("points") or []:
         yield from p["requests"]
@@ -2035,14 +2434,16 @@ def check_mode_options(args) -> None:
         given.insert(0, "--plan")
     if given:
         raise SystemExit(f"{', '.join(given)} need --decisions")
-    if not args.context_sweep and not args.concurrency:
-        raise SystemExit("give --context-sweep, --concurrency or both (or --decisions)")
+    if not args.context_sweep and not args.concurrency and not getattr(args, "prefix_reuse", False):
+        raise SystemExit("give --context-sweep, --concurrency, --prefix-reuse, or --decisions")
     if args.runs is None:
         args.runs = 3
     if args.warmup is None:
         args.warmup = 1
     if args.rounds is None:
         args.rounds = 5
+    if getattr(args, "prefix_reuse_turns", None) is not None and args.prefix_reuse_turns < 2:
+        raise SystemExit("--prefix-reuse-turns must be at least 2")
 
 
 def parse_extra_body(text: str | None) -> dict:
@@ -2066,6 +2467,14 @@ def cmd_run(args) -> int:
         if sampler.sample_once() is None:
             raise SystemExit(f"--memory-cmd failed: {sampler.last_error}")
         sampler.start()
+    temp_sampler = NoSampler()
+    if getattr(args, "temp_cmd", None):
+        temp_sampler = MemorySampler(args.temp_cmd, args.temp_interval)
+        if temp_sampler.sample_once() is None:
+            sampler.stop()
+            raise SystemExit(f"--temp-cmd failed: {temp_sampler.last_error}")
+        temp_sampler.start()
+    metrics = MetricsScraper(getattr(args, "metrics_url", None), api_key=key)
     result = {
         "schema_version": SCHEMA_VERSION,
         "mode": "decisions" if args.decisions else "chat",
@@ -2079,17 +2488,23 @@ def cmd_run(args) -> int:
         "meta": parse_meta(args.meta),
     }
     memory_settings = {"memory_command": bool(args.memory_cmd),
-                       "memory_interval_s": args.memory_interval if args.memory_cmd else None}
+                       "memory_interval_s": args.memory_interval if args.memory_cmd else None,
+                       "temp_command": bool(getattr(args, "temp_cmd", None)),
+                       "temp_interval_s": args.temp_interval if getattr(args, "temp_cmd", None) else None}
     if args.decisions:
         result["settings"] = {"extra_body": extra_body, **memory_settings}
         result["decisions"] = {"manifest": speed_manifest(extra_body), "calibration": None, "latency": None,
                                "cache": None, "concurrency": None, "accuracy": None}
     else:
         result["settings"] = {"temperature": args.temperature, "extra_body": extra_body, **memory_settings,
-                              "record_chunks": args.record_chunks}
+                              "record_chunks": args.record_chunks,
+                              "context_workload": getattr(args, "context_workload", "filler"),
+                              "metrics_url": bool(getattr(args, "metrics_url", None))}
         result["context_sweep"] = None
         result["concurrency"] = None
+        result["prefix_reuse"] = None
     result["memory"] = None
+    result["temperature"] = None
     try:
         if args.decisions:
             dec = result["decisions"]
@@ -2105,13 +2520,16 @@ def cmd_run(args) -> int:
             if args.accuracy:
                 dec["accuracy"] = runner.accuracy()
         else:
-            runner = Runner(args, ep, sampler)
+            runner = Runner(args, ep, sampler, metrics=metrics)
             if args.context_sweep:
                 result["context_sweep"] = runner.context_sweep()
             if args.concurrency:
                 result["concurrency"] = runner.concurrency()
+            if getattr(args, "prefix_reuse", False):
+                result["prefix_reuse"] = runner.prefix_reuse()
     finally:
         sampler.stop()
+        temp_sampler.stop()
     result["finished_at"] = utc_now()
     if any((r.get("extras") or {}).get(SAMPLE_MARK) for r in all_requests(result)):
         result["meta"]["sample"] = True
@@ -2123,6 +2541,17 @@ def cmd_run(args) -> int:
             apply_memory(result, sampler)
         result["memory"] = {"unit": "GiB", "interval_s": args.memory_interval,
                             "errors": sampler.errors, "samples": sampler.samples}
+    if getattr(args, "temp_cmd", None):
+        if not args.decisions:
+            apply_temperature(result, temp_sampler)
+        vals = [v for _, v in temp_sampler.samples]
+        result["temperature"] = {
+            "unit": "C",
+            "interval_s": args.temp_interval,
+            "peak_c": max(vals) if vals else None,
+            "errors": temp_sampler.errors,
+            "samples": temp_sampler.samples,
+        }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1) + "\n")
@@ -5255,9 +5684,17 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--label", required=True, help='series name in reports, e.g. "TensorFold 0.6.2"')
     r.add_argument("--out", default="results.json", help="results file to write")
     r.add_argument("--context-sweep", type=parse_sweep, help="prompt sizes, e.g. 0.5k,1k,2k,4k (k = 1000 tokens)")
+    r.add_argument("--context-workload", choices=CONTEXT_WORKLOADS, default="filler",
+                   help="prompt generator for --context-sweep and --prefix-reuse (default filler)")
     r.add_argument("--runs", type=int,
                    help="requests per context or latency point (default 3; 100 with --decisions)")
     r.add_argument("--max-tokens", type=int, default=128, help="max_tokens for the context sweep (default 128)")
+    r.add_argument("--prefix-reuse", action="store_true",
+                   help="run multi-turn prefix-reuse TTFT & cache-hit sessions")
+    r.add_argument("--prefix-reuse-tokens", type=parse_size, default=8000,
+                   help="shared system prefix target length for --prefix-reuse (default 8k)")
+    r.add_argument("--prefix-reuse-turns", type=int, default=3,
+                   help="turns per session for --prefix-reuse (default 3)")
     r.add_argument("--concurrency", type=parse_levels,
                    help="stream counts, e.g. 1-8 or 1,2,4,8 (with --decisions the default is 1,2,4,8)")
     r.add_argument("--rounds", type=int, help="rounds per concurrency level of a chat run (default 5)")
@@ -5271,6 +5708,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--extra-body", help='JSON object merged into every request, e.g. \'{"ignore_eos": true}\'')
     r.add_argument("--memory-cmd", help="shell command printing used memory in GiB; sampled during the run")
     r.add_argument("--memory-interval", type=float, default=0.5, help="seconds between memory samples")
+    r.add_argument("--temp-cmd", help="shell command printing GPU temperature in C; sampled during the run")
+    r.add_argument("--temp-interval", type=float, default=1.0, help="seconds between temperature samples")
+    r.add_argument("--metrics-url", help="optional Prometheus /metrics URL to scrape speculative decoding counters")
     r.add_argument("--record-chunks", action="store_true", help="keep every token chunk's arrival time")
     r.add_argument("--meta", action="append", metavar="KEY=VALUE",
                    help="run metadata, e.g. keystone=0.2.0 engine=vllm-0.30.0 gpu=GB10 (repeatable)")

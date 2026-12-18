@@ -70,7 +70,7 @@ MTP head is **not an unused duplicate**: the Nemotron and Qwen3.6 recipes use
 [Nemotron loader](https://github.com/0xjiangjiang/tensorfold/blob/2f8e514b0b7d615df7c971627ce3c0fb7e55d93a/src/tensorfold/families/nemotron_h/model.py#L405-L434)
 looks for this file beside the model and loads it in addition to the MLX model;
 the [Qwen3.6 recipe](../../tensorfold/qwen3.6-35b-a3b-mlx-4bit-32gib-gb10/README.md)
-identifies the same bundled draft. Inkling's [recipe](../../sglang/inkling-2-mini-capyctl-fp8-gb10/README.md)
+identifies the same bundled draft. Inkling's [recipe](../../sglang/inkling-2-mini-shardiolabs-fp8-gb10/README.md)
 uses its separate `mtp.safetensors` for DSpark. Clef decisions require the separate
 `joint_head.safetensors` and `joint_head_config.json`; its existing exact allow-list
 already retains both. I included these auxiliary heads in loaded weight bytes.
@@ -152,17 +152,17 @@ Neither after value is presented as a new live measurement.
 
 | Published recipe | Field | Pinned source | Decision |
 |---|---|---|---|
-| [sglang/clef-flash-capyctl-mixed-gb10](../../sglang/clef-flash-capyctl-mixed-gb10/deployment.yaml) | `model.source` | `capyctl/clef-flash-NVFP4-FP8@1e72872e4c70b563038336637391e05704f2ccb4` | existing allow-list retained; no new pattern needed |
+| [sglang/clef-flash-shardiolabs-mixed-gb10](../../sglang/clef-flash-shardiolabs-mixed-gb10/deployment.yaml) | `model.source` | `capyctl/clef-flash-NVFP4-FP8@1e72872e4c70b563038336637391e05704f2ccb4` | existing allow-list retained; no new pattern needed |
 | [sglang/frognano-4b-rtx4090](../../sglang/frognano-4b-rtx4090/deployment.yaml) | `model.source` | `microsoft/FrogNano-4B-2609@b90468c11a913c1916b4542b4b7a530ec42024a4` | no pattern needed |
-| [sglang/gemma-4-26b-a4b-capyctl-nvfp4-gb10](../../sglang/gemma-4-26b-a4b-capyctl-nvfp4-gb10/deployment.yaml) | `model.source` | `capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff` | no pattern needed |
+| [sglang/gemma-4-26b-a4b-shardiolabs-nvfp4-gb10](../../sglang/gemma-4-26b-a4b-shardiolabs-nvfp4-gb10/deployment.yaml) | `model.source` | `capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff` | no pattern needed |
 | [sglang/gemma-4-26b-a4b-nvfp4-32gib-gb10](../../sglang/gemma-4-26b-a4b-nvfp4-32gib-gb10/deployment.yaml) | `model.source` | `nvidia/Gemma-4-26B-A4B-NVFP4@a19cfe00be84568a6867111c9a68c9c44fdcffe6` | no pattern needed |
 | [sglang/gpt-oss-20b-32gib-gb10](../../sglang/gpt-oss-20b-32gib-gb10/deployment.yaml) | `model.source` | `openai/gpt-oss-20b@6cee5e81ee83917806bbde320786a8fb61efebee` | patterns added |
-| [sglang/inkling-2-mini-capyctl-fp8-gb10](../../sglang/inkling-2-mini-capyctl-fp8-gb10/deployment.yaml) | `model.source` | `capyctl/Inkling-2-Mini-NVFP4-FP8@f3a7d6f69777e2713adaffbda1460581b1dabf60` | no pattern needed |
+| [sglang/inkling-2-mini-shardiolabs-fp8-gb10](../../sglang/inkling-2-mini-shardiolabs-fp8-gb10/deployment.yaml) | `model.source` | `capyctl/Inkling-2-Mini-NVFP4-FP8@f3a7d6f69777e2713adaffbda1460581b1dabf60` | no pattern needed |
 | [sglang/nemotron-3.5-lightning-30b-a3b-nvfp4-32gib-gb10](../../sglang/nemotron-3.5-lightning-30b-a3b-nvfp4-32gib-gb10/deployment.yaml) | `model.source` | `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4@bee7596271d1495f6992ae224aefde4410e816b8` | no pattern needed |
 | [sglang/nemotron-3.5-super-vl-120b-a12b-mtp-gb10](../../sglang/nemotron-3.5-super-vl-120b-a12b-mtp-gb10/deployment.yaml) | `model.source` | `nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4@9838c91537e6be21dec2f5276b784211a06fbeea` | no pattern needed |
 | [sglang/qwen3-4b-gb10](../../sglang/qwen3-4b-gb10/deployment.yaml) | `model.source` | `Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c` | no pattern needed |
 | [sglang/qwen3.6-35b-a3b-nvfp4-32gib-gb10](../../sglang/qwen3.6-35b-a3b-nvfp4-32gib-gb10/deployment.yaml) | `model.source` | `nvidia/Qwen3.6-35B-A3B-NVFP4@1355db6a052410cfd62085d94b58866fd0f2c3c5` | no pattern needed |
-| [sglang/qwen3.8-27b-capyctl-nvfp4-gb10](../../sglang/qwen3.8-27b-capyctl-nvfp4-gb10/deployment.yaml) | `model.source` | `capyctl/Qwen3.8-27B-NVFP4@4a47ea5eaf0bbc80ede6b392aa94e0dcc1980ab6` | no pattern needed |
+| [sglang/qwen3.8-27b-shardiolabs-nvfp4-gb10](../../sglang/qwen3.8-27b-shardiolabs-nvfp4-gb10/deployment.yaml) | `model.source` | `capyctl/Qwen3.8-27B-NVFP4@4a47ea5eaf0bbc80ede6b392aa94e0dcc1980ab6` | no pattern needed |
 | [sglang/qwen3.8-27b-nvfp4-32gib-gb10](../../sglang/qwen3.8-27b-nvfp4-32gib-gb10/deployment.yaml) | `model.source` | `nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80` | no pattern needed |
 | [sglang/qwen3.8-27b-nvfp4-dflash2-mix-gb10](../../sglang/qwen3.8-27b-nvfp4-dflash2-mix-gb10/deployment.yaml) | `model.source` | `nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80` | no pattern needed |
 | [sglang/qwen3.8-27b-nvfp4-gb10](../../sglang/qwen3.8-27b-nvfp4-gb10/deployment.yaml) | `model.source` | `nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80` | no pattern needed |
@@ -176,19 +176,19 @@ Neither after value is presented as a new live measurement.
 | [tensorfold/qwen3.8-27b-nvfp4-gb10](../../tensorfold/qwen3.8-27b-nvfp4-gb10/deployment.yaml) | `model.source` | `nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80` | no pattern needed |
 | [tensorfold/qwen3.8-flash-next-mlx-4bit-gb10](../../tensorfold/qwen3.8-flash-next-mlx-4bit-gb10/deployment.yaml) | `model.source` | `TensorFold/Qwen3.8-Flash-Next-MLX-4bit-MTP@2b170fa6309d5d1ee380b35636075fac7945f286` | no pattern needed |
 | [vllm/frognano-4b-rtx4090](../../vllm/frognano-4b-rtx4090/deployment.yaml) | `model.source` | `microsoft/FrogNano-4B-2609@b90468c11a913c1916b4542b4b7a530ec42024a4` | no pattern needed |
-| [vllm/gemma-4-26b-a4b-capyctl-nvfp4-gb10](../../vllm/gemma-4-26b-a4b-capyctl-nvfp4-gb10/deployment.yaml) | `model.source` | `capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff` | no pattern needed |
+| [vllm/gemma-4-26b-a4b-shardiolabs-nvfp4-gb10](../../vllm/gemma-4-26b-a4b-shardiolabs-nvfp4-gb10/deployment.yaml) | `model.source` | `capyctl/Gemma-4-26B-A4B-NVFP4@241dbe0757d0fca815530e9216de6affb43565ff` | no pattern needed |
 | [vllm/gemma-4-26b-a4b-nvfp4-32gib-gb10](../../vllm/gemma-4-26b-a4b-nvfp4-32gib-gb10/deployment.yaml) | `model.source` | `nvidia/Gemma-4-26B-A4B-NVFP4@a19cfe00be84568a6867111c9a68c9c44fdcffe6` | no pattern needed |
 | [vllm/gemma-4-31b-w4a16-32gib-gb10](../../vllm/gemma-4-31b-w4a16-32gib-gb10/deployment.yaml) | `model.source` | `google/gemma-4-31B-it-qat-w4a16-ct@52f3f65bc7a02d555763bc923bd1d9094898219d` | no pattern needed |
-| [vllm/gpt-oss-120b-capyctl-gb10](../../vllm/gpt-oss-120b-capyctl-gb10/deployment.yaml) | `model.source` | `capyctl/gpt-oss-120b-MXFP4-FP8@628e2ca15177aaea61dfe8cb4fbe1be9737129dc` | existing allow-list retained; no new pattern needed |
+| [vllm/gpt-oss-120b-shardiolabs-gb10](../../vllm/gpt-oss-120b-shardiolabs-gb10/deployment.yaml) | `model.source` | `capyctl/gpt-oss-120b-MXFP4-FP8@628e2ca15177aaea61dfe8cb4fbe1be9737129dc` | existing allow-list retained; no new pattern needed |
 | [vllm/gpt-oss-120b-gb10](../../vllm/gpt-oss-120b-gb10/deployment.yaml) | `model.source` | `openai/gpt-oss-120b@b5c939de8f754692c1647ca79fbf85e8c1e70f8a` | patterns added |
 | [vllm/gpt-oss-20b-32gib-gb10](../../vllm/gpt-oss-20b-32gib-gb10/deployment.yaml) | `model.source` | `openai/gpt-oss-20b@6cee5e81ee83917806bbde320786a8fb61efebee` | patterns added |
-| [vllm/gpt-oss-20b-capyctl-gb10](../../vllm/gpt-oss-20b-capyctl-gb10/deployment.yaml) | `model.source` | `capyctl/gpt-oss-20b-MXFP4-FP8@66d5d29bb56ebef0d24c0333b7646d058b581170` | existing allow-list retained; no new pattern needed |
+| [vllm/gpt-oss-20b-shardiolabs-gb10](../../vllm/gpt-oss-20b-shardiolabs-gb10/deployment.yaml) | `model.source` | `capyctl/gpt-oss-20b-MXFP4-FP8@66d5d29bb56ebef0d24c0333b7646d058b581170` | existing allow-list retained; no new pattern needed |
 | [vllm/nemotron-3.5-lightning-30b-a3b-nvfp4-32gib-gb10](../../vllm/nemotron-3.5-lightning-30b-a3b-nvfp4-32gib-gb10/deployment.yaml) | `model.source` | `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4@bee7596271d1495f6992ae224aefde4410e816b8` | no pattern needed |
 | [vllm/qwen3-4b-gb10](../../vllm/qwen3-4b-gb10/deployment.yaml) | `model.source` | `Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c` | no pattern needed |
-| [vllm/qwen3.6-35b-a3b-capyctl-nvfp4-gb10](../../vllm/qwen3.6-35b-a3b-capyctl-nvfp4-gb10/deployment.yaml) | `model.draft` | `incoai/Qwen3.6-35B-A3B-DFlash2@51ef7b6923ad6c14cb1bb41c37a9041446496ab6` | no pattern needed |
-| [vllm/qwen3.6-35b-a3b-capyctl-nvfp4-gb10](../../vllm/qwen3.6-35b-a3b-capyctl-nvfp4-gb10/deployment.yaml) | `model.source` | `capyctl/Qwen3.6-35B-A3B-NVFP4@cb64dfd952ed32865b3a7420d02d730522f498d8` | existing allow-list retained; no new pattern needed |
+| [vllm/qwen3.6-35b-a3b-shardiolabs-nvfp4-gb10](../../vllm/qwen3.6-35b-a3b-shardiolabs-nvfp4-gb10/deployment.yaml) | `model.draft` | `incoai/Qwen3.6-35B-A3B-DFlash2@51ef7b6923ad6c14cb1bb41c37a9041446496ab6` | no pattern needed |
+| [vllm/qwen3.6-35b-a3b-shardiolabs-nvfp4-gb10](../../vllm/qwen3.6-35b-a3b-shardiolabs-nvfp4-gb10/deployment.yaml) | `model.source` | `capyctl/Qwen3.6-35B-A3B-NVFP4@cb64dfd952ed32865b3a7420d02d730522f498d8` | existing allow-list retained; no new pattern needed |
 | [vllm/qwen3.6-35b-a3b-nvfp4-32gib-gb10](../../vllm/qwen3.6-35b-a3b-nvfp4-32gib-gb10/deployment.yaml) | `model.source` | `nvidia/Qwen3.6-35B-A3B-NVFP4@1355db6a052410cfd62085d94b58866fd0f2c3c5` | no pattern needed |
-| [vllm/qwen3.8-27b-capyctl-nvfp4-gb10](../../vllm/qwen3.8-27b-capyctl-nvfp4-gb10/deployment.yaml) | `model.source` | `capyctl/Qwen3.8-27B-NVFP4@0ce7e69f126b6b6f6fd2058373d9f81ec360adee` | no pattern needed |
+| [vllm/qwen3.8-27b-shardiolabs-nvfp4-gb10](../../vllm/qwen3.8-27b-shardiolabs-nvfp4-gb10/deployment.yaml) | `model.source` | `capyctl/Qwen3.8-27B-NVFP4@0ce7e69f126b6b6f6fd2058373d9f81ec360adee` | no pattern needed |
 | [vllm/qwen3.8-27b-nvfp4-32gib-gb10](../../vllm/qwen3.8-27b-nvfp4-32gib-gb10/deployment.yaml) | `model.source` | `nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80` | no pattern needed |
 | [vllm/qwen3.8-27b-nvfp4-gb10](../../vllm/qwen3.8-27b-nvfp4-gb10/deployment.yaml) | `model.source` | `nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80` | no pattern needed |
 
