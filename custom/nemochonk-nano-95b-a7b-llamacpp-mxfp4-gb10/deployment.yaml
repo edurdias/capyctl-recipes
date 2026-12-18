@@ -1,0 +1,29 @@
+# Mistral 5 Nano (NemoChonk 95B-A7B Preview) Q8Trunk-MXFP4 + MTP-1 on llama.cpp PR #35025 (c6d7b7c1b),
+# 1x NVIDIA DGX Spark GB10 128 GB, 8 streams x 32k context (262,144 total KV, Q8_0 KV).
+#
+# Measured through Keystone 0.5.0 on 2026-12-17:
+#   - Context sweep (0.5k / 1k / 2k / 4k / 8k / 16k / 30k, reasoning_effort=low, temp=0):
+#     46.3 / 46.8 / 44.1 / 44.8 / 42.2 / 43.0 / 40.7 tok/s (linear ~1,000 tok/s prefill; 30.2 s TTFT @ 30k).
+#   - Concurrency sweep (C1..C8, 512 tok): 44.3 -> 64.4 -> 78.6 -> 87.1 -> 102.5 -> 106.6 -> 114.3 -> 121.8 tok/s agg.
+#   - Memory: 54.21 GiB GPU process memory (55,512 MiB), 62.0 GiB Keystone startup peak, 63.4 s warm start.
+#   - Quality: GSM8K-250 245/250 (98.0%, 0 truncated, 0 errors), Tools-30 30/30 (100.0%),
+#     WikiText-2 PPL 6.0809 (vs official BF16-trunk 6.0872), 6/6 chat contract PASS
+#     (99.33% prefix cache hit, 10.87x TTFT speedup, 28k & 60k needle retrieval PASS).
+#
+# Build local checkpoint first (keeps derivative weights local under Mistral License Section 3(a)):
+#   bash convert/convert_nano_q8trunk_mxfp4.sh ~/models/NemoChonk-Nano-95B-A7B-Preview \
+#     /var/lib/keystone/models/nemochonk-nano-q8trunk-mxfp4 ~/llama.cpp-nemochonk
+schema_version: 1
+kind: deployment
+name: nemochonk-nano-q8trunk-mxfp4-mtp1-gb10
+engine: llamacpp-nemochonk-mtp1
+model:
+  source:
+    type: local
+    path: /var/lib/keystone/models/nemochonk-nano-q8trunk-mxfp4
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 62GiB, ram: 4GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 262144
