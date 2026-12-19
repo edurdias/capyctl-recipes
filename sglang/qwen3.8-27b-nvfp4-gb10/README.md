@@ -113,13 +113,38 @@ The API key comes from the credentials file the start banner names:
 KEY=$(sed -n 's/^api_key: //p' ~/.local/state/keystone/identity/credentials)
 ```
 
-Register the engine and allow `--speculative-draft-model-path` for drafters
-inside that directory:
+Register the engine, allow `--speculative-draft-model-path` for drafters inside
+that directory, and pin persistent FlashInfer/Triton JIT caches with `MAX_JOBS=4`
+to avoid GB10 (SM121) JIT out-of-memory spikes and repeated cold compiles:
 
 ```bash
-keystone engine add ~/sglang-0.5.21-venv \
-  --approve-option=--speculative-draft-model-path --approve-path /home/me/drafters
+keystone engine add ~/sglang-venv \
+  --approve-option=--speculative-draft-model-path --approve-path /home/me/drafters \
+  --env FLASHINFER_WORKSPACE_BASE=/home/me/.cache/sglang-sm121/flashinfer \
+  --env TRITON_CACHE_DIR=/home/me/.cache/sglang-sm121/triton \
+  --env SGLANG_FLASHINFER_LOAD_EXISTING_JIT=1 \
+  --env MAX_JOBS=4
 ```
+
+### GB10 (SM121) startup & NVFP4 kernel tuning (2026-12-18)
+
+A controlled A/B comparison on one GB10 (Keystone 0.5.0, same `nvidia/Qwen3.8-27B-NVFP4`
+and `z-lab/Qwen3.8-27B-DFlash2` revisions; full evidence in
+[comparisons/qwen3.8-27b-solospec-vs-dflash2-gb10](../../comparisons/qwen3.8-27b-solospec-vs-dflash2-gb10/))
+added `--weight-loader-disable-mmap`, `--fp4-gemm-backend flashinfer_cutlass`,
+`--prefill-attention-backend flashinfer`, and `--decode-attention-backend triton`
+alongside the persistent cache environment above:
+
+| Metric | Baseline SGLang | SM121-tuned SGLang | Delta |
+|---|---:|---:|---:|
+| Cold startup | 1,285 s | **919 s** | **-28.5% (-366 s)** |
+| Warm startup | 270 s | **155 s** | **-42.6% (-115 s)** |
+| Think ON `0.5k / 16k / 32k` (`code`) | 36.5 / 33.6 / 32.1 tok/s | 36.4 / 33.5 / 32.0 tok/s | parity |
+| Think ON `C4` aggregate | 79.4 tok/s | **82.5 tok/s** | +3.9% |
+| Think OFF `0.5k / 16k / 32k` (`code`, `T=1`) | 39.8 / 36.9 / 36.6 tok/s | **48.8 / 40.5 / 36.7 tok/s** | **+22.6% @ 0.5k, +9.8% @ 16k** |
+| Chat contract (6 checks) | 6/6 pass (99.5% cache) | 6/6 pass (99.5% cache) | parity |
+
+Original 2026-10-04 engine registration output:
 
 ```text
 Registered sglang (sglang 0.5.21)

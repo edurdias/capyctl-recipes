@@ -1,0 +1,19 @@
+# Arm 3: Qwen3.8-27B-NVFP4 + SoloSpec two-pass on GB10 (measured-only comparison).
+# Register the native custom engine first:
+#   keystone engine add --custom ./keystone-solospec-serve --name solospec-sglang \
+#     --manifest ./manifest-solospec.yaml \
+#     --approve-env SOLOSPEC_MODE --approve-env MEM_FRACTION_STATIC --yes
+schema_version: 1
+kind: deployment
+name: qwen38-27b-solospec-sglang-exp
+engine: solospec-sglang
+model: {hf: nvidia/Qwen3.8-27B-NVFP4@482ca0f3832238542f8f5295dde86b5f22711d80}
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 65GiB, ram: 15GiB}
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 32768
+  env:
+    SOLOSPEC_MODE: solospec
+    MEM_FRACTION_STATIC: "0.60"

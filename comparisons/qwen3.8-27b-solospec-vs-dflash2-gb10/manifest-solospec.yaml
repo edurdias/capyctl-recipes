@@ -1,0 +1,28 @@
+kind: custom_engine
+schema_version: 1
+api: chat
+version: "solospec-da016f3-gb10"
+args:
+  - --host
+  - "{host}"
+  - --port
+  - "{port}"
+  - --model-dir
+  - "{model_dir}"
+  - --context
+  - "{context_length}"
+  - --name
+  - "{served_name}"
+health: /health
+env:
+  SOLOSPEC_API_KEY: "{api_key}"
+  SOLOSPEC_REPO: /opt/solospec
+  SOLOSPEC_RUNTIME: /opt/solospec-runtime
+  SOLOSPEC_PYTHON: /opt/solospec-venv/bin/python
+  SOLOSPEC_PAIR: /srv/models/Qwen3.8-27B-SoloSpec
+  SOLOSPEC_CACHE_ROOT: /opt/solospec-cache
+  SOLOSPEC_RUN_DIR: /var/tmp/keystone-solospec-runs
+  FP4_GEMM_BACKEND: flashinfer_cutlass
+  MAX_JOBS: "4"
+  MEM_FRACTION_STATIC: "0.60"
+  SGLANG_TRITON_EXTEND_D256_WIDTH_TABLE: "8:32:32:2,16:32:32:2,24:32:32:2,32:32:32:2"
